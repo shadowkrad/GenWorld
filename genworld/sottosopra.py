@@ -61,17 +61,19 @@ def scrivi_datapack(percorso_mondo: str, versione: tuple = (26, 2, 0)) -> str:
 LEGNI = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo",
          "bamboo_mosaic", "pale_oak", "poplar"}
 MATERIALI_PIETRA = {
-    "cobblestone": "blackstone", "mossy_cobblestone": "blackstone", "stone": "blackstone",
-    "stone_brick": "polished_blackstone_brick", "mossy_stone_brick": "polished_blackstone_brick",
-    "andesite": "blackstone", "diorite": "polished_blackstone", "granite": "blackstone",
-    "polished_andesite": "polished_blackstone", "polished_diorite": "polished_blackstone",
-    "polished_granite": "polished_blackstone", "brick": "nether_brick", "mud_brick": "nether_brick",
-    "sandstone": "red_nether_brick", "red_sandstone": "red_nether_brick",
-    "smooth_sandstone": "red_nether_brick", "smooth_red_sandstone": "red_nether_brick",
-    "cobbled_deepslate": "blackstone", "polished_deepslate": "polished_blackstone",
-    "deepslate_tile": "polished_blackstone_brick", "deepslate_brick": "polished_blackstone_brick",
-    "tuff": "blackstone", "tuff_brick": "polished_blackstone_brick", "polished_tuff": "polished_blackstone",
-    "end_stone_brick": "nether_brick", "prismarine": "polished_blackstone",
+    "cobblestone": "cobbled_deepslate", "mossy_cobblestone": "cobbled_deepslate",
+    "stone": "cobbled_deepslate", "stone_brick": "deepslate_brick",
+    "mossy_stone_brick": "deepslate_brick", "andesite": "cobbled_deepslate",
+    "diorite": "polished_deepslate", "granite": "cobbled_deepslate",
+    "polished_andesite": "polished_deepslate", "polished_diorite": "polished_deepslate",
+    "polished_granite": "polished_deepslate", "brick": "polished_blackstone_brick",
+    "mud_brick": "polished_blackstone_brick", "sandstone": "blackstone",
+    "red_sandstone": "blackstone", "smooth_sandstone": "polished_blackstone",
+    "smooth_red_sandstone": "polished_blackstone", "cobbled_deepslate": "cobbled_deepslate",
+    "polished_deepslate": "polished_deepslate", "deepslate_tile": "deepslate_tile",
+    "deepslate_brick": "deepslate_brick", "tuff": "cobbled_deepslate",
+    "tuff_brick": "deepslate_brick", "polished_tuff": "polished_deepslate",
+    "end_stone_brick": "polished_blackstone_brick", "prismarine": "polished_blackstone",
     "prismarine_brick": "polished_blackstone_brick", "dark_prismarine": "polished_blackstone",
 }
 # blocchi a due proprieta' di stato che hanno una versione col MATERIALE
@@ -87,21 +89,22 @@ SEMPLICI = {
     "sand": "soul_sand", "red_sand": "soul_sand", "sandstone": "soul_soil", "red_sandstone": "soul_soil",
     "deepslate": "blackstone", "cobbled_deepslate": "blackstone", "tuff": "smooth_basalt",
     "calcite": "smooth_basalt", "andesite": "smooth_basalt", "diorite": "smooth_basalt",
-    "granite": "netherrack", "cobblestone": "blackstone", "mossy_cobblestone": "blackstone",
-    "stone_bricks": "polished_blackstone_bricks", "bricks": "nether_bricks", "brick_block": "nether_bricks",
+    "granite": "netherrack", "cobblestone": "cobbled_deepslate", "mossy_cobblestone": "cobbled_deepslate",
+    "stone_bricks": "deepslate_bricks", "bricks": "polished_blackstone_bricks",
+    "brick_block": "polished_blackstone_bricks",
     "snow_block": "calcite", "snow": "air", "powder_snow": "air", "ice": "smooth_basalt",
     "packed_ice": "smooth_basalt", "blue_ice": "smooth_basalt", "frosted_ice": "smooth_basalt",
     "kelp": "air", "kelp_plant": "air", "seagrass": "air", "tall_seagrass": "air", "sea_pickle": "air",
     "bubble_column": "air", "lily_pad": "air", "vine": "air", "glow_lichen": "air", "moss_carpet": "air",
     "big_dripleaf": "air", "small_dripleaf": "air", "azalea": "air", "flowering_azalea": "air",
-    "double_plant": "air", "tall_grass": "air", "short_grass": "nether_sprouts", "fern": "nether_sprouts",
-    "grass": "nether_sprouts", "dead_bush": "nether_sprouts", "sweet_berry_bush": "air",
+    "double_plant": "air", "tall_grass": "air", "short_grass": "air", "fern": "air",
+    "grass": "air", "dead_bush": "air", "sweet_berry_bush": "air",
     "sugar_cane": "air", "cactus": "air", "bamboo": "air", "bamboo_sapling": "air",
     "wheat": "nether_wart", "carrots": "nether_wart", "potatoes": "nether_wart", "beetroots": "nether_wart",
     "melon_stem": "nether_wart", "pumpkin_stem": "nether_wart", "attached_melon_stem": "nether_wart",
     "attached_pumpkin_stem": "nether_wart",
     "pumpkin": "shroomlight", "carved_pumpkin": "shroomlight", "melon_block": "shroomlight",
-    "melon": "shroomlight", "hay_block": "nether_wart_block", "moss_block": "warped_wart_block",
+    "melon": "shroomlight", "hay_block": "nether_wart_block", "moss_block": "basalt",
     "coal_ore": "nether_quartz_ore", "deepslate_coal_ore": "nether_quartz_ore",
     "iron_ore": "nether_gold_ore", "deepslate_iron_ore": "nether_gold_ore",
     "copper_ore": "nether_gold_ore", "deepslate_copper_ore": "nether_gold_ore",
@@ -156,26 +159,20 @@ def _proprieta_valide(nome: str, props: dict) -> dict | None:
 
 
 def traduci(nome: str, props: dict, variante: int = 0) -> tuple[str, dict]:
-    """(nome, proprieta') dell'overworld -> quelli del Sottosopra. `variante`: 0 cremisi, 1 distorto.
+    """(nome, proprieta') dell'overworld -> quelli del Sottosopra: terra brulla, alberi morti
+    (il tronco resta, la chioma no), costruzioni di ardesia e pietra nera con legno pallido.
+    `variante` non cambia piu' nulla: una citta' non deve venire a pezzi di colori diversi.
     `air` come nome vuol dire "togli il blocco"."""
-    legno = ("crimson", "warped")[variante & 1]
-    nylium = ("crimson_nylium", "warped_nylium")[variante & 1]
-    radici = ("crimson_roots", "warped_roots")[variante & 1]
-    parete = ("nether_wart_block", "warped_wart_block")[variante & 1]
+    legno = "pale_oak"
     p = {k: str(v) for k, v in props.items()}
     p.pop("waterlogged", None)                  # dove c'era acqua ora c'e' lava: niente blocchi "bagnati"
 
     if nome == "air" or nome.endswith("_air"):
         return nome, {}
     if nome == "grass_block":
-        return nylium, {}
-    if nome == "leaves":
-        return parete, {}
-    if nome == "plant":                                   # fiori e arbusti: radici del Nether
-        pt = p.get("plant_type", "")
-        return (radici, {}) if pt in ("dandelion", "poppy", "fern", "grass") else ("nether_sprouts", {})
-    if nome == "sapling":
-        return ("crimson_fungus", "warped_fungus")[variante & 1], {}
+        return "netherrack", {}
+    if nome in ("leaves", "plant", "sapling"):           # niente chioma ne' erba: alberi morti
+        return "air", {}
     if nome == "water" or nome == "flowing_water":
         return "lava", {"level": p.get("level", "0")}
     if nome in FAMIGLIE_MATERIALE:
@@ -215,6 +212,7 @@ COSTRUZIONI = {"stone_bricks", "bricks", "brick_block", "planks", "stairs", "sla
                "lantern", "torch", "wall_torch", "hay_block", "wall_banner", "banner"}
 # quanto di tutto cio' si perde al massimo, con decadimento 1.0
 PERDITA_MASSIMA = 0.55
+FUOCHI = 0.004                # quota delle cime di netherrack con una fiamma sopra
 
 
 def _macchie(x: np.ndarray, z: np.ndarray, seme: int) -> np.ndarray:
@@ -244,6 +242,7 @@ class Specchio:
         self._fatti: set = set()
         self._lut = [np.zeros(0, np.uint32) for _ in range(self.VARIANTI)]
         self._costr = np.zeros(0, bool)            # per id di partenza: e' una costruzione?
+        self._infiamm = np.zeros(0, bool)          # per id di partenza: brucia (legno, chiome)?
         self._biomi: dict = {}
         self._vite = {}
 
@@ -267,9 +266,13 @@ class Specchio:
                 nuova = np.zeros(massimo, bool)
                 nuova[:len(self._costr)] = self._costr
                 self._costr = nuova
+                nuova = np.zeros(massimo, bool)
+                nuova[:len(self._infiamm)] = self._infiamm
+                self._infiamm = nuova
             for (nome, props), idx in elementi:
                 self._fatti.add(idx)
                 self._costr[idx] = nome in COSTRUZIONI
+                self._infiamm[idx] = nome in COSTRUZIONI or nome in ("log", "wood", "leaves", "wool", "carpet")
                 for var in range(self.VARIANTI):
                     self._lut[var][idx] = self._id_traduzione(nome, dict(props), var)
             # id creati dalle traduzioni: la tabella deve poterli indicizzare
@@ -302,6 +305,32 @@ class Specchio:
         fuori = lut[blocchi]
         if self.decadimento > 0:
             fuori = self._decadi(blocchi, fuori, cx, cz)
+        return self._fuochi(blocchi, fuori, cx, cz)
+
+    def _fuochi(self, sorgente: np.ndarray, fuori: np.ndarray, cx: int, cz: int) -> np.ndarray:
+        """Qualche fiamma sul netherrack scoperto, che sul netherrack non si spegne mai. Mai
+        vicino a legno (case, tronchi) o ai bordi del chunk: un fuoco brucia il legno vicino e
+        si spargerebbe nelle citta'."""
+        neth = self.s.blocco("netherrack")
+        aria = self.s.id_aria
+        cima = np.zeros(fuori.shape, bool)
+        cima[:, :-1, :] = (fuori[:, :-1, :] == neth) & (fuori[:, 1:, :] == aria)
+        if not cima.any():
+            return fuori
+        infiamm = self._infiamm[sorgente] if len(self._infiamm) > int(sorgente.max()) else np.zeros(
+            fuori.shape, bool)
+        vicino = infiamm.any(axis=1)                                   # (16, 16)
+        if vicino.any():
+            from scipy.ndimage import binary_dilation
+            vicino = binary_dilation(vicino, structure=np.ones((3, 3), bool), iterations=4)
+        libero = ~vicino
+        libero[:3, :] = libero[-3:, :] = False
+        libero[:, :3] = libero[:, -3:] = False
+        rng = np.random.default_rng((self.seme * 7919 + cx * 31337 + cz * 130363 + 11) & 0x7FFFFFFF)
+        pos = np.nonzero(cima & libero[:, None, :] & (rng.random(fuori.shape, dtype=np.float32) < FUOCHI))
+        if len(pos[0]):
+            fuori = fuori.copy()
+            fuori[pos[0], pos[1] + 1, pos[2]] = self.s.blocco("fire", age="0")
         return fuori
 
     def _decadi(self, sorgente: np.ndarray, fuori: np.ndarray, cx: int, cz: int) -> np.ndarray:
@@ -344,10 +373,8 @@ class Specchio:
 
 
 def bioma_specchio(nome: str) -> str:
-    if any(k in nome for k in ("forest", "jungle")) and "birch" not in nome:
-        return "crimson_forest"
-    if "birch" in nome or "mangrove" in nome or "swamp" in nome:
-        return "warped_forest"
+    """Il bioma del Nether per quello dell'overworld: mai le foreste (il Sottosopra e' terra
+    brulla, senza verde ne' rosso carico)."""
     if any(k in nome for k in ("snowy", "tundra", "taiga", "frozen", "ice", "beach")):
         return "soul_sand_valley"
     if any(k in nome for k in ("desert", "badlands", "mountain", "peak", "slope", "savanna")):
@@ -356,9 +383,8 @@ def bioma_specchio(nome: str) -> str:
 
 
 def variante_chunk(cx: int, cz: int) -> int:
-    """Quale foresta del Nether (0 cremisi, 1 distorta): a macchie di 8 x 8 chunk."""
-    h = ((cx // 8) * 73856093) ^ ((cz // 8) * 19349663)
-    return (h >> 5) & 1
+    """Sempre 0: un'unica variante, cosi' le citta' non vengono a pezzi di due colori."""
+    return 0
 
 
 # --------------------------------------------------------------------------

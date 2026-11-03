@@ -36,8 +36,9 @@ class Finto:
 
 class TestTraduci(unittest.TestCase):
     def test_terreno(self):
-        self.assertEqual(SP.traduci("grass_block", {"snowy": "false"}, 0), ("crimson_nylium", {}))
-        self.assertEqual(SP.traduci("grass_block", {}, 1), ("warped_nylium", {}))
+        # terra brulla, mai verde ne' rosso carico: nessun nylium
+        self.assertEqual(SP.traduci("grass_block", {"snowy": "false"}, 0), ("netherrack", {}))
+        self.assertEqual(SP.traduci("grass_block", {}, 1), ("netherrack", {}))
         self.assertEqual(SP.traduci("stone", {})[0], "netherrack")
         self.assertEqual(SP.traduci("dirt", {})[0], "netherrack")
         self.assertEqual(SP.traduci("sand", {})[0], "soul_sand")
@@ -51,19 +52,21 @@ class TestTraduci(unittest.TestCase):
         n, p = SP.traduci("stairs", {"material": "oak", "facing": "east", "half": "bottom",
                                      "shape": "straight", "waterlogged": "true"}, 0)
         self.assertEqual(n, "stairs")
-        self.assertEqual(p["material"], "crimson")
+        self.assertEqual(p["material"], "pale_oak")
         self.assertEqual(p["facing"], "east")
         self.assertNotIn("waterlogged", p)
-        self.assertEqual(SP.traduci("planks", {"material": "birch"}, 1)[1]["material"], "warped")
+        self.assertEqual(SP.traduci("planks", {"material": "birch"}, 1)[1]["material"], "pale_oak")
         self.assertEqual(SP.traduci("slab", {"material": "stone_brick", "type": "top"})[1]["material"],
+                         "deepslate_brick")
+        self.assertEqual(SP.traduci("wall", {"material": "brick"})[1]["material"],
                          "polished_blackstone_brick")
-        self.assertEqual(SP.traduci("wall", {"material": "brick"})[1]["material"], "nether_brick")
         self.assertEqual(SP.traduci("log", {"axis": "y", "material": "oak", "stripped": "false"}, 0)[1]["material"],
-                         "crimson")
+                         "pale_oak")
 
     def test_foglie_funghi_e_piante(self):
-        self.assertEqual(SP.traduci("leaves", {"material": "oak"}, 0)[0], "nether_wart_block")
-        self.assertEqual(SP.traduci("leaves", {"material": "oak"}, 1)[0], "warped_wart_block")
+        # alberi morti: la chioma sparisce, il tronco resta
+        self.assertEqual(SP.traduci("leaves", {"material": "oak"}, 0)[0], "air")
+        self.assertEqual(SP.traduci("leaves", {"material": "oak"}, 1)[0], "air")
         self.assertEqual(SP.traduci("double_plant", {"plant_type": "tall_grass"})[0], "air")
         self.assertEqual(SP.traduci("kelp", {})[0], "air")
         self.assertEqual(SP.traduci("wheat", {"age": "7"}), ("nether_wart", {"age": "3"}))
@@ -122,11 +125,11 @@ class TestSpecchio(unittest.TestCase):
         sp = SP.Specchio(s)
         r = sp.specchia(out, 0)
         self.assertEqual(r.shape, out.shape)
-        self.assertEqual(s.nome(int(r[0, 0, 0]))[0], "crimson_nylium")
+        self.assertEqual(s.nome(int(r[0, 0, 0]))[0], "netherrack")
         self.assertEqual(s.nome(int(r[0, 0, 1]))[0], "lava")
         self.assertEqual(s.nome(int(r[0, 1, 0]))[0], "netherrack")
         self.assertEqual(int(r[0, 1, 1]), s.id_aria)
-        self.assertEqual(s.nome(int(sp.specchia(out, 1)[0, 0, 0]))[0], "warped_nylium")
+        self.assertEqual(s.nome(int(sp.specchia(out, 1)[0, 0, 0]))[0], "netherrack")
 
     def test_i_blocchi_comparsi_dopo_si_traducono(self):
         s = Finto()
@@ -151,10 +154,28 @@ class TestSpecchio(unittest.TestCase):
         self.assertTrue(nomi <= {"nether", "crimson_forest", "warped_forest", "soul_sand_valley",
                                  "basalt_deltas"})
 
-    def test_variante_e_a_macchie(self):
+    def test_una_sola_variante_cosi_le_citta_non_si_dividono(self):
         v = {SP.variante_chunk(cx, cz) for cx in range(-40, 40) for cz in range(-40, 40)}
-        self.assertEqual(v, {0, 1})
-        self.assertEqual(SP.variante_chunk(3, 3), SP.variante_chunk(4, 5))
+        self.assertEqual(v, {0})
+
+    def test_fiamme_sul_netherrack_ma_non_vicino_al_legno(self):
+        s = Finto()
+        erba = s.blocco("grass_block", snowy="false")
+        assi = s.blocco("planks", material="oak")
+        out = np.full((16, 8, 16), s.id_aria, np.uint32)
+        out[:, 3, :] = erba
+        sp = SP.Specchio(s, seme=5)
+        r = sp.specchia(out, 0, 2, 3)
+        fuochi = [(x, z) for x in range(16) for z in range(16)
+                  if s.nome(int(r[x, 4, z]))[0] == "fire"]
+        self.assertGreater(len(fuochi), 0)
+        # con un asse di legno nel chunk, intorno non ci sono fiamme
+        out[8, 4, 8] = assi
+        r2 = SP.Specchio(s, seme=5).specchia(out, 0, 2, 3)
+        for x in range(16):
+            for z in range(16):
+                if max(abs(x - 8), abs(z - 8)) <= 4:
+                    self.assertNotEqual(s.nome(int(r2[x, 4, z]))[0], "fire")
 
 
 class TestDatapack(unittest.TestCase):
@@ -262,13 +283,13 @@ class TestDecadimento(unittest.TestCase):
     def test_senza_decadimento_resta_intero(self):
         s, a, muro, roccia, baule = self.mondo()
         intero = SP.Specchio(s, 0.0).specchia(a, 0, 3, 4)
-        mattoni = s.blocco("polished_blackstone_bricks")
+        mattoni = s.blocco("deepslate_bricks")
         self.assertEqual(int((intero == mattoni).sum()), 16 * 10 * 16 - 1)
 
     def test_il_decadimento_toglie_pezzi_solo_alle_costruzioni(self):
         s, a, muro, roccia, baule = self.mondo()
         r = SP.Specchio(s, 1.0, seme=5).specchia(a, 0, 3, 4)
-        mattoni = s.blocco("polished_blackstone_bricks")
+        mattoni = s.blocco("deepslate_bricks")
         rimasti = int((r == mattoni).sum())
         self.assertLess(rimasti, 16 * 10 * 16 - 100)            # ha perso molti pezzi
         self.assertGreater(rimasti, 0)                           # ma non tutto
@@ -278,7 +299,7 @@ class TestDecadimento(unittest.TestCase):
 
     def test_piu_decadimento_piu_perdita_ed_e_deterministico(self):
         s, a, *_ = self.mondo()
-        mattoni = s.blocco("polished_blackstone_bricks")
+        mattoni = s.blocco("deepslate_bricks")
         poco = int((SP.Specchio(s, 0.2, 1).specchia(a, 0, 1, 1) == mattoni).sum())
         molto = int((SP.Specchio(s, 0.9, 1).specchia(a, 0, 1, 1) == mattoni).sum())
         self.assertGreater(poco, molto)
@@ -292,7 +313,7 @@ class TestDecadimento(unittest.TestCase):
         s, a, *_ = self.mondo()
         r = SP.Specchio(s, 1.0, 3).specchia(a, 0, 5, 5)
         liana = s.blocco("weeping_vines", age="3")
-        mattoni = s.blocco("polished_blackstone_bricks")
+        mattoni = s.blocco("deepslate_bricks")
         pos = np.argwhere(r == liana)
         self.assertGreater(len(pos), 0)
         for x, y, z in pos:
