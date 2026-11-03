@@ -20,6 +20,7 @@ from genworld.motore import (ALTEZZA_MURA, Analisi, Opzioni, analizza,  # noqa: 
                              _leggi_cache, _scrivi_cache)
 from genworld import agricoltura as AG  # noqa: E402
 from genworld import mappa as M  # noqa: E402
+from genworld import motore as MO  # noqa: E402
 from genworld import strade as ST  # noqa: E402
 from genworld import vulcani as U  # noqa: E402
 from genworld import fiumi as R  # noqa: E402
@@ -776,6 +777,33 @@ class TestMura(unittest.TestCase):
         out_b = blocchi_chunk(s, h_c, cls_c, muro_c=muro_b, ox=5, oz=0)
 
         self.assertTrue((out_a[5, y, :] == out_b[0, y, :]).all())
+
+
+class TestTorri(unittest.TestCase):
+    """Le torri della cinta hanno un tetto a punta di quercia scura, che sale verso il colmo."""
+
+    def test_la_torre_ha_il_tetto_a_punta(self):
+        s = FintoScrittore()
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        muro_c = np.zeros((16, 16), np.uint8)
+        muro_c[5:10, 5:10] = 3                      # una torre 5 x 5
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro_c, ox=0, oz=0,
+                            muro_orlo_c=np.pad(muro_c, MO.ORLO_VARCO))
+        base = 70 + 64
+        falda = s.blocco("stairs", material="dark_oak", facing="east", half="bottom",
+                         shape="straight", waterlogged="false")
+        assi = s.blocco("planks", material="dark_oak")
+        cima = base + MO.ALTEZZA_TORRE
+        # il colmo (la cella centrale) e' piu' alto del bordo, e sul bordo ci sono le scale
+        self.assertEqual(int(out[7, cima + 2, 7]), assi)
+        self.assertNotEqual(int(out[5, cima, 7]), s.id_aria)
+        self.assertEqual(int(out[7, cima + 3, 7]), s.id_aria)
+        nomi_scale = {s.blocco("stairs", material="dark_oak", facing=v, half="bottom",
+                               shape="straight", waterlogged="false")
+                      for v in ("north", "east", "south", "west")}
+        self.assertTrue(any(int(out[5, cima, z]) in nomi_scale for z in range(6, 9)))
+        self.assertIsNotNone(falda)
 
 
 class TestRecintoConnesso(unittest.TestCase):

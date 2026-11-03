@@ -2200,7 +2200,7 @@ def _posa_campi(out, s, campi, campi_orlo, h_c, y0):
 
 
 ALTEZZA_MURA = 7
-ALTEZZA_TORRE = 11
+ALTEZZA_TORRE = 13
 # Quanto in profondita' possono scendere le fondamenta prima di arrendersi.
 # In pratica il ciclo sotto non trova mai aria all'interno di `blocchi_chunk`:
 # `out[lx, base-1, lz]` e' gia' pietra piena per costruzione (e' lo stesso
@@ -2272,6 +2272,21 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
         bordo[:, :-1] |= pieno[:, :-1] & ~pieno[:, 1:]
         bordo &= pieno
         cinta = None
+    # le torri: tetto a punta di scale di quercia scura. `prof` e' la distanza (a scacchiera)
+    # di ogni cella di torre dal suo bordo: 1 sul bordo, di piu' verso il centro.
+    prof_t = None
+    if orlo is not None and np.any(np.asarray(orlo) == 3):
+        from scipy.ndimage import distance_transform_cdt
+        prof_t = distance_transform_cdt(np.asarray(orlo) == 3, metric="chessboard")
+    falda_scura = {v: s.blocco("stairs", material="dark_oak", facing=v, half="bottom",
+                               shape="straight", waterlogged="false")
+                   for v in ("north", "east", "south", "west")}
+    assi_scure = s.blocco("planks", material="dark_oak")
+    steccato_scuro = s.blocco("fence", material="dark_oak", north="false", south="false",
+                              east="false", west="false")
+    ciottolo = s.blocco("cobblestone")
+    sbarre = s.blocco("bars", material="iron", north="false", south="false", east="false",
+                      west="false")
     scale_per_verso = {v: s.blocco("stairs", material="stone_brick", facing=v,
                                    half="bottom", shape="straight", waterlogged="false")
                        for v in ("north", "east", "south", "west")}
@@ -2307,12 +2322,22 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
                 hv = ((ox + lx) * 73856093) ^ ((oz + lz) * 19349663)
                 r = hv % 100
                 blocco = mattone if r < 14 else (incrinata if r < 23 else pietra)
+                if m == 3 and (hv >> 9) % 100 < 24:        # le torri: pietra con ciottoli misti
+                    blocco = ciottolo
                 for k in range(base, min(cima, H)):
                     out[lx, k, lz] = blocco
-                # merli: un dente si' e uno no, solo sul filo del muro
-                if (bordo[lx, lz] and (ox + lx + oz + lz) % 2 == 0 and 0 <= cima < H
+                # merli: un dente si' e uno no, solo sul filo del muro (le torri hanno il tetto)
+                if (m == 1 and bordo[lx, lz] and (ox + lx + oz + lz) % 2 == 0 and 0 <= cima < H
                         and not sulla_scala_alta(lx, lz)):
                     out[lx, cima, lz] = pietra
+                if m == 3 and prof_t is not None:
+                    d_ = int(prof_t[lx + c, lz + c])
+                    if d_ == 1 and (hv >> 5) % 4 == 0:     # feritoie con le sbarre, sul filo
+                        for k in (base + 8, base + 9):
+                            if 0 <= k < H:
+                                out[lx, k, lz] = sbarre
+                    _tetto_torre(out, prof_t, lx + c, lz + c, base + ALTEZZA_TORRE, H, falda_scura,
+                                 assi_scure, steccato_scuro, hv)
                 # Il cammino di ronda passa DENTRO le torri: la riga di mezzo
                 # (le cui due celle vicine, su entrambi gli assi, sono cinta o
                 # varco) si sgombera per due blocchi sopra la sommita' del muro,
@@ -2352,6 +2377,35 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
                 for k in range(base + 5, min(base + ALTEZZA_MURA + 1, H)):
                     if 0 <= k < H:
                         out[lx, k, lz] = pietra
+
+
+def _tetto_torre(out, prof, x: int, z: int, y: int, H: int, falda: dict, assi: int,
+                 steccato: int, hv: int) -> None:
+    """Un tetto a punta sopra la torre: scale di quercia scura che salgono verso il colmo, assi
+    sotto le scale piu' interne e, sul colmo, qualche punta di steccato. `y` e' il primo blocco
+    sopra la torre, `prof` la distanza dal bordo (1 sul bordo)."""
+    d = int(prof[x, z])
+    if d < 1:
+        return
+    vicini = {("east", (1, 0)): int(prof[x + 1, z]), ("west", (-1, 0)): int(prof[x - 1, z]),
+              ("south", (0, 1)): int(prof[x, z + 1]), ("north", (0, -1)): int(prof[x, z - 1])}
+    # verso dove il tetto sale: il vicino piu' profondo
+    (verso, _), dv = max(vicini.items(), key=lambda kv: kv[1])
+    lx, lz = x - ORLO_VARCO, z - ORLO_VARCO
+    yy = y + d - 1
+    if dv > d:
+        if 0 <= yy < H:
+            out[lx, yy, lz] = falda[verso]
+    else:                                    # il colmo: assi piene, e a tratti una punta
+        if 0 <= yy < H:
+            out[lx, yy, lz] = assi
+        if hv % 5 == 0:
+            for k in (yy + 1, yy + 2):
+                if 0 <= k < H:
+                    out[lx, k, lz] = steccato
+    for k in range(y, yy):                   # il sottotetto si chiude
+        if 0 <= k < H:
+            out[lx, k, lz] = assi
 
 
 # Di quante celle si deve vedere oltre il chunk per capire come e' orientato un
@@ -2455,6 +2509,10 @@ def _posa_varco(out, s, M, lx, lz, base, pietra) -> bool:
         # una lanterna appesa sotto il primo gradino dell'arco, su ogni faccia:
         # il varco si legge dalla strada e di notte e' illuminato
         metti(2, s.blocco("lantern", hanging="true", waterlogged="false"))
+    # la saracinesca alzata: una grata di sbarre sotto l'arco, su entrambe le facce
+    if t != 1 and not pilastro:
+        metti(3 if centro else 2, s.blocco("bars", material="iron", north="false", south="false",
+                                           east="false", west="false"))
     # i battenti a meta' profondita'
     if t == 1:
         for dy, meta in ((0, "lower"), (1, "upper")):
