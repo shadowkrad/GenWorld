@@ -74,6 +74,7 @@ ALTEZZA_IMBOCCO = 7                  # altezza della roccia sopra il pavimento, 
 BINARIO_FUORI = 6                   # celle di binario all'aperto, davanti al portale
 DISTANZA_FRA_MINIERE = 90           # nessuna miniera a portata d'occhio di un'altra
 PROFONDITA_PROTETTA = 12            # sotto una struttura in superficie si scava solo oltre questa profondita'
+PASSO_TELAIO = 4                    # ogni quanti blocchi un telaio di legno nelle gallerie
 LIVELLI_MAX = 3                     # piani di una miniera, il primo compreso
 PROB_LIVELLO_SOTTO = 0.92           # probabilita' di scendere ancora, per ogni piano
 PROFONDITA_RAMPA_INTERNA = (16, 28) # di quanto scende una rampa fra due piani
@@ -801,6 +802,8 @@ class Tavolozza:
         # al ritorno, e in gioco la torcia non compariva.
         self.torcia = {lato: s.blocco("torch", facing=lato)
                        for lato in ("north", "south", "east", "west")}
+        self.staccionata = s.blocco("fence", material="oak", north="false", south="false",
+                                    east="false", west="false")
         self.base_muro = s.blocco("stone_bricks", variant="normal")
         self.muretto = s.blocco("wall", material="cobblestone", up="true", north="none",
                                 south="none", east="none", west="none")
@@ -1034,6 +1037,9 @@ def _carica_portale(out, tav, h_c, mn: Miniera, ox: int, oz: int, y0: int,
         if abs(k) == 2:
             for y in range(fy + 1, fy + 5):
                 posa(wx, wz, y, tav.palo)                    # i due pali
+            for dt in (-1, 1):                               # staccionate impilate ai due lati del palo
+                for y in range(fy + 1, fy + 4):
+                    posa(wx + r.dx * dt, wz + r.dz * dt, y, tav.staccionata)
         if abs(k) <= 2:
             posa(wx, wz, fy + 4, tav.trave[asse_trave])      # architrave
             posa(wx, wz, fy + 5, tav.lastra)                 # tettuccio
@@ -1232,6 +1238,9 @@ def _carica_segmento(out, tav, rng, h_c, seg: Segmento, ox: int, oz: int,
             for ly in (a1, a2, a3):
                 if 1 <= ly < H:
                     out[lx, ly, lz] = tav.aria
+            if 1 <= fy < H:                           # il pavimento: pietra e ghiaia, mai terra
+                pav = (wx * 73856093 ^ wz * 19349663) % 5
+                out[lx, fy, lz] = tav.ghiaia if pav < 2 else tav.roccia[0]
             if scarto != 0:
                 # il bordo della galleria: ogni tanto un attrezzo, un barile,
                 # un forziere, una ragnatela - mai dove ci sono le travi
@@ -1252,21 +1261,6 @@ def _carica_segmento(out, tav, rng, h_c, seg: Segmento, ox: int, oz: int,
             if 0 <= a1 < H:
                 out[lx, a1, lz] = tav.rotaia[forma]
 
-            avanzamento = (wx - seg.x0) if lungo_x else (wz - seg.z0)
-            if avanzamento % PASSO_TRAVE == 0:
-                for offset in (LARGHEZZA, -LARGHEZZA):
-                    if lungo_x:
-                        plx, plz = lx, lz + offset
-                    else:
-                        plx, plz = lx + offset, lz
-                    if 0 <= plx < 16 and 0 <= plz < 16:
-                        for ly in (a1, a2, a3):
-                            if 0 <= ly < H:
-                                out[plx, ly, plz] = tav.palo
-                if avanzamento % (PASSO_TRAVE * 2) == 0 and 0 <= a2 < H:
-                    lato = "east" if lungo_x else "south"
-                    out[lx, a2, lz] = tav.torcia[lato]
-
             if rng.random() < 0.10:
                 nome = _scegli_minerale(seg.y, rng, profondita)
                 m = _MINERALE_PER_NOME.get(nome) if nome else None
@@ -1281,6 +1275,49 @@ def _carica_segmento(out, tav, rng, h_c, seg: Segmento, ox: int, oz: int,
                     quanti = int(rng.integers(m.grumo[0], m.grumo[1] + 1))
                     grumo(out, gx, gz, gy, y0, h_c,
                           tav.minerale[(m.nome, profondo)], quanti, scavabile)
+
+
+    _telai_galleria(out, tav, seg, ox, oz, y0, lungo_x, protetto_c)
+
+
+def _telai_galleria(out, tav, seg: Segmento, ox: int, oz: int, y0: int, lungo_x: bool,
+                    protetto_c=None) -> None:
+    """I telai di legno: ogni PASSO_TELAIO blocchi due nicchie ai lati (due da ciascuna parte
+    della galleria), con un palo di tronco in mezzo e una colonna di staccionate prima e dopo
+    (cosi' le staccionate si agganciano al palo e fanno come una scala), una trave di tronco
+    di traverso sul soffitto e una lanterna appesa al centro. Il passaggio resta largo tre."""
+    H = out.shape[1]
+    fy = seg.y - y0
+    a1, a2, a3, a4 = fy + 1, fy + 2, fy + 3, fy + 4
+    lunghezza = abs(seg.x1 - seg.x0) if lungo_x else abs(seg.z1 - seg.z0)
+    passo = 1 if (seg.x1 >= seg.x0 if lungo_x else seg.z1 >= seg.z0) else -1
+
+    def blocco(wx, wz, ly, b, solo_aria=False):
+        lx, lz = wx - ox, wz - oz
+        if not (0 <= lx < 16 and 0 <= lz < 16 and 1 <= ly < H):
+            return
+        if protetto_c is not None and protetto_c[lx, lz]:
+            return
+        if solo_aria and out[lx, ly, lz] != tav.aria:
+            return
+        out[lx, ly, lz] = b
+
+    for t in range(3, lunghezza - 2):
+        if t % PASSO_TELAIO != 0:
+            continue
+        cx, cz = (seg.x0 + passo * t, seg.z0) if lungo_x else (seg.x0, seg.z0 + passo * t)
+        for lato in (-1, 1):
+            # il palo sta a distanza 2 dall'asse, le staccionate ai suoi due lati lungo la galleria
+            for dt, b in ((-1, tav.staccionata), (0, tav.palo), (1, tav.staccionata)):
+                wx, wz = (cx + passo * dt, cz + 2 * lato) if lungo_x else (cx + 2 * lato, cz + passo * dt)
+                for ly in (a1, a2, a3):
+                    blocco(wx, wz, ly, b)
+        asse = "z" if lungo_x else "x"
+        for k in (-2, -1, 0, 1, 2):
+            wx, wz = (cx, cz + k) if lungo_x else (cx + k, cz)
+            blocco(wx, wz, a4, tav.trave[asse])
+        if (t // PASSO_TELAIO) % 2 == 0:
+            blocco(cx, cz, a3, tav.lanterna)
 
 
 def _carica_giacimento(out, tav, h_c, rng, g: Giacimento, ox: int, oz: int,

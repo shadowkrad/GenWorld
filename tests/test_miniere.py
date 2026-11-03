@@ -539,6 +539,27 @@ class TestPosa(unittest.TestCase):
                seed=1, protetto_c=protetto_c)
         self.assertNotEqual(int(out[8, 51 - self.Y0, 8]), self.SOLIDO)
 
+    def test_telai_di_legno_con_staccionate_impilate_e_passaggio_largo_tre(self):
+        out, h_c = self.colonna_piena(quota_terreno=100)
+        tav = MI.Tavolozza(FintoScrittore())
+        seg = MI.Segmento(x0=0, z0=8, x1=15, z1=8, y=50)
+        mn = MI.Miniera(x=0, z=8, y_superficie=100, y_fondo=50, segmenti=[seg])
+        MI.posa(out, tav, h_c, 0, 0, self.Y0, [mn], [0], (self.SOLIDO,), seed=1)
+        t = 4 * (3 // 4 + 1)                      # il primo telaio: un multiplo di PASSO_TELAIO
+        y = 50 - self.Y0
+        for lato in (6, 10):                      # a due blocchi dall'asse, da una parte e dall'altra
+            for k in (1, 2, 3):
+                self.assertEqual(int(out[t, y + k, lato]), tav.palo)
+                self.assertEqual(int(out[t - 1, y + k, lato]), tav.staccionata)
+                self.assertEqual(int(out[t + 1, y + k, lato]), tav.staccionata)
+        # la trave sul soffitto, e il passaggio libero (rotaia al centro, aria sopra)
+        self.assertEqual(int(out[t, y + 4, 8]), tav.trave["z"])
+        for z in (7, 9):
+            self.assertEqual(int(out[t, y + 2, z]), tav.aria)
+        # il pavimento e' di pietra o ghiaia
+        self.assertIn(int(out[8, y, 7]), (tav.ghiaia, tav.roccia[0]))
+
+
 class TestGiacimenti(unittest.TestCase):
     """La saletta a fine diramazione: vuota al centro, con il minerale
     scelto incastonato nelle pareti appena scavate - il punto d'arrivo di
