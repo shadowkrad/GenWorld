@@ -424,6 +424,23 @@ class TestMago(unittest.TestCase):
         nomi = {s.nome(i) for i in range(len(s.ids))}
         self.assertTrue({"brewing_stand", "cauldron", "enchanting_table", "bookshelf"} <= nomi, nomi)
 
+    def test_il_mago_ha_il_tetto_alto_a_punta_e_il_piano_in_aggetto(self):
+        t = self.mago()
+        s, tav, blocco = posa_su_regione(t)
+        cima = t.piano(TR.PIANI)
+        # il colmo del tetto sta ben sopra il parapetto, con lo steccato e il parafulmine
+        top = cima + 2 + 2 * (TR.R + 2)
+        self.assertEqual(blocco(t.x, top, t.z), "fence")
+        self.assertEqual(blocco(t.x, top + 3, t.z), "lightning_rod")
+        # il piano alto sporge di un blocco rispetto al filo della torre, in quercia scura
+        base = t.piano(TR.PIANI - 1)
+        self.assertEqual(blocco(t.x + TR.R + 1, base + 3, t.z + 1), "planks")
+        self.assertEqual(blocco.proprieta(t.x + TR.R + 1, base + 3, t.z + 1).get("material"), "dark_oak")
+        # una torre normale non ha niente di tutto questo
+        capo = TR.Torre(x=150, z=150, ys=90, dx=1, dz=0, specie="zombie", nome="Aldric", seme=3)
+        s2, tav2, blocco2 = posa_su_regione(capo)
+        self.assertNotEqual(blocco2(capo.x, top, capo.z), "fence")
+
     def test_i_forzieri_sono_del_mago(self):
         t = self.mago()
         s, tav, blocco = posa_su_regione(t)

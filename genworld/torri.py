@@ -386,6 +386,17 @@ class Tavolozza:
                        for f in facce}
         self.tappeto = s.blocco("carpet", color="red")
         self.candela = s.blocco("candle", color="default", candles="3", lit="true")
+        # la torre del mago: legno scuro per i telai, tetto di acacia
+        self.assi_scure = s.blocco("planks", material="dark_oak")
+        self.tronco_scuro = {a: s.blocco("log", axis=a, material="dark_oak", stripped="false")
+                             for a in ("x", "z")}
+        self.mensola = {f: s.blocco("stairs", material="dark_oak", facing=f, half="top",
+                                    shape="straight", waterlogged="false") for f in facce}
+        self.falda_tetto = {f: s.blocco("stairs", material="acacia", facing=f, half="bottom",
+                                        shape="straight", waterlogged="false") for f in facce}
+        self.assi_tetto = s.blocco("planks", material="acacia")
+        self.steccato_scuro = s.blocco("fence", material="dark_oak", north="false", south="false",
+                                       east="false", west="false")
         self.bauli: list[tuple[int, int, int, str]] = []
 
 
@@ -396,6 +407,66 @@ def _mattone(tav, h: int):
 
 def _hash(a: int, b: int, c: int) -> int:
     return ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) & 0x7FFFFFFF
+
+
+def _veste_mago(alza, tav: Tavolozza, t, faccia, cima: int) -> None:
+    """La torre del mago non e' una scatola di pietra: fasce di tronco scuro a ogni piano, il
+    piano alto che sporge su mensole con lanterne appese, e sopra un tetto altissimo di acacia,
+    a gradoni che si stringono fino alla punta (uno steccato e il parafulmine in cima)."""
+    asse_u = "x" if t.dx != 0 else "z"           # l'asse mondiale di u; v e' l'altro
+    asse_v = "z" if asse_u == "x" else "x"
+    # 1) le fasce di legno ai solai, sul filo della torre
+    for k in range(1, PIANI):
+        y = t.piano(0) - 1 + ALTEZZA_PIANO * k
+        for u in range(-R, R + 1):
+            for v in range(-R, R + 1):
+                if max(abs(u), abs(v)) != R:
+                    continue
+                lungo_v = abs(u) == R               # sulla faccia +-u la fascia corre lungo v
+                alza(u, v, y, tav.tronco_scuro[asse_v if lungo_v else asse_u])
+    # 2) il piano alto sporge di un blocco, sostenuto da mensole, con lanterne sotto
+    base = t.piano(PIANI - 1)
+    for u in range(-R - 1, R + 2):
+        for v in range(-R - 1, R + 2):
+            if max(abs(u), abs(v)) != R + 1:
+                continue
+            angolo = abs(u) == R + 1 and abs(v) == R + 1
+            for y in range(base - 1, cima + 2):
+                finestra = (y in (base + 1, base + 2) and not angolo and (u + v) % 3 == 0)
+                alza(u, v, y, tav.sbarre if finestra else
+                     (tav.tronco_scuro[asse_v if abs(u) == R + 1 else asse_u]
+                      if (y == base - 1 or y == cima + 1) else tav.assi_scure))
+            if not angolo:
+                verso = faccia(-1 if u > 0 else 1, 0) if abs(u) == R + 1 else faccia(
+                    0, -1 if v > 0 else 1)
+                alza(u, v, base - 2, tav.mensola[verso])
+                if (u + v) % 4 == 0:
+                    alza(u, v, base - 3, tav.lanterna)
+    # 3) il tetto: anelli che si stringono, scale dove l'anello scende, assi dove resta uguale
+    n_max = 2 * (R + 2)
+    prec = R + 3
+    for n in range(0, n_max):
+        rr = R + 2 - (n + 1) // 2
+        y = cima + 2 + n
+        scende = rr < prec
+        prec = rr
+        for u in range(-rr, rr + 1):
+            for v in range(-rr, rr + 1):
+                if max(abs(u), abs(v)) != rr:
+                    continue
+                if rr == 0:
+                    alza(u, v, y, tav.assi_tetto)
+                    continue
+                if scende:
+                    verso = faccia(-1 if u > 0 else 1, 0) if abs(u) == rr else faccia(
+                        0, -1 if v > 0 else 1)
+                    alza(u, v, y, tav.falda_tetto[verso])
+                else:
+                    alza(u, v, y, tav.assi_tetto)
+    top = cima + 2 + n_max
+    for k in range(3):
+        alza(0, 0, top + k, tav.steccato_scuro)
+    alza(0, 0, top + 3, tav.parafulmine)
 
 
 def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0: int,
@@ -530,6 +601,10 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
             alza(u, v, cima + 1, tav.muretto)
             alza(u, v, cima + 2, tav.muretto)
             alza(u, v, cima + 3, tav.lanterna_su)
+
+        # ---- la torre del mago: fasce di legno, piano alto in aggetto, grande tetto a punta ----
+        if t.specie == "evocatore":
+            _veste_mago(alza, tav, t, faccia, cima)
 
         # ---- la scala interna: quattro rampe che girano --------------------------------
         for k, ((u0, v0), (du, dv)) in RAMPE.items():
