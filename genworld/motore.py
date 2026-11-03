@@ -2910,6 +2910,9 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
         tav_cs = CS.Tavolozza(m) if piano.castelli_rovina else None
         tav_is = ISO.Tavolozza(m) if piano.isole else None
         tav_si = SI.Tavolozza(m) if piano.siti else None
+        modello_staz = (SI.modello_stazione()
+                        if any(x.tipo == "stazione" for x in piano.siti) else None)
+        cat_staz = TM.Catalogo([modello_staz], m) if modello_staz is not None else None
         tav_fe = FE.blocchi_rotaia(m) if piano.ferrovia is not None else None
         sp_specchio = SP.Specchio(m, op.decadimento, op.seed) if op.sottosopra else None
         sp_bio = (sp_specchio.biomi(None, B.BIOMI) if sp_specchio is not None and a.biomi is not None
@@ -3076,6 +3079,11 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
                 tav_si.bauli.clear()
                 SI.posa(blocchi, tav_si, ox, oz, -64, piano.siti,
                         _dal_chunk(piano.indice_siti, sx, sz), meta=meta)
+                if cat_staz is not None:
+                    for i_s in _dal_chunk(piano.indice_siti, sx, sz):
+                        if piano.siti[i_s].tipo == "stazione":
+                            SI.posa_modello_stazione(blocchi, cat_staz, sx, sz, -64,
+                                                     piano.siti[i_s], fetta(piano.h, sx, sz), m)
                 dungeon_g.update({(x - meta, y, z - meta): tipo
                                   for x, y, z, tipo in tav_si.bauli})
             if tav_cs is not None:

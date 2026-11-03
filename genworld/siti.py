@@ -482,7 +482,85 @@ def disegna_radura(s: Sito) -> Disegno:
 
 # --- 12. Stazione ferroviaria con locomotiva a vapore --------------------------
 
+# --- la stazione da un modello (templates/westernstrainstation.schem), se c'e' -----------------
+FILE_STAZIONE = "westernstrainstation.schem"
+RIGHE_BINARIO = range(2, 7)          # nel modello, le righe z del binario finto (scale e lastre)
+CENTRO_MODELLO = (13, 4)             # (x, z) del modello dove passa il binario vero
+_MODELLO_STAZIONE: list = []
+
+
+def modello_stazione():
+    """Il modello della stazione se il file e' nella cartella dei template, altrimenti None. Il
+    binario finto (scale e lastre) e' tolto: i binari veri li posa `ferrovie.posa`."""
+    if not _MODELLO_STAZIONE:
+        import os
+        from . import template as T
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "templates", FILE_STAZIONE)
+        m = None
+        if os.path.exists(p):
+            try:
+                m = T.carica(p)
+                for z in RIGHE_BINARIO:
+                    m.celle[:, 1:, z] = -1
+            except Exception:
+                m = None
+        _MODELLO_STAZIONE.append(m)
+    return _MODELLO_STAZIONE[0]
+
+
+def quarti_stazione(asse: str, lato: int) -> int:
+    """Di quanti quarti di giro si ruota il modello perche' il binario corra lungo `asse` e la
+    sala stia dal lato `lato` (+1 / -1 di traverso)."""
+    return {("x", 1): 0, ("x", -1): 2, ("z", 1): 3, ("z", -1): 1}[(asse, 1 if lato >= 0 else -1)]
+
+
+def _punto_ruotato(p: tuple, dims: tuple, quarti: int) -> tuple:
+    """Dove va a finire la cella (x, z) di un modello (dx, dz) ruotato come `Catalogo.celle`."""
+    x, z = p
+    dx, dz = dims
+    for _ in range(quarti % 4):
+        x, z = dz - 1 - z, x
+        dx, dz = dz, dx
+    return x, z
+
+
+def posa_modello_stazione(out: np.ndarray, cat, ox: int, oz: int, y0: int, s: Sito,
+                          h_c: np.ndarray, scrittore) -> None:
+    """Posa la stazione del modello nel chunk (16, H, 16): `ox, oz` di MAPPA. Prima si prepara il
+    terreno sotto l'ingombro (si scava dove e' piu' alto, si riempie di arenaria dove e' piu'
+    basso), poi il modello, con il binario vero al posto di quello finto."""
+    from . import template as T
+    m = cat.modelli[0]
+    q = quarti_stazione(s.extra.get("asse", "x"), s.extra.get("lato", 1))
+    px, pz = _punto_ruotato(CENTRO_MODELLO, (m.dx, m.dz), q)
+    x0, z0 = s.x - px, s.z - pz
+    dx, dz = (m.dz, m.dx) if q % 2 else (m.dx, m.dz)
+    H = out.shape[1]
+    base = s.y - 1                                    # lo strato 0 del modello: sotto il binario
+    aria = scrittore.id_aria
+    arenaria = scrittore.blocco("red_sandstone")
+    for lx in range(max(0, x0 - ox), min(16, x0 + dx - ox)):
+        for lz in range(max(0, z0 - oz), min(16, z0 + dz - oz)):
+            suolo = int(h_c[lx, lz])                  # primo blocco libero sopra il terreno
+            for y in range(base + 1, min(suolo, base + m.dy + 1)):
+                if 1 <= y - y0 < H:
+                    out[lx, y - y0, lz] = aria
+            for y in range(suolo - 1, base):
+                if 1 <= y - y0 < H:
+                    out[lx, y - y0, lz] = arenaria
+    T.costruisci(out, y0, ox, oz, cat, 0, q, x0, z0, base)
+
+
 def disegna_stazione(s: Sito) -> Disegno:
+    if modello_stazione() is not None:
+        d = Disegno()                 # tutto viene dal modello (`posa_modello_stazione`)
+        d.carrelli = []
+        return d
+    return _disegna_stazione_a_blocchi(s)
+
+
+def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
     """Il binario corre lungo `extra["asse"]` ("x" o "z") per il centro del sito. Dal lato -v
     (a nord / a ovest) c'e' la banchina con la sala d'attesa; dal lato +v un binario morto con la
     locomotiva, il tender e due carrelli. Coordinate locali: u lungo il binario, v di traverso."""
@@ -739,7 +817,7 @@ TIPI: dict[str, dict] = {
     "mulino":    {"mezzo": 8, "celle_per": 330_000,
                   "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 6, 2), "disegno": disegna_mulino,
                   "nota": "mulino a vento, con le pale rivolte a nord"},
-    "stazione":  {"mezzo": 13, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
+    "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
     "museo":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_museo,
                   "nota": "una sala con teche e uno scrigno; il curatore compra i reperti"},

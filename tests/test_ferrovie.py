@@ -141,7 +141,7 @@ class TestStazione(unittest.TestCase):
     def test_la_stazione_ha_locomotiva_carrelli_e_il_binario_morto(self):
         for asse in ("x", "z"):
             s = SI.Sito(tipo="stazione", x=100, z=100, y=70, seme=3, extra={"asse": asse})
-            d = SI.disegna(s)
+            d = SI._disegna_stazione_a_blocchi(s)
             chiavi = {p[7] for p in d.prim}
             self.assertIn("carbone", chiavi)
             self.assertIn("fuoco", chiavi)
@@ -154,7 +154,57 @@ class TestStazione(unittest.TestCase):
                     self.assertLessEqual(p[4], bb[2] + 1, (asse, p))
                     self.assertGreaterEqual(p[3], bb[1] - 1, (asse, p))
                     self.assertLessEqual(p[6], bb[3] + 1, (asse, p))
-        self.assertEqual(len(SI.carrelli([s], 50)), 2)
+        self.assertEqual(len(SI.carrelli([s], 50)), 0 if SI.modello_stazione() is not None else 2)
+
+
+class TestStazioneDalModello(unittest.TestCase):
+    """La stazione del template (westernstrainstation.schem), se il file e' sul disco."""
+
+    def setUp(self):
+        if SI.modello_stazione() is None:
+            self.skipTest("templates/westernstrainstation.schem non c'e'")
+
+    class Finto:
+        id_aria = 0
+
+        def __init__(self):
+            self.ids = {}
+
+        def blocco(self, nome, **prop):
+            return self.ids.setdefault((nome, tuple(sorted(prop.items()))), len(self.ids) + 1)
+
+    def posa(self, asse, lato):
+        from genworld import template as TM
+        f = self.Finto()
+        cat = TM.Catalogo([SI.modello_stazione()], f)
+        s = SI.Sito(tipo="stazione", x=64, z=64, y=70, seme=3, extra={"asse": asse, "lato": lato})
+        out = np.zeros((16 * 8, 100, 16 * 8), np.uint32)
+        h = np.full((16 * 8, 16 * 8), 70, np.int32)
+        out[:, :69, :] = f.blocco("stone")
+        for cx in range(8):                          # la posa lavora un chunk per volta
+            for cz in range(8):
+                pezzo = out[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16]
+                SI.posa_modello_stazione(pezzo, cat, cx * 16, cz * 16, 0, s,
+                                         h[cx * 16:cx * 16 + 16, cz * 16:cz * 16 + 16], f)
+        return out, s
+
+    def test_il_binario_vero_resta_libero_e_la_sala_sta_dal_lato_giusto(self):
+        for asse, lato in (("x", 1), ("x", -1), ("z", 1), ("z", -1)):
+            out, s = self.posa(asse, lato)
+            for u in range(-10, 11):
+                x, z = (s.x + u, s.z) if asse == "x" else (s.x, s.z + u)
+                self.assertEqual(int(out[x, 70, z]), 0, (asse, lato, u))     # sopra la massicciata: aria
+                self.assertNotEqual(int(out[x, 69, z]), 0)                     # la massicciata
+            # la sala: dal lato scelto, a 4..15 blocchi dal binario, c'e' costruito; dall'altro niente
+            def costruito(segno):
+                n = 0
+                for t in range(4, 16):
+                    for u in range(-10, 11):
+                        x, z = ((s.x + u, s.z + t * segno) if asse == "x" else (s.x + t * segno, s.z + u))
+                        n += int((out[x, 71:80, z] != 0).sum())
+                return n
+            self.assertGreater(costruito(lato), 150, (asse, lato))
+            self.assertEqual(costruito(-lato), 0, (asse, lato))
 
 
 class TestMondo(unittest.TestCase):

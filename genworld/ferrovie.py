@@ -292,8 +292,15 @@ def pianifica(tipo_strada, quota_strada, h, cls, protetto, citta: list, meta: in
 
 
 def _stazione(glob: list, celle: dict, c, fin: _Finestra, seme: int):
-    """Un tratto rettilineo e piano nei primi 140 passi della linea, con lo spazio per la stazione."""
+    """Un tratto rettilineo e piano nei primi 140 passi della linea, con lo spazio per la
+    stazione: dal modello (`siti.modello_stazione`) se c'e', altrimenti quella a blocchi."""
+    from . import siti as SI
     from .siti import Sito
+    modello = SI.modello_stazione()
+    if modello is not None:
+        lunghi, trasversi = range(-14, 14, 2), list(range(-3, 19, 2))   # modello largo 26, profondo 22
+    else:
+        lunghi, trasversi = range(-12, 13, 2), list(range(-10, 9, 2))
     sito = None
     for k in range(LUNGHEZZA_RETTILINEO, min(len(glob) - LUNGHEZZA_RETTILINEO, 140)):
         z, x = glob[k]
@@ -310,23 +317,29 @@ def _stazione(glob: list, celle: dict, c, fin: _Finestra, seme: int):
                 break
         if not ok:
             continue
-        # l'ingombro: u -12..12 lungo il binario, v da -10 (banchina) a +8 (binario morto)
-        libero = True
-        for u in range(-12, 13, 2):
-            for v_ in range(-10, 9, 2):
-                pz, px = (z + dz * u + dx * v_, x + dx * u + dz * v_)
-                lz_, lx_ = pz - fin.z0, px - fin.x0
-                if not (0 <= lz_ < fin.passabile.shape[0] and 0 <= lx_ < fin.passabile.shape[1]):
-                    libero = False
+        # l'ingombro: u lungo il binario, v di traverso; col modello la sala sta da UN lato
+        for lato in ((1, -1) if modello is not None else (0,)):
+            libero = True
+            for u in lunghi:
+                for w in trasversi:
+                    v_ = w if lato >= 0 else -w
+                    pz, px = (z + dz * u + dx * v_, x + dx * u + dz * v_)
+                    lz_, lx_ = pz - fin.z0, px - fin.x0
+                    if not (0 <= lz_ < fin.passabile.shape[0] and 0 <= lx_ < fin.passabile.shape[1]):
+                        libero = False
+                        break
+                    if abs(v_) > 1 and ((not fin.passabile[lz_, lx_]) or (pz, px) in celle):
+                        libero = False
+                        break
+                if not libero:
                     break
-                if abs(v_) > 1 and ((not fin.passabile[lz_, lx_]) or (pz, px) in celle):
-                    libero = False
-                    break
-            if not libero:
+            if libero:
+                extra = {"asse": "z" if f == "north_south" else "x", "citta": None}
+                if modello is not None:
+                    extra["lato"] = lato
+                sito = Sito(tipo="stazione", x=x, z=z, y=q, seme=seme * 7919 + 13, extra=extra)
                 break
-        if libero:
-            sito = Sito(tipo="stazione", x=x, z=z, y=q, seme=seme * 7919 + 13,
-                        extra={"asse": "z" if f == "north_south" else "x", "citta": None})
+        if sito is not None:
             break
     return sito
 
