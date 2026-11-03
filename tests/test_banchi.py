@@ -27,7 +27,7 @@ class FintaTavolozza:
         return 10
 
     def b(self, nome, **prop):
-        return {"wool": 11}.get(nome, 12)
+        return {"wool": 11, "log": 10}.get(nome, 12)
 
 
 def terreno(altezze: np.ndarray, H: int = 120) -> np.ndarray:
@@ -50,7 +50,7 @@ class TestPaliDelBanco(unittest.TestCase):
 
     def test_su_terreno_piano_il_banco_appoggia(self):
         out = self.disegna(np.full((16, 16), 70), base=70)
-        for gx, gz in ((4, 4), (6, 4), (4, 6), (6, 6)):
+        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
             self.assertNotEqual(int(out[gx, 70, gz]), 0)         # palo o bancone
             self.assertEqual(int(out[gx, 71, gz]), 10)           # il palo sale
             self.assertEqual(int(out[gx, 69, gz]), 1)            # terra, mai toccata
@@ -59,7 +59,7 @@ class TestPaliDelBanco(unittest.TestCase):
         """La base e' piu' alta del terreno di tre blocchi: i pali riempiono il
         vuoto, non restano sospesi."""
         out = self.disegna(np.full((16, 16), 70), base=73)
-        for gx, gz in ((4, 4), (6, 4), (4, 6), (6, 6)):
+        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
             for y in list(range(70, 73)) + [74, 75]:             # a y=73 c'e' il bancone
                 self.assertEqual(int(out[gx, y, gz]), 10, f"buco nel palo a y={y}")
             self.assertNotEqual(int(out[gx, 73, gz]), 0)
@@ -68,7 +68,7 @@ class TestPaliDelBanco(unittest.TestCase):
         quote = np.full((16, 16), 70)
         quote[:, 6:] = 72                                        # un gradino a meta' banco
         out = self.disegna(quote, base=70)
-        for gx, gz in ((4, 4), (6, 4), (4, 6), (6, 6)):
+        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
             h = int(quote[gx, gz])
             sotto = [int(out[gx, y, gz]) for y in range(h, 74)]
             self.assertNotIn(0, sotto[:3], f"palo ({gx},{gz}) sospeso sopra y={h}")
@@ -80,6 +80,27 @@ class TestPaliDelBanco(unittest.TestCase):
     def test_il_tendone_resta_sopra_i_pali(self):
         out = self.disegna(np.full((16, 16), 70), base=70)
         self.assertEqual(int(out[5, 73, 5]), 11)
+
+
+class TestChiosco(unittest.TestCase):
+    def test_misure_dipendono_da_dove_si_serve(self):
+        self.assertEqual(E.Banco.misure(E.NORD), (5, 3))
+        self.assertEqual(E.Banco.misure(E.EST), (3, 5))
+        b = E.Banco(x=2, z=3, base=70, verso=E.OVEST)
+        self.assertEqual((b.x1 - b.x, b.z1 - b.z), (3, 5))
+
+    def test_il_tendone_ha_piu_colori_e_copre_tutto(self):
+        class T(FintaTavolozza):
+            def b(self, nome, **prop):
+                return {"wool_" + prop.get("color", ""): 0}.get("x", 100 + hash((nome, tuple(sorted(prop.items())))) % 50) if nome != "wool" else 200 + ["red", "yellow", "blue"].index(prop["color"])
+        out = terreno(np.full((16, 16), 70))
+        for verso in (E.NORD, E.EST):
+            out[:] = terreno(np.full((16, 16), 70))
+            b = E.Banco(x=3, z=3, base=70, verso=verso, merce="frutta")
+            E.costruisci_banco(out, 0, 0, 0, b, T())
+            tetto = out[b.x:b.x1, 73, b.z:b.z1]
+            self.assertTrue((tetto >= 200).all())
+            self.assertEqual(len(set(tetto.ravel().tolist())), 3)
 
 
 class TestBaseDefinitiva(unittest.TestCase):

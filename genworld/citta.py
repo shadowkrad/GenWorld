@@ -717,9 +717,10 @@ def mercato(centro: tuple[int, int], lato: int, murata: bool, h: np.ndarray,
     fuori: list[E.Banco] = []
     for k, (sv, su) in enumerate(angoli[:quanti]):
         d = dati_piazza(lato, murata)[2]
-        bz, bx = cz + sv * d - 1, cx + su * d - 1            # 3x3 centrato a (+-d, +-d)
         verso = E.OVEST if su > 0 else E.EST
-        fuori.append(E.Banco(x=bx, z=bz, base=int(h[bz:bz + 3, bx:bx + 3].min()),
+        dx, dz = E.Banco.misure(verso)
+        bz, bx = cz + sv * d - dz // 2, cx + su * d - dx // 2    # centrato a (+-d, +-d)
+        fuori.append(E.Banco(x=bx, z=bz, base=int(h[bz:bz + dz, bx:bx + dx].min()),
                              verso=verso, merce=MERCI[k % len(MERCI)],
                              seme=int(rng.integers(0, 2 ** 31 - 1))))
     return fuori

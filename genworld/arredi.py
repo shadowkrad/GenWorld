@@ -657,9 +657,10 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
         t = float(np.hypot(c.x - cx, c.z - cz)) / max(c.raggio, 1)
         r = rng.random()
         base = e.base
-        if min(w, d) >= 5 and t < 0.6 and r < 0.4 * min(densita, 1.0) and banchi_nuovi < 6:
-            bx, bz = e.x + (w - 3) // 2, e.z + (d - 3) // 2
-            q = h[bz:bz + 3, bx:bx + 3]
+        bdx, bdz = E.Banco.misure(e.porta)
+        if w >= bdx and d >= bdz and t < 0.6 and r < 0.4 * min(densita, 1.0) and banchi_nuovi < 6:
+            bx, bz = e.x + (w - bdx) // 2, e.z + (d - bdz) // 2
+            q = h[bz:bz + bdz, bx:bx + bdx]
             ris.banchi.append(E.Banco(x=bx, z=bz, base=int(q.min()),
                                       verso=e.porta,
                                       merce=MERCI[banchi_nuovi % len(MERCI)],

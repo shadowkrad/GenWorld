@@ -497,7 +497,8 @@ def _arreda(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette,
 
 @dataclass
 class Banco:
-    """Un banco di mercato: quattro pali, una tenda, un bancone, la merce."""
+    """Un chiosco di mercato: quattro pali di tronco, un tendone a scacchi, il bancone con la
+    merce, un forziere e una lanterna. Largo 5 lungo il bancone e profondo 3."""
     x: int
     z: int
     base: int
@@ -505,10 +506,21 @@ class Banco:
     merce: str = "frutta"
     seme: int = 0
 
+    LUNGHEZZA = 5
+    PROFONDITA = 3
+
+    @staticmethod
+    def misure(verso: int) -> tuple[int, int]:
+        """(dimensione in x, dimensione in z) del chiosco: il bancone corre lungo x se il
+        cliente sta a nord o a sud, lungo z altrimenti."""
+        if verso in (NORD, SUD):
+            return Banco.LUNGHEZZA, Banco.PROFONDITA
+        return Banco.PROFONDITA, Banco.LUNGHEZZA
+
     @property
-    def x1(self) -> int: return self.x + 3
+    def x1(self) -> int: return self.x + self.misure(self.verso)[0]
     @property
-    def z1(self) -> int: return self.z + 3
+    def z1(self) -> int: return self.z + self.misure(self.verso)[1]
 
 
 MERCE = {
@@ -522,17 +534,18 @@ MERCE = {
     "verdura": (("composter", {"level": "0"}), ("hay_block", {"axis": "y"}),
                 ("composter", {"level": "0"})),
 }
-TENDA = {"frutta": "red", "carne": "brown", "pesce": "light_blue",
-         "verdura": "green"}
+# i tendoni sono a scacchi di tre colori, come nei mercati dei villaggi
+TENDA = {"frutta": ("red", "yellow", "blue"), "carne": ("red", "white", "brown"),
+         "pesce": ("light_blue", "white", "blue"), "verdura": ("green", "yellow", "lime")}
 
 
 def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
                      b: Banco, tav: TavolozzaEdilizia) -> None:
-    """Un banco di mercato dentro l'array di chunk.
+    """Un chiosco di mercato dentro l'array di chunk: 5 per 3, alto 4.
 
-    Tre blocchi per tre, che e' la misura giusta: un banco piu' grande di
-    cosi' non e' un banco, e' un negozio, e i negozi sono le case che ci
-    stanno attorno.
+    Quattro pali di tronco agli angoli, il tendone a scacchi sopra tutto, il bancone di assi
+    sul lato del cliente con botti alle estremita' e la merce sopra, dietro un forziere e una
+    botte, una lanterna appesa sotto il tendone.
     """
     H = out.shape[1]
 
@@ -541,37 +554,59 @@ def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
         if 0 <= lx < 16 and 0 <= lz < 16 and 0 <= ly < H:
             out[lx, ly, lz] = blocco
 
-    palo = tav.staccionata("oak")
-    tenda = tav.b("wool", color=TENDA.get(b.merce, "white"))
-    y = b.base
-    x0, z0, x1, z1 = b.x, b.z, b.x1 - 1, b.z1 - 1
-
     def vuoto(gx, gy, gz):
         lx, lz, ly = gx - ox, gz - oz, gy - y0
         return 0 <= lx < 16 and 0 <= lz < 16 and 0 <= ly < H and out[lx, ly, lz] == tav.aria
 
-    for gx, gz in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
+    palo = tav.b("log", axis="y", material="oak", stripped="false")
+    colori = TENDA.get(b.merce, TENDA["frutta"])
+    y = b.base
+    lungo_x = b.verso in (NORD, SUD)
+    L, P = Banco.LUNGHEZZA, Banco.PROFONDITA
+    # il bancone sta a v = 0 o v = P - 1: dal lato del cliente
+    v_banco = 0 if b.verso in (SUD, EST) else P - 1
+
+    def cella(u, v):
+        return (b.x + u, b.z + v) if lungo_x else (b.x + v, b.z + u)
+
+    for u, v in ((0, 0), (L - 1, 0), (0, P - 1), (L - 1, P - 1)):
+        gx, gz = cella(u, v)
         # il palo scende finche' non trova terra: su un pendio uno dei quattro
-        # appoggiava sull'aria e il banco sembrava sospeso
+        # appoggiava sull'aria e il chiosco sembrava sospeso
         for k in range(1, 9):
             if not vuoto(gx, y - k, gz):
                 break
             posa(gx, y - k, gz, palo)
         for k in range(3):
             posa(gx, y + k, gz, palo)
-    for gx in range(x0, x1 + 1):
-        for gz in range(z0, z1 + 1):
-            posa(gx, y + 3, gz, tenda)
+    for u in range(L):
+        for v in range(P):
+            gx, gz = cella(u, v)
+            posa(gx, y + 3, gz, tav.b("wool", color=colori[(u + v) % len(colori)]))
 
-    # il bancone sta sul lato opposto a chi serve, cosi' il cliente ci arriva
     merce = MERCE.get(b.merce, MERCE["frutta"])
-    if b.verso in (NORD, SUD):
-        linea = [(gx, z0 if b.verso == SUD else z1) for gx in range(x0, x1 + 1)]
+    for u in range(1, L - 1):                    # fra i due pali: botte, assi con la merce, botte
+        gx, gz = cella(u, v_banco)
+        if u in (1, L - 2):
+            posa(gx, y, gz, tav.b("barrel", facing="up", open="false"))
+        else:
+            posa(gx, y, gz, tav.b("planks", material="spruce"))
+            nome, prop = merce[(u - 1) % len(merce)]
+            posa(gx, y + 1, gz, tav.b(nome, **prop))
+    # dietro il bancone: un forziere e una botte, rivolti verso il cliente
+    v_dietro = P - 1 - v_banco
+    if lungo_x:
+        guarda = "north" if v_banco == 0 else "south"
+        gx, gz = cella(1, v_dietro)
     else:
-        linea = [(x0 if b.verso == EST else x1, gz) for gz in range(z0, z1 + 1)]
-    for k, (gx, gz) in enumerate(linea):
-        nome, prop = merce[k % len(merce)]
-        posa(gx, y, gz, tav.b(nome, **prop))
+        guarda = "west" if v_banco == 0 else "east"
+        gx, gz = cella(1, v_dietro)
+    posa(gx, y, gz, tav.b("chest", facing=guarda, type="single", waterlogged="false"))
+    gx, gz = cella(L - 2, v_dietro)
+    posa(gx, y, gz, tav.b("barrel", facing="up", open="false"))
+    # la lanterna al centro, appesa sotto il tendone
+    gx, gz = cella(L // 2, P // 2)
+    posa(gx, y + 2, gz, tav.b("lantern", hanging="true", waterlogged="false"))
 
 
 def indice_banchi(banchi: list[Banco], passo: int = 16) -> dict:
