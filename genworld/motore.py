@@ -3214,9 +3214,9 @@ def _posa_costruzioni(blocchi: np.ndarray, piano: Piano, sx: int, sz: int,
                     # il banco nella seconda cella libera: la prima e' dell'abitante
                     E.posto_di_lavoro(blocchi, -64, sx, sz, ed, tav_ed,
                                       cella=posti[1] if len(posti) > 1 else None)
-            # se il lotto non e' in `scelte` resta senza casa: se ne
-            # occupano gli arredi (`arredi.py`), non un generatore
-            # parametrico di riserva, che non esiste piu'.
+            else:
+                # Abitazione nostra procedurale (senza template di terzi)
+                E.costruisci(blocchi, -64, sx, sz, ed, tav_ed)
         for k in _dal_chunk(piano.indice_banchi, sx, sz):
             E.costruisci_banco(blocchi, -64, sx, sz, piano.banchi[k],
                                tav_ed)
