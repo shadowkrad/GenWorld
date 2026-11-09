@@ -110,3 +110,35 @@ a99639e Ponte nuovo e torre 4x4 per cinte curve
    * Torri: campana sull'ingresso, bersaglio d'addestramento e capo scudato.
    * Vulcani: fumarole sulfuree attive e colate di lava che diventano ossidiana a contatto con i corsi d'acqua.
    * Cinte curve: continuità dei parapetti in `stone_brick_wall` con scale rovesciate di raccordo sui gradoni.
+
+---
+
+## 8. Mondo Generato per Collaudo: `mondi/mondo_vivo`
+
+Generato con successo mondo completo da 1024x1024 (4096 chunk in 287s) con 100% abitazioni procedurali native (`--templates=`):
+
+### Punti Chiave da Visitare in Gioco (`/tp @s X Y Z`):
+* **Città Murate (Cinte Curve + Nuove Tipologie Edilizie)**:
+  * **Granvalle**: `/tp @s 261 75 -326` (mura tonde, palazzi patrizi, botteghe, graticcio, fucine)
+  * **Villabianca**: `/tp @s -143 75 169` (mura tonde)
+  * **Rivabella**: `/tp @s 325 75 -130` (mura tonde, porto, pescatore)
+  * **Pietrafonda**: `/tp @s 197 75 322` (mura ovali, ranch con cavalli nel recinto)
+  * **Valdargento**: `/tp @s 445 75 275` (mura ovali)
+* **Vulcani Attivi (Fumarole solforose + Ossidiana su acqua)**:
+  * **Cratere Vulcano Est**: `/tp @s 131 140 -255`
+  * **Cratere Vulcano Ovest**: `/tp @s -219 140 -150`
+* **Torri Dinamiche (Campana, Bersaglio, Boss Scudato, Leggio)**:
+  * **Torre di Brenna Mano di Ferro**: `/tp @s -128 72 -57`
+  * **Torre del Mago Ottavian Cenere**: `/tp @s 44 72 -233`
+  * **Torre di Hilda Cuordipietra**: `/tp @s 17 82 108`
+  * **Torre di Ivor il Custode**: `/tp @s -180 75 -327`
+* **Avamposti & Bivacchi Dinamici (Fumo alto, tenda e calderone)**:
+  * **Accampamento delle Ceneri**: `/tp @s 4 82 -206`
+  * **Accampamento del Lupo**: `/tp @s 446 70 -207`
+  * **Bivacco dell'Esule**: `/tp @s 496 82 324`
+  * **Campo dei Predoni**: `/tp @s 185 75 -324`
+* **Mulini a Vento con Pale a Croce**:
+  * **Mulino Alto**: `/tp @s 113 75 -189`
+  * **Mulino del Vento**: `/tp @s 79 82 311`
+  * **Mulino della Piana**: `/tp @s -301 82 145`
+
