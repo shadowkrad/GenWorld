@@ -2104,11 +2104,13 @@ def blocchi_chunk(scrittore, h_c, cls_c, liv_c=None, tipo_c=None,
                      else np.pad(np.asarray(campi_c), 1))
         _posa_campi(out, scrittore, np.asarray(campi_c), campi_orlo,
                     np.asarray(h_c).astype(np.int32), y0)
-    if muro_c is not None and np.any(muro_c):
+    # anche un chunk senza muro, ma accanto a una torre: la gronda e le mensole sporgono oltre la cinta
+    if muro_c is not None and (np.any(muro_c)
+                               or (muro_orlo_c is not None and np.any(muro_orlo_c))):
         orlo_m = (np.asarray(muro_orlo_c) if muro_orlo_c is not None
                   else np.pad(np.asarray(muro_c), ORLO_VARCO, mode="edge"))
         _posa_mura(out, scrittore, np.asarray(muro_c),
-                   np.asarray(h_c).astype(np.int32), ox, oz, y0, orlo_m, piazze)
+                   np.asarray(h_c).astype(np.int32), ox, oz, y0, orlo_m, piazze, quota_c, tipo_c)
     return out
 
 
@@ -2214,7 +2216,7 @@ ALTEZZA_TORRE = 13
 PROFONDITA_FONDAMENTA = 24
 
 
-def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None):
+def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None, quota_c=None, tipo_c=None):
     """Cinta muraria, torri e varchi.
 
     Il muro non ha una quota propria: segue il terreno, come un muro vero.
@@ -2289,7 +2291,7 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None):
                        for v in ("north", "east", "south", "west")}
     # le torri di guardia regolari (un quadrato 3 x 3 di celle) hanno il disegno fatto a mano in
     # gioco (`_torre_canon`); le altre, agli angoli, restano torri piene col tetto a punta
-    torri_guardia, in_guardia = (_torri_di_guardia(orlo) if orlo is not None
+    torri_guardia, in_guardia = (_torri_di_guardia(orlo, piazze, ox, oz) if orlo is not None
                                  else ([], None))
 
     def sulla_scala_alta(lx: int, lz: int) -> bool:
@@ -2375,6 +2377,8 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None):
                         out[lx, k, lz] = pietra
     if torri_guardia:
         _posa_torri_guardia(out, s, orlo, torri_guardia, h_c, y0, pietra)
+    if orlo is not None:
+        _posa_ponti_porta(out, s, orlo, piazze, ox, oz, h_c, quota_c, tipo_c, y0)
 
 
 def _tetto_torre(out, prof, x: int, z: int, y: int, H: int, falda: dict, assi: int,
@@ -2407,8 +2411,9 @@ def _tetto_torre(out, prof, x: int, z: int, y: int, H: int, falda: dict, assi: i
 
 
 # Di quante celle si deve vedere oltre il chunk per capire come e' orientato un
-# varco (largo cinque, profondo tre: puo' stare a cavallo di due chunk).
-ORLO_VARCO = 5
+# varco (largo cinque, profondo tre: puo' stare a cavallo di due chunk) e per disegnare
+# quello che sporge dalla cinta: il ponte davanti al portale arriva a sette celle dal centro.
+ORLO_VARCO = 12
 PIOLO_BASE = 4         # in `muro` i valori 4..7 sono scale a pioli (vedi `citta._pioli`)
 SCALA_BASE = 16        # in `muro` i valori da qui in su sono gradini (vedi `citta._scale`)
 LARGHEZZA_VARCO = 5
@@ -2509,7 +2514,24 @@ def _id_spec(s, spec, q: int, pietra: int, cache: dict) -> int:
     return cache[chiave]
 
 
-def _torri_di_guardia(orlo) -> tuple[list, np.ndarray]:
+def _segno_interno(piazze, gx: int, gz: int, asse: int) -> int:
+    """+1 o -1: da che parte, lungo l'asse `asse` (0 = x, 1 = z), sta la piazza piu' vicina al punto
+    (gx, gz) di mappa. Senza piazze, +1."""
+    if not piazze:
+        return 1
+    pz, px, _r = min(piazze, key=lambda p: (p[0] - gz) ** 2 + (p[1] - gx) ** 2)
+    return 1 if ((pz - gz) if asse == 1 else (px - gx)) >= 0 else -1
+
+
+def _giro_varco(asse: int, cx: int, cz: int, piazze, ox: int, oz: int) -> int:
+    """Quarti di giro orari che portano il disegno del portale (muro lungo z, interno verso est) sul
+    varco di centro locale (cx, cz) con la larghezza lungo `asse`: l'interno sta dalla parte della
+    piazza."""
+    segno = _segno_interno(piazze, ox + cx, oz + cz, 0 if asse == 1 else 1)
+    return (0 if segno > 0 else 2) if asse == 1 else (1 if segno > 0 else 3)
+
+
+def _torri_di_guardia(orlo, piazze=None, ox: int = 0, oz: int = 0) -> tuple[list, np.ndarray]:
     """Le torri regolari della cinta: i quadrati di 3 x 3 celle `3`. Ritorna ([(ix, iz, q)], maschera):
     il centro di ogni torre in coordinate di `orlo` e quanti quarti di giro separano il disegno
     (`_torre_canon`, col muro lungo z) da questa torre, e la maschera delle loro celle."""
@@ -2530,7 +2552,10 @@ def _torri_di_guardia(orlo) -> tuple[list, np.ndarray]:
             continue
         lungo_z = int(cinta[ix - 1:ix + 2, iz - 2].sum() + cinta[ix - 1:ix + 2, iz + 2].sum())
         lungo_x = int(cinta[ix - 2, iz - 1:iz + 2].sum() + cinta[ix + 2, iz - 1:iz + 2].sum())
-        torri.append((ix, iz, 1 if lungo_x > lungo_z else 0))
+        q = 1 if lungo_x > lungo_z else 0
+        if _segno_interno(piazze, ox + ix - ORLO_VARCO, oz + iz - ORLO_VARCO, q) < 0:
+            q += 2                              # nel disegno l'interno sta verso a = +1
+        torri.append((ix, iz, q))
         maschera[sl] = True
     return torri, maschera
 
@@ -2553,6 +2578,12 @@ def _torre_canon(a: int, b: int, dy: int):
         return None
     centro = aa == 0 and bb == 0
     if aa <= 1 and bb <= 1:                                   # dentro: vuoto fino al tetto
+        if a == 1 and b == 1 and 7 <= dy <= 10:                    # la scala a pioli, addossata a est
+            return _spec("ladder", facing="west", waterlogged="false")
+        if dy == 9 and a == 0 and b == 1:
+            return _spec("torch", facing="north")
+        if dy == 11 and not (a == 1 and b == 1):                   # il soppalco, col foro per la scala
+            return _lastra("stone_brick", "bottom")
         if dy == 15:
             if aa == 1 and bb == 1:
                 return _spec("planks", material="dark_oak")
@@ -2702,12 +2733,7 @@ def _posa_varco(out, s, M, lx, lz, base, pietra, piazze=None, ox: int = 0, oz: i
         cx, cz = lx - (t - 1), lz - (w - 2)
     else:
         cx, cz = lx - (w - 2), lz - (t - 1)
-    segno = 1
-    if piazze:
-        gz, gx = oz + cz, ox + cx
-        pz, px, _r = min(piazze, key=lambda p: (p[0] - gz) ** 2 + (p[1] - gx) ** 2)
-        segno = 1 if ((pz - gz) if asse == 0 else (px - gx)) >= 0 else -1
-    q = (0 if segno > 0 else 2) if asse == 1 else (1 if segno > 0 else 3)
+    q = _giro_varco(asse, cx, cz, piazze, ox, oz)
     a, b = _gira_pos_inversa(lx - cx, lz - cz, q)
     H = out.shape[1]
     cache: dict = {}
@@ -2716,6 +2742,62 @@ def _posa_varco(out, s, M, lx, lz, base, pietra, piazze=None, ox: int = 0, oz: i
         if 0 <= k < H:
             out[lx, k, lz] = _id_spec(s, _varco_canon(a, b, dy), q, pietra, cache)
     return True
+
+
+def _ponte_canon(a: int, b: int, dy: int):
+    """Un blocco del ponte davanti al portale, nel riferimento del disegno (muro lungo b, interno verso
+    +a, l'esterno e' a < 0): lungo 5 (a da -7 a -3, sul fossato largo 3 e un gradino per riva) e largo 3
+    (b da -1 a 1), disegnato a mano in gioco. `dy` e' l'altezza sul terreno. Alle rive scale di
+    quercia scura, in mezzo due strati di lastre (di sopra e di sotto), ai lati parapetti di lastre
+    di pietra che ai capi finiscono in una scala."""
+    if not (-7 <= a <= -3) or abs(b) > 2:
+        return None
+    capo = a in (-7, -3)
+    verso = "east" if a == -7 else "west"
+    if abs(b) <= 1:
+        if capo:
+            return _scala(verso, materiale="dark_oak") if dy == 0 else None
+        return _lastra("dark_oak", "top" if dy == 0 else "bottom") if dy in (0, 1) else None
+    if capo:
+        return _scala(verso) if dy == 0 else None
+    return _lastra("stone_brick", "double") if dy == 1 else None
+
+
+def _posa_ponti_porta(out, s, orlo, piazze, ox: int, oz: int, h_c, quota_c, tipo_c, y0: int) -> None:
+    """Il ponte (`_ponte_canon`) davanti a ogni portale, anche nei chunk che non hanno celle di varco.
+    Alla quota della strada, se c'e'; altrimenti a quella del terreno piu' alto sotto il ponte."""
+    c = ORLO_VARCO
+    H = out.shape[1]
+    cache: dict = {}
+    n0, n1 = orlo.shape
+    strada = (np.asarray(tipo_c) > 0) if tipo_c is not None else None
+    for ix, iz in np.argwhere(np.asarray(orlo) == 2):
+        ix, iz = int(ix), int(iz)
+        if not (4 <= ix < n0 - 4 and 4 <= iz < n1 - 4):
+            continue
+        o = _orientamento_varco(orlo, ix - c, iz - c)
+        if o is None or o[1] != 2 or o[2] != 1:
+            continue
+        cx, cz = ix - c, iz - c
+        q = _giro_varco(o[0], cx, cz, piazze, ox, oz)
+        celle = []
+        for a in range(-7, -2):
+            for b in range(-2, 3):
+                dx, dz = _gira_pos(a, b, q)
+                if 0 <= cx + dx < 16 and 0 <= cz + dz < 16:
+                    celle.append((a, b, cx + dx, cz + dz))
+        if not celle:
+            continue
+        quote = ([int(quota_c[lx, lz]) for _a, _b, lx, lz in celle if strada[lx, lz]]
+                 if strada is not None and quota_c is not None else [])
+        comune = int(np.median(quote)) if quote else max(int(h_c[lx, lz]) for _a, _b, lx, lz in celle)
+        for a, b, lx, lz in celle:
+            ref = int(quota_c[lx, lz]) if quote and strada[lx, lz] else comune
+            for dy in (0, 1):
+                spec = _ponte_canon(a, b, dy)
+                k = ref - y0 + dy
+                if spec is not None and 0 <= k < H:
+                    out[lx, k, lz] = _id_spec(s, spec, q, 0, cache)
 
 
 def _blocchi_piede(s) -> list[int]:
