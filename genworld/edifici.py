@@ -52,7 +52,21 @@ PALETTE = {
                        ("sandstone", {"variant": "normal"}), "birch"),
     "prato": Palette(_planks("oak"), _log("spruce"), _planks("spruce"), "spruce",
                      ("cobblestone", {}), "oak"),
+    "savana": Palette(("mud_bricks", {}), _log("acacia", stripped="true"),
+                      _planks("acacia"), "acacia", ("packed_mud", {}), "acacia"),
+    "giungla": Palette(_planks("bamboo"), _log("jungle", stripped="true"),
+                       _planks("bamboo"), "bamboo", _planks("jungle"), "bamboo"),
+    "palude": Palette(_planks("mangrove"), _log("dark_oak"),
+                      _planks("mangrove"), "dark_oak", ("mud_bricks", {}), "mangrove"),
+    "nobile": Palette(("stone_bricks", {"variant": "normal"}), _log("dark_oak"),
+                      _planks("spruce"), "deepslate_tile", ("polished_andesite", {}), "dark_oak"),
 }
+
+TIPOLOGIE = (
+    "rurale", "bottega", "ranch", "graticcio", "baita", "locanda",
+    "deserto", "pescatore", "mulino", "patrizio", "savana", "giungla",
+    "palude", "fucina",
+)
 
 PALETTE_PER_CLASSE = {
     FORESTA: "bosco", PRATERIA: "prato", PIANURA: "prato",
@@ -79,6 +93,7 @@ class Edificio:
     mestiere: str = ""     # "" = abitazione, altrimenti bottega
     seme: int = 0
     villaggio: int = -1    # a quale insediamento appartiene (indice del sito)
+    tipologia: str = "rurale"  # una delle 14 tipologie procedurali
 
     @property
     def x1(self) -> int: return self.x + self.larghezza
@@ -151,6 +166,10 @@ class TavolozzaEdilizia:
     def staccionata(self, materiale: str) -> int:
         return self._s.blocco("fence", material=materiale, north="false",
                               south="false", east="false", west="false")
+
+    def cancello(self, materiale: str, verso: int) -> int:
+        return self._s.blocco("fence_gate", material=materiale, facing=DIREZIONE[verso],
+                              in_wall="false", open="false", powered="false")
 
     def trave(self, materiale: str, asse: str) -> int:
         """Un tronco COLTO DI TRAVERSO. E' mezzo mestiere del graticcio: il
@@ -375,6 +394,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     dz = 0 if ed.porta in (NORD, SUD) else 1
     posa(px + dx, ed.base + 2, pz + dz, tav.torcia)
 
+    # --- allestimento specifico della tipologia procedurale ---------------
+    _allestisci_tipologia(posa, vuota, ed, tav, pal, rng)
+
 
 COLORI_LETTO = ("red", "white", "blue", "yellow", "green", "brown")
 
@@ -490,6 +512,230 @@ def _arreda(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette,
         if ix1 - ix0 >= 4 and rng.random() < 0.5:
             posa(ix1 - 1, y, iz1 - 1, tav.torcia)
 
+
+
+def _cancello(tav, mat: str, verso: int) -> int:
+    if hasattr(tav, "cancello"):
+        return tav.cancello(mat, verso)
+    return tav.b("fence_gate")
+
+
+def _allestisci_ranch(posa, vuota, ed: Edificio, tav: TavolozzaEdilizia,
+                      pal: Palette, rng: np.random.Generator) -> None:
+    """Ranch: recinto cavalli su un fianco, cancello, mangiatoia e fienile."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    stacc = tav.staccionata(pal.legno)
+    fieno = tav.b("hay_block", axis="y")
+    abbeveratoio = tav.b("cauldron", level="3")
+    
+    # Recinto sul fianco lungo est/ovest o nord/sud
+    if ed.larghezza >= ed.profondita:
+        # recinto a sud se porta a nord, o viceversa
+        rz0 = z1 + 1 if ed.porta != SUD else z0 - 5
+        rz1 = rz0 + 4
+        rx0, rx1 = x0, min(x1, x0 + 6)
+    else:
+        rx0 = x1 + 1 if ed.porta != EST else x0 - 5
+        rx1 = rx0 + 4
+        rz0, rz1 = z0, min(z1, z0 + 6)
+
+    for gx in range(rx0, rx1 + 1):
+        for gz in range(rz0, rz1 + 1):
+            bordo = (gx in (rx0, rx1)) or (gz in (rz0, rz1))
+            if bordo:
+                # cancello al centro del lato esterno
+                if gx == (rx0 + rx1) // 2 and gz in (rz0, rz1):
+                    posa(gx, ed.base, gz, _cancello(tav, pal.legno, ed.porta))
+                else:
+                    posa(gx, ed.base, gz, stacc)
+    # mangiatoia e abbeveratoio nel recinto
+    posa(rx0 + 1, ed.base, rz0 + 1, fieno)
+    posa(rx0 + 2, ed.base, rz0 + 1, fieno)
+    posa(rx0 + 1, ed.base, rz1 - 1, abbeveratoio)
+
+
+def _allestisci_mulino(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                       pal: Palette, rng: np.random.Generator) -> None:
+    """Mulino: pale del mulino sulla facciata di colmo e sacchi di grano."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    colmo_y = ed.colmo
+    stacc = tav.staccionata(pal.legno)
+    lana = tav.b("wool", color="white")
+    lungo_x = ed.larghezza >= ed.profondita
+    
+    # Mozzo delle pale sulla testata
+    if lungo_x:
+        mx = x0 if ed.porta == OVEST else x1
+        mz = (z0 + z1) // 2
+        posa(mx, colmo_y, mz, tav.trave(pal.legno, "x"))
+        for d in range(1, 4):
+            posa(mx, colmo_y + d, mz, lana)
+            posa(mx, colmo_y - d, mz, lana)
+            posa(mx, colmo_y, mz + d, lana)
+            posa(mx, colmo_y, mz - d, lana)
+    else:
+        mz = z0 if ed.porta == NORD else z1
+        mx = (x0 + x1) // 2
+        posa(mx, colmo_y, mz, tav.trave(pal.legno, "z"))
+        for d in range(1, 4):
+            posa(mx, colmo_y + d, mz, lana)
+            posa(mx, colmo_y - d, mz, lana)
+            posa(mx + d, colmo_y, mz, lana)
+            posa(mx - d, colmo_y, mz, lana)
+
+
+def _allestisci_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                       pal: Palette, rng: np.random.Generator) -> None:
+    """Fucina rurale: camino con altoforno, incudine, mola e vasca tempra."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 + 1, ed.base, z1 - 1, tav.b("blast_furnace", facing="north", lit="true"))
+    posa(x0 + 1, ed.base + 1, z1 - 1, tav.b("campfire", facing="north", lit="true", signal_fire="false"))
+    posa(x0 + 2, ed.base, z1 - 1, tav.b("anvil", facing="north", damage="0"))
+    posa(x0 + 3, ed.base, z1 - 1, tav.b("grindstone", face="floor", facing="north"))
+    posa(x1 - 1, ed.base, z1 - 1, tav.b("cauldron", level="3"))
+
+
+def _allestisci_patrizio(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                         pal: Palette, rng: np.random.Generator) -> None:
+    """Palazzetto nobiliare: colonne monumentali d'ingresso e balconcino."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    cx = (x0 + x1) // 2
+    cz = (z0 + z1) // 2
+    colonna = tav.blocco[(ed.stile, "basamento")]
+    # Balconcino al primo piano sopra la porta
+    if ed.porta == NORD:
+        posa(cx - 1, ed.base + ed.altezza_piano, z0 - 1, tav.staccionata(pal.legno))
+        posa(cx, ed.base + ed.altezza_piano, z0 - 1, tav.staccionata(pal.legno))
+        posa(cx + 1, ed.base + ed.altezza_piano, z0 - 1, tav.staccionata(pal.legno))
+    elif ed.porta == SUD:
+        posa(cx - 1, ed.base + ed.altezza_piano, z1 + 1, tav.staccionata(pal.legno))
+        posa(cx, ed.base + ed.altezza_piano, z1 + 1, tav.staccionata(pal.legno))
+        posa(cx + 1, ed.base + ed.altezza_piano, z1 + 1, tav.staccionata(pal.legno))
+
+
+def _allestisci_baita(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                      pal: Palette, rng: np.random.Generator) -> None:
+    """Baita montana: catasta di legna all'esterno e focolare in pietra."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 - 1, ed.base, z0 + 1, tav.trave(pal.legno, "z"))
+    posa(x0 - 1, ed.base, z0 + 2, tav.trave(pal.legno, "z"))
+    posa(x0 - 1, ed.base + 1, z0 + 1, tav.trave(pal.legno, "z"))
+
+
+def _allestisci_savana(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                       pal: Palette, rng: np.random.Generator) -> None:
+    """Savana: pergolato in acacia sulla terrazza piana."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    y_tetto = ed.base + ed.piani * ed.altezza_piano
+    stacc = tav.staccionata("acacia")
+    posa(x0 + 1, y_tetto, z0 + 1, stacc)
+    posa(x1 - 1, y_tetto, z0 + 1, stacc)
+    posa(x0 + 1, y_tetto + 1, z0 + 1, tav.b("hay_block", axis="y"))
+    posa(x1 - 1, y_tetto + 1, z0 + 1, tav.b("hay_block", axis="y"))
+
+
+def _allestisci_giungla(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                        pal: Palette, rng: np.random.Generator) -> None:
+    """Giungla: parapetto in bambù e rampicanti."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 - 1, ed.base, z0, tav.staccionata("bamboo"))
+    posa(x0 - 1, ed.base, z0 + 1, tav.staccionata("bamboo"))
+
+
+def _allestisci_palude(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                       pal: Palette, rng: np.random.Generator) -> None:
+    """Palude: alambicco, calderone magico e radici di mangrovia."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 + 1, ed.base, z1 - 1, tav.b("brewing_stand"))
+    posa(x0 + 2, ed.base, z1 - 1, tav.b("cauldron", level="3"))
+
+
+def _allestisci_pescatore(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                          pal: Palette, rng: np.random.Generator) -> None:
+    """Pescatore: pontile con barili di pesce e palo per le reti."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    cx = (x0 + x1) // 2
+    cz = (z0 + z1) // 2
+    if ed.porta == NORD:
+        posa(cx, ed.base, z0 - 1, tav.blocco[(ed.stile, "pavimento")])
+        posa(cx, ed.base, z0 - 2, tav.blocco[(ed.stile, "pavimento")])
+        posa(cx - 1, ed.base, z0 - 2, tav.b("barrel", facing="up"))
+    elif ed.porta == SUD:
+        posa(cx, ed.base, z1 + 1, tav.blocco[(ed.stile, "pavimento")])
+        posa(cx, ed.base, z1 + 2, tav.blocco[(ed.stile, "pavimento")])
+        posa(cx - 1, ed.base, z1 + 2, tav.b("barrel", facing="up"))
+
+
+def _allestisci_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                        pal: Palette, rng: np.random.Generator) -> None:
+    """Locanda: tavolata comune con botti di birra/sidro."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 + 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
+    posa(x0 + 1, ed.base, z0 + 2, tav.b("barrel", facing="up"))
+    posa(x0 + 1, ed.base, z0 + 3, tav.b("barrel", facing="up"))
+
+
+def _allestisci_graticcio(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                          pal: Palette, rng: np.random.Generator) -> None:
+    """Graticcio: mensole sagomate al solaio del primo piano."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    y_solaio = ed.base + ed.altezza_piano
+    posa(x0 - 1, y_solaio, z0, tav.scala(pal.legno, EST, meta="top"))
+    posa(x1 + 1, y_solaio, z0, tav.scala(pal.legno, OVEST, meta="top"))
+
+
+def _allestisci_deserto(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                        pal: Palette, rng: np.random.Generator) -> None:
+    """Deserto: terrazza in arenaria con muretti e vasi d'ombra."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 + 1, ed.base, z0 + 1, tav.b("flower_pot"))
+
+
+def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                        pal: Palette, rng: np.random.Generator) -> None:
+    """Bottega artigiana: bancone di vendita con botte e mercanzie."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x1 - 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
+
+
+def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
+                       pal: Palette, rng: np.random.Generator) -> None:
+    """Casetta rurale: portichetto all'ingresso e ceppo da spacco."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    posa(x0 - 1, ed.base, z1, tav.trave(pal.legno, "y"))
+
+
+def _allestisci_tipologia(posa, vuota, ed: Edificio, tav: TavolozzaEdilizia,
+                          pal: Palette, rng: np.random.Generator) -> None:
+    t = getattr(ed, "tipologia", "rurale")
+    if t == "ranch":
+        _allestisci_ranch(posa, vuota, ed, tav, pal, rng)
+    elif t == "mulino":
+        _allestisci_mulino(posa, ed, tav, pal, rng)
+    elif t == "fucina":
+        _allestisci_fucina(posa, ed, tav, pal, rng)
+    elif t == "patrizio":
+        _allestisci_patrizio(posa, ed, tav, pal, rng)
+    elif t == "baita":
+        _allestisci_baita(posa, ed, tav, pal, rng)
+    elif t == "savana":
+        _allestisci_savana(posa, ed, tav, pal, rng)
+    elif t == "giungla":
+        _allestisci_giungla(posa, ed, tav, pal, rng)
+    elif t == "palude":
+        _allestisci_palude(posa, ed, tav, pal, rng)
+    elif t == "pescatore":
+        _allestisci_pescatore(posa, ed, tav, pal, rng)
+    elif t == "locanda":
+        _allestisci_locanda(posa, ed, tav, pal, rng)
+    elif t == "graticcio":
+        _allestisci_graticcio(posa, ed, tav, pal, rng)
+    elif t == "deserto":
+        _allestisci_deserto(posa, ed, tav, pal, rng)
+    elif t == "bottega":
+        _allestisci_bottega(posa, ed, tav, pal, rng)
+    elif t == "rurale":
+        _allestisci_rurale(posa, ed, tav, pal, rng)
 
 # --------------------------------------------------------------------------
 # Banchi del mercato

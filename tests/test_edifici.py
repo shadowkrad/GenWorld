@@ -312,3 +312,36 @@ class TestGraticcioEFondazione(unittest.TestCase):
         for gy in range(7, ed.base):
             self.assertEqual(int(out[ed.x + 4, gy, ed.z + 4]), basamento,
                              f"vuoto sotto la casa a y={gy}")
+
+
+class TestTipologieProcedurali(unittest.TestCase):
+
+    def test_catalogo_ha_14_tipologie(self):
+        self.assertEqual(len(E.TIPOLOGIE), 14)
+        for t in ("rurale", "bottega", "ranch", "graticcio", "baita", "locanda",
+                  "deserto", "pescatore", "mulino", "patrizio", "savana", "giungla",
+                  "palude", "fucina"):
+            self.assertIn(t, E.TIPOLOGIE)
+
+    def test_costruzione_di_tutte_le_14_tipologie(self):
+        tav = FintaTavolozza()
+        for t in E.TIPOLOGIE:
+            ed = casa(tipologia=t, x=3, z=3, larghezza=9, profondita=9, base=10)
+            out = np.zeros((16, 50, 16), np.int32)
+            E.costruisci(out, 0, 0, 0, ed, tav)
+            self.assertGreater(int((out != 0).sum()), 20, f"tipologia {t} vuota")
+
+    def test_ranch_ha_recinto_e_abbeveratoio(self):
+        tav = FintaTavolozza()
+        ed = casa(tipologia="ranch", x=3, z=3, larghezza=8, profondita=8, base=10)
+        out = np.zeros((16, 50, 16), np.int32)
+        E.costruisci(out, 0, 0, 0, ed, tav)
+        self.assertTrue((out == 72).any())  # staccionata
+        self.assertTrue((out == 69).any())  # arredi (fieno, cauldron)
+
+    def test_mulino_ha_pale(self):
+        tav = FintaTavolozza()
+        ed = casa(tipologia="mulino", x=3, z=3, larghezza=8, profondita=8, base=10)
+        out = np.zeros((16, 50, 16), np.int32)
+        E.costruisci(out, 0, 0, 0, ed, tav)
+        self.assertTrue((out == 69).any())  # lana
