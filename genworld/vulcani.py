@@ -338,7 +338,7 @@ def piede(cls: np.ndarray, seed: int = 0) -> np.ndarray:
     n = (n - n.min()) / max(float(n.max() - n.min()), 1e-6)
     raggi = 0.5 + 0.5 * np.sin(angolo * 11 + n * 7.0)        # lingue radiali
     rng = np.random.default_rng(seed + 7717)
-    prob = np.clip((1.0 - d / RAGGIO_PIEDE) ** 1.1, 0, 1) * (0.2 + 0.8 * raggi)
+    prob = np.clip(1.0 - d / RAGGIO_PIEDE, 0, 1) ** 1.1 * (0.2 + 0.8 * raggi)
     dove = (rng.random(cls.shape) < prob) & ~vulc & (d > 0) & (d <= RAGGIO_PIEDE)         & ~np.isin(cls, ACQUA)
     # il tipo dipende dalla distanza (e un po' dal caso): scuro vicino, chiaro lontano
     t = np.clip(d / RAGGIO_PIEDE + (rng.random(cls.shape) - 0.5) * 0.5, 0, 0.999)

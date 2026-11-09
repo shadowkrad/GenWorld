@@ -110,6 +110,8 @@ def vulcano(out: np.ndarray, s, h_c, cls_c, lava_c, ox: int, oz: int, y0: int) -
     dorata = s.blocco("gilded_blackstone")
     ossidiana = s.blocco("obsidian")
     piange = s.blocco("crying_obsidian")
+    falo = s.blocco("campfire", facing="north", lit="true", signal_fire="true", waterlogged="false")
+    fieno = s.blocco("hay_block", axis="y")
     lava = (np.zeros((16, 16), bool) if lava_c is None else np.asarray(lava_c).astype(bool))
     n = 0
     for lx, lz in zip(*np.nonzero(cono)):
@@ -118,7 +120,16 @@ def vulcano(out: np.ndarray, s, h_c, cls_c, lava_c, ox: int, oz: int, y0: int) -
             continue
         v = float(r[lx, lz])
         if int(cls[lx, lz]) == M.CRATERE:
-            out[lx, cima, lz] = piange if v < 0.12 else (ossidiana if v < 0.55 else out[lx, cima, lz])
+            if v < 0.03 and cima > 1:
+                # Fumarola attiva sull'orlo del cratere con colonna di fumo denso
+                out[lx, cima - 1, lz] = fieno
+                out[lx, cima, lz] = falo
+            elif v < 0.12:
+                out[lx, cima, lz] = piange
+            elif v < 0.55:
+                out[lx, cima, lz] = ossidiana
+            else:
+                out[lx, cima, lz] = out[lx, cima, lz]
         elif v < 0.07:
             out[lx, cima, lz] = lucida
         elif v < 0.075:

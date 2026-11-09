@@ -86,6 +86,9 @@ class TestVulcano(unittest.TestCase):
             trovati |= {s.nome(int(i)) for i in np.unique(out)}
         for atteso in ("polished_blackstone", "obsidian", "crying_obsidian"):
             self.assertIn(atteso, trovati)
+        nomi_base = {n.split('{')[0] for n in trovati}
+        self.assertIn("campfire", nomi_base)
+        self.assertIn("hay_block", nomi_base)
 
     def test_la_lava_non_si_tocca(self):
         s = Finto()
