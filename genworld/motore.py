@@ -2216,6 +2216,66 @@ ALTEZZA_TORRE = 13
 PROFONDITA_FONDAMENTA = 24
 
 
+def _forma_scala_angolo(fuori_z: int, fuori_x: int) -> tuple[str, str]:
+    """Orientamento e sagoma della scala rovesciata d'angolo (verso l'esterno)."""
+    if fuori_z < 0 and fuori_x == 0:
+        return "north", "straight"
+    if fuori_z > 0 and fuori_x == 0:
+        return "south", "straight"
+    if fuori_x < 0 and fuori_z == 0:
+        return "west", "straight"
+    if fuori_x > 0 and fuori_z == 0:
+        return "east", "straight"
+    if fuori_z < 0 and fuori_x > 0:
+        return "north", "outer_right"
+    if fuori_z < 0 and fuori_x < 0:
+        return "north", "outer_left"
+    if fuori_z > 0 and fuori_x > 0:
+        return "south", "outer_left"
+    if fuori_z > 0 and fuori_x < 0:
+        return "south", "outer_right"
+    return "north", "straight"
+
+
+def _e_cinta_curva(orlo=None, piazze=None, ox: int = 0, oz: int = 0, muro=None) -> bool:
+    """Verifica se la cinta muraria e' curva (tonda o ovale) e deve montare
+    il parapetto a muretto con scale rovesciate invece dei merli a dente alterno."""
+    if piazze:
+        gx, gz = ox + 8, oz + 8
+        sel = min(piazze, key=lambda p_: (p_[0] - gz) ** 2 + (p_[1] - gx) ** 2)
+        if len(sel) > 3 and sel[3] in ("ovale", "tondo"):
+            return True
+        if len(sel) > 3 and sel[3] in ("quadrato", "rettangolo"):
+            return False
+    if orlo is not None:
+        if np.any((orlo >= PIOLO_BASE) & (orlo < SCALA_BASE)):
+            return True
+        w_m = np.asarray(orlo == 1)
+    elif muro is not None:
+        if np.any((muro >= PIOLO_BASE) & (muro < SCALA_BASE)):
+            return True
+        w_m = np.asarray(muro == 1)
+    else:
+        return False
+    if np.any(w_m):
+        bp_t = np.zeros_like(w_m)
+        bp_t[1:, :] |= w_m[1:, :] & ~w_m[:-1, :]
+        bp_t[:-1, :] |= w_m[:-1, :] & ~w_m[1:, :]
+        bp_t[:, 1:] |= w_m[:, 1:] & ~w_m[:, :-1]
+        bp_t[:, :-1] |= w_m[:, :-1] & ~w_m[:, 1:]
+        bp_t &= w_m
+        bz_t, bx_t = np.nonzero(bp_t)
+        n_diag = sum(1 for iz_t, ix_t in zip(bz_t, bx_t)
+                     if (int(bp_t[max(0, iz_t - 1), ix_t]) +
+                         int(bp_t[min(bp_t.shape[0] - 1, iz_t + 1), ix_t]) +
+                         int(bp_t[iz_t, max(0, ix_t - 1)]) +
+                         int(bp_t[iz_t, min(bp_t.shape[1] - 1, ix_t + 1)])) < 2)
+        if n_diag >= 6:
+            return True
+    return False
+
+
+
 def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None, quota_c=None, tipo_c=None):
     """Cinta muraria, torri e varchi.
 
@@ -2274,6 +2334,9 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None, quota_c=No
         bordo[:, :-1] |= pieno[:, :-1] & ~pieno[:, 1:]
         bordo &= pieno
         cinta = None
+    pp_pad = np.pad(pieno, 1) if orlo is None else None
+    bp_pad = np.pad(bordo, 1) if orlo is None else None
+    cinta_curva = _e_cinta_curva(orlo, piazze, ox, oz, muro)
     # le torri: tetto a punta di scale di quercia scura. `prof` e' la distanza (a scacchiera)
     # di ogni cella di torre dal suo bordo: 1 sul bordo, di piu' verso il centro.
     prof_t = None
@@ -2329,10 +2392,50 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None, quota_c=No
                 blocco = mattone if r < 14 else (incrinata if r < 23 else pietra)
                 for k in range(base, min(cima, H)):
                     out[lx, k, lz] = blocco
-                # merli: un dente si' e uno no, solo sul filo del muro (le torri hanno il tetto)
-                if (m == 1 and bordo[lx, lz] and (ox + lx + oz + lz) % 2 == 0 and 0 <= cima < H
+                # merli o parapetto: sulle cinte dritte merli a dente alterno;
+                # sulle cinte curve parapetto continuo a muretto con scale rovesciate
+                # di raccordo sui gradoni diagonali
+                if (m == 1 and bordo[lx, lz] and 0 <= cima < H
                         and not sulla_scala_alta(lx, lz)):
-                    out[lx, cima, lz] = pietra
+                    if not cinta_curva:
+                        if (ox + lx + oz + lz) % 2 == 0:
+                            out[lx, cima, lz] = pietra
+                    else:
+                        x_ref, z_ref = (lx + c, lz + c) if orlo is not None else (lx + 1, lz + 1)
+                        p_mat = pp if orlo is not None else pp_pad
+                        b_mat = bp if orlo is not None else bp_pad
+                        nb_n = bool(b_mat[x_ref, z_ref - 1])
+                        nb_s = bool(b_mat[x_ref, z_ref + 1])
+                        nb_w = bool(b_mat[x_ref - 1, z_ref])
+                        nb_e = bool(b_mat[x_ref + 1, z_ref])
+                        n_ortho = int(nb_n) + int(nb_s) + int(nb_w) + int(nb_e)
+                        if n_ortho >= 2:
+                            out[lx, cima, lz] = s.blocco(
+                                "wall", material="stone_brick", up="true",
+                                north="low" if nb_n else "none",
+                                south="low" if nb_s else "none",
+                                west="low" if nb_w else "none",
+                                east="low" if nb_e else "none",
+                            )
+                        else:
+                            fz = -1 if not bool(p_mat[x_ref, z_ref - 1]) else (
+                                1 if not bool(p_mat[x_ref, z_ref + 1]) else 0)
+                            fx = -1 if not bool(p_mat[x_ref - 1, z_ref]) else (
+                                1 if not bool(p_mat[x_ref + 1, z_ref]) else 0)
+                            if fz == 0 and fx == 0:
+                                if not bool(p_mat[x_ref - 1, z_ref - 1]):
+                                    fx, fz = -1, -1
+                                elif not bool(p_mat[x_ref + 1, z_ref - 1]):
+                                    fx, fz = 1, -1
+                                elif not bool(p_mat[x_ref - 1, z_ref + 1]):
+                                    fx, fz = -1, 1
+                                elif not bool(p_mat[x_ref + 1, z_ref + 1]):
+                                    fx, fz = 1, 1
+                            verso_s, sagoma_s = _forma_scala_angolo(fz, fx)
+                            out[lx, cima, lz] = s.blocco(
+                                "stairs", material="stone_brick", facing=verso_s,
+                                half="top", shape=sagoma_s, waterlogged="false"
+                            )
                 if m == 3 and not guardia and prof_t is not None:
                     _tetto_torre(out, prof_t, lx + c, lz + c, base + ALTEZZA_TORRE, H, falda_scura,
                                  assi_scure, steccato_scuro, hv)
@@ -2519,7 +2622,8 @@ def _segno_interno(piazze, gx: int, gz: int, asse: int) -> int:
     (gx, gz) di mappa. Senza piazze, +1."""
     if not piazze:
         return 1
-    pz, px, _r = min(piazze, key=lambda p: (p[0] - gz) ** 2 + (p[1] - gx) ** 2)
+    sel = min(piazze, key=lambda p: (p[0] - gz) ** 2 + (p[1] - gx) ** 2)
+    pz, px = sel[0], sel[1]
     return 1 if ((pz - gz) if asse == 1 else (px - gx)) >= 0 else -1
 
 
@@ -2922,7 +3026,8 @@ def _posa_piazze(out, s, piazze, h_c, ox, oz, y0):
     crepa = s.blocco("stone_bricks", variant="cracked")
     ciottolo = s.blocco("cobblestone")
     andesite = s.blocco("andesite")
-    for pz, px, R in piazze:
+    for p in piazze:
+        pz, px, R = p[0], p[1], p[2]
         if not (ox - R <= px < ox + 16 + R and oz - R <= pz < oz + 16 + R):
             continue
         for lx in range(16):
@@ -3400,7 +3505,7 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
                             if piano.tipo_strada is not None else None),
                 muro_orlo_c=(fetta_orlo(piano.muro, sx, sz, ORLO_VARCO)
                              if piano.muro is not None else None),
-                piazze=[(c.piazza[0], c.piazza[1], c.raggio_piazza)
+                piazze=[(c.piazza[0], c.piazza[1], c.raggio_piazza, c.forma)
                         for c in piano.citta])
             # Il sottosuolo si scava DOPO che `blocchi` ha gia' le strutture
             # in superficie (mura, strade, campi, case): le caverne devono

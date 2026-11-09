@@ -1430,3 +1430,61 @@ class TestTorriPiccole(unittest.TestCase):
         punta = s.blocco("stairs", material="dark_oak", facing="south", half="bottom",
                          shape="outer_left", waterlogged="false")
         self.assertEqual(int(out[5, base + 16, 7]), punta)
+
+
+class TestCinteCurveParapetto(unittest.TestCase):
+    """Sulle cinte curve (tonde e ovali), i merli a dente alterno delle mura dritte
+    vengono sostituiti da un parapetto continuo a muretto (`stone_brick_wall`) con
+    scale rovesciate (`stone_brick_stairs` con `half=top`) di raccordo sui gradoni diagonali."""
+
+    def test_cinta_dritta_mantiene_i_merli_a_dente_alterno(self):
+        s = FintoScrittore()
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        muro = np.zeros((16, 16), np.uint8)
+        muro[6:9, :] = 1
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro, ox=0, oz=0)
+        cima = 70 + 7 + 64
+        pietra = s.blocco("stone_bricks", variant="normal")
+        self.assertGreater(int((out[6, cima, :] == pietra).sum()), 0)
+        muretti = sum(1 for (nome, prop), idx in s.voci.items() if nome == "wall" and (out[:, cima, :] == idx).any())
+        scale = sum(1 for (nome, prop), idx in s.voci.items() if nome == "stairs" and (out[:, cima, :] == idx).any())
+        self.assertEqual(muretti, 0)
+        self.assertEqual(scale, 0)
+
+    def test_cinta_curva_ha_parapetto_a_muretto_e_scale_rovesciate_sui_gradoni(self):
+        from genworld import citta as C
+        s = FintoScrittore()
+        forma = C.Forma("tondo", 46, 46)
+        z, x = np.ogrid[-60:61, -60:61]
+        D = C._metrica(forma, 46, z, x)
+        muro_tot = C._mura(D, z, x, 46, forma)
+        c = MO.ORLO_VARCO
+        sx = 40 + 60
+        sz = 10 + 60
+        muro_c = MO.fetta(muro_tot, sx, sz)
+        orlo_c = MO.fetta_orlo(muro_tot, sx, sz, c)
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro_c, muro_orlo_c=orlo_c, ox=sx, oz=sz)
+        cima = 70 + 7 + 64
+
+        muretti = [prop for (nome, prop), idx in s.voci.items()
+                   if nome == "wall" and (out[:, cima, :] == idx).any()]
+        scale = [prop for (nome, prop), idx in s.voci.items()
+                 if nome == "stairs" and (out[:, cima, :] == idx).any()]
+
+        self.assertGreater(len(muretti), 0, "muretto assente sulla cinta curva")
+        self.assertGreater(len(scale), 0, "scale rovesciate assenti sui gradoni")
+
+        # Tutte le scale sul parapetto sono rovesciate (half=top) in mattoni di pietra
+        for prop in scale:
+            pdict = dict(prop)
+            self.assertEqual(pdict.get("half"), "top")
+            self.assertEqual(pdict.get("material"), "stone_brick")
+
+        # Tutti i muretti sono in mattoni di pietra con palo d'appoggio (up=true)
+        for prop in muretti:
+            pdict = dict(prop)
+            self.assertEqual(pdict.get("material"), "stone_brick")
+            self.assertEqual(pdict.get("up"), "true")
