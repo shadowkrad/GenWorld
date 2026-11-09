@@ -267,6 +267,13 @@ class TestPosa(unittest.TestCase):
                 for y in range(self.t.ys, self.t.piano(TR.PIANI) + 4):
                     self.assertNotEqual(self.blocco(u, v, y), "ladder")
 
+    def test_la_torre_ha_la_campana_e_il_bersaglio(self):
+        t = self.t
+        cima = t.piano(TR.PIANI)
+        self.assertEqual(self.blocco(TR.R - 1, 0, cima), "bell")
+        self.assertEqual(self.blocco(TR.R + 2, 2, t.ys), "hay_block")
+        self.assertEqual(self.blocco(TR.R + 2, 2, t.ys + 1), "target")
+
     def test_le_quattro_direzioni_producono_la_stessa_torre(self):
         for dire in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             t = una_torre(dire)
@@ -381,6 +388,8 @@ class TestCombattenti(unittest.TestCase):
         self.assertEqual(float(n["attributes"][0]["base"]), float(n["Health"]))
         for s in ("head", "chest", "legs", "feet"):
             self.assertIn(s, n["equipment"])
+        self.assertIn("offhand", n["equipment"])
+        self.assertEqual(str(n["equipment"]["offhand"]["id"]), "minecraft:shield")
 
     def test_gli_id_di_gioco_e_le_guardie_senza_nome(self):
         for nostro, gioco in TR.SPECIE.items():

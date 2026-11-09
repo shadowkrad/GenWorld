@@ -113,6 +113,8 @@ class Combattente:
                                     ("legs", "leggings"), ("feet", "boots")):
                     equip[slot] = _pila(f"{mat}_{pezzo}", incantato=self.livello > 0)
                 equip["mainhand"] = _pila(ARMA[self.specie][self.livello], incantato=self.livello > 0)
+                if not self.trofeo:
+                    equip["offhand"] = _pila("shield")
         elif self.specie in ("zombie", "scheletro", "vindicatore"):
             equip["mainhand"] = _pila(ARMA[self.specie][0])
             equip["head"] = _pila("chainmail_helmet")
@@ -382,8 +384,11 @@ class Tavolozza:
         self.mola = {f: s.blocco("grindstone", face="floor", facing=f) for f in facce}
         self.incudine = {f: s.blocco("anvil", facing=f, damage="normal") for f in facce}
         self.libreria = s.blocco("bookshelf")
-        self.leggio = {f: s.blocco("lectern", facing=f, has_book="false", powered="false")
+        self.leggio = {f: s.blocco("lectern", facing=f, has_book="true", powered="false")
                        for f in facce}
+        self.campana = {f: s.blocco("bell", facing=f, attachment="floor") for f in facce}
+        self.bersaglio = s.blocco("target")
+        self.fieno = s.blocco("hay_block", axis="y")
         self.tappeto = s.blocco("carpet", color="red")
         self.candela = s.blocco("candle", color="default", candles="3", lit="true")
         # la torre del mago: legno scuro per i telai, tetto di acacia
@@ -586,6 +591,9 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                         metti(x, y, z, tav.aria)
         for v in (-3, 3):
             alza(R + 1, v, ys + 3, tav.stendardo[(colore, fuori)])
+        # postazione di tiro ed addestramento esterna
+        alza(R + 2, 2, ys, tav.fieno)
+        alza(R + 2, 2, ys + 1, tav.bersaglio)
 
         # ---- feritoie ai piani 1..3, una per lato -----------------------------------
         for k in range(1, PIANI):
@@ -595,6 +603,8 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
 
         # ---- il parafulmine di rame al centro del tetto (la torre e' la cosa piu' alta intorno)
         alza(0, 0, cima, tav.parafulmine)
+        # campana d'allarme sul tetto verso l'ingresso
+        alza(R - 1, 0, cima, tav.campana[fuori])
 
         # ---- tetto: pali agli angoli con lanterne -----------------------------------
         for u, v in ((R, R), (R, -R), (-R, R), (-R, -R)):

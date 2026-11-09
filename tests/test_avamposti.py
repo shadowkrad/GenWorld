@@ -269,6 +269,22 @@ class TestPosaCampo(unittest.TestCase):
         base = 90 - self.Y0
         self.assertNotEqual(int(out[8, base, 8]), tav.falo)
 
+    def test_falo_ha_fieno_sotto_per_segnale_di_fumo(self):
+        out, tav, base = self.campo()
+        self.assertEqual(int(out[8, base - 1, 8]), tav.fieno)
+        self.assertEqual(int(out[8, base, 8]), tav.falo)
+
+    def test_campo_ha_tenda_e_decori_da_bivacco(self):
+        out, tav, base = self.campo()
+        # presenza del letto nella tenda
+        self.assertEqual(int(out[8 - 4, base, 8 + 1]), tav.letto)
+        self.assertEqual(int(out[8 - 4, base, 8 + 0]), tav.letto_piedi)
+        # presenza della copertura della tenda in lana
+        self.assertEqual(int(out[8 - 4, base + 2, 8 + 2]), tav.tenda_lana)
+        # presenza del calderone e del bersaglio
+        self.assertEqual(int(out[8 + 1, base, 8 - 2]), tav.calderone)
+        self.assertEqual(int(out[8 + 3, base, 8 - 2]), tav.bersaglio)
+
 
 class TestPosaCimitero(unittest.TestCase):
 

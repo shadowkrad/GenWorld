@@ -493,7 +493,7 @@ class Tavolozza:
         s = scrittore
         self.aria = s.id_aria
         self.falo = s.blocco("campfire", facing="north", lit="true",
-                             signal_fire="false", waterlogged="false")
+                             signal_fire="true", waterlogged="false")
         self.panca_x = s.blocco("log", axis="x", material="oak", stripped="false")
         self.panca_z = s.blocco("log", axis="z", material="oak", stripped="false")
         self.barile = s.blocco("barrel", facing="up", open="false")
@@ -518,6 +518,14 @@ class Tavolozza:
                          for v in ("north", "south", "east", "west")}
         self.ragnatela = s.blocco("cobweb")
         self.rovo = s.blocco("plant", plant_type="dead_bush")
+        # allestimenti accampamento: tenda da bivacco, giaciglio, calderone, bersaglio
+        self.tenda_lana = s.blocco("wool", color="white")
+        self.tenda_tappeto = s.blocco("carpet", color="brown")
+        self.letto = s.blocco("bed", color="brown", facing="north", part="head", occupied="false")
+        self.letto_piedi = s.blocco("bed", color="brown", facing="north", part="foot", occupied="false")
+        self.calderone = s.blocco("cauldron", cauldron_liquid="water", level="2")
+        self.bersaglio = s.blocco("target")
+        self.ceppo = s.blocco("log", axis="y", material="oak", stripped="true")
 
 
 # Il campo, in coordinate (dx, dz) dal fuoco. Tutto dentro il cerchio di terreno
@@ -530,6 +538,21 @@ CAVALLI_CAMPO = ((-3.5, -4.5), (3.5, 4.5))
 # Qualche paletto, non un recinto: segna il posto senza chiuderlo. Niente panche di
 # tronco attorno al fuoco: dicevano poco.
 PALETTI_CAMPO = ((7, -3), (7, 4), (-7, 1), (-7, -5), (3, -7), (-4, 7))
+
+# Tenda da bivacco attorno al forziere (-4, 2): riparo in lana e tappeti, giaciglio da campo
+TENDA_CAMPO = (
+    (-4, 0, 0, "letto_piedi"),
+    (-4, 1, 0, "letto"),
+    (-5, 1, 1, "tenda_lana"), (-5, 2, 1, "tenda_lana"), (-5, 3, 1, "tenda_lana"),
+    (-4, 1, 2, "tenda_lana"), (-4, 2, 2, "tenda_lana"), (-4, 3, 2, "tenda_lana"),
+    (-3, 1, 1, "tenda_tappeto"), (-3, 2, 1, "tenda_tappeto"), (-3, 3, 1, "tenda_tappeto"),
+)
+# Allestimenti da campo: calderone da cottura, bersaglio d'addestramento e ceppo da legna
+DECORI_CAMPO = (
+    (1, -2, 0, "calderone"),
+    (3, -2, 0, "bersaglio"),
+    (-2, -3, 0, "ceppo"),
+)
 
 
 def _carica_campo(out: np.ndarray, tav: Tavolozza, av: Avamposto, ox: int,
@@ -576,6 +599,7 @@ def _carica_campo(out: np.ndarray, tav: Tavolozza, av: Avamposto, ox: int,
                 if base + 1 < H:
                     out[lx, base + 1, lz] = tav.aria
             if dx == 0 and dz == 0:
+                out[lx, base - 1, lz] = tav.fieno
                 out[lx, base, lz] = tav.falo
                 continue
             if (dx, dz) in BARILI_CAMPO:
@@ -583,12 +607,17 @@ def _carica_campo(out: np.ndarray, tav: Tavolozza, av: Avamposto, ox: int,
                 continue
             if (dx, dz) == FORZIERE_CAMPO:
                 out[lx, base, lz] = tav.forziere["east"]
-                continue
             for fx, fz, strato in FIENO_CAMPO:
                 if (dx, dz) == (fx, fz) and 0 <= base + strato < H:
                     out[lx, base + strato, lz] = tav.fieno
             if (dx, dz) in PALETTI_CAMPO:
                 out[lx, base, lz] = tav.staccionata
+            for tx, tz, dy, attr in TENDA_CAMPO:
+                if (dx, dz) == (tx, tz) and 0 <= base + dy < H:
+                    out[lx, base + dy, lz] = getattr(tav, attr)
+            for dx_d, dz_d, dy_d, attr in DECORI_CAMPO:
+                if (dx, dz) == (dx_d, dz_d) and 0 <= base + dy_d < H:
+                    out[lx, base + dy_d, lz] = getattr(tav, attr)
 
 
 def _carica_cimitero_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
