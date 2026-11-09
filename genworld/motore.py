@@ -2545,6 +2545,12 @@ def _torri_di_guardia(orlo, piazze=None, ox: int = 0, oz: int = 0) -> tuple[list
     torri = []
     for i, sl in enumerate(find_objects(lab), start=1):
         sx, sz = sl
+        if (sx.stop - sx.start == 4 and sz.stop - sz.start == 4 and int((lab[sl] == i).sum()) == 16
+                and 3 <= sx.start and sx.stop + 3 <= orlo.shape[0]
+                and 3 <= sz.start and sz.stop + 3 <= orlo.shape[1]):
+            torri.append((sx.start, sz.start, 0, _aperture_piccola(cinta, sx.start, sz.start), 1))
+            maschera[sl] = True
+            continue
         if sx.stop - sx.start != 3 or sz.stop - sz.start != 3 or int((lab[sl] == i).sum()) != 9:
             continue
         ix, iz = sx.start + 1, sz.start + 1
@@ -2555,9 +2561,69 @@ def _torri_di_guardia(orlo, piazze=None, ox: int = 0, oz: int = 0) -> tuple[list
         q = 1 if lungo_x > lungo_z else 0
         if _segno_interno(piazze, ox + ix - ORLO_VARCO, oz + iz - ORLO_VARCO, q) < 0:
             q += 2                              # nel disegno l'interno sta verso a = +1
-        torri.append((ix, iz, q))
+        torri.append((ix, iz, q, (), 0))
         maschera[sl] = True
     return torri, maschera
+
+
+def _aperture_piccola(cinta, x0: int, z0: int) -> tuple:
+    """Dove la torre piccola 4 x 4 (angolo (x0, z0) in coordinate di `orlo`) si apre per il cammino di
+    ronda: su ogni faccia la cella (i, j) del quadrato che ha la cinta subito fuori, la piu' centrale."""
+    aperte = []
+    facce = [[(i, 0) for i in range(4)] + [], [(i, 3) for i in range(4)],
+             [(0, j) for j in range(4)], [(3, j) for j in range(4)]]
+    fuori = [(0, -1), (0, 1), (-1, 0), (1, 0)]
+    for celle, (fx, fz) in zip(facce, fuori):
+        con_muro = [(i, j) for i, j in celle if cinta[x0 + i + fx, z0 + j + fz]]
+        if con_muro:
+            scelta = con_muro[(len(con_muro) - 1) // 2]
+            if scelta == (3, 1):              # la' e' appoggiata la scala a pioli
+                scelta = (3, 2)
+            aperte.append(scelta)
+    return tuple(aperte)
+
+
+def _torre_piccola_canon(i: int, j: int, dy: int, aperte: tuple):
+    """Un blocco della torre piccola 4 x 4, disegnata a mano in gioco, nel quadrato (i, j) da 0 a 3
+    (con la gronda anche a -1 e 4). Sopra il cammino di ronda (dy 6): quattro facce di mattoni con
+    una scala a pioli dentro e un soppalco di lastre, solo quattro paletti di abete in cima, poi un
+    soffitto di assi con la gronda di scale e un tetto a piramide. Specifica o None (aria) o "pietra"."""
+    dentro = 1 <= i <= 2 and 1 <= j <= 2
+    if dy == 14:
+        if i in (-1, 4) and 0 <= j <= 3:
+            return _scala("east" if i == -1 else "west", materiale="dark_oak")
+        if j in (-1, 4) and 0 <= i <= 3:
+            return _scala("south" if j == -1 else "north", materiale="dark_oak")
+    if not (0 <= i <= 3 and 0 <= j <= 3):
+        return None
+    if dy in (7, 8, 9, 10, 11):
+        if not dentro:
+            return None if (dy in (7, 8) and (i, j) in aperte) else "pietra"
+        if i == 2 and j == 1 and dy <= 10:
+            return _spec("ladder", facing="west", waterlogged="false")
+        if dy == 10 and (i, j) != (2, 1):
+            return _lastra("stone_brick", "top")
+        return None
+    if dy in (12, 13):
+        return (_spec("log", material="spruce", axis="y", stripped="false")
+                if i in (0, 3) and j in (0, 3) else None)
+    if dy == 14:
+        return _spec("planks", material="dark_oak")
+    if dy == 15:
+        if dentro:
+            return _spec("planks", material="dark_oak")
+        if j == 0:
+            return _scala("east" if i == 0 else "south", shape="outer_right" if i in (0, 3) else "straight",
+                          materiale="dark_oak")
+        if j == 3:
+            return _scala("east" if i == 0 else ("west" if i == 3 else "north"),
+                          shape="outer_left" if i == 0 else ("outer_right" if i == 3 else "straight"),
+                          materiale="dark_oak")
+        return _scala("east" if i == 0 else "west", materiale="dark_oak")
+    if dy == 16 and dentro:
+        verso = {(1, 1): "south", (2, 1): "west", (1, 2): "east", (2, 2): "north"}[(i, j)]
+        return _scala(verso, shape="outer_left", materiale="dark_oak")
+    return None
 
 
 def _torre_canon(a: int, b: int, dy: int):
@@ -2647,7 +2713,10 @@ def _posa_torri_guardia(out, s, orlo, torri, h_c, y0: int, pietra: int) -> None:
     H = out.shape[1]
     c = ORLO_VARCO
     cache: dict = {}
-    for ix, iz, q in torri:
+    for ix, iz, q, aperte, tipo in torri:
+        if tipo == 1:
+            _posa_torre_piccola(out, s, ix, iz, aperte, h_c, y0, pietra, cache)
+            continue
         for a in range(-3, 4):
             for b in range(-3, 4):
                 dx, dz = _gira_pos(a, b, q)
@@ -2672,6 +2741,25 @@ def _posa_torri_guardia(out, s, orlo, torri, h_c, y0: int, pietra: int) -> None:
                     k = base + dy
                     if 0 <= k < H and not (esterna and spec is None):
                         out[lx, k, lz] = _id_spec(s, spec, q, pietra, cache)
+
+
+def _posa_torre_piccola(out, s, x0: int, z0: int, aperte: tuple, h_c, y0: int, pietra: int,
+                        cache: dict) -> None:
+    """La torre piccola 4 x 4 (`_torre_piccola_canon`) con l'angolo (x0, z0) di `orlo`, nel chunk."""
+    H = out.shape[1]
+    c = ORLO_VARCO
+    for i in range(-1, 5):
+        for j in range(-1, 5):
+            lx, lz = x0 - c + i, z0 - c + j
+            if not (0 <= lx < 16 and 0 <= lz < 16):
+                continue
+            base = int(h_c[lx, lz]) - y0
+            esterna = not (0 <= i <= 3 and 0 <= j <= 3)
+            for dy in range(7, 17):
+                spec = _torre_piccola_canon(i, j, dy, aperte)
+                k = base + dy
+                if 0 <= k < H and not (esterna and spec is None):
+                    out[lx, k, lz] = _id_spec(s, spec, 0, pietra, cache)
 
 
 def _varco_canon(a: int, b: int, dy: int):
@@ -2773,9 +2861,12 @@ def _posa_ponti_porta(out, s, orlo, piazze, ox: int, oz: int, h_c, quota_c, tipo
     strada = (np.asarray(tipo_c) > 0) if tipo_c is not None else None
     for ix, iz in np.argwhere(np.asarray(orlo) == 2):
         ix, iz = int(ix), int(iz)
-        if not (4 <= ix < n0 - 4 and 4 <= iz < n1 - 4):
+        if not (3 <= ix < n0 - 3 and 3 <= iz < n1 - 3):
             continue
-        o = _orientamento_varco(orlo, ix - c, iz - c)
+        try:
+            o = _orientamento_varco(orlo, ix - c, iz - c)
+        except IndexError:                  # una cella di varco troppo vicina al bordo della finestra
+            continue
         if o is None or o[1] != 2 or o[2] != 1:
             continue
         cx, cz = ix - c, iz - c
@@ -2791,8 +2882,18 @@ def _posa_ponti_porta(out, s, orlo, piazze, ox: int, oz: int, h_c, quota_c, tipo
         quote = ([int(quota_c[lx, lz]) for _a, _b, lx, lz in celle if strada[lx, lz]]
                  if strada is not None and quota_c is not None else [])
         comune = int(np.median(quote)) if quote else max(int(h_c[lx, lz]) for _a, _b, lx, lz in celle)
+        acqua = s.blocco("water")
         for a, b, lx, lz in celle:
             ref = int(quota_c[lx, lz]) if quote and strada[lx, lz] else comune
+            y = ref - y0 - 1                          # l'impalcato del ponte vecchio, se c'era
+            fondo = max(0, int(h_c[lx, lz]) - 1 - y0)
+            if -6 <= a <= -4 and y - fondo >= 2 and 0 < y < H:
+                # sul fossato: via impalcato e pilastri, l'acqua torna dov'era
+                for k in range(fondo + 1, y):
+                    out[lx, k, lz] = acqua
+                out[lx, y, lz] = s.id_aria
+            for k in range(y + 1, min(y + 4, H)):     # e i parapetti, i lampioni, la luce sopra
+                out[lx, k, lz] = s.id_aria
             for dy in (0, 1):
                 spec = _ponte_canon(a, b, dy)
                 k = ref - y0 + dy

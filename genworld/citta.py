@@ -427,11 +427,26 @@ def _mura(D, dz, dx, lato, forma: Forma | None = None) -> np.ndarray:
         lungo_lato = np.where(sul_z, ax, az)             # posizione lungo il lato
         meta = np.where(sul_z, forma.lx, forma.lz) // 2
         torre |= np.abs(lungo_lato - meta) <= 1                               # a meta' lato
+        diagonali = None
     else:
         theta = np.arctan2(az / forma.lz, ax / forma.lx)         # 0 .. pi/2
+        diagonali = np.zeros(D.shape, bool)
         for k in (1, 2, 3):
-            torre |= np.abs(theta - k * np.pi / 8) * lato <= 1.5
+            diagonali |= np.abs(theta - k * np.pi / 8) * lato <= 1.5
     muro[anello & torre] = 3
+    if diagonali is not None:
+        # sulle cinte curve le torri fra una porta e l'altra sono piccole torri 4 x 4 (le ha disegnate
+        # a mano l'utente): un quadrato pieno al posto dell'arco irregolare, che sporge dall'anello
+        from scipy.ndimage import center_of_mass, label
+        lab, n = label(anello & diagonali & ~torre)
+        for i in range(1, n + 1):
+            cz, cx = center_of_mass(lab == i)
+            z0, x0 = int(round(cz)) - 1, int(round(cx)) - 1
+            if z0 < 0 or x0 < 0 or z0 + 4 > muro.shape[0] or x0 + 4 > muro.shape[1]:
+                continue
+            muro[lab == i] = 1
+            quadro = muro[z0:z0 + 4, x0:x0 + 4]
+            quadro[quadro != 2] = 3
     muro[porta] = 2
     return muro
 

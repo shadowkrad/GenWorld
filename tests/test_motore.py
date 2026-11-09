@@ -1360,3 +1360,73 @@ class TestPontePortale(unittest.TestCase):
         # il centro e' a lx 11: la riva vicina (a = -3) e' a lx 14, la prima campata a lx 15
         self.assertEqual(int(out[14, base, 8]), capo)
         self.assertEqual(int(out[15, base, 8]), sopra)
+
+    def test_il_ponte_nuovo_toglie_impalcato_pilastri_e_parapetti_del_vecchio(self):
+        s = FintoScrittore()
+        c = MO.ORLO_VARCO
+        orlo = np.zeros((16 + 2 * c, 16 + 2 * c), np.uint8)
+        orlo[c + 10:c + 13, :] = 1
+        orlo[c + 10:c + 13, c + 6:c + 11] = 2                       # varco: centro a lx 11, lz 8
+        h_c = np.full((16, 16), 70, np.int32)
+        h_c[5:8, :] = 66                                            # il fondo del fossato, a lx 5..7
+        quota = np.full((16, 16), 70, np.int32)
+        tipo = np.ones((16, 16), np.uint8)                          # la strada passa dappertutto
+        acqua, vecchio = s.blocco("water"), s.blocco("planks", material="dark_oak")
+        out = np.zeros((16, 300, 16), np.uint32)
+        y = 70 - 1 + 64                                             # l'impalcato vecchio
+        for lx in (5, 6, 7):
+            out[lx, 66 + 64:y, 7:10] = acqua
+            out[lx, y, 7:10] = vecchio
+            out[lx, y + 1, 7:10] = vecchio                          # un parapetto
+        out[6, 70 + 64 - 3:y, 8] = vecchio                          # un pilastro
+        MO._posa_ponti_porta(out, s, orlo, [(8, 20, 10)], 0, 0, h_c, quota, tipo, -64)
+        self.assertEqual(int(out[6, y, 8]), s.id_aria)              # via l'impalcato
+        self.assertEqual(int(out[6, y - 1, 8]), acqua)              # e il pilastro: torna l'acqua
+        self.assertEqual(int(out[6, y - 3, 8]), acqua)
+        self.assertEqual(int(out[5, y + 3, 8]), s.id_aria)          # niente parapetti
+        sopra = s.blocco("slab", material="dark_oak", type="top", waterlogged="false")
+        self.assertEqual(int(out[6, y + 1, 8]), sopra)              # e il ponte nuovo sta a dy 0
+
+
+class TestTorriPiccole(unittest.TestCase):
+    """La torre piccola 4 x 4 delle cinte curve, come l'ha disegnata a mano in gioco."""
+
+    def costruisci(self):
+        s = FintoScrittore()
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        muro = np.zeros((16, 16), np.uint8)
+        muro[:, 6:9] = 1                                 # un muro lungo x ...
+        muro[4:8, 6:10] = 3                              # ... con la torre 4 x 4 (lx 4..7, lz 6..9)
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro, ox=0, oz=0)
+        return out, s, 70 + 64
+
+    def test_il_corpo_e_cavo_con_la_scala_e_il_soppalco(self):
+        out, s, base = self.costruisci()
+        scala = s.blocco("ladder", facing="west", waterlogged="false")
+        for dy in range(7, 11):
+            self.assertEqual(int(out[6, base + dy, 7]), scala, dy)      # i = 2, j = 1
+        lastra = s.blocco("slab", material="stone_brick", type="top", waterlogged="false")
+        self.assertEqual(int(out[5, base + 10, 7]), lastra)
+        self.assertEqual(int(out[5, base + 10, 8]), lastra)
+        self.assertEqual(int(out[6, base + 10, 8]), lastra)
+        self.assertEqual(int(out[5, base + 8, 8]), s.id_aria)           # dentro e' vuoto
+        self.assertNotEqual(int(out[4, base + 9, 7]), s.id_aria)        # le facce sono di mattoni
+
+    def test_quattro_paletti_di_abete_poi_il_soffitto_e_il_tetto(self):
+        out, s, base = self.costruisci()
+        tronco = s.blocco("log", material="spruce", axis="y", stripped="false")
+        for lx in (4, 7):
+            for lz in (6, 9):
+                for dy in (12, 13):
+                    self.assertEqual(int(out[lx, base + dy, lz]), tronco)
+        self.assertEqual(int(out[5, base + 12, 7]), s.id_aria)          # in mezzo, aperto
+        assi = s.blocco("planks", material="dark_oak")
+        self.assertEqual(int(out[5, base + 14, 7]), assi)
+        self.assertEqual(int(out[5, base + 15, 7]), assi)
+        gronda = s.blocco("stairs", material="dark_oak", facing="east", half="bottom",
+                          shape="straight", waterlogged="false")
+        self.assertEqual(int(out[3, base + 14, 7]), gronda)             # la gronda sporge di uno
+        punta = s.blocco("stairs", material="dark_oak", facing="south", half="bottom",
+                         shape="outer_left", waterlogged="false")
+        self.assertEqual(int(out[5, base + 16, 7]), punta)
