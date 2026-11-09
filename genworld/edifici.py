@@ -74,6 +74,85 @@ PALETTE_PER_CLASSE = {
     DESERTO: "deserto", SPIAGGIA: "deserto",
 }
 
+PALETTE_PER_BIOMA = {
+    "savanna": "savana",
+    "jungle": "giungla",
+    "bamboo_jungle": "giungla",
+    "sparse_jungle": "giungla",
+    "mangrove_swamp": "palude",
+    "swamp": "palude",
+    "desert": "deserto",
+    "badlands": "deserto",
+    "taiga": "montagna",
+    "snowy_taiga": "montagna",
+    "giant_spruce_taiga": "montagna",
+    "mountains": "montagna",
+    "gravelly_mountains": "montagna",
+    "snowy_slopes": "montagna",
+    "frozen_peaks": "montagna",
+    "jagged_peaks": "montagna",
+    "stony_peaks": "montagna",
+    "dark_forest": "bosco",
+    "forest": "bosco",
+    "birch_forest": "bosco",
+    "plains": "prato",
+    "sunflower_plains": "prato",
+    "meadow": "prato",
+    "snowy_tundra": "montagna",
+}
+
+
+def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = None,
+                     piani: int = 1, larghezza: int = 8, profondita: int = 8,
+                     palafitta: bool = False, in_citta: bool = False,
+                     rng: np.random.Generator | None = None) -> str:
+    """Sceglie la tipologia costruttiva procedurale ideale in base al contesto."""
+    # 1. Mestieri dedicati
+    if mestiere in ("fabbro", "armaiolo", "corazzaio"):
+        return "fucina"
+    if palafitta or mestiere == "pescatore":
+        return "pescatore"
+
+    # 2. Biomi caratteristici
+    if bioma:
+        b = bioma.lower()
+        if "savanna" in b:
+            return "savana"
+        if "jungle" in b or "bamboo" in b:
+            return "giungla"
+        if "swamp" in b or "mangrove" in b:
+            return "palude"
+        if "desert" in b or "badlands" in b:
+            return "deserto"
+        if any(m in b for m in ("mountains", "taiga", "snow", "peaks")):
+            return "baita"
+
+    # 3. Macro-classi geografiche
+    if classe in (DESERTO, SPIAGGIA):
+        return "deserto"
+    if classe in (MONTAGNA, NEVE):
+        return "baita"
+
+    # 4. Citta' murata densa
+    if in_citta:
+        if max(larghezza, profondita) >= 11 and min(larghezza, profondita) >= 9 and piani >= 2:
+            return "patrizio"
+        if mestiere:
+            return "bottega"
+        if piani >= 2:
+            return "graticcio"
+        return "bottega" if (rng and rng.random() < 0.4) else "graticcio"
+
+    # 5. Villaggi aperti e borgate di campagna
+    r = float(rng.random()) if rng is not None else 0.5
+    if r < 0.25:
+        return "ranch"
+    if r < 0.45:
+        return "mulino"
+    if r < 0.60:
+        return "locanda"
+    return "rurale"
+
 
 @dataclass
 class Edificio:

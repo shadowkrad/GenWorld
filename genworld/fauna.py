@@ -409,3 +409,31 @@ def conteggio(animali: list[Animale]) -> dict[str, int]:
     for a in animali:
         fuori[a.specie] = fuori.get(a.specie, 0) + 1
     return fuori
+
+
+def per_ranch(edifici: list, seed: int = 0) -> list[Animale]:
+    """Genera cavalli dentro il recinto dei ranch."""
+    from . import edifici as E
+    rng = np.random.default_rng(seed + 991)
+    fuori: list[Animale] = []
+    for ed in edifici:
+        if getattr(ed, "tipologia", "") != "ranch":
+            continue
+        # Coordinate del recinto dal costruttore _allestisci_ranch
+        x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+        if ed.larghezza >= ed.profondita:
+            rz0 = z1 + 1 if ed.porta != E.SUD else z0 - 5
+            rx0 = x0
+        else:
+            rx0 = x1 + 1 if ed.porta != E.EST else x0 - 5
+            rz0 = z0
+        cx = float(rx0 + 2.5)
+        cz = float(rz0 + 2.5)
+        quanti = int(rng.integers(1, 3))
+        for _ in range(quanti):
+            dx = float(rng.uniform(-0.8, 0.8))
+            dz = float(rng.uniform(-0.8, 0.8))
+            fuori.append(Animale(x=cx + dx, y=float(ed.base), z=cz + dz,
+                                 specie="cavallo",
+                                 seme=int(rng.integers(0, 2 ** 31 - 1))))
+    return fuori

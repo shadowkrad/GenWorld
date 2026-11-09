@@ -700,12 +700,16 @@ def _fabbrica(cls, h, livello, x0, z0, larg, prof, verso, t,
     # in una citta' medievale e' un'eccezione, e messo a meta' delle case del
     # centro trasformava i vicoli in trincee.
     piani = 3 if t < 0.18 and rng.random() < 0.3 else (2 if t < 0.55 else 1)
+    tipo = E.scegli_tipologia(mestiere=mestiere, classe=classe, piani=piani,
+                              larghezza=larg, profondita=prof, in_citta=True, rng=rng)
+    stile = "nobile" if tipo == "patrizio" else E.PALETTE_PER_CLASSE.get(classe, "prato")
     return E.Edificio(
         x=x0, z=z0, larghezza=larg, profondita=prof, base=base,
         piani=piani, porta=verso,
-        stile=E.PALETTE_PER_CLASSE.get(classe, "prato"),
+        stile=stile,
         palafitta=False, fondale=base, gronda=gronda, mestiere=mestiere,
         seme=int(rng.integers(0, 2 ** 31 - 1)),
+        tipologia=tipo,
     )
 
 

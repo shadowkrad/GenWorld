@@ -159,11 +159,16 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng) -> E.Edificio | 
             return None
         stile = E.PALETTE_PER_CLASSE.get(classe, "prato")
 
+    piani = int(rng.integers(1, 3))
+    porta = int(rng.integers(0, 4))
+    tipo = E.scegli_tipologia(classe=classe, piani=piani, larghezza=larg,
+                              profondita=prof, palafitta=palafitta, in_citta=False, rng=rng)
     return E.Edificio(
         x=x0, z=z0, larghezza=larg, profondita=prof, base=base,
-        piani=int(rng.integers(1, 3)), porta=int(rng.integers(0, 4)),
+        piani=piani, porta=porta,
         stile=stile, palafitta=palafitta, fondale=fondale,
         seme=int(rng.integers(0, 2 ** 31 - 1)),
+        tipologia=tipo,
     )
 
 

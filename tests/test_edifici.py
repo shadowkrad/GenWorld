@@ -345,3 +345,18 @@ class TestTipologieProcedurali(unittest.TestCase):
         out = np.zeros((16, 50, 16), np.int32)
         E.costruisci(out, 0, 0, 0, ed, tav)
         self.assertTrue((out == 69).any())  # lana
+
+    def test_scegli_tipologia_mestieri_e_biomi(self):
+        self.assertEqual(E.scegli_tipologia(mestiere="fabbro"), "fucina")
+        self.assertEqual(E.scegli_tipologia(mestiere="pescatore"), "pescatore")
+        self.assertEqual(E.scegli_tipologia(palafitta=True), "pescatore")
+        self.assertEqual(E.scegli_tipologia(bioma="savanna"), "savana")
+        self.assertEqual(E.scegli_tipologia(bioma="jungle"), "giungla")
+        self.assertEqual(E.scegli_tipologia(bioma="mangrove_swamp"), "palude")
+        self.assertEqual(E.scegli_tipologia(bioma="desert"), "deserto")
+        self.assertEqual(E.scegli_tipologia(bioma="snowy_taiga"), "baita")
+
+    def test_scegli_tipologia_citta(self):
+        self.assertEqual(E.scegli_tipologia(in_citta=True, larghezza=12, profondita=10, piani=2), "patrizio")
+        self.assertEqual(E.scegli_tipologia(in_citta=True, mestiere="falegname", piani=2), "bottega")
+        self.assertEqual(E.scegli_tipologia(in_citta=True, piani=2), "graticcio")

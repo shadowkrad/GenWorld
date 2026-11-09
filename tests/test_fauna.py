@@ -229,3 +229,14 @@ class TestConteggio(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFaunaRanch(unittest.TestCase):
+    def test_per_ranch_genera_cavalli_nel_recinto(self):
+        from genworld import fauna as FA
+        from genworld import edifici as E
+        ed = E.Edificio(x=10, z=10, larghezza=9, profondita=9, base=70, tipologia="ranch")
+        animali = FA.per_ranch([ed], seed=42)
+        self.assertGreater(len(animali), 0)
+        self.assertTrue(all(a.specie == "cavallo" for a in animali))
+        self.assertTrue(all(a.y == 70.0 for a in animali))

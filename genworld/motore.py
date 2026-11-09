@@ -1269,7 +1269,8 @@ def _fauna(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list, muro,
         marini = (FA.semina_marina(a.cls, h, a.biomi, livello_mare=LIVELLO_MARE,
                                    scala_densita=op.fauna, seed=41)
                   if a.biomi is not None else [])
-        animali = selvatici + marini + (FA.per_poderi(poderi, seed=41) if poderi else [])
+        ranch_cavalli = FA.per_ranch(edifici, seed=41) if edifici else []
+        animali = selvatici + marini + (FA.per_poderi(poderi, seed=41) if poderi else []) + ranch_cavalli
     else:
         animali = []
     if animali:
@@ -2006,7 +2007,7 @@ def _cono(out, scrittore, cls_c, manto_c, piede_c, cima, sotto):
             out[cima & (pc == k)[:, None, :]] = blocco
 
 
-def _colate(out, scrittore, hh, colata_c, y0):
+def _colate(out, scrittore, hh, colata_c, y0, cls_c=None):
     """Le colate di lava sul pendio dei vulcani."""
     if colata_c is not None and np.any(colata_c):
         cima_i = (hh - 1 - y0)
@@ -2014,6 +2015,7 @@ def _colate(out, scrittore, hh, colata_c, y0):
         basalto = scrittore.blocco("basalt", axis="y")
         lava_viva = scrittore.blocco("lava", falling="false", flowing="false",
                                      level="0")
+        ossidiana = scrittore.blocco("obsidian")
         cc = np.asarray(colata_c, dtype=np.float32)
         for lx in range(16):
             for lz in range(16):
@@ -2023,7 +2025,10 @@ def _colate(out, scrittore, hh, colata_c, y0):
                 yy = int(cima_i[lx, 0, lz])
                 if not (0 <= yy < out.shape[1]):
                     continue
-                if t <= U.SOGLIA_LIQUIDA:
+                tocca_acqua = cls_c is not None and np.isin(cls_c[lx, lz], M.ACQUA)
+                if tocca_acqua:
+                    out[lx, yy, lz] = ossidiana
+                elif t <= U.SOGLIA_LIQUIDA:
                     # lava viva: sta in un canale, non spalmata sul pendio.
                     # Il blocco sotto resta magma cosi' la colata non cola in
                     # una caverna e non sparisce dentro la montagna.
@@ -2087,7 +2092,7 @@ def blocchi_chunk(scrittore, h_c, cls_c, liv_c=None, tipo_c=None,
 
     PI.vulcano(out, scrittore, h_c, cls_c, lava_c, ox, oz, y0)
 
-    _colate(out, scrittore, hh, colata_c, y0)
+    _colate(out, scrittore, hh, colata_c, y0, cls_c=cls_c)
 
     if tipo_c is not None:
         tipo_orlo = (np.asarray(tipo_orlo_c) if tipo_orlo_c is not None
