@@ -2108,7 +2108,7 @@ def blocchi_chunk(scrittore, h_c, cls_c, liv_c=None, tipo_c=None,
         orlo_m = (np.asarray(muro_orlo_c) if muro_orlo_c is not None
                   else np.pad(np.asarray(muro_c), ORLO_VARCO, mode="edge"))
         _posa_mura(out, scrittore, np.asarray(muro_c),
-                   np.asarray(h_c).astype(np.int32), ox, oz, y0, orlo_m)
+                   np.asarray(h_c).astype(np.int32), ox, oz, y0, orlo_m, piazze)
     return out
 
 
@@ -2214,7 +2214,7 @@ ALTEZZA_TORRE = 13
 PROFONDITA_FONDAMENTA = 24
 
 
-def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
+def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None):
     """Cinta muraria, torri e varchi.
 
     Il muro non ha una quota propria: segue il terreno, come un muro vero.
@@ -2284,12 +2284,13 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
     assi_scure = s.blocco("planks", material="dark_oak")
     steccato_scuro = s.blocco("fence", material="dark_oak", north="false", south="false",
                               east="false", west="false")
-    ciottolo = s.blocco("cobblestone")
-    sbarre = s.blocco("bars", material="iron", north="false", south="false", east="false",
-                      west="false")
     scale_per_verso = {v: s.blocco("stairs", material="stone_brick", facing=v,
                                    half="bottom", shape="straight", waterlogged="false")
                        for v in ("north", "east", "south", "west")}
+    # le torri di guardia regolari (un quadrato 3 x 3 di celle) hanno il disegno fatto a mano in
+    # gioco (`_torre_canon`); le altre, agli angoli, restano torri piene col tetto a punta
+    torri_guardia, in_guardia = (_torri_di_guardia(orlo) if orlo is not None
+                                 else ([], None))
 
     def sulla_scala_alta(lx: int, lz: int) -> bool:
         """Accanto c'e' l'ultimo gradino di una scalinata: li' la merlatura
@@ -2317,32 +2318,27 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
                     if k < 0 or out[lx, k, lz] != aria:
                         break
                     out[lx, k, lz] = pietra
-                alta = ALTEZZA_TORRE if m == 3 else ALTEZZA_MURA
+                guardia = (m == 3 and in_guardia is not None
+                           and bool(in_guardia[lx + c, lz + c]))
+                alta = ALTEZZA_TORRE if (m == 3 and not guardia) else ALTEZZA_MURA
                 cima = base + alta
                 hv = ((ox + lx) * 73856093) ^ ((oz + lz) * 19349663)
                 r = hv % 100
                 blocco = mattone if r < 14 else (incrinata if r < 23 else pietra)
-                if m == 3 and (hv >> 9) % 100 < 24:        # le torri: pietra con ciottoli misti
-                    blocco = ciottolo
                 for k in range(base, min(cima, H)):
                     out[lx, k, lz] = blocco
                 # merli: un dente si' e uno no, solo sul filo del muro (le torri hanno il tetto)
                 if (m == 1 and bordo[lx, lz] and (ox + lx + oz + lz) % 2 == 0 and 0 <= cima < H
                         and not sulla_scala_alta(lx, lz)):
                     out[lx, cima, lz] = pietra
-                if m == 3 and prof_t is not None:
-                    d_ = int(prof_t[lx + c, lz + c])
-                    if d_ == 1 and (hv >> 5) % 4 == 0:     # feritoie con le sbarre, sul filo
-                        for k in (base + 8, base + 9):
-                            if 0 <= k < H:
-                                out[lx, k, lz] = sbarre
+                if m == 3 and not guardia and prof_t is not None:
                     _tetto_torre(out, prof_t, lx + c, lz + c, base + ALTEZZA_TORRE, H, falda_scura,
                                  assi_scure, steccato_scuro, hv)
                 # Il cammino di ronda passa DENTRO le torri: la riga di mezzo
                 # (le cui due celle vicine, su entrambi gli assi, sono cinta o
                 # varco) si sgombera per due blocchi sopra la sommita' del muro,
                 # cosi' si gira tutta la cinta senza scendere.
-                if m == 3 and cinta is not None:
+                if m == 3 and not guardia and cinta is not None:
                     x_, z_ = lx + c, lz + c
                     if (cinta[x_ - 1, z_] and cinta[x_ + 1, z_]
                             and cinta[x_, z_ - 1] and cinta[x_, z_ + 1]):
@@ -2370,13 +2366,15 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None):
             else:
                 # varco: un portale vero (vedi `_posa_varco`)
                 if orlo is not None and _posa_varco(out, s, orlo, lx, lz, base,
-                                                    pietra):
+                                                    pietra, piazze, ox, oz):
                     continue
                 for k in range(base, min(base + 5, H)):
                     out[lx, k, lz] = aria
                 for k in range(base + 5, min(base + ALTEZZA_MURA + 1, H)):
                     if 0 <= k < H:
                         out[lx, k, lz] = pietra
+    if torri_guardia:
+        _posa_torri_guardia(out, s, orlo, torri_guardia, h_c, y0, pietra)
 
 
 def _tetto_torre(out, prof, x: int, z: int, y: int, H: int, falda: dict, assi: int,
@@ -2449,77 +2447,274 @@ def _orientamento_varco(M, lx: int, lz: int):
     return None
 
 
-def _posa_varco(out, s, M, lx, lz, base, pietra) -> bool:
-    """Il portale: pilastri di pietra, arco a gradini, doppio battente scuro.
+_VERSI = ("north", "east", "south", "west")
 
-    Dal riferimento dato in gioco (uno screenshot): due spalle massicce con
-    un riquadro scolpito in alto, l'arco che si stringe a gradini con scale
-    rovesciate, porte di rovere scuro e una lanterna appesa sopra, merli in
-    cima. Il varco e' largo cinque e profondo tre: ai lati (w = 0 e 4) due
-    pilastri pieni, in mezzo tre di passaggio con i battenti a meta'
-    profondita', cosi' dentro l'arco resta un'ombra. Ritorna False se la cella
-    non e' riconoscibile (si ricade sul vecchio varco).
-    """
+
+def _gira_verso(v: str, q: int) -> str:
+    """`v` ruotato di `q` quarti di giro in senso orario, visto dall'alto."""
+    return _VERSI[(_VERSI.index(v) + q) % 4]
+
+
+def _gira_pos(a: int, b: int, q: int) -> tuple[int, int]:
+    """Dal riferimento del disegno (a attraversa il muro verso est, b lo segue verso sud) a
+    (x, z) di mondo, con `q` quarti di giro orari."""
+    q %= 4
+    if q == 0:
+        return a, b
+    if q == 1:
+        return -b, a
+    if q == 2:
+        return -a, -b
+    return b, -a
+
+
+def _gira_pos_inversa(x: int, z: int, q: int) -> tuple[int, int]:
+    """L'inverso di `_gira_pos`: da (x, z) di mondo a (a, b) del disegno."""
+    q %= 4
+    if q == 0:
+        return x, z
+    if q == 1:
+        return z, -x
+    if q == 2:
+        return -x, -z
+    return -z, x
+
+
+def _spec(nome: str, **prop) -> tuple:
+    return (nome, tuple(sorted(prop.items())))
+
+
+def _scala(verso: str, half: str = "bottom", shape: str = "straight",
+           materiale: str = "stone_brick") -> tuple:
+    return _spec("stairs", material=materiale, facing=verso, half=half, shape=shape,
+                 waterlogged="false")
+
+
+def _lastra(materiale: str, tipo: str) -> tuple:
+    return _spec("slab", material=materiale, type=tipo, waterlogged="false")
+
+
+def _id_spec(s, spec, q: int, pietra: int, cache: dict) -> int:
+    """L'id di palette di una specifica di blocco del disegno, con i versi girati di `q` quarti.
+    `None` e' aria, la stringa "pietra" la pietra della cinta."""
+    if spec is None:
+        return s.id_aria
+    if spec == "pietra":
+        return pietra
+    chiave = (spec, q)
+    if chiave not in cache:
+        nome, prop = spec
+        prop = {k: (_gira_verso(v, q) if k == "facing" and v in _VERSI else v) for k, v in prop}
+        cache[chiave] = s.blocco(nome, **prop)
+    return cache[chiave]
+
+
+def _torri_di_guardia(orlo) -> tuple[list, np.ndarray]:
+    """Le torri regolari della cinta: i quadrati di 3 x 3 celle `3`. Ritorna ([(ix, iz, q)], maschera):
+    il centro di ogni torre in coordinate di `orlo` e quanti quarti di giro separano il disegno
+    (`_torre_canon`, col muro lungo z) da questa torre, e la maschera delle loro celle."""
+    from scipy.ndimage import find_objects, label
+    orlo = np.asarray(orlo)
+    maschera = np.zeros(orlo.shape, bool)
+    lab, n = label(orlo == 3)
+    if n == 0:
+        return [], maschera
+    cinta = np.isin(orlo, (1, 2))
+    torri = []
+    for i, sl in enumerate(find_objects(lab), start=1):
+        sx, sz = sl
+        if sx.stop - sx.start != 3 or sz.stop - sz.start != 3 or int((lab[sl] == i).sum()) != 9:
+            continue
+        ix, iz = sx.start + 1, sz.start + 1
+        if not (2 <= ix < orlo.shape[0] - 2 and 2 <= iz < orlo.shape[1] - 2):
+            continue
+        lungo_z = int(cinta[ix - 1:ix + 2, iz - 2].sum() + cinta[ix - 1:ix + 2, iz + 2].sum())
+        lungo_x = int(cinta[ix - 2, iz - 1:iz + 2].sum() + cinta[ix + 2, iz - 1:iz + 2].sum())
+        torri.append((ix, iz, 1 if lungo_x > lungo_z else 0))
+        maschera[sl] = True
+    return torri, maschera
+
+
+def _torre_canon(a: int, b: int, dy: int):
+    """Un blocco della torre di guardia, nel riferimento del disegno: il muro corre lungo b (verso
+    sud), si attraversa lungo a (verso est), (0, 0) e' il centro del quadrato di 3 x 3 celle `3`.
+    `dy` e' l'altezza sul terreno. Torre disegnata a mano in gioco: sopra il cammino di ronda
+    (dy 6) un anello di 5 x 5 su mensole di scale rovesciate, con feritoie e passaggi per il
+    cammino di ronda, un parapetto di lastre con paletti di tronco scuro agli angoli, la gronda
+    di lastre di abete e un tetto a piramide di scale di quercia scura con la lanterna dentro.
+    Ritorna None (aria), "pietra" o una specifica di blocco."""
+    aa, bb = abs(a), abs(b)
+    if dy == 14 and ((aa == 2 and bb == 3) or (aa == 3 and bb == 2)):
+        # le staffe che reggono la gronda, fuori dal quadrato
+        if bb == 3:
+            return _scala("south" if b < 0 else "north", "top", materiale="dark_oak")
+        return _scala("east" if a < 0 else "west", "top", materiale="dark_oak")
+    if aa > 2 or bb > 2:
+        return None
+    centro = aa == 0 and bb == 0
+    if aa <= 1 and bb <= 1:                                   # dentro: vuoto fino al tetto
+        if dy == 15:
+            if aa == 1 and bb == 1:
+                return _spec("planks", material="dark_oak")
+            if centro:
+                return _spec("lantern", hanging="true", waterlogged="false")
+        elif dy == 16:
+            if centro or (aa == 1 and bb == 1):
+                return _spec("planks", material="dark_oak")
+            if bb == 1:
+                return _scala("south" if b < 0 else "north", materiale="dark_oak")
+            return _scala("east" if a < 0 else "west", materiale="dark_oak")
+        elif dy == 17 and centro:
+            return _spec("planks", material="dark_oak")
+        elif dy in (18, 19) and centro:
+            return _spec("fence", material="spruce", north="false", south="false", east="false",
+                         west="false")
+        return None
+    if aa == 2 and bb <= 1:                                   # le facce attraversate dal muro
+        if dy == 6:                                           # la mensola di scale rovesciate
+            if b == 0:
+                return _scala("east" if a < 0 else "west", "top")
+            return _scala("south" if b < 0 else "north", "top",
+                          "outer_left" if (a < 0) == (b < 0) else "outer_right")
+        if dy in (7, 9, 10, 11) or (dy == 8 and b != 0):      # a dy 8 la feritoia
+            return "pietra"
+        if dy == 12:
+            return _lastra("stone_brick", "double" if b == 0 else "bottom")
+        if dy == 14:
+            return _lastra("spruce", "top")
+        if dy == 15:
+            return _scala("east" if a < 0 else "west", materiale="dark_oak")
+        return None
+    if bb == 2 and aa <= 1:                                   # le facce lungo il muro
+        if dy in (7, 8):
+            return "pietra" if aa == 1 else None              # il passaggio del cammino di ronda
+        if dy in (9, 10, 11):
+            return "pietra"
+        if dy == 12:
+            return _lastra("stone_brick", "double" if aa == 0 else "bottom")
+        if dy == 14:
+            return _lastra("spruce", "top")
+        if dy == 15:
+            return _scala("south" if b < 0 else "north", materiale="dark_oak")
+        return None
+    # gli angoli: smussati in basso, poi un paletto di tronco scuro
+    if dy == 10:
+        return _scala("east" if a < 0 else "west", "top")
+    if dy == 11:
+        return "pietra"
+    if dy in (12, 13, 14):
+        return _spec("log", material="dark_oak", axis="y", stripped="false")
+    if dy == 15:
+        verso, forma = {(-2, -2): ("south", "outer_left"), (2, -2): ("south", "outer_right"),
+                        (-2, 2): ("east", "outer_left"), (2, 2): ("north", "outer_left")}[(a, b)]
+        return _scala(verso, shape=forma, materiale="dark_oak")
+    return None
+
+
+def _posa_torri_guardia(out, s, orlo, torri, h_c, y0: int, pietra: int) -> None:
+    """Il disegno delle torri di guardia (`_torre_canon`) sopra il cammino di ronda, nel chunk."""
+    H = out.shape[1]
+    c = ORLO_VARCO
+    cache: dict = {}
+    for ix, iz, q in torri:
+        for a in range(-3, 4):
+            for b in range(-3, 4):
+                dx, dz = _gira_pos(a, b, q)
+                lx, lz = ix - c + dx, iz - c + dz
+                if not (0 <= lx < 16 and 0 <= lz < 16):
+                    continue
+                base = int(h_c[lx, lz]) - y0
+                aa, bb = abs(a), abs(b)
+                if aa <= 2 and bb <= 2:
+                    primo = 6 if (aa == 2 and bb <= 1) else 7
+                    if aa == 1 and bb == 1:
+                        # ai piedi della torre, dove il varco si allarga in alcova, un basamento liscio
+                        nx, nz = _gira_pos(a, 2 if b > 0 else -2, q)
+                        if int(orlo[ix + nx, iz + nz]) == 2 and 0 <= base < H:
+                            out[lx, base, lz] = _id_spec(s, _spec("smooth_stone"), q, pietra, cache)
+                    fine = 20
+                    esterna = False
+                else:
+                    primo, fine, esterna = 14, 15, True
+                for dy in range(primo, fine):
+                    spec = _torre_canon(a, b, dy)
+                    k = base + dy
+                    if 0 <= k < H and not (esterna and spec is None):
+                        out[lx, k, lz] = _id_spec(s, spec, q, pietra, cache)
+
+
+def _varco_canon(a: int, b: int, dy: int):
+    """Un blocco del portale, nel riferimento del disegno: il muro corre lungo b, si passa lungo a
+    (l'esterno e' a = -1, l'interno a = +1) e b = 0 e' il centro. Disegnato a mano in gioco: i
+    pilastri sono scavati ai lati e resta solo il setto di mezzo, l'arco e' a scale rovesciate,
+    fuori pendono una lanterna e una mola, dentro un pannello di botole con la porta."""
+    bb = abs(b)
+    if bb == 2:
+        if a == 0:
+            if dy == 0:
+                return _spec("smooth_stone")
+            return "pietra" if dy <= 6 else None
+        if dy <= 3:
+            return None
+        if dy == 4:
+            return _scala("north" if b < 0 else "south", "top")
+        return "pietra"
+    if a == 0:
+        if dy <= 2:
+            return None
+        if dy == 3:
+            return None if b == 0 else _scala("north" if b < 0 else "south", "top")
+        return "pietra" if dy <= 6 else None
+    if a < 0:
+        if dy <= 2:
+            return None
+        if dy == 3:
+            return _spec("lantern", hanging="true", waterlogged="false") if b == 0 else None
+        if dy == 4:
+            return _spec("grindstone", face="ceiling", facing="north") if b == 0 else None
+        if dy <= 6:
+            return "pietra"
+        return _lastra("stone_brick", "bottom") if bb == 1 else "pietra"       # parapetto
+    if dy <= 3:
+        if b == 0 and dy <= 1:
+            return _spec("door", material="spruce", facing="east", half="lower" if dy == 0 else "upper",
+                         hinge="left", open="false", powered="false")
+        return _spec("trapdoor", material="spruce", facing="east", half="bottom", open="true",
+                     powered="false", waterlogged="false")
+    if dy == 4:
+        return None
+    if dy <= 6:
+        return "pietra"
+    return _lastra("stone_brick", "bottom") if bb == 1 else "pietra"           # parapetto
+
+
+def _posa_varco(out, s, M, lx, lz, base, pietra, piazze=None, ox: int = 0, oz: int = 0) -> bool:
+    """Il portale (`_varco_canon`), girato perche' l'interno stia verso la piazza della citta'.
+
+    Il varco e' largo cinque e profondo tre. Ritorna False se la cella non e' riconoscibile (si
+    ricade sul vecchio varco)."""
     o = _orientamento_varco(M, lx, lz)
     if o is None:
         return False
     asse, w, t = o
+    # il centro del varco (w = 2, t = 1) e da che parte sta l'interno lungo il passaggio
+    if asse == 1:
+        cx, cz = lx - (t - 1), lz - (w - 2)
+    else:
+        cx, cz = lx - (w - 2), lz - (t - 1)
+    segno = 1
+    if piazze:
+        gz, gx = oz + cz, ox + cx
+        pz, px, _r = min(piazze, key=lambda p: (p[0] - gz) ** 2 + (p[1] - gx) ** 2)
+        segno = 1 if ((pz - gz) if asse == 0 else (px - gx)) >= 0 else -1
+    q = (0 if segno > 0 else 2) if asse == 1 else (1 if segno > 0 else 3)
+    a, b = _gira_pos_inversa(lx - cx, lz - cz, q)
     H = out.shape[1]
-    aria = s.id_aria
-    # il muro corre lungo `asse`; si passa lungo l'altro
-    passaggio = "north" if asse == 0 else "west"
-    lato_basso = "west" if asse == 0 else "north"
-    lato_alto = "east" if asse == 0 else "south"
-    ultimo = LARGHEZZA_VARCO - 1
-    pilastro = w in (0, ultimo)
-    centro = w == ultimo // 2
-
-    def metti(dy, blocco):
+    cache: dict = {}
+    for dy in range(0, ALTEZZA_MURA + 1):
         k = base + dy
         if 0 <= k < H:
-            out[lx, k, lz] = blocco
-
-    if pilastro:
-        for dy in range(0, ALTEZZA_MURA):
-            metti(dy, pietra)
-        if t != 1:
-            metti(4, s.blocco("stone_bricks", variant="chiseled"))     # riquadro scolpito
-            metti(ALTEZZA_MURA, pietra)                                  # merlo
-        return True
-
-    # sgombero: tre alti ai lati del passaggio, quattro al centro
-    for dy in range(0, 5):
-        metti(dy, aria)
-    if not centro:
-        # primo gradino dell'arco: scala rovesciata col dorso verso il pilastro
-        # forma universale: `stone_brick_stairs` resterebbe un nome non tradotto
-        metti(3, s.blocco("stairs", material="stone_brick",
-                          facing=lato_basso if w == 1 else lato_alto,
-                          half="top", shape="straight", waterlogged="false"))
-    for dy in (4, 5, 6):
-        metti(dy, pietra)
-    if centro:
-        metti(3, aria if t != 1 else s.blocco("lantern", hanging="true",
-                                              waterlogged="false"))
-        if t != 1:
-            metti(ALTEZZA_MURA, pietra)
-            # la chiave di volta, scolpita, sul centro dell'arco
-            metti(4, s.blocco("stone_bricks", variant="chiseled"))
-    elif t != 1:
-        # una lanterna appesa sotto il primo gradino dell'arco, su ogni faccia:
-        # il varco si legge dalla strada e di notte e' illuminato
-        metti(2, s.blocco("lantern", hanging="true", waterlogged="false"))
-    # la saracinesca alzata: una grata di sbarre sotto l'arco, su entrambe le facce
-    if t != 1 and not pilastro:
-        metti(3 if centro else 2, s.blocco("bars", material="iron", north="false", south="false",
-                                           east="false", west="false"))
-    # i battenti a meta' profondita'
-    if t == 1:
-        for dy, meta in ((0, "lower"), (1, "upper")):
-            metti(dy, s.blocco("door", facing=passaggio, half=meta,
-                               hinge="left" if w <= ultimo // 2 else "right",
-                               material="dark_oak", open="false", powered="false"))
-        metti(2, s.blocco("planks", material="dark_oak"))
+            out[lx, k, lz] = _id_spec(s, _varco_canon(a, b, dy), q, pietra, cache)
     return True
 
 

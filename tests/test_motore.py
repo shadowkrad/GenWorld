@@ -1100,7 +1100,7 @@ class TestCintaMerliTorriScale(unittest.TestCase):
     def test_il_cammino_di_ronda_passa_dentro_le_torri(self):
         muro = np.zeros((16, 16), np.uint8)
         muro[:, 6:9] = 1
-        muro[6:9, 6:9] = 3
+        muro[5:10, 6:9] = 3                    # una torre piena (non il quadrato 3 x 3 di guardia)
         out, s = self.costruisci(muro)
         aria = s.id_aria
         base = 70 + 64
@@ -1123,34 +1123,154 @@ class TestCintaMerliTorriScale(unittest.TestCase):
 
 
 class TestPortaleDettagli(unittest.TestCase):
-    """Chiave di volta e lanterne del portale delle mura."""
+    """Il portale delle mura, come lo ha disegnato a mano in gioco: i pilastri scavati ai lati, l'arco
+    a scale rovesciate, fuori una lanterna sotto una mola, dentro un pannello di botole con la porta.
+    Il muro corre lungo x (lz 5..7), si passa lungo z; l'interno sta dalla parte della piazza."""
 
-    def portale(self):
+    def portale(self, piazza_z=None):
         s = FintoScrittore()
         h_c = np.full((16, 16), 70, np.int32)
         cls_c = np.full((16, 16), M.PIANURA, np.uint8)
         muro = np.zeros((16, 16), np.uint8)
         muro[:, 5:8] = 1
         muro[4:9, 5:8] = 2                     # varco largo 5, spesso 3
+        piazze = [(piazza_z, 6, 10)] if piazza_z is not None else None
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro, ox=0, oz=0, piazze=piazze)
+        return out, s, 70 + 64
+
+    def scala(self, s, verso, half="top"):
+        return s.blocco("stairs", material="stone_brick", facing=verso, half=half,
+                        shape="straight", waterlogged="false")
+
+    def test_i_pilastri_sono_scavati_e_resta_il_setto_di_mezzo(self):
+        out, s, base = self.portale()
+        for lz in (5, 7):                                  # fuori e dentro: l'alcova e' vuota
+            for dy in range(0, 4):
+                self.assertEqual(int(out[4, base + dy, lz]), s.id_aria, (lz, dy))
+        for dy in range(1, 7):                             # in mezzo il setto di pietra
+            self.assertNotEqual(int(out[4, base + dy, 6]), s.id_aria, dy)
+        self.assertEqual(int(out[4, base, 6]), s.blocco("smooth_stone"))
+
+    def test_larco_ha_le_scale_rovesciate_dal_lato_dei_pilastri(self):
+        out, s, base = self.portale()
+        self.assertEqual(int(out[7, base + 3, 6]), self.scala(s, "east"))
+        self.assertEqual(int(out[5, base + 3, 6]), self.scala(s, "west"))
+        self.assertEqual(int(out[6, base + 3, 6]), s.id_aria)       # il passaggio resta libero
+        pietra = s.blocco("stone_bricks", variant="normal")
+        self.assertEqual(int(out[6, base + 4, 6]), pietra)          # la chiave dell'arco
+
+    def test_fuori_la_lanterna_pende_da_una_mola(self):
+        out, s, base = self.portale()                      # senza piazza l'interno e' verso +z
+        self.assertEqual(int(out[6, base + 3, 5]),
+                         s.blocco("lantern", hanging="true", waterlogged="false"))
+        self.assertEqual(int(out[6, base + 4, 5]),
+                         s.blocco("grindstone", face="ceiling", facing="east"))
+
+    def test_dentro_il_pannello_di_botole_con_la_porta(self):
+        out, s, base = self.portale()
+        porta = s.blocco("door", material="spruce", facing="south", half="lower", hinge="left",
+                         open="false", powered="false")
+        botola = s.blocco("trapdoor", material="spruce", facing="south", half="bottom",
+                          open="true", powered="false", waterlogged="false")
+        self.assertEqual(int(out[6, base, 7]), porta)
+        for lx in (5, 7):
+            for dy in range(0, 4):
+                self.assertEqual(int(out[lx, base + dy, 7]), botola, (lx, dy))
+        self.assertEqual(int(out[6, base + 2, 7]), botola)
+
+    def test_linterno_e_dalla_parte_della_piazza(self):
+        """Con la piazza dall'altra parte (z piccolo) il portale si gira: la porta sta a lz = 5."""
+        out, s, base = self.portale(piazza_z=0)
+        porta = s.blocco("door", material="spruce", facing="north", half="lower", hinge="left",
+                         open="false", powered="false")
+        self.assertEqual(int(out[6, base, 5]), porta)
+        self.assertEqual(int(out[6, base + 3, 7]),
+                         s.blocco("lantern", hanging="true", waterlogged="false"))
+
+    def test_il_parapetto_ha_lastre_e_il_centro_di_pietra(self):
+        out, s, base = self.portale()
+        lastra = s.blocco("slab", material="stone_brick", type="bottom", waterlogged="false")
+        pietra = s.blocco("stone_bricks", variant="normal")
+        for lz in (5, 7):
+            self.assertEqual(int(out[5, base + 7, lz]), lastra)
+            self.assertEqual(int(out[7, base + 7, lz]), lastra)
+            self.assertEqual(int(out[6, base + 7, lz]), pietra)
+        self.assertEqual(int(out[6, base + 7, 6]), s.id_aria)          # in mezzo, aperto
+
+
+class TestTorriDiGuardia(unittest.TestCase):
+    """Le torri accanto al portale: un anello di 5 x 5 sopra il cammino di ronda, a mensole, con
+    feritoie, parapetto con paletti di tronco scuro, gronda di abete e tetto a piramide.
+    Il muro corre lungo z (lx 6..8), il varco sta a lz 6..10, le torri a lz 3..5 e 11..13."""
+
+    def cinta(self, lungo_x=False):
+        s = FintoScrittore()
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        muro = np.zeros((16, 16), np.uint8)
+        muro[6:9, :] = 1
+        muro[6:9, 6:11] = 2
+        muro[6:9, 3:6] = 3
+        muro[6:9, 11:14] = 3
+        if lungo_x:
+            muro = muro.T.copy()
         out = blocchi_chunk(s, h_c, cls_c, muro_c=muro, ox=0, oz=0)
         return out, s, 70 + 64
 
-    def test_la_chiave_di_volta_e_scolpita(self):
-        out, s, base = self.portale()
-        chiave = s.blocco("stone_bricks", variant="chiseled")
-        self.assertEqual(int(out[6, base + 4, 5]), chiave)
-        self.assertEqual(int(out[6, base + 4, 7]), chiave)
+    def test_la_torre_e_un_anello_vuoto_con_il_tetto_a_piramide(self):
+        out, s, base = self.cinta()
+        # il centro della torre: vuoto fino al tetto, poi tavole, tavole, due steccati
+        for dy in range(7, 15):
+            self.assertEqual(int(out[7, base + dy, 4]), s.id_aria, dy)
+        assi = s.blocco("planks", material="dark_oak")
+        self.assertEqual(int(out[7, base + 16, 4]), assi)
+        self.assertEqual(int(out[7, base + 17, 4]), assi)
+        steccato = s.blocco("fence", material="spruce", north="false", south="false",
+                            east="false", west="false")
+        self.assertEqual(int(out[7, base + 18, 4]), steccato)
+        self.assertEqual(int(out[7, base + 19, 4]), steccato)
+        self.assertEqual(int(out[7, base + 20, 4]), s.id_aria)
 
-    def test_una_lanterna_sotto_ogni_primo_gradino(self):
-        out, s, base = self.portale()
-        lanterna = s.blocco("lantern", hanging="true", waterlogged="false")
-        for lx in (5, 7):
-            for lz in (5, 7):
-                self.assertEqual(int(out[lx, base + 2, lz]), lanterna, (lx, lz))
+    def test_agli_angoli_i_paletti_di_tronco_scuro(self):
+        out, s, base = self.cinta()
+        tronco = s.blocco("log", material="dark_oak", axis="y", stripped="false")
+        for lx in (5, 9):
+            for lz in (2, 6):
+                for dy in (12, 13, 14):
+                    self.assertEqual(int(out[lx, base + dy, lz]), tronco, (lx, lz, dy))
 
-    def test_le_porte_sono_di_rovere_scuro(self):
-        out, s, base = self.portale()
-        porta = s.blocco("door", facing="north", half="lower", hinge="left",
-                         material="dark_oak", open="false", powered="false")
-        trovate = {int(v) for v in out[4:9, base, 6]}
-        self.assertTrue(any(v != s.id_aria for v in trovate))
+    def test_la_mensola_di_scale_rovesciate_sotto_l_anello(self):
+        out, s, base = self.cinta()
+        mensola = s.blocco("stairs", material="stone_brick", facing="east", half="top",
+                           shape="straight", waterlogged="false")
+        self.assertEqual(int(out[5, base + 6, 4]), mensola)
+        self.assertEqual(int(out[5, base + 5, 4]), s.id_aria)         # sotto la mensola, il vuoto
+
+    def test_la_feritoia_e_il_passaggio_del_cammino_di_ronda(self):
+        out, s, base = self.cinta()
+        self.assertEqual(int(out[5, base + 8, 4]), s.id_aria)         # feritoia sul lato lungo x
+        self.assertNotEqual(int(out[5, base + 7, 4]), s.id_aria)
+        for dy in (7, 8):                                              # il cammino attraversa l'anello
+            self.assertEqual(int(out[7, base + dy, 2]), s.id_aria, dy)
+        self.assertNotEqual(int(out[7, base + 9, 2]), s.id_aria)       # architrave
+
+    def test_la_torre_ruota_se_il_muro_corre_lungo_x(self):
+        a, sa, ba = self.cinta()
+        b, sb, bb = self.cinta(lungo_x=True)
+        tronco_a = sa.blocco("log", material="dark_oak", axis="y", stripped="false")
+        tronco_b = sb.blocco("log", material="dark_oak", axis="y", stripped="false")
+        # l'angolo (5, 2) di una torre diventa (2, 5) nell'altra; il tetto e' trasposto
+        for dy in range(0, 21):
+            self.assertEqual(a[5, ba + dy, 2] == tronco_a, b[2, bb + dy, 5] == tronco_b, dy)
+            self.assertEqual(a[7, ba + dy, 4] == sa.id_aria, b[4, bb + dy, 7] == sb.id_aria, dy)
+
+    def test_una_torre_irregolare_resta_piena(self):
+        s = FintoScrittore()
+        h_c = np.full((16, 16), 70, np.int32)
+        cls_c = np.full((16, 16), M.PIANURA, np.uint8)
+        muro = np.zeros((16, 16), np.uint8)
+        muro[:, 6:9] = 1
+        muro[4:9, 6:9] = 3                                             # 5 x 3: non e' di guardia
+        out = blocchi_chunk(s, h_c, cls_c, muro_c=muro, ox=0, oz=0)
+        base = 70 + 64
+        self.assertNotEqual(int(out[5, base + 10, 7]), s.id_aria)       # piena fino alla cima
