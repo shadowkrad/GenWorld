@@ -83,6 +83,12 @@ Per eliminare la dipendenza dai template terzi di `templates/` e disporre di str
 ## 6. Storico Commit su Branch `gemini/mondo-vivo`
 
 ```
+5344333 Riprogettazione casetta rurale fedele al concept art, mulino a pale rotanti e tenda avamposto
+d327bb7 Correzione orientamento scale tetto e rendering gradini nel 3D viewer
+ba2fea2 3D Voxel Viewer interattivo e rifinitura parapetto cinta
+fba33c8 Coordinate mondo vivo
+83fde59 Integrazione motore abitazioni native
+8665739 Documentazione stato mondo vivo
 e076c0b gitignore: ignora terra16k_dem.npz
 ea5bf2a Integrazione organica: assegnazione dinamica delle 14 tipologie (citta/villaggi), spawning cavalli nel ranch e raffreddamento lavico su acqua
 175875f Abitazioni Nostre: catalogo di 14 tipologie procedurali native con allestimenti tematici e stili di bioma
