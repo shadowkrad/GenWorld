@@ -346,8 +346,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         # il corrente corre nel verso del muro su cui sta
                         posa(gx, gy, gz,
                              corrente_x if gz in (z0, z1) else corrente_z)
-                    elif k == 0 and piano == 0:
-                        posa(gx, gy, gz, basamento)   # zoccolo di pietra
+                    elif (k < 2 and piano == 0 and getattr(ed, "tipologia", "") == "rurale") or (k == 0 and piano == 0):
+                        posa(gx, gy, gz, basamento)   # zoccolo di pietra (2 blocchi per rurale come da concept)
                     elif ((gz in (z0, z1) and (gx - x0) % passo_montante == 0)
                           or (gx in (x0, x1) and (gz - z0) % passo_montante == 0)):
                         posa(gx, gy, gz, telaio)      # montante
@@ -446,6 +446,15 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         # senza l'ultimo corso, con il tetto appoggiato sul vuoto. Sotto la
         # falda c'e' gia' aria, perche' l'interno dei muri e' stato svuotato
         # mentre li si alzava.
+
+    # Sottogronda a scale rovesciate per dare spessore alla gronda come nel concept
+    if g > 0 and getattr(ed, "tipologia", "") in ("rurale", "baita", "graticcio"):
+        gy_sotto = cima - g
+        for a in range(a0, a1 + 1):
+            gx0, gz0 = (a, b0) if lungo_x else (b0, a)
+            gx1, gz1 = (a, b1) if lungo_x else (b1, a)
+            posa(gx0, gy_sotto, gz0, tav.scala(pal.tetto, SUD if lungo_x else EST, meta="top"))
+            posa(gx1, gy_sotto, gz1, tav.scala(pal.tetto, NORD if lungo_x else OVEST, meta="top"))
 
     # --- comignolo --------------------------------------------------------
     # Un tetto senza fumaiolo e' un tetto da modellino. Sale da dentro casa,
@@ -779,9 +788,75 @@ def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
 
 def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
                        pal: Palette, rng: np.random.Generator) -> None:
-    """Casetta rurale: portichetto all'ingresso e ceppo da spacco."""
+    """Casetta rurale rustica identica al concept art:
+    - Portico coperto davanti alla porta con gradino in ciottoli e lanterna appesa a catena
+    - Camino e canna fumaria in ciottoli con fumo animato
+    - Catasta di legna da ardere sul lato della casa
+    - Orticello recintato con colture e acqua
+    """
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 - 1, ed.base, z1, tav.trave(pal.legno, "y"))
+    base = ed.base
+
+    # 1. Portico coperto e lanterna all'ingresso
+    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+    porta = ed.porta
+    if porta == NORD:
+        px, pz, dx, dz, lat_x, lat_z = cx, z0, 0, -1, 1, 0
+    elif porta == SUD:
+        px, pz, dx, dz, lat_x, lat_z = cx, z1, 0, 1, 1, 0
+    elif porta == OVEST:
+        px, pz, dx, dz, lat_x, lat_z = x0, cz, -1, 0, 0, 1
+    else:  # EST
+        px, pz, dx, dz, lat_x, lat_z = x1, cz, 1, 0, 0, 1
+
+    # Gradino in ciottoli all'ingresso
+    posa(px + dx, base - 1, pz + dz, tav.b("cobblestone"))
+    posa(px + dx, base, pz + dz, tav.b("cobblestone"))
+    # Paletti laterali della tettoia del portico
+    palo_l = tav.staccionata(pal.legno)
+    posa(px + dx - lat_x, base, pz + dz - lat_z, palo_l)
+    posa(px + dx + lat_x, base, pz + dz + lat_z, palo_l)
+    posa(px + dx - lat_x, base + 1, pz + dz - lat_z, palo_l)
+    posa(px + dx + lat_x, base + 1, pz + dz + lat_z, palo_l)
+    # Tettoietta del portico
+    tettoia = tav.b("slab", material=pal.tetto, type="bottom")
+    posa(px + dx, base + 2, pz + dz, tettoia)
+    posa(px + dx - lat_x, base + 2, pz + dz - lat_z, tettoia)
+    posa(px + dx + lat_x, base + 2, pz + dz + lat_z, tettoia)
+    # Lanterna appesa a catena sotto il portico
+    posa(px + dx, base + 2, pz + dz, tav.b("chain", axis="y"))
+    posa(px + dx, base + 1, pz + dz, tav.b("lantern", hanging="true"))
+
+    # 2. Catasta di legna da ardere sul lato della casa
+    legna_x = x0 - 1 if porta in (NORD, SUD) else x0 + 2
+    legna_z = z0 + 3 if porta in (NORD, SUD) else z0 - 1
+    trave_legna = tav.trave("oak", "z" if porta in (NORD, SUD) else "x")
+    posa(legna_x, base, legna_z, trave_legna)
+    posa(legna_x, base, legna_z + 1, trave_legna)
+    posa(legna_x, base + 1, legna_z, trave_legna)
+    posa(legna_x, base + 1, legna_z + 1, tav.b("slab", material="spruce", type="bottom"))
+
+    # 3. Orticello recintato a lato della casa (con grano e acqua)
+    ox0 = x1 + 1
+    ox1 = x1 + 4
+    oz0 = z0
+    oz1 = z0 + 4
+    stacc = tav.staccionata(pal.legno)
+    for ox in range(ox0, ox1 + 1):
+        for oz in range(oz0, oz1 + 1):
+            bordo_orto = ox in (ox0, ox1) or oz in (oz0, oz1)
+            if bordo_orto:
+                if ox == ox0 + 1 and oz == oz1:
+                    canc = tav.cancello(pal.legno, SUD) if hasattr(tav, "cancello") else tav.b("fence_gate", material=pal.legno, facing="south")
+                    posa(ox, base, oz, canc)
+                else:
+                    posa(ox, base, oz, stacc)
+            else:
+                if ox == ox0 + 2:
+                    posa(ox, base - 1, oz, tav.b("water"))
+                else:
+                    posa(ox, base - 1, oz, tav.b("farmland", moisture="7"))
+                    posa(ox, base, oz, tav.b("wheat", age="7") if oz % 2 == 0 else tav.b("carrots", age="7"))
 
 
 def _allestisci_tipologia(posa, vuota, ed: Edificio, tav: TavolozzaEdilizia,

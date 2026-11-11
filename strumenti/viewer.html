@@ -555,8 +555,24 @@
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.75 : 0.25), v.z - oz + 0.5);
                     voxelGroup.add(mesh);
-                } else if (n === "fence" || n === "fence_gate") {
-                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1, 0.3), mat);
+                } else if (n === "chain") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "lantern") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.35), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.45, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "farmland") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.45, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "wheat" || n === "carrots") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.3, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "fence" || n === "fence_gate" || n.includes("wall")) {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     voxelGroup.add(mesh);
                 } else {
