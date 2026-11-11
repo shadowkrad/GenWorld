@@ -519,6 +519,7 @@ class Tavolozza:
         self.ragnatela = s.blocco("cobweb")
         self.rovo = s.blocco("plant", plant_type="dead_bush")
         # allestimenti accampamento: tenda da bivacco, giaciglio, calderone, bersaglio
+        self.tenda_palo = s.blocco("fence", material="oak", north="false", south="false", east="false", west="false")
         self.tenda_lana = s.blocco("wool", color="white")
         self.tenda_tappeto = s.blocco("carpet", color="brown")
         self.letto = s.blocco("bed", color="brown", facing="north", part="head", occupied="false")
@@ -539,13 +540,40 @@ CAVALLI_CAMPO = ((-3.5, -4.5), (3.5, 4.5))
 # tronco attorno al fuoco: dicevano poco.
 PALETTI_CAMPO = ((7, -3), (7, 4), (-7, 1), (-7, -5), (3, -7), (-4, 7))
 
-# Tenda da bivacco attorno al forziere (-4, 2): riparo in lana e tappeti, giaciglio da campo
+# Tenda canadese da bivacco ad "A": colmo sostenuto da pali e spioventi in lana fino a terra
 TENDA_CAMPO = (
+    # Giaciglio coperto all'interno
     (-4, 0, 0, "letto_piedi"),
     (-4, 1, 0, "letto"),
-    (-5, 1, 1, "tenda_lana"), (-5, 2, 1, "tenda_lana"), (-5, 3, 1, "tenda_lana"),
-    (-4, 1, 2, "tenda_lana"), (-4, 2, 2, "tenda_lana"), (-4, 3, 2, "tenda_lana"),
-    (-3, 1, 1, "tenda_tappeto"), (-3, 2, 1, "tenda_tappeto"), (-3, 3, 1, "tenda_tappeto"),
+    # Pali di testata che reggono il colmo
+    (-4, -1, 0, "tenda_palo"),
+    (-4, -1, 1, "tenda_palo"),
+    (-4, 3, 0, "tenda_palo"),
+    (-4, 3, 1, "tenda_palo"),
+    # Colmo centrale alto a quota 2
+    (-4, -1, 2, "tenda_lana"),
+    (-4, 0, 2, "tenda_lana"),
+    (-4, 1, 2, "tenda_lana"),
+    (-4, 2, 2, "tenda_lana"),
+    (-4, 3, 2, "tenda_lana"),
+    # Falda ovest a spiovente fino a terra
+    (-5, 0, 1, "tenda_lana"),
+    (-5, 1, 1, "tenda_lana"),
+    (-5, 2, 1, "tenda_lana"),
+    (-5, 3, 1, "tenda_lana"),
+    (-6, 0, 0, "tenda_lana"),
+    (-6, 1, 0, "tenda_lana"),
+    (-6, 2, 0, "tenda_lana"),
+    (-6, 3, 0, "tenda_lana"),
+    # Falda est a spiovente fino a terra
+    (-3, 0, 1, "tenda_lana"),
+    (-3, 1, 1, "tenda_lana"),
+    (-3, 2, 1, "tenda_lana"),
+    (-3, 3, 1, "tenda_lana"),
+    (-2, 0, 0, "tenda_lana"),
+    (-2, 1, 0, "tenda_lana"),
+    (-2, 2, 0, "tenda_lana"),
+    (-2, 3, 0, "tenda_lana"),
 )
 # Allestimenti da campo: calderone da cottura, bersaglio d'addestramento e ceppo da legna
 DECORI_CAMPO = (

@@ -229,7 +229,7 @@
                     <option value="graticcio">Casa a Graticcio (bosco)</option>
                     <option value="locanda">Locanda del Borgo (2 piani)</option>
                     <option value="fucina">Fucina del Fabbro (montagna)</option>
-                    <option value="mulino">Mulino a Vento con Pale</option>
+                    <option value="mulino">Mulino Abitativo</option>
                     <option value="ranch">Tenuta con Ranch & Recinto</option>
                     <option value="patrizio">Palazzo Patrizio (3 piani)</option>
                     <option value="baita">Baita Montana (spiovente)</option>
@@ -240,6 +240,7 @@
                     <option value="savana">Dimora Savana</option>
                 </optgroup>
                 <optgroup label="Altre Strutture">
+                    <option value="mulino_vento">Mulino a Vento con Pale Rotanti</option>
                     <option value="avamposto">Avamposto / Bivacco (tenda & falò)</option>
                     <option value="torre">Torre di Guardia con Capo</option>
                 </optgroup>
@@ -296,7 +297,22 @@
         const COLORI_BLOCCHI = {
             "air": 0x000000,
             "stone": 0x7c7c7c,
-            "cobblestone": 0x6e6e6e,
+            "cobblestone": 0x767676,
+            "door": 0x8a633a,
+            "trapdoor": 0x8a633a,
+            "chain": 0x3d3e42,
+            "lantern": 0xe59b2b,
+            "campfire": 0xda6015,
+            "farmland": 0x48301c,
+            "wheat": 0xdfb93e,
+            "carrots": 0x419131,
+            "dirt_path": 0x937143,
+            "grass_block": 0x588831,
+            "poppy": 0xda2020,
+            "dandelion": 0xf8e030,
+            "short_grass": 0x4e852a,
+            "oak_leaves": 0x386b20,
+            "leaves": 0x386b20,
             "mossy_cobblestone": 0x58694f,
             "stone_bricks": 0x7b7b7b,
             "cracked_stone_bricks": 0x696969,
@@ -377,7 +393,7 @@
 
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-            camera.position.set(30, 25, 35);
+            camera.position.set(22, 18, -26);
 
             renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
             renderer.setSize(container.clientWidth, container.clientHeight);
@@ -456,7 +472,7 @@
             const n = v.name.toLowerCase();
             const mat = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
 
-            if (n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate") {
+            if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate" || n === "door" || n === "trapdoor") {
                 if (mat) {
                     if (COLORI_BLOCCHI[mat + "_planks"]) return COLORI_BLOCCHI[mat + "_planks"];
                     if (COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];
@@ -555,6 +571,22 @@
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.75 : 0.25), v.z - oz + 0.5);
                     voxelGroup.add(mesh);
+                } else if (n === "door") {
+                    const facing = (v.props && v.props.facing) ? v.props.facing : "north";
+                    const dg = (facing === "north" || facing === "south") ? new THREE.BoxGeometry(0.85, 1.0, 0.12) : new THREE.BoxGeometry(0.12, 1.0, 0.85);
+                    mesh = new THREE.Mesh(dg, mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "trapdoor") {
+                    const facing = (v.props && v.props.facing) ? v.props.facing : "north";
+                    const tg = (facing === "north" || facing === "south") ? new THREE.BoxGeometry(0.85, 0.85, 0.1) : new THREE.BoxGeometry(0.1, 0.85, 0.85);
+                    mesh = new THREE.Mesh(tg, mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "poppy" || n === "dandelion" || n === "short_grass") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.3), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.25, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
                 } else if (n === "chain") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
@@ -646,12 +678,12 @@
             });
 
             document.getElementById("btn-cam-iso").addEventListener("click", () => {
-                camera.position.set(25, 25, 25);
+                camera.position.set(22, 18, -26);
                 controls.target.set(0, 5, 0);
             });
 
             document.getElementById("btn-cam-front").addEventListener("click", () => {
-                camera.position.set(0, 10, 35);
+                camera.position.set(0, 8, -32);
                 controls.target.set(0, 5, 0);
             });
         }

@@ -73,6 +73,10 @@ class TavolozzaVoxel:
         v = DIREZIONE.get(verso, "north")
         return self._registra("fence_gate", material=materiale, facing=v)
 
+    def botola(self, materiale: str, verso: int = 0, meta: str = "bottom", aperta: bool = True) -> int:
+        v = DIREZIONE.get(verso, "north")
+        return self._registra("trapdoor", material=materiale, facing=v, half=meta, open="true" if aperta else "false")
+
     def trave(self, materiale: str, asse: str) -> int:
         return self._registra("log", material=materiale, axis=asse, stripped="false")
 
@@ -80,30 +84,88 @@ class TavolozzaVoxel:
         return self._registra(nome, **prop)
 
 
-def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 11,
-                     profondita: int = 11, piani: int = 1, seme: int = 42) -> dict:
-    """Costruisce un edificio procedurale e lo serializza per il viewer."""
+def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
+                     profondita: int = 9, piani: int = 1, seme: int = 42) -> dict:
+    """Costruisce un edificio procedurale e il suo diorama per il viewer."""
     tav = TavolozzaVoxel()
+    
+    # Dimensioni diorama
+    margine_x = 7 if tipologia == "rurale" else 4
+    margine_z = 6
+    dx = larghezza + margine_x + 3
+    dz = profondita + margine_z + 3
+    base = 4
+    
+    # Casa posizionata per lasciare spazio a sentiero, orto e laghetto
+    casa_x = 3
+    casa_z = 3
+    
     ed = E.Edificio(
-        x=2, z=2,
+        x=casa_x, z=casa_z,
         larghezza=larghezza, profondita=profondita,
-        base=4, piani=piani, seme=seme, stile=stile,
+        base=base, piani=piani, seme=seme, stile=stile,
         tipologia=tipologia
     )
 
-    # Dimensioni griglia
-    dx = larghezza + 6
-    dz = profondita + 6
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
-
     out = np.zeros((dx, dy, dz), dtype=np.int32)
+
+    # 1. Diorama di terreno naturale a quota terra (y < base)
+    stone_id = tav.b("stone")
+    dirt_id = tav.b("dirt")
+    grass_id = tav.b("grass_block")
+    path_id = tav.b("dirt_path")
+    water_id = tav.b("water")
+    leaf_id = tav.b("oak_leaves")
+    log_id = tav.trave("oak", "y")
+    poppy_id = tav.b("poppy")
+    dand_id = tav.b("dandelion")
+    weed_id = tav.b("short_grass")
+
+    for x in range(dx):
+        for z in range(dz):
+            out[x, base - 3, z] = stone_id
+            out[x, base - 2, z] = dirt_id
+            out[x, base - 1, z] = grass_id
+
+    # 2. Dettagli ambientali per il diorama rurale fedele al concept art
+    if tipologia == "rurale":
+        cx = (casa_x + casa_x + larghezza - 1) // 2
+        # Sentiero in terra battuta ad L che porta all'ingresso
+        for z in range(casa_z):
+            out[cx, base - 1, z] = path_id
+        for x in range(1, cx + 1):
+            out[x, base - 1, 0] = path_id
+            out[x, base - 1, 1] = path_id
+
+        # Laghetto naturale sulla sinistra con fiori
+        for lx in range(0, 2):
+            for lz in range(casa_z, casa_z + 3):
+                out[lx, base - 1, lz] = water_id
+        out[2, base, casa_z + 1] = weed_id
+        out[2, base, casa_z + 2] = poppy_id
+        out[1, base, casa_z + 3] = dand_id
+
+        # Alberello nell'angolo posteriore sinistro
+        ax, az = 1, dz - 2
+        for ay in range(base, base + 4):
+            out[ax, ay, az] = log_id
+        for lx in range(ax - 1, ax + 2):
+            for lz in range(az - 1, az + 2):
+                for ly in (base + 3, base + 4):
+                    if (lx, lz) != (ax, az) or ly == base + 4:
+                        if 0 <= lx < dx and 0 <= lz < dz:
+                            out[lx, ly, lz] = leaf_id
+        out[ax, base + 5, az] = leaf_id
+
+    # 3. Costruzione edificio procedurale
     E.costruisci(out, y0=0, ox=0, oz=0, ed=ed, tav=tav)
 
     return _griglia_a_json(out, tav, nome=f"{tipologia} ({stile})", dx=dx, dy=dy, dz=dz)
 
 
 def esporta_avamposto(seme: int = 42) -> dict:
-    """Costruisce un campo avamposto e lo serializza."""
+    """Costruisce un campo avamposto e lo serializza con il diorama di terra."""
     tav = TavolozzaVoxel()
 
     class FintoScrittore:
@@ -118,8 +180,21 @@ def esporta_avamposto(seme: int = 42) -> dict:
     dx, dy, dz = 24, 14, 24
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
-    av = AV.Avamposto(x=12, z=12, y=3, tipo="campo")
+    # Diorama di terreno
+    base_y = 3
+    stone_id = tav.b("stone")
+    dirt_id = tav.b("dirt")
+    grass_id = tav.b("grass_block")
+    for x in range(dx):
+        for z in range(dz):
+            out[x, base_y - 2, z] = stone_id
+            out[x, base_y - 1, z] = dirt_id
+            out[x, base_y, z] = grass_id
+
+    av = AV.Avamposto(x=12, z=12, y=base_y, tipo="campo")
     AV._carica_campo(out, tav=tav_av, av=av, ox=0, oz=0, y0=0)
+
+    return _griglia_a_json(out, tav, nome="Avamposto / Bivacco", dx=dx, dy=dy, dz=dz)
 
     return _griglia_a_json(out, tav, nome="Avamposto / Bivacco", dx=dx, dy=dy, dz=dz)
 
@@ -171,6 +246,54 @@ def _griglia_a_json(out: np.ndarray, tav: TavolozzaVoxel, nome: str, dx: int, dy
     }
 
 
+def esporta_mulino_vento() -> dict:
+    """Costruisce il mulino a vento da sito e lo serializza."""
+    from genworld import siti as SI
+    tav = TavolozzaVoxel()
+    dx, dy, dz = 20, 22, 20
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    
+    # Basamento terreno
+    stone_id = tav.b("stone")
+    dirt_id = tav.b("dirt")
+    grass_id = tav.b("grass_block")
+    for x in range(dx):
+        for z in range(dz):
+            out[x, 0, z] = stone_id
+            out[x, 1, z] = dirt_id
+            out[x, 2, z] = grass_id
+
+    s = SI.Sito(tipo="mulino", x=10, z=10, y=2)
+    dis = SI.disegna_mulino(s)
+    for prim in dis.prim:
+        if prim[0] == "P":
+            _, x, y, z, nome, _v = prim
+            if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
+                if nome == "aria":
+                    out[x, y, z] = 0
+                else:
+                    b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                    bid = tav._registra(b_info[0], **b_info[1])
+                    out[x, y, z] = bid
+        elif prim[0] == "B":
+            _, x0, y0, z0, x1, y1, z1, nome, _v = prim
+            if nome == "aria":
+                for x in range(min(x0, x1), max(x0, x1) + 1):
+                    for y in range(min(y0, y1), max(y0, y1) + 1):
+                        for z in range(min(z0, z1), max(z0, z1) + 1):
+                            if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
+                                out[x, y, z] = 0
+            else:
+                b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                bid = tav._registra(b_info[0], **b_info[1])
+                for x in range(min(x0, x1), max(x0, x1) + 1):
+                    for y in range(min(y0, y1), max(y0, y1) + 1):
+                        for z in range(min(z0, z1), max(z0, z1) + 1):
+                            if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
+                                out[x, y, z] = bid
+    return _griglia_a_json(out, tav, nome="Mulino a Vento con Pale", dx=dx, dy=dy, dz=dz)
+
+
 def genera_tutto():
     """Genera un catalogo completo di strutture salvate in strumenti/strutture.json."""
     catalogo = {}
@@ -197,6 +320,9 @@ def genera_tutto():
 
     print("Esportazione avamposto...")
     catalogo["avamposto"] = esporta_avamposto()
+
+    print("Esportazione mulino monumentale a vento...")
+    catalogo["mulino_vento"] = esporta_mulino_vento()
 
     print("Esportazione torre...")
     catalogo["torre"] = esporta_torre()

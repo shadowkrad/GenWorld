@@ -34,6 +34,7 @@ class FintaTavolozza:
     def porta(self, materiale, verso, meta): return 70 if meta == "lower" else 71
     def staccionata(self, materiale): return 72
     def cancello(self, materiale, verso): return 75
+    def botola(self, materiale, verso=0, meta="bottom", aperta=True): return 76
     def trave(self, materiale, asse): return 73 if asse == "x" else 74
 
     def b(self, nome, **proprieta): return self.ARREDO.get(nome, 69)

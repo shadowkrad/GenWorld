@@ -662,14 +662,17 @@ def disegna_mulino(s: Sito) -> Disegno:
     d.b(x - 1, y + 1, z + 1, x - 1, y + 9, z + 1, "pioli:north")
     d.b(x, y + 1, z + 2, x, y + 2, z + 2, "aria")                          # la porta, a sud
     d.b(x - 1, y + 5, z - 2, x + 1, y + 6, z - 2, "vetro")
-    # le pale, sul lato nord: una croce di staccionata con la tela bianca
+    # le pale, sul lato nord: mozzo centrale, croce di staccionata e 4 vele a girante
     cy = y + 8
-    d.b(x - 7, cy, z - 3, x + 7, cy, z - 3, "recinto")
-    d.b(x, cy - 7, z - 3, x, cy + 7, z - 3, "recinto")
-    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):                    # quattro vele
-        xa, xb = sorted((x + sx * 2, x + sx * 6))
-        ya, yb = sorted((cy + sy * 1, cy + sy * 2))
-        d.b(xa, ya, z - 4, xb, yb, z - 4, "lana")
+    d.p(x, cy, z - 3, "tronco")                                                 # mozzo centrale
+    # croce bilanciata (raggio 4 blocchi, resta sotto la cima del tetto)
+    d.b(x - 4, cy, z - 3, x + 4, cy, z - 3, "recinto")
+    d.b(x, cy - 4, z - 3, x, cy + 4, z - 3, "recinto")
+    # 4 vele a girante asimmetrica per l'effetto di rotazione aerodinamica
+    d.b(x + 1, cy + 1, z - 4, x + 1, cy + 4, z - 4, "lana")                     # pala alta (vela a destra)
+    d.b(x + 1, cy - 1, z - 4, x + 4, cy - 1, z - 4, "lana")                     # pala destra (vela sotto)
+    d.b(x - 1, cy - 4, z - 4, x - 1, cy - 1, z - 4, "lana")                     # pala bassa (vela a sinistra)
+    d.b(x - 4, cy + 1, z - 4, x - 1, cy + 1, z - 4, "lana")                     # pala sinistra (vela sopra)
     # dentro: sacchi di grano e il forziere del mugnaio
     d.p(x - 1, y + 1, z - 1, "fieno")
     d.p(x + 1, y + 1, z - 1, "barile")
