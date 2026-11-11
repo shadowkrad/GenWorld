@@ -83,6 +83,7 @@ Per eliminare la dipendenza dai template terzi di `templates/` e disporre di str
 ## 6. Storico Commit su Branch `gemini/mondo-vivo`
 
 ```
+12f28ec Camino con botole aperte attorno al campfire, orientamento facciata e finestre rurale fedeli al concept
 5344333 Riprogettazione casetta rurale fedele al concept art, mulino a pale rotanti e tenda avamposto
 d327bb7 Correzione orientamento scale tetto e rendering gradini nel 3D viewer
 ba2fea2 3D Voxel Viewer interattivo e rifinitura parapetto cinta
