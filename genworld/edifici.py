@@ -383,6 +383,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             for gz in (z0, z1):
                 if (gx, gz) == (px, pz):
                     continue
+                # Per la rurale compatta (<=9) la facciata col portico resta pulita ai lati della porta
+                if is_rurale and gz == pz and ed.larghezza <= 9:
+                    continue
                 # Finestra 1x2 per campata (evita l'effetto serra a vetrata continua)
                 if is_rurale and ((gx - x0) % passo_montante != 1):
                     continue
@@ -399,6 +402,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             for gx in (x0, x1):
                 if (gx, gz) == (px, pz):
+                    continue
+                if is_rurale and gx == px and ed.profondita <= 9:
                     continue
                 if is_rurale and ((gz - z0) % passo_montante != 1):
                     continue
@@ -499,12 +504,15 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     _arreda(posa, ed, tav, pal, rng)
 
     # --- dettagli --------------------------------------------------------
-    if rng.random() < 0.6:
-        posa(px, ed.base + 1, pz + (1 if ed.porta == NORD else -1), tav.aria)
-    # torcia accanto alla porta
-    dx = 1 if ed.porta in (NORD, SUD) else 0
-    dz = 0 if ed.porta in (NORD, SUD) else 1
-    posa(px + dx, ed.base + 2, pz + dz, tav.torcia)
+    if ed.tipologia != "rurale":
+        if rng.random() < 0.6:
+            in_x = 1 if ed.porta == OVEST else (-1 if ed.porta == EST else 0)
+            in_z = 1 if ed.porta == NORD else (-1 if ed.porta == SUD else 0)
+            posa(px + in_x, ed.base + 1, pz + in_z, tav.aria)
+        # torcia accanto alla porta
+        dx = 1 if ed.porta in (NORD, SUD) else 0
+        dz = 0 if ed.porta in (NORD, SUD) else 1
+        posa(px + dx, ed.base + 2, pz + dz, tav.torcia)
 
     # --- allestimento specifico della tipologia procedurale ---------------
     _allestisci_tipologia(posa, vuota, ed, tav, pal, rng)
@@ -844,23 +852,26 @@ def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
     else:  # EST
         px, pz, dx, dz, lat_x, lat_z = x1, cz, 1, 0, 0, 1
 
-    # Gradino in ciottoli all'ingresso
-    posa(px + dx, base - 1, pz + dz, tav.b("cobblestone"))
-    posa(px + dx, base, pz + dz, tav.scala("cobblestone", verso=porta))
-    # Paletti laterali della tettoia del portico
+    # Marciapiede/veranda d'ingresso in ciottoli a raso terra (largo 3, profondo 2)
+    for d in (1, 2):
+        for lat in (-1, 0, 1):
+            posa(px + d * dx + lat * lat_x, base - 1, pz + d * dz + lat * lat_z, tav.b("cobblestone"))
+    # Vano frontale perfettamente libero da ostacoli per mostrare e rendere accessibile la porta
+    for d in (1, 2):
+        posa(px + d * dx, base, pz + d * dz, tav.aria)
+        posa(px + d * dx, base + 1, pz + d * dz, tav.aria)
+    # Paletti laterali anteriori della tettoia (a d=2, alti 3 blocchi)
     palo_l = tav.staccionata(pal.legno)
-    posa(px + dx - lat_x, base, pz + dz - lat_z, palo_l)
-    posa(px + dx + lat_x, base, pz + dz + lat_z, palo_l)
-    posa(px + dx - lat_x, base + 1, pz + dz - lat_z, palo_l)
-    posa(px + dx + lat_x, base + 1, pz + dz + lat_z, palo_l)
-    # Tettoietta del portico in legno
+    for gy in (base, base + 1, base + 2):
+        posa(px + 2 * dx - lat_x, gy, pz + 2 * dz - lat_z, palo_l)
+        posa(px + 2 * dx + lat_x, gy, pz + 2 * dz + lat_z, palo_l)
+    # Tettoietta continua del portico in legno a quota base + 3
     tettoia = tav.b("slab", material=pal.tetto, type="bottom")
-    posa(px + dx, base + 2, pz + dz, tettoia)
-    posa(px + dx - lat_x, base + 2, pz + dz - lat_z, tettoia)
-    posa(px + dx + lat_x, base + 2, pz + dz + lat_z, tettoia)
-    # Lanterna appesa a catena sotto il portico
-    posa(px + dx, base + 2, pz + dz, tav.b("chain", axis="y"))
-    posa(px + dx, base + 1, pz + dz, tav.b("lantern", hanging="true"))
+    for d in (1, 2):
+        for lat in (-1, 0, 1):
+            posa(px + d * dx + lat * lat_x, base + 3, pz + d * dz + lat * lat_z, tettoia)
+    # Lanterna appesa sotto il tetto del portico sopra l'architrave (base + 2)
+    posa(px + 2 * dx, base + 2, pz + 2 * dz, tav.b("lantern", hanging="true"))
 
     # 2. Catasta di legna da ardere sul lato destro (in primo piano rispetto all'orto)
     if porta == NORD:

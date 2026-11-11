@@ -573,10 +573,22 @@
                     voxelGroup.add(mesh);
                 } else if (n === "door") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
-                    const dg = (facing === "north" || facing === "south") ? new THREE.BoxGeometry(0.85, 1.0, 0.12) : new THREE.BoxGeometry(0.12, 1.0, 0.85);
-                    mesh = new THREE.Mesh(dg, mat);
-                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    const doorGroup = new THREE.Group();
+                    const doorMat = new THREE.MeshLambertMaterial({ color: 0x6f4320 });
+                    const isNS = (facing === "north" || facing === "south");
+                    const dg = isNS ? new THREE.BoxGeometry(0.95, 1.0, 0.18) : new THREE.BoxGeometry(0.18, 1.0, 0.95);
+                    doorGroup.add(new THREE.Mesh(dg, doorMat));
+                    if (v.props && v.props.half === "lower") {
+                        const knob = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.24), new THREE.MeshBasicMaterial({ color: 0xd4af37 }));
+                        knob.position.set(isNS ? 0.28 : 0, 0.35, isNS ? 0 : 0.28);
+                        doorGroup.add(knob);
+                    } else {
+                        const win = new THREE.Mesh(new THREE.BoxGeometry(isNS ? 0.45 : 0.22, 0.35, isNS ? 0.22 : 0.45), new THREE.MeshBasicMaterial({ color: 0x8cc8e0 }));
+                        win.position.set(0, 0.1, 0);
+                        doorGroup.add(win);
+                    }
+                    doorGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(doorGroup);
                 } else if (n === "campfire") {
                     // Fuoco da campo con graticola/ceppi di base e fiamma interna
                     const campGroup = new THREE.Group();
