@@ -530,13 +530,22 @@
                     bHalf.position.y = isTop ? 0.25 : -0.25;
                     stairGroup.add(bHalf);
 
-                    const topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
-                    topStep.position.y = isTop ? -0.25 : 0.25;
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
-                    if (facing === "north") topStep.position.z = -0.25;
-                    else if (facing === "south") topStep.position.z = 0.25;
-                    else if (facing === "west") { topStep.scale.set(0.5, 1, 1); topStep.position.set(-0.25, isTop ? -0.25 : 0.25, 0); }
-                    else if (facing === "east") { topStep.scale.set(0.5, 1, 1); topStep.position.set(0.25, isTop ? -0.25 : 0.25, 0); }
+                    const stepY = isTop ? -0.25 : 0.25;
+                    let topStep;
+                    if (facing === "north") {
+                        topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
+                        topStep.position.set(0, stepY, -0.25);
+                    } else if (facing === "south") {
+                        topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
+                        topStep.position.set(0, stepY, 0.25);
+                    } else if (facing === "west") {
+                        topStep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1), mat);
+                        topStep.position.set(-0.25, stepY, 0);
+                    } else { // east
+                        topStep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1), mat);
+                        topStep.position.set(0.25, stepY, 0);
+                    }
                     stairGroup.add(topStep);
 
                     stairGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);

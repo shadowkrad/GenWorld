@@ -424,8 +424,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         if q0 > q1:
             break
         for a in range(a0, a1 + 1):
-            for q, verso in ((q0, NORD if lungo_x else OVEST),
-                             (q1, SUD if lungo_x else EST)):
+            for q, verso in ((q0, SUD if lungo_x else EST),
+                             (q1, NORD if lungo_x else OVEST)):
                 if q0 == q1:
                     # il colmo: una trave nel verso del colmo, non due scale
                     # che si scontrano
