@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenWorld 3D Voxel Viewer - Ispettore Strutture</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #121316;
+            color: #e0e0e0;
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+        }
+        #viewport {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #232730 0%, #0e1014 100%);
+        }
+        #canvas3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #sidebar {
+            width: 340px;
+            background: #181a20;
+            border-left: 1px solid #2a2e39;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.5);
+            z-index: 10;
+            overflow-y: auto;
+        }
+        h1 {
+            font-size: 1.15rem;
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: #166534;
+            color: #bbf7d0;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .section {
+            background: #20232b;
+            border: 1px solid #2e3340;
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        select, input[type="range"], button {
+            width: 100%;
+        }
+        select {
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+        select:focus { border-color: #4ade80; }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="range"] {
+            flex: 1;
+            accent-color: #4ade80;
+            cursor: pointer;
+        }
+        .val-badge {
+            min-width: 42px;
+            text-align: center;
+            background: #0f172a;
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #4ade80;
+            border: 1px solid #334155;
+        }
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        button {
+            background: #334155;
+            color: #f8fafc;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        button:hover {
+            background: #475569;
+        }
+        button.active {
+            background: #16a34a;
+            color: white;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.78rem;
+        }
+        .stat-card {
+            background: #0f172a;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #1e293b;
+        }
+        .stat-label { color: #64748b; font-size: 0.7rem; }
+        .stat-value { color: #f1f5f9; font-weight: 700; margin-top: 2px; }
+        #legend {
+            max-height: 180px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-right: 4px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            color: #cbd5e1;
+        }
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0,0,0,0.3);
+        }
+        #hud-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+        #hud-controls b { color: #e2e8f0; }
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.9);
+            padding: 20px 30px;
+            border-radius: 12px;
+            border: 1px solid #3b82f6;
+            color: #60a5fa;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+    </style>
+    <!-- Three.js + OrbitControls da CDN affidabile -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Dati precaricati per funzionamento offline / file:// senza server CORS -->
+    <script src="strutture_data.js"></script>
+</head>
+<body>
+
+    <div id="viewport">
+        <canvas id="canvas3d"></canvas>
+        <div id="hud-controls">
+            🖱️ <b>Click sx</b>: Ruota | <b>Click dx</b>: Trascina | <b>Rotella</b>: Zoom
+        </div>
+        <div id="loading">Caricamento struttura in corso...</div>
+    </div>
+
+    <div id="sidebar">
+        <div>
+            <h1>GenWorld 3D Viewer <span class="badge">Voxel</span></h1>
+            <p style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">Ispettore per la validazione pre-generazione</p>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Struttura Attiva</div>
+            <select id="sel-struttura">
+                <optgroup label="Abitazioni Native">
+                    <option value="rurale">Casetta Rurale (prato)</option>
+                    <option value="bottega">Bottega Artigiana (2 piani)</option>
+                    <option value="graticcio">Casa a Graticcio (bosco)</option>
+                    <option value="locanda">Locanda del Borgo (2 piani)</option>
+                    <option value="fucina">Fucina del Fabbro (montagna)</option>
+                    <option value="mulino">Mulino a Vento con Pale</option>
+                    <option value="ranch">Tenuta con Ranch & Recinto</option>
+                    <option value="patrizio">Palazzo Patrizio (3 piani)</option>
+                    <option value="baita">Baita Montana (spiovente)</option>
+                    <option value="deserto">Casa del Deserto</option>
+                    <option value="pescatore">Capanna Pescatore</option>
+                    <option value="giungla">Rifugio Giungla</option>
+                    <option value="palude">Palafitta Palude</option>
+                    <option value="savana">Dimora Savana</option>
+                </optgroup>
+                <optgroup label="Altre Strutture">
+                    <option value="avamposto">Avamposto / Bivacco (tenda & falò)</option>
+                    <option value="torre">Torre di Guardia con Capo</option>
+                </optgroup>
+            </select>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Sezione Livelli (Piano per Piano)</div>
+            <label for="slice-y">Quota Massima Visibile (Y):</label>
+            <div class="slider-row">
+                <input type="range" id="slice-y" min="0" max="40" value="40">
+                <span id="slice-val" class="val-badge">40</span>
+            </div>
+            <div class="btn-group">
+                <button id="btn-slice-reset">Tutto Intero</button>
+                <button id="btn-slice-roof">Solo Tetto</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Visualizzazione</div>
+            <div class="btn-group">
+                <button id="btn-grid" class="active">Griglia Suolo</button>
+                <button id="btn-edges">Bordi Blocchi</button>
+            </div>
+            <div class="btn-group">
+                <button id="btn-cam-iso">Vista Isometria</button>
+                <button id="btn-cam-front">Vista Frontale</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Dati Struttura</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Ingombro (X×Y×Z)</div>
+                    <div id="stat-dim" class="stat-value">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Blocchi Pieni</div>
+                    <div id="stat-blocks" class="stat-value">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="section-title">Materiali & Legenda</div>
+            <div id="legend"></div>
+        </div>
+    </div>
+
+    <script>
+        // Palette colori fedele ai blocchi Minecraft
+        const COLORI_BLOCCHI = {
+            "air": 0x000000,
+            "stone": 0x7c7c7c,
+            "cobblestone": 0x6e6e6e,
+            "mossy_cobblestone": 0x58694f,
+            "stone_bricks": 0x7b7b7b,
+            "cracked_stone_bricks": 0x696969,
+            "mossy_stone_bricks": 0x5f6e57,
+            "deepslate_tiles": 0x36363c,
+            "deepslate_bricks": 0x2b2b30,
+            "bricks": 0x96483b,
+            "sandstone": 0xd8cb9d,
+            "red_sandstone": 0xb75820,
+            "andesite": 0x888889,
+            "polished_andesite": 0x848486,
+            "granite": 0x956756,
+            "diorite": 0xbfbfbf,
+            
+            // Legni (assi)
+            "oak_planks": 0xa2824e,
+            "spruce_planks": 0x684e32,
+            "birch_planks": 0xc5b67b,
+            "jungle_planks": 0xa07455,
+            "acacia_planks": 0xad5d32,
+            "dark_oak_planks": 0x3c2712,
+            "mangrove_planks": 0x753430,
+            "cherry_planks": 0xe2a89f,
+            "bamboo_planks": 0xc2a853,
+            "pale_oak_planks": 0xdedcd8,
+
+            // Tronchi (scorza)
+            "oak_log": 0x6c5331,
+            "spruce_log": 0x3b2713,
+            "birch_log": 0xdbd8d0,
+            "dark_oak_log": 0x342413,
+            "acacia_log": 0x686058,
+            "jungle_log": 0x554419,
+            
+            // Trasparenze / Vetro
+            "glass": 0xa8d5e5,
+            "glass_pane": 0xa8d5e5,
+            "water": 0x2a59a8,
+
+            // Elementi arredo e decoro
+            "white_wool": 0xe9ecec,
+            "red_wool": 0x9e2b27,
+            "yellow_wool": 0xf4b31a,
+            "lime_wool": 0x6fb826,
+            "blue_wool": 0x35399d,
+            "orange_wool": 0xeb6a13,
+            "hay_block": 0xa68c17,
+            "campfire": 0xd65d18,
+            "target": 0xdedede,
+            "cauldron": 0x3e3f42,
+            "anvil": 0x3a3a3a,
+            "blast_furnace": 0x4d4d52,
+            "furnace": 0x6d6d6d,
+            "chest": 0x8f6828,
+            "crafting_table": 0x7a5230,
+            "bookshelf": 0x684e32,
+            "bed": 0xb52424,
+            "barrel": 0x7c5e37,
+            "torch": 0xffc400,
+            "lantern": 0xdf9433,
+            "bell": 0xdba823,
+            "lectern": 0x9b7a48,
+            "coarse_dirt": 0x6f4e37,
+            "dirt": 0x866043,
+            "grass_block": 0x5b8731
+        };
+
+        let scene, camera, renderer, controls;
+        let catalogoDati = null;
+        let strutturaCorrente = null;
+        let voxelGroup = null;
+        let gridHelper = null;
+        let showEdges = false;
+
+        function initScene() {
+            const container = document.getElementById("viewport");
+            const canvas = document.getElementById("canvas3d");
+
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(30, 25, 35);
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.target.set(0, 5, 0);
+
+            // Luci
+            const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambient);
+
+            const sun = new THREE.DirectionalLight(0xfff8ea, 0.85);
+            sun.position.set(40, 60, 30);
+            scene.add(sun);
+
+            const fill = new THREE.DirectionalLight(0x8bc34a, 0.2);
+            fill.position.set(-30, 20, -30);
+            scene.add(fill);
+
+            // Griglia di terra
+            gridHelper = new THREE.GridHelper(40, 40, 0x3b82f6, 0x223049);
+            gridHelper.position.y = -0.01;
+            scene.add(gridHelper);
+
+            voxelGroup = new THREE.Group();
+            scene.add(voxelGroup);
+
+            window.addEventListener("resize", onWindowResize);
+            setupUI();
+            caricaDati();
+            animate();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById("viewport");
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function caricaDati() {
+            if (window.CATALOGO_STRUTTURE) {
+                catalogoDati = window.CATALOGO_STRUTTURE;
+                document.getElementById("loading").style.display = "none";
+                renderStruttura("rurale");
+                return;
+            }
+            document.getElementById("loading").style.display = "block";
+            fetch("strutture.json")
+                .then(r => {
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    catalogoDati = data;
+                    document.getElementById("loading").style.display = "none";
+                    renderStruttura("rurale");
+                })
+                .catch(err => {
+                    console.error("Errore caricamento strutture.json:", err);
+                    document.getElementById("loading").innerText = "Errore nel caricamento di strutture.json. Assicurati che esporta_struttura.py sia stato eseguito.";
+                });
+        }
+
+        function risolviColore(v) {
+            const n = v.name.toLowerCase();
+            const mat = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
+
+            if (n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate") {
+                if (mat) {
+                    if (COLORI_BLOCCHI[mat + "_planks"]) return COLORI_BLOCCHI[mat + "_planks"];
+                    if (COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];
+                }
+                return COLORI_BLOCCHI["oak_planks"];
+            }
+            if (n === "log") {
+                if (mat && COLORI_BLOCCHI[mat + "_log"]) return COLORI_BLOCCHI[mat + "_log"];
+                return COLORI_BLOCCHI["oak_log"];
+            }
+            if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
+            return 0x8b8b8b;
+        }
+
+        function renderStruttura(chiave) {
+            if (!catalogoDati || !catalogoDati[chiave]) return;
+            strutturaCorrente = catalogoDati[chiave];
+
+            // Pulisci scena
+            while (voxelGroup.children.length > 0) {
+                const obj = voxelGroup.children[0];
+                voxelGroup.remove(obj);
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) obj.material.dispose();
+            }
+
+            const voxels = strutturaCorrente.voxels;
+            const dims = strutturaCorrente.dimensioni;
+            document.getElementById("stat-dim").innerText = `${dims[0]} × ${dims[1]} × ${dims[2]}`;
+            document.getElementById("stat-blocks").innerText = strutturaCorrente.totale_blocchi.toLocaleString();
+
+            // Calcola quota massima
+            let maxY = 0;
+            for (let v of voxels) { if (v.y > maxY) maxY = v.y; }
+            const slider = document.getElementById("slice-y");
+            slider.max = maxY + 2;
+            slider.value = maxY + 2;
+            document.getElementById("slice-val").innerText = slider.value;
+
+            // Centra il modello sull'origine
+            const ox = dims[0] / 2;
+            const oz = dims[2] / 2;
+
+            // Raggruppa per tipo e colore
+            const cubeGeo = new THREE.BoxGeometry(1, 1, 1);
+            const edgeGeo = new THREE.EdgesGeometry(cubeGeo);
+            const counts = {};
+
+            const maxSlice = parseInt(slider.value, 10);
+
+            voxels.forEach(v => {
+                if (v.y > maxSlice) return;
+
+                const col = risolviColore(v);
+                const n = v.name;
+                const isTransp = (n === "glass" || n === "glass_pane" || n === "water");
+
+                // Geometria
+                let mesh;
+                const mat = new THREE.MeshLambertMaterial({
+                    color: col,
+                    transparent: isTransp,
+                    opacity: isTransp ? 0.5 : 1.0
+                });
+
+                if (n === "stairs") {
+                    // Scala a 2 gradini
+                    const stairGroup = new THREE.Group();
+                    const bHalf = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
+                    const isTop = (v.props && v.props.half === "top");
+                    bHalf.position.y = isTop ? 0.25 : -0.25;
+                    stairGroup.add(bHalf);
+
+                    const topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
+                    topStep.position.y = isTop ? -0.25 : 0.25;
+                    const facing = (v.props && v.props.facing) ? v.props.facing : "north";
+                    if (facing === "north") topStep.position.z = -0.25;
+                    else if (facing === "south") topStep.position.z = 0.25;
+                    else if (facing === "west") { topStep.scale.set(0.5, 1, 1); topStep.position.set(-0.25, isTop ? -0.25 : 0.25, 0); }
+                    else if (facing === "east") { topStep.scale.set(0.5, 1, 1); topStep.position.set(0.25, isTop ? -0.25 : 0.25, 0); }
+                    stairGroup.add(topStep);
+
+                    stairGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(stairGroup);
+                } else if (n === "slab") {
+                    const isTop = (v.props && v.props.half === "top");
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.75 : 0.25), v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else if (n === "fence" || n === "fence_gate") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1, 0.3), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(mesh);
+                } else {
+                    mesh = new THREE.Mesh(cubeGeo, mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    if (showEdges) {
+                        const wire = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x000000, opacity: 0.25, transparent: true }));
+                        mesh.add(wire);
+                    }
+                    voxelGroup.add(mesh);
+                }
+
+                // Conteggio per legenda
+                const lbl = n + (v.props && v.props.material ? ` (${v.props.material})` : "");
+                counts[lbl] = (counts[lbl] || { count: 0, color: col });
+                counts[lbl].count++;
+            });
+
+            // Aggiorna legenda
+            const legDiv = document.getElementById("legend");
+            legDiv.innerHTML = "";
+            Object.entries(counts)
+                .sort((a,b) => b[1].count - a[1].count)
+                .forEach(([lbl, item]) => {
+                    const el = document.createElement("div");
+                    el.className = "legend-item";
+                    const hex = "#" + item.color.toString(16).padStart(6, '0');
+                    el.innerHTML = `<span class="legend-color" style="background:${hex};"></span><span>${lbl}: <b>${item.count}</b></span>`;
+                    legDiv.appendChild(el);
+                });
+
+            // Adatta camera
+            controls.target.set(0, dims[1] / 2, 0);
+        }
+
+        function setupUI() {
+            document.getElementById("sel-struttura").addEventListener("change", e => {
+                renderStruttura(e.target.value);
+            });
+
+            const sliceInput = document.getElementById("slice-y");
+            sliceInput.addEventListener("input", e => {
+                document.getElementById("slice-val").innerText = e.target.value;
+                const sel = document.getElementById("sel-struttura").value;
+                renderStruttura(sel);
+            });
+
+            document.getElementById("btn-slice-reset").addEventListener("click", () => {
+                sliceInput.value = sliceInput.max;
+                document.getElementById("slice-val").innerText = sliceInput.max;
+                renderStruttura(document.getElementById("sel-struttura").value);
+            });
+
+            document.getElementById("btn-slice-roof").addEventListener("click", () => {
+                if (!strutturaCorrente) return;
+                const dims = strutturaCorrente.dimensioni;
+                sliceInput.value = Math.max(0, dims[1] - 4);
+                document.getElementById("slice-val").innerText = sliceInput.value;
+                renderStruttura(document.getElementById("sel-struttura").value);
+            });
+
+            document.getElementById("btn-grid").addEventListener("click", e => {
+                gridHelper.visible = !gridHelper.visible;
+                e.target.classList.toggle("active", gridHelper.visible);
+            });
+
+            document.getElementById("btn-edges").addEventListener("click", e => {
+                showEdges = !showEdges;
+                e.target.classList.toggle("active", showEdges);
+                renderStruttura(document.getElementById("sel-struttura").value);
+            });
+
+            document.getElementById("btn-cam-iso").addEventListener("click", () => {
+                camera.position.set(25, 25, 25);
+                controls.target.set(0, 5, 0);
+            });
+
+            document.getElementById("btn-cam-front").addEventListener("click", () => {
+                camera.position.set(0, 10, 35);
+                controls.target.set(0, 5, 0);
+            });
+        }
+
+        window.onload = initScene;
+    </script>
+</body>
+</html>

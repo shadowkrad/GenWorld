@@ -1475,13 +1475,8 @@ class TestCinteCurveParapetto(unittest.TestCase):
                  if nome == "stairs" and (out[:, cima, :] == idx).any()]
 
         self.assertGreater(len(muretti), 0, "muretto assente sulla cinta curva")
-        self.assertGreater(len(scale), 0, "scale rovesciate assenti sui gradoni")
-
-        # Tutte le scale sul parapetto sono rovesciate (half=top) in mattoni di pietra
-        for prop in scale:
-            pdict = dict(prop)
-            self.assertEqual(pdict.get("half"), "top")
-            self.assertEqual(pdict.get("material"), "stone_brick")
+        # Il parapetto continuo a muretto non deve avere scale piazzate sopra la murata
+        self.assertEqual(len(scale), 0, "non devono esserci scale sopra la murata al posto del muretto")
 
         # Tutti i muretti sono in mattoni di pietra con palo d'appoggio (up=true)
         for prop in muretti:

@@ -539,7 +539,7 @@ def posa_modello_stazione(out: np.ndarray, cat, ox: int, oz: int, y0: int, s: Si
     H = out.shape[1]
     base = s.y - 1                                    # lo strato 0 del modello: sotto il binario
     aria = scrittore.id_aria
-    arenaria = scrittore.blocco("red_sandstone")
+    pietra = scrittore.blocco("stone_bricks")
     for lx in range(max(0, x0 - ox), min(16, x0 + dx - ox)):
         for lz in range(max(0, z0 - oz), min(16, z0 + dz - oz)):
             suolo = int(h_c[lx, lz])                  # primo blocco libero sopra il terreno
@@ -548,7 +548,7 @@ def posa_modello_stazione(out: np.ndarray, cat, ox: int, oz: int, y0: int, s: Si
                     out[lx, y - y0, lz] = aria
             for y in range(suolo - 1, base):
                 if 1 <= y - y0 < H:
-                    out[lx, y - y0, lz] = arenaria
+                    out[lx, y - y0, lz] = pietra
     T.costruisci(out, y0, ox, oz, cat, 0, q, x0, z0, base)
 
 

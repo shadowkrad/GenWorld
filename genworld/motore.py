@@ -2407,40 +2407,19 @@ def _posa_mura(out, s, muro, h_c, ox, oz, y0, orlo=None, piazze=None, quota_c=No
                             out[lx, cima, lz] = pietra
                     else:
                         x_ref, z_ref = (lx + c, lz + c) if orlo is not None else (lx + 1, lz + 1)
-                        p_mat = pp if orlo is not None else pp_pad
                         b_mat = bp if orlo is not None else bp_pad
                         nb_n = bool(b_mat[x_ref, z_ref - 1])
                         nb_s = bool(b_mat[x_ref, z_ref + 1])
                         nb_w = bool(b_mat[x_ref - 1, z_ref])
                         nb_e = bool(b_mat[x_ref + 1, z_ref])
-                        n_ortho = int(nb_n) + int(nb_s) + int(nb_w) + int(nb_e)
-                        if n_ortho >= 2:
-                            out[lx, cima, lz] = s.blocco(
-                                "wall", material="stone_brick", up="true",
-                                north="low" if nb_n else "none",
-                                south="low" if nb_s else "none",
-                                west="low" if nb_w else "none",
-                                east="low" if nb_e else "none",
-                            )
-                        else:
-                            fz = -1 if not bool(p_mat[x_ref, z_ref - 1]) else (
-                                1 if not bool(p_mat[x_ref, z_ref + 1]) else 0)
-                            fx = -1 if not bool(p_mat[x_ref - 1, z_ref]) else (
-                                1 if not bool(p_mat[x_ref + 1, z_ref]) else 0)
-                            if fz == 0 and fx == 0:
-                                if not bool(p_mat[x_ref - 1, z_ref - 1]):
-                                    fx, fz = -1, -1
-                                elif not bool(p_mat[x_ref + 1, z_ref - 1]):
-                                    fx, fz = 1, -1
-                                elif not bool(p_mat[x_ref - 1, z_ref + 1]):
-                                    fx, fz = -1, 1
-                                elif not bool(p_mat[x_ref + 1, z_ref + 1]):
-                                    fx, fz = 1, 1
-                            verso_s, sagoma_s = _forma_scala_angolo(fz, fx)
-                            out[lx, cima, lz] = s.blocco(
-                                "stairs", material="stone_brick", facing=verso_s,
-                                half="top", shape=sagoma_s, waterlogged="false"
-                            )
+                        # Parapetto continuo a muretto su tutta la cinta curva
+                        out[lx, cima, lz] = s.blocco(
+                            "wall", material="stone_brick", up="true",
+                            north="low" if nb_n else "none",
+                            south="low" if nb_s else "none",
+                            west="low" if nb_w else "none",
+                            east="low" if nb_e else "none",
+                        )
                 if m == 3 and not guardia and prof_t is not None:
                     _tetto_torre(out, prof_t, lx + c, lz + c, base + ALTEZZA_TORRE, H, falda_scura,
                                  assi_scure, steccato_scuro, hv)
