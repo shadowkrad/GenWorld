@@ -83,6 +83,7 @@ Per eliminare la dipendenza dai template terzi di `templates/` e disporre di str
 ## 6. Storico Commit su Branch `gemini/mondo-vivo`
 
 ```
+00ea62e Texture procedurali 16x16 pixel-art stile Minecraft nel 3D Viewer e fix slider sezione verticale
 a4d697f Portico rurale ampio e accessibile senza ostacoli davanti alla porta, tettoia continua e facciata pulita
 38d0e24 Fix orientamento e adesione botole attorno al camino e alle persiane
 12f28ec Camino con botole aperte attorno al campfire, orientamento facciata e finestre rurale fedeli al concept
