@@ -391,9 +391,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
                     if gx - 1 >= x0:
-                        posa(gx - 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=SUD if gz == z0 else NORD))
+                        posa(gx - 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=NORD if gz == z0 else SUD))
                     if gx + 1 <= x1:
-                        posa(gx + 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=SUD if gz == z0 else NORD))
+                        posa(gx + 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=NORD if gz == z0 else SUD))
         for gz in range(z0 + 1, z1):
             if (gz - z0) % passo_montante == 0:
                 continue
@@ -407,9 +407,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
                     if gz - 1 >= z0:
-                        posa(gx + (-1 if gx == x0 else 1), gy, gz - 1, tav.botola(pal.legno, verso=EST if gx == x0 else OVEST))
+                        posa(gx + (-1 if gx == x0 else 1), gy, gz - 1, tav.botola(pal.legno, verso=OVEST if gx == x0 else EST))
                     if gz + 1 <= z1:
-                        posa(gx + (-1 if gx == x0 else 1), gy, gz + 1, tav.botola(pal.legno, verso=EST if gx == x0 else OVEST))
+                        posa(gx + (-1 if gx == x0 else 1), gy, gz + 1, tav.botola(pal.legno, verso=OVEST if gx == x0 else EST))
 
     posa(px, ed.base, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "lower"))
     posa(px, ed.base + 1, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "upper"))
