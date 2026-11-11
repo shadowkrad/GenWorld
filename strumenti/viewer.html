@@ -468,6 +468,173 @@
                 });
         }
 
+        // --- Generatore Procedurale di Texture 16x16 Pixel-Art Stile Minecraft ---
+        const MATERIAL_CACHE = {};
+
+        function hash2D(x, y, seed = 1337) {
+            const n = Math.sin(x * 12.9898 + y * 78.233 + seed) * 43758.5453;
+            return n - Math.floor(n);
+        }
+
+        function shadeColor(hex, factor) {
+            const r = Math.min(255, Math.max(0, Math.round(((hex >> 16) & 0xff) * factor)));
+            const g = Math.min(255, Math.max(0, Math.round(((hex >> 8) & 0xff) * factor)));
+            const b = Math.min(255, Math.max(0, Math.round((hex & 0xff) * factor)));
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function creaTextureCanvas(tipo, baseHex, seed = 1) {
+            const c = document.createElement("canvas");
+            c.width = 16;
+            c.height = 16;
+            const ctx = c.getContext("2d");
+
+            for (let y = 0; y < 16; y++) {
+                for (let x = 0; x < 16; x++) {
+                    const h = hash2D(x, y, seed);
+                    let f = 0.92 + h * 0.16;
+
+                    if (tipo === "planks") {
+                        if (y % 4 === 0) f *= 0.72;
+                        else if ((y < 4 && x === 7) || (y >= 4 && y < 8 && x === 13) || (y >= 8 && y < 12 && x === 3) || (y >= 12 && x === 10)) f *= 0.74;
+                        else f = 0.9 + hash2D(x, Math.floor(y / 4), seed) * 0.14 + h * 0.08;
+                    } else if (tipo === "cobblestone") {
+                        const grid = ((x + Math.floor(y / 4) * 3) % 5 === 0) || (y % 4 === 0) || (x % 6 === 0 && (y % 8 < 4));
+                        if (grid) f *= 0.65;
+                        else f = 0.82 + hash2D(Math.floor(x / 3), Math.floor(y / 3), seed) * 0.25 + h * 0.12;
+                    } else if (tipo === "stone_bricks") {
+                        if (y % 8 === 0 || (y < 8 && x === 0) || (y >= 8 && x === 8)) f *= 0.68;
+                        else f = 0.92 + h * 0.12;
+                    } else if (tipo === "log_side") {
+                        f = 0.8 + hash2D(x, 0, seed) * 0.25 + h * 0.1;
+                        if (x % 4 === 0 && h < 0.4) f *= 0.7;
+                    } else if (tipo === "log_top") {
+                        const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5);
+                        const dist = Math.max(dx, dy);
+                        if (dist > 6.2) f = 0.55;
+                        else if (Math.floor(dist) % 2 === 0) f = 1.25;
+                        else f = 1.05;
+                    } else if (tipo === "grass_top") {
+                        f = 0.88 + h * 0.26;
+                    } else if (tipo === "grass_side") {
+                        const border = 3 + Math.floor(hash2D(x, 1, 99) * 2);
+                        if (y < border) {
+                            ctx.fillStyle = shadeColor(0x588831, 0.9 + h * 0.2);
+                            ctx.fillRect(x, y, 1, 1);
+                            continue;
+                        } else {
+                            ctx.fillStyle = shadeColor(0x866043, 0.85 + h * 0.25);
+                            ctx.fillRect(x, y, 1, 1);
+                            continue;
+                        }
+                    } else if (tipo === "dirt" || tipo === "dirt_path") {
+                        f = 0.85 + h * 0.25;
+                        if (h > 0.85) f *= 0.78;
+                    } else if (tipo === "farmland") {
+                        f = (y % 3 === 0) ? 0.68 : 0.95 + h * 0.12;
+                    } else if (tipo === "trapdoor") {
+                        if (x === 0 || x === 15 || y === 0 || y === 15) f *= 0.7;
+                        else if ((x >= 3 && x <= 6 && y >= 3 && y <= 6) || (x >= 9 && x <= 12 && y >= 3 && y <= 6) ||
+                                 (x >= 3 && x <= 6 && y >= 9 && y <= 12) || (x >= 9 && x <= 12 && y >= 9 && y <= 12)) {
+                            f *= 0.55;
+                        }
+                    } else if (tipo === "glass") {
+                        if (x === 0 || x === 15 || y === 0 || y === 15) {
+                            ctx.fillStyle = "rgba(220, 242, 250, 0.95)";
+                            ctx.fillRect(x, y, 1, 1);
+                        } else if (x + y === 10 || x + y === 11 || x + y === 20) {
+                            ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+                            ctx.fillRect(x, y, 1, 1);
+                        } else {
+                            ctx.fillStyle = "rgba(168, 213, 229, 0.32)";
+                            ctx.fillRect(x, y, 1, 1);
+                        }
+                        continue;
+                    } else if (tipo === "leaves") {
+                        f = (h < 0.25) ? 0.62 : (h > 0.75 ? 1.15 : 0.92);
+                    } else if (tipo === "hay") {
+                        if (y === 6 || y === 7) {
+                            ctx.fillStyle = shadeColor(0xb82c2c, 0.9 + h * 0.15);
+                            ctx.fillRect(x, y, 1, 1);
+                            continue;
+                        }
+                        f = 0.88 + hash2D(x, Math.floor(y / 2), seed) * 0.22;
+                    } else if (tipo === "water") {
+                        f = 0.9 + Math.sin((x + y) * 0.6) * 0.1 + h * 0.08;
+                    } else if (tipo === "wool") {
+                        f = 0.92 + h * 0.12;
+                    } else if (tipo === "stone") {
+                        f = 0.9 + h * 0.18;
+                        if (Math.floor(h * 10) === 5) f *= 0.86;
+                    }
+
+                    ctx.fillStyle = shadeColor(baseHex, f);
+                    ctx.fillRect(x, y, 1, 1);
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.magFilter = THREE.NearestFilter;
+            tex.minFilter = THREE.NearestFilter;
+            return tex;
+        }
+
+        function getSingleMat(tipoTex, colHex, isTransp = false, opacity = 1.0) {
+            const key = `${tipoTex}_${colHex}_${isTransp ? opacity : 1}`;
+            if (MATERIAL_CACHE[key]) return MATERIAL_CACHE[key];
+            const tex = creaTextureCanvas(tipoTex, colHex);
+            const mat = new THREE.MeshLambertMaterial({
+                map: tex,
+                transparent: isTransp,
+                opacity: isTransp ? opacity : 1.0
+            });
+            MATERIAL_CACHE[key] = mat;
+            return mat;
+        }
+
+        function ottieniMateriale(v, col, isTransp) {
+            const n = v.name.toLowerCase();
+            const mprop = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
+
+            if (n === "grass_block") {
+                const key = "grass_block_6faces";
+                if (MATERIAL_CACHE[key]) return MATERIAL_CACHE[key];
+                const top = getSingleMat("grass_top", 0x588831);
+                const side = getSingleMat("grass_side", 0x866043);
+                const bot = getSingleMat("dirt", 0x866043);
+                // Ordine Three.js BoxGeometry: [+x, -x, +y, -y, +z, -z]
+                MATERIAL_CACHE[key] = [side, side, top, bot, side, side];
+                return MATERIAL_CACHE[key];
+            }
+            if (n === "log") {
+                const axis = (v.props && v.props.axis) ? v.props.axis : "y";
+                const key = `log_${axis}_${col}`;
+                if (MATERIAL_CACHE[key]) return MATERIAL_CACHE[key];
+                const side = getSingleMat("log_side", col);
+                const top = getSingleMat("log_top", col);
+                let arr;
+                if (axis === "x") arr = [top, top, side, side, side, side];
+                else if (axis === "z") arr = [side, side, side, side, top, top];
+                else arr = [side, side, top, top, side, side];
+                MATERIAL_CACHE[key] = arr;
+                return arr;
+            }
+            if (n === "glass" || n === "glass_pane") return getSingleMat("glass", col, true, 0.75);
+            if (n === "water") return getSingleMat("water", col, true, 0.65);
+            if (n === "trapdoor") return getSingleMat("trapdoor", col);
+            if (n === "cobblestone" || n === "mossy_cobblestone" || mprop.includes("cobble")) return getSingleMat("cobblestone", col);
+            if (n.includes("brick") || mprop.includes("brick")) return getSingleMat("stone_bricks", col);
+            if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate") return getSingleMat("planks", col);
+            if (n === "farmland") return getSingleMat("farmland", col);
+            if (n === "dirt" || n === "dirt_path" || n === "coarse_dirt" || n === "grass_path") return getSingleMat("dirt", col);
+            if (n.includes("leaves")) return getSingleMat("leaves", col);
+            if (n === "hay_block") return getSingleMat("hay", col);
+            if (n.includes("wool")) return getSingleMat("wool", col);
+            if (n === "stone" || n === "andesite" || n === "polished_andesite") return getSingleMat("stone", col);
+
+            return getSingleMat("wool", col, isTransp, isTransp ? 0.5 : 1.0);
+        }
+
         function risolviColore(v) {
             const n = v.name.toLowerCase();
             const mat = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
@@ -487,16 +654,15 @@
             return 0x8b8b8b;
         }
 
-        function renderStruttura(chiave) {
+        function renderStruttura(chiave, mantieniSlice = false) {
             if (!catalogoDati || !catalogoDati[chiave]) return;
             strutturaCorrente = catalogoDati[chiave];
 
-            // Pulisci scena
+            // Pulisci scena (non distruggere materiali in cache)
             while (voxelGroup.children.length > 0) {
                 const obj = voxelGroup.children[0];
                 voxelGroup.remove(obj);
                 if (obj.geometry) obj.geometry.dispose();
-                if (obj.material) obj.material.dispose();
             }
 
             const voxels = strutturaCorrente.voxels;
@@ -509,8 +675,10 @@
             for (let v of voxels) { if (v.y > maxY) maxY = v.y; }
             const slider = document.getElementById("slice-y");
             slider.max = maxY + 2;
-            slider.value = maxY + 2;
-            document.getElementById("slice-val").innerText = slider.value;
+            if (!mantieniSlice) {
+                slider.value = maxY + 2;
+                document.getElementById("slice-val").innerText = slider.value;
+            }
 
             // Centra il modello sull'origine
             const ox = dims[0] / 2;
@@ -530,13 +698,9 @@
                 const n = v.name;
                 const isTransp = (n === "glass" || n === "glass_pane" || n === "water");
 
-                // Geometria
+                // Geometria e materiale texturizzato
                 let mesh;
-                const mat = new THREE.MeshLambertMaterial({
-                    color: col,
-                    transparent: isTransp,
-                    opacity: isTransp ? 0.5 : 1.0
-                });
+                const mat = ottieniMateriale(v, col, isTransp);
 
                 if (n === "stairs") {
                     // Scala a 2 gradini
@@ -574,7 +738,7 @@
                 } else if (n === "door") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
                     const doorGroup = new THREE.Group();
-                    const doorMat = new THREE.MeshLambertMaterial({ color: 0x6f4320 });
+                    const doorMat = getSingleMat("planks", 0x6f4320);
                     const isNS = (facing === "north" || facing === "south");
                     const dg = isNS ? new THREE.BoxGeometry(0.95, 1.0, 0.18) : new THREE.BoxGeometry(0.18, 1.0, 0.95);
                     doorGroup.add(new THREE.Mesh(dg, doorMat));
@@ -694,13 +858,11 @@
             sliceInput.addEventListener("input", e => {
                 document.getElementById("slice-val").innerText = e.target.value;
                 const sel = document.getElementById("sel-struttura").value;
-                renderStruttura(sel);
+                renderStruttura(sel, true);
             });
 
             document.getElementById("btn-slice-reset").addEventListener("click", () => {
-                sliceInput.value = sliceInput.max;
-                document.getElementById("slice-val").innerText = sliceInput.max;
-                renderStruttura(document.getElementById("sel-struttura").value);
+                renderStruttura(document.getElementById("sel-struttura").value, false);
             });
 
             document.getElementById("btn-slice-roof").addEventListener("click", () => {
@@ -708,7 +870,7 @@
                 const dims = strutturaCorrente.dimensioni;
                 sliceInput.value = Math.max(0, dims[1] - 4);
                 document.getElementById("slice-val").innerText = sliceInput.value;
-                renderStruttura(document.getElementById("sel-struttura").value);
+                renderStruttura(document.getElementById("sel-struttura").value, true);
             });
 
             document.getElementById("btn-grid").addEventListener("click", e => {
@@ -719,7 +881,7 @@
             document.getElementById("btn-edges").addEventListener("click", e => {
                 showEdges = !showEdges;
                 e.target.classList.toggle("active", showEdges);
-                renderStruttura(document.getElementById("sel-struttura").value);
+                renderStruttura(document.getElementById("sel-struttura").value, true);
             });
 
             document.getElementById("btn-cam-iso").addEventListener("click", () => {
