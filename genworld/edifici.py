@@ -373,7 +373,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     else:                  px, pz = x1, cz
 
     # --- finestre --------------------------------------------------------
-    # Due blocchi di altezza e incassate fra i montanti.
+    # Finestre incassate fra i montanti con persiane / scuri in botole.
+    is_rurale = getattr(ed, "tipologia", "") == "rurale"
     for piano in range(ed.piani):
         gy = ed.base + piano * ed.altezza_piano + 1
         for gx in range(x0 + 1, x1):
@@ -382,13 +383,16 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             for gz in (z0, z1):
                 if (gx, gz) == (px, pz):
                     continue
+                # Finestra 1x2 per campata (evita l'effetto serra a vetrata continua)
+                if is_rurale and ((gx - x0) % passo_montante != 1):
+                    continue
                 posa(gx, gy, gz, tav.vetro)
                 posa(gx, gy + 1, gz, tav.vetro)
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
-                    if gx - 1 > x0:
+                    if gx - 1 >= x0:
                         posa(gx - 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=SUD if gz == z0 else NORD))
-                    if gx + 1 < x1:
+                    if gx + 1 <= x1:
                         posa(gx + 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=SUD if gz == z0 else NORD))
         for gz in range(z0 + 1, z1):
             if (gz - z0) % passo_montante == 0:
@@ -396,13 +400,15 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             for gx in (x0, x1):
                 if (gx, gz) == (px, pz):
                     continue
+                if is_rurale and ((gz - z0) % passo_montante != 1):
+                    continue
                 posa(gx, gy, gz, tav.vetro)
                 posa(gx, gy + 1, gz, tav.vetro)
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
-                    if gz - 1 > z0:
+                    if gz - 1 >= z0:
                         posa(gx + (-1 if gx == x0 else 1), gy, gz - 1, tav.botola(pal.legno, verso=EST if gx == x0 else OVEST))
-                    if gz + 1 < z1:
+                    if gz + 1 <= z1:
                         posa(gx + (-1 if gx == x0 else 1), gy, gz + 1, tav.botola(pal.legno, verso=EST if gx == x0 else OVEST))
 
     posa(px, ed.base, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "lower"))
@@ -471,20 +477,23 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             posa(gx0, gy_sotto, gz0, tav.scala(pal.tetto, SUD if lungo_x else EST, meta="top"))
             posa(gx1, gy_sotto, gz1, tav.scala(pal.tetto, NORD if lungo_x else OVEST, meta="top"))
 
-    # --- comignolo --------------------------------------------------------
-    # Un tetto senza fumaiolo e' un tetto da modellino. Sale da dentro casa,
-    # buca la falda e sporge di due blocchi.
+    # --- comignolo realistico (tecnica template: botole attorno al campfire) -
+    # Canna in ciottoli che buca la falda, sormontata da campfire
+    # avvolto sui 4 lati da botole in legno aperte
     if ed.larghezza >= 6 and ed.profondita >= 6:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
-        for gy in range(ed.base, gola + 1):
+        for gy in range(ed.base, gola):
             posa(fx, gy, fz, basamento)
-        # il fuoco sta DENTRO la canna, due blocchi sotto la bocca: il fumo
-        # esce dal comignolo, che e' l'unico motivo per cui un comignolo c'e'
-        posa(fx, gola - 1, fz, tav.b("campfire", facing="north", lit="true",
+        # Fuoco da campo alla sommità
+        posa(fx, gola, fz, tav.b("campfire", facing="north", lit="true",
                                      signal_fire="false", waterlogged="false"))
-        vuota(fx, gola, fz)
+        # 4 botole aperte attorno al campfire per formare il comignolo
+        posa(fx, gola, fz - 1, tav.botola(pal.legno, verso=NORD, meta="bottom", aperta=True))
+        posa(fx, gola, fz + 1, tav.botola(pal.legno, verso=SUD, meta="bottom", aperta=True))
+        posa(fx - 1, gola, fz, tav.botola(pal.legno, verso=OVEST, meta="bottom", aperta=True))
+        posa(fx + 1, gola, fz, tav.botola(pal.legno, verso=EST, meta="bottom", aperta=True))
 
     # --- interni ---------------------------------------------------------
     _arreda(posa, ed, tav, pal, rng)

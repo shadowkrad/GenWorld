@@ -393,7 +393,7 @@
 
             scene = new THREE.Scene();
             camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-            camera.position.set(22, 18, -26);
+            camera.position.set(-20, 16, 22);
 
             renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
             renderer.setSize(container.clientWidth, container.clientHeight);
@@ -403,7 +403,7 @@
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.05;
-            controls.target.set(0, 5, 0);
+            controls.target.set(0, 4, 0);
 
             // Luci
             const ambient = new THREE.AmbientLight(0xffffff, 0.65);
@@ -577,9 +577,20 @@
                     mesh = new THREE.Mesh(dg, mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     voxelGroup.add(mesh);
+                } else if (n === "campfire") {
+                    // Fuoco da campo con graticola/ceppi di base e fiamma interna
+                    const campGroup = new THREE.Group();
+                    const woodBase = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.9), new THREE.MeshLambertMaterial({ color: 0x3d2716 }));
+                    woodBase.position.y = -0.15;
+                    campGroup.add(woodBase);
+                    const fireCore = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), new THREE.MeshBasicMaterial({ color: 0xf56b1b }));
+                    fireCore.position.y = 0.15;
+                    campGroup.add(fireCore);
+                    campGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    voxelGroup.add(campGroup);
                 } else if (n === "trapdoor") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
-                    const tg = (facing === "north" || facing === "south") ? new THREE.BoxGeometry(0.85, 0.85, 0.1) : new THREE.BoxGeometry(0.1, 0.85, 0.85);
+                    const tg = (facing === "north" || facing === "south") ? new THREE.BoxGeometry(0.88, 0.88, 0.12) : new THREE.BoxGeometry(0.12, 0.88, 0.88);
                     mesh = new THREE.Mesh(tg, mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     voxelGroup.add(mesh);
@@ -678,13 +689,13 @@
             });
 
             document.getElementById("btn-cam-iso").addEventListener("click", () => {
-                camera.position.set(22, 18, -26);
-                controls.target.set(0, 5, 0);
+                camera.position.set(-20, 16, 22);
+                controls.target.set(0, 4, 0);
             });
 
             document.getElementById("btn-cam-front").addEventListener("click", () => {
-                camera.position.set(0, 8, -32);
-                controls.target.set(0, 5, 0);
+                camera.position.set(-28, 6, 0);
+                controls.target.set(0, 4, 0);
             });
         }
 

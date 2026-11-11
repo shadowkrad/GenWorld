@@ -89,22 +89,28 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     """Costruisce un edificio procedurale e il suo diorama per il viewer."""
     tav = TavolozzaVoxel()
     
-    # Dimensioni diorama
-    margine_x = 7 if tipologia == "rurale" else 4
-    margine_z = 6
-    dx = larghezza + margine_x + 3
-    dz = profondita + margine_z + 3
-    base = 4
+    # Per la casetta rurale la porta è a OVEST, sotto il timpano triangolare
+    porta_ed = E.OVEST if tipologia == "rurale" else E.NORD
     
-    # Casa posizionata per lasciare spazio a sentiero, orto e laghetto
-    casa_x = 3
-    casa_z = 3
+    # Dimensioni diorama
+    if tipologia == "rurale":
+        casa_x = 4
+        casa_z = 2
+        dx = larghezza + 6
+        dz = profondita + 8
+    else:
+        casa_x = 3
+        casa_z = 3
+        dx = larghezza + 7
+        dz = profondita + 7
+    base = 4
     
     ed = E.Edificio(
         x=casa_x, z=casa_z,
         larghezza=larghezza, profondita=profondita,
         base=base, piani=piani, seme=seme, stile=stile,
-        tipologia=tipologia
+        tipologia=tipologia,
+        porta=porta_ed
     )
 
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
@@ -130,24 +136,24 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
 
     # 2. Dettagli ambientali per il diorama rurale fedele al concept art
     if tipologia == "rurale":
-        cx = (casa_x + casa_x + larghezza - 1) // 2
-        # Sentiero in terra battuta ad L che porta all'ingresso
-        for z in range(casa_z):
-            out[cx, base - 1, z] = path_id
-        for x in range(1, cx + 1):
-            out[x, base - 1, 0] = path_id
-            out[x, base - 1, 1] = path_id
+        cz = (casa_z + casa_z + profondita - 1) // 2
+        # Sentiero in terra battuta che curva verso la porta d'ingresso a Ovest
+        for x in range(casa_x):
+            out[x, base - 1, cz] = path_id
+        for z in range(cz + 1):
+            out[1, base - 1, z] = path_id
+            out[2, base - 1, z] = path_id
 
-        # Laghetto naturale sulla sinistra con fiori
-        for lx in range(0, 2):
-            for lz in range(casa_z, casa_z + 3):
+        # Laghetto naturale nell'angolo posteriore con canne e fiori
+        for lx in range(dx - 4, dx - 1):
+            for lz in range(1, 3):
                 out[lx, base - 1, lz] = water_id
-        out[2, base, casa_z + 1] = weed_id
-        out[2, base, casa_z + 2] = poppy_id
-        out[1, base, casa_z + 3] = dand_id
+        out[dx - 5, base, 1] = weed_id
+        out[dx - 5, base, 2] = poppy_id
+        out[dx - 4, base, 3] = dand_id
 
-        # Alberello nell'angolo posteriore sinistro
-        ax, az = 1, dz - 2
+        # Alberello di quercia nell'angolo posteriore
+        ax, az = dx - 2, 1
         for ay in range(base, base + 4):
             out[ax, ay, az] = log_id
         for lx in range(ax - 1, ax + 2):
