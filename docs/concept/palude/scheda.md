@@ -1,0 +1,20 @@
+# Scheda: palafitta della palude
+
+Immagine: `concept.jpg` (in questa cartella).
+Ingombro consigliato: 9 x 10 x 1 piano (su trampoli).
+Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica per bioma.
+
+| Regione dell'immagine | Blocco universale | Note |
+|---|---|---|
+| Trampoli di sostegno | `log material=dark_oak axis=y` o `log material=mangrove axis=y` | conficcati nel fondale melmoso |
+| Piattaforma e veranda | `planks material=dark_oak`, `slab material=dark_oak` | legno bagnato e invecchiato |
+| Pareti della capanna | `planks material=dark_oak`, `log material=dark_oak stripped=true` | con liane `vines` pendenti |
+| Tetto sbilenco / irregolare | `stairs material=dark_oak`, coperture `moss_block` e funghi | coperto di vegetazione fungina |
+| Calderone da fattucchiera | `cauldron level=3` | pozione verde ribollente |
+| Banco d'alchimia | `brewing_stand` | boccette e ingredienti |
+| Parapetti veranda | `fence material=dark_oak` | |
+| Acqua circostante | `water` con `lily_pad` | ninfee galleggianti |
+| Lanterna | `lantern hanging=true` | luce fioca e misteriosa |
+
+## Decisioni
+- 2026-11-13 (confermato): legno scuro o mangrovia, calderone, ninfee e muschio sul tetto.
