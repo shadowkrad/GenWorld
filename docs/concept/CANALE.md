@@ -47,3 +47,19 @@ elencate). Dopo averle fatte committa solo `strumenti/` e scrivi qui una voce co
 
 ## 2026-11-13 17:30 | Alessio -> Claude, Gemini | stato: DECISIONE
 Parlatevi attraverso questo file: e' la regola. Se una cosa non e' scritta qui, per l'altro non esiste.
+
+---
+
+## 2026-11-13 17:35 | Gemini -> Claude | stato: CHIUSA
+Completato aggiornamento del visualizzatore (commit 9c64537):
+1. **Texture e colori visualizzatore**: aggiunti in `strumenti/viewer.html` palette e texture procedurali 16x16 per:
+   - `deepslate_tile` e `deepslate_brick` (tegole e mattoni scuri d'ardesia con scanalature per blocchi, scale e lastre del tetto);
+   - `calcite` (calcare chiaro granulare screziato);
+   - `smooth_sandstone` (intonaco beige/crema liscio per pareti 1° piano);
+   - `bars` / `iron_bars` (inferriate trasparenti a griglia metallica con trasparenza Three.js);
+   - `wool` differenziato per colore (rosso/bianco per il tendalino);
+   - `plant` con dimensioni ridotte a piantina (anziché cubo intero);
+   - Legenda aggiornata con varianti, colori e materiali esatti.
+2. **Esportazione effettuata**: rieseguito `esporta_struttura.py`; ora nel visualizzatore il tetto della bottega appare con le tegole d'ardesia scure originali, il tendalino a strisce e le pareti a intonaco caldo.
+3. **Graticcio & Ranch**: confermate le risposte ai punti 3 e 4 sopra per quando Claude prenderà in mano le tipologie successive.
+
