@@ -62,6 +62,19 @@ PALETTE = {
                       _planks("spruce"), "deepslate_tile", ("polished_andesite", {}), "dark_oak"),
 }
 
+# Le tipologie che hanno un concept approvato (docs/concept/<tipo>/scheda.md) usano SEMPRE la palette
+# del concept, qualunque sia lo stile del luogo: le varianti di bioma si aggiungono una per una, ognuna
+# con la sua immagine e la sua scheda, mai come sostituzione automatica.
+PALETTE["concept_rurale"] = Palette(_planks("spruce"), _log("spruce"), _planks("spruce"),
+                                    "dark_oak", ("cobblestone", {}), "spruce")
+PALETTE_CONCEPT = {"rurale": "concept_rurale"}
+
+
+def stile_effettivo(ed) -> str:
+    """Lo stile da cui prendere i materiali: quello del concept se la tipologia ne ha uno."""
+    return PALETTE_CONCEPT.get(getattr(ed, "tipologia", ""), ed.stile)
+
+
 TIPOLOGIE = (
     "rurale", "bottega", "ranch", "graticcio", "baita", "locanda",
     "deserto", "pescatore", "mulino", "patrizio", "savana", "giungla",
@@ -271,7 +284,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                ed: Edificio, tav: TavolozzaEdilizia) -> None:
     """Stampa un edificio dentro l'array di chunk (16, H, 16)."""
     H = out.shape[1]
-    pal = PALETTE[ed.stile]
+    stile = stile_effettivo(ed)
+    pal = PALETTE[stile]
     rng = np.random.default_rng(ed.seme)
 
     def posa(gx: int, gy: int, gz: int, blocco: int) -> None:
@@ -288,11 +302,11 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             return out[lx, ly, lz]
         return None
 
-    m = tav.blocco[(ed.stile, "muro")]
-    telaio = tav.blocco[(ed.stile, "telaio")]
-    pavimento = tav.blocco[(ed.stile, "pavimento")]
-    basamento = tav.blocco[(ed.stile, "basamento")]
-    palo = tav.blocco[(ed.stile, "palo")]
+    m = tav.blocco[(stile, "muro")]
+    telaio = tav.blocco[(stile, "telaio")]
+    pavimento = tav.blocco[(stile, "pavimento")]
+    basamento = tav.blocco[(stile, "basamento")]
+    palo = tav.blocco[(stile, "palo")]
 
     x0, z0 = ed.x, ed.z
     x1, z1 = ed.x1 - 1, ed.z1 - 1
@@ -328,6 +342,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # muratura: montanti verticali ogni tre o quattro blocchi, un corrente
     # orizzontale a ogni solaio, e in mezzo il tamponamento. Senza il telaio
     # si ottiene una scatola, ed e' quello che si vedeva dall'alto.
+    is_concept_rurale = getattr(ed, "tipologia", "") == "rurale"
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
     corrente_x = tav.trave(pal.legno, "x")
     corrente_z = tav.trave(pal.legno, "z")
@@ -351,10 +366,16 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         posa(gx, gy, gz,
                              corrente_x if gz in (z0, z1) else corrente_z)
                     elif (k < 2 and piano == 0 and getattr(ed, "tipologia", "") == "rurale") or (k == 0 and piano == 0):
-                        posa(gx, gy, gz, basamento)   # zoccolo di pietra (2 blocchi per rurale come da concept)
+                        if is_concept_rurale and (gx * 7 + gz * 13 + gy * 5) % 6 == 0:
+                            posa(gx, gy, gz, tav.b("mossy_cobblestone"))
+                        else:
+                            posa(gx, gy, gz, basamento)   # zoccolo di pietra (2 blocchi per rurale come da concept)
                     elif ((gz in (z0, z1) and (gx - x0) % passo_montante == 0)
                           or (gx in (x0, x1) and (gz - z0) % passo_montante == 0)):
                         posa(gx, gy, gz, telaio)      # montante
+                    elif is_concept_rurale and k == ed.altezza_piano - 2:
+                        posa(gx, gy, gz, tav.b("log", axis="x" if gz in (z0, z1) else "z",
+                                               material="spruce", stripped="true"))
                     else:
                         posa(gx, gy, gz, m)
         # solaio fra i piani, col vano scala aperto
@@ -452,7 +473,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     # il colmo: una trave nel verso del colmo, non due scale
                     # che si scontrano
                     gx, gz = (a, q) if lungo_x else (q, a)
-                    posa(gx, gy, gz, corrente_x if lungo_x else corrente_z)
+                    if is_concept_rurale:
+                        posa(gx, gy, gz, tav.b("planks", material="dark_oak"))
+                    else:
+                        posa(gx, gy, gz, corrente_x if lungo_x else corrente_z)
                     continue
                 gx, gz = (a, q) if lungo_x else (q, a)
                 posa(gx, gy, gz, tav.scala(pal.tetto, verso))
@@ -866,7 +890,7 @@ def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
         posa(px + 2 * dx - lat_x, gy, pz + 2 * dz - lat_z, palo_l)
         posa(px + 2 * dx + lat_x, gy, pz + 2 * dz + lat_z, palo_l)
     # Tettoietta continua del portico in legno a quota base + 3
-    tettoia = tav.b("slab", material=pal.tetto, type="bottom")
+    tettoia = tav.scala("spruce", OPPOSTO[porta])      # sale verso il muro: la falda del portico
     for d in (1, 2):
         for lat in (-1, 0, 1):
             posa(px + d * dx + lat * lat_x, base + 3, pz + d * dz + lat * lat_z, tettoia)
@@ -877,7 +901,7 @@ def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
     if porta == NORD:
         legna_x = x1 + 1
         legna_z = z0 + 1
-        trave_legna = tav.trave("oak", "z")
+        trave_legna = tav.b("log", axis="z", material="spruce", stripped="true")
         posa(legna_x, base, legna_z, trave_legna)
         posa(legna_x, base, legna_z + 1, trave_legna)
         posa(legna_x, base + 1, legna_z, trave_legna)
@@ -889,7 +913,7 @@ def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
     elif porta == SUD:
         legna_x = x0 - 1
         legna_z = z1 - 2
-        trave_legna = tav.trave("oak", "z")
+        trave_legna = tav.b("log", axis="z", material="spruce", stripped="true")
         posa(legna_x, base, legna_z, trave_legna)
         posa(legna_x, base, legna_z + 1, trave_legna)
         posa(legna_x, base + 1, legna_z, trave_legna)
@@ -899,7 +923,7 @@ def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,
     else:
         legna_x = x0 + 1
         legna_z = z1 + 1
-        trave_legna = tav.trave("oak", "x")
+        trave_legna = tav.b("log", axis="x", material="spruce", stripped="true")
         posa(legna_x, base, legna_z, trave_legna)
         posa(legna_x + 1, base, legna_z, trave_legna)
         posa(legna_x, base + 1, legna_z, trave_legna)

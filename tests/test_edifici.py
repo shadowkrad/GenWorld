@@ -138,7 +138,7 @@ class TestCostruzione(unittest.TestCase):
         ed = casa(x=2, z=2, base=70, palafitta=True, fondale=58)
         out = self.volume(ed)
         tav = FintaTavolozza()
-        palo = tav.blocco[(ed.stile, "palo")]
+        palo = tav.blocco[(E.stile_effettivo(ed), "palo")]
         colonna = out[ed.x, 58:70, ed.z]
         self.assertGreater(int((colonna == palo).sum()), 8,
                            f"pali mancanti sotto la piattaforma: {colonna}")
@@ -147,7 +147,7 @@ class TestCostruzione(unittest.TestCase):
         ed = casa(base=70, palafitta=True, fondale=58)
         out = self.volume(ed)
         tav = FintaTavolozza()
-        basamento = tav.blocco[(ed.stile, "basamento")]
+        basamento = tav.blocco[(E.stile_effettivo(ed), "basamento")]
         self.assertEqual(int((out[:, 58:69, :] == basamento).sum()), 0)
 
     def test_non_sfora_il_chunk(self):
@@ -248,7 +248,8 @@ class TestTettoADueFalde(unittest.TestCase):
         riga = out[3:12, colmo, :]
         self.assertTrue((riga != 0).any(), "niente di niente sul colmo")
         # il colmo e' una trave, non due scale che si scontrano
-        self.assertIn(73, set(out[:, colmo, :].ravel().tolist()))
+        # (una trave di tronco, o per la rurale del concept una trave di assi di quercia scura)
+        self.assertTrue({73, 69} & set(out[:, colmo, :].ravel().tolist()))
 
     def test_niente_feritoia_fra_muro_e_falda(self):
         """La falda partiva sopra il filo di gronda e restava aperta una
@@ -267,7 +268,7 @@ class TestTettoADueFalde(unittest.TestCase):
         due pareti triangolari mancanti."""
         ed, out = self.costruisci()
         cima = ed.base + ed.piani * ed.altezza_piano
-        muro = FintaTavolozza().blocco[(ed.stile, "muro")]
+        muro = FintaTavolozza().blocco[(E.stile_effettivo(ed), "muro")]
         testata = out[ed.x, cima:cima + ed.falde, ed.z + 1:ed.z1 - 1]
         self.assertGreater(int((testata == muro).sum()), 3)
 
@@ -310,7 +311,7 @@ class TestGraticcioEFondazione(unittest.TestCase):
         out[:, :7, :] = 1                  # terreno tre blocchi piu' in basso
         tav = FintaTavolozza()
         E.costruisci(out, 0, 0, 0, ed, tav)
-        basamento = tav.blocco[(ed.stile, "basamento")]
+        basamento = tav.blocco[(E.stile_effettivo(ed), "basamento")]
         for gy in range(7, ed.base):
             self.assertEqual(int(out[ed.x + 4, gy, ed.z + 4]), basamento,
                              f"vuoto sotto la casa a y={gy}")

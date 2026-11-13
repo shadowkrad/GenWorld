@@ -1,0 +1,33 @@
+# Stato delle abitazioni (aggiornato 2026-11-13, dopo la prima passata sulla rurale)
+
+Legenda codice: **fedele** = confrontato con l'immagine nel visualizzatore e annotato; **parziale** = esiste ma si
+discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
+
+| Tipologia | Concept | Scheda | Codice | Prossima azione |
+|---|---|---|---|---|
+| rurale | si | si (2026-11-13) | parziale: palette corretta e bloccata (test); restano camino (2x2 vicino al colmo), gronda a gradoni, botole del comignolo (vedi `rurale/registro.md`) | **Claude**: camino e gronda; **Gemini**: confermare botole `open=true/false` guardando l'immagine |
+| bottega | si | si (2026-11-13) | parziale: tutta in legno, tetto in abete | **Claude**: estendere `casa()` (materiali per piano, tetto di ardesia con abbaino, tendalino, fioriere); **Gemini**: confermare "intonaco beige" |
+| graticcio | si | si (2026-11-13) | parziale: tutto legno, niente travi a X ne' intonaco bianco | **Claude**: dopo la bottega (stessa estensione di `casa()`); **Gemini**: confermare calcite vs diorite |
+| ranch | si | si (2026-11-13) | parziale: tetto monomateriale, recinto senza tettoia | **Claude**: tetto bicolore + tettoia |
+| locanda | no | no | embrionale | **Gemini**: concept + scheda (dopo le prime 4) |
+| pescatore | no | no | embrionale | **Gemini**: concept + scheda |
+| palude | no | no | embrionale | **Gemini**: concept + scheda |
+| giungla | no | no | embrionale | **Gemini**: concept + scheda |
+| savana | no | no | embrionale | **Gemini**: concept + scheda |
+| baita | no | no | embrionale | **Gemini**: concept + scheda |
+| deserto | no | no | embrionale | **Gemini**: concept + scheda |
+| patrizio | no | no | embrionale | **Gemini**: concept + scheda |
+| fucina | no | no | embrionale | **Gemini**: concept + scheda |
+| mulino | no | no | embrionale | **Gemini**: concept + scheda |
+
+## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
+
+- un solo materiale di muro per tutti i piani; un solo materiale di tetto; nessun abbaino, fioriera, tendalino;
+- le palette di bioma sostituiscono i materiali sopra la tipologia (`PALETTE`): da disattivare per le tipologie
+  con scheda, finche' ogni variante non ha la sua approvazione;
+- il bioma Sottosopra non ha palette dedicata: cade nel prato.
+
+## Come si controlla
+
+`python strumenti/esporta_struttura.py` poi `python strumenti/avvia_viewer.py`. Le texture del visualizzatore sono
+procedurali: il confronto con l'immagine e' affidabile sui **nomi dei blocchi** (legenda a destra), non sul colore.
