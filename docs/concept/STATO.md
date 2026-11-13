@@ -6,7 +6,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | Tipologia | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
 | rurale | si | si (2026-11-13) | parziale: palette corretta e bloccata (test); camino rifatto (2x2 vicino al colmo, botole in piedi); restano gronda a gradoni e contrasto delle pareti (vedi `rurale/registro.md`) | **Claude**: gronda; **Alessio/Gemini**: guardare il visualizzatore e dire se il camino va spostato verso il centro |
-| bottega | si | si (2026-11-13) | parziale: materiali per piano, tetto d'ardesia con abbaino, inferriate, tendalino e fioriere fatti e bloccati da test; mancano sbalzo del 1° piano, insegna, rifinitura di abbaino e fioriere (vedi `bottega/registro.md`) | **Claude**: sbalzo; **Alessio**: guardare e dire cosa non va; **Gemini**: texture ardesia/calcite nel visualizzatore |
+| bottega | si | si (2026-11-13) | parziale: materiali per piano, tetto d'ardesia con abbaino, inferriate, tendalino, fioriere e **sbalzo del 1° piano su mensole**, bloccati da test; mancano insegna e rifinitura di abbaino, fioriere e mensole (vedi `bottega/registro.md`) | **Alessio/Gemini**: confrontare nel visualizzatore (Ctrl+F5) con l'immagine; **Claude**: poi graticcio |
 | graticcio | si | si (2026-11-13) | parziale: tutto legno, niente travi a X ne' intonaco bianco | **Claude**: dopo la bottega (stessa estensione di `casa()`); **Gemini**: confermare calcite vs diorite |
 | ranch | si | si (2026-11-13) | parziale: tetto monomateriale, recinto senza tettoia | **Claude**: tetto bicolore + tettoia |
 | locanda | no | no | embrionale | **Gemini**: concept + scheda (dopo le prime 4) |

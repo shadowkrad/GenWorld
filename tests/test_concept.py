@@ -163,7 +163,7 @@ class TestCaminoRurale(unittest.TestCase):
 BOTTEGA_MATERIALI = {
     ("planks", "oak"), ("log", "oak"), ("stairs", "deepslate_tile"), ("stairs", "deepslate_brick"),
     ("slab", "deepslate_tile"), ("slab", "smooth_stone"), ("door", "oak"), ("fence", "oak"), ("bars", "iron"),
-    ("trapdoor", "oak"),
+    ("trapdoor", "oak"), ("stairs", "oak"),
 }
 BOTTEGA_ALTRI = {
     "stone_bricks", "sandstone", "calcite", "deepslate_tiles", "wool", "dirt", "plant",
@@ -213,9 +213,10 @@ class TestPaletteBottega(unittest.TestCase):
         # sul montante del piano terra (x0 + 3) non c'e' legno ma pietra squadrata
         self.assertEqual(blocchi[(ed.x + 3, ed.base + 1, ed.z)][0], "stone_bricks")
         # al piano alto: montante di quercia e, in mezzo, intonaco liscio (a volte una macchia di calcite)
-        y = ed.base + 4
-        self.assertEqual(blocchi[(ed.x + 3, y, ed.z)][:1], ("log",))
-        riga = {blocchi[(x, y, ed.z)][0] for x in range(ed.x + 1, ed.x1 - 1) if (x - ed.x) % 3}
+        # (il piano alto sporge di uno: la sua parete sta a z - 1)
+        y, za = ed.base + 4, ed.z - ed.sbalzo
+        self.assertEqual(blocchi[(ed.x + 3, y, za)][:1], ("log",))
+        riga = {blocchi[(x, y, za)][0] for x in range(ed.x + 1, ed.x1 - 1) if (x - ed.x) % 3}
         self.assertTrue(riga <= {"sandstone", "calcite"} and "sandstone" in riga, riga)
 
     def test_il_tetto_e_di_ardesia_con_il_bordo_di_mattoni(self):
@@ -230,6 +231,36 @@ class TestPaletteBottega(unittest.TestCase):
         self.assertIn("bars", nomi)           # le inferriate del piano terra
         self.assertIn("wool", nomi)           # il tendalino
         self.assertIn("plant", nomi)          # i fiori delle fioriere
+
+    def test_il_primo_piano_sporge_su_mensole(self):
+        ed = self.casa()
+        self.assertEqual(ed.sbalzo, 1)
+        s = Registratore()
+        tav = E.TavolozzaEdilizia(s)
+        blocchi = {}
+        for cx in range(-2, 3):
+            for cz in range(-2, 3):
+                out = np.zeros((16, 80, 16), np.uint32)
+                ox, oz = ed.x + cx * 16 - 8, ed.z + cz * 16 - 8
+                E.costruisci(out, 0, ox, oz, ed, tav)
+                for lx, gy, lz in zip(*np.nonzero(out)):
+                    blocchi[(ox + int(lx), int(gy), oz + int(lz))] = s.inverso[int(out[lx, gy, lz])]
+        solaio = ed.base + ed.altezza_piano - 1
+        # la trave tutt'attorno, un blocco fuori dal piano terra, a livello del solaio
+        self.assertEqual(blocchi[(ed.x + 1, solaio, ed.z - 1)][:1], ("log",))
+        self.assertEqual(blocchi[(ed.x - 1, solaio, ed.z + 1)][:1], ("log",))
+        # una mensola (scala rovesciata) sotto la trave, sul montante
+        nome, prop = blocchi[(ed.x + 3, solaio - 1, ed.z - 1)]
+        self.assertEqual((nome, prop["half"]), ("stairs", "top"))
+        # il piano terra e' piu' piccolo: sul suo filo c'e' la pietra, e fuori, a quota del piano terra, niente
+        self.assertEqual(blocchi[(ed.x + 3, ed.base + 1, ed.z)][0], "stone_bricks")
+        self.assertNotIn((ed.x + 1, ed.base + 1, ed.z - 1), blocchi)
+        # il tetto copre anche lo sbalzo
+        x0, z0, x1, z1 = ed.ingombro_tetto()
+        self.assertEqual(x0, ed.x - ed.gronda - ed.sbalzo)
+
+    def test_una_bottega_a_un_piano_non_sporge(self):
+        self.assertEqual(self.casa(piani=1).sbalzo, 0)
 
     def test_c_e_un_abbaino_nel_tetto(self):
         ed = self.casa(larghezza=11, profondita=9)

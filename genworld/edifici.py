@@ -194,6 +194,12 @@ class Edificio:
     tipologia: str = "rurale"  # una delle 14 tipologie procedurali
 
     @property
+    def sbalzo(self) -> int:
+        """Di quanto i piani alti sporgono dal piano terra, per lato: la bottega del concept ha il primo
+        piano che aggetta su mensole. Allarga anche il tetto, che poggia sul piano alto."""
+        return 1 if getattr(self, "tipologia", "") == "bottega" and self.piani >= 2 else 0
+
+    @property
     def x1(self) -> int: return self.x + self.larghezza
     @property
     def z1(self) -> int: return self.z + self.profondita
@@ -208,7 +214,7 @@ class Edificio:
         uno sfalsamento di un blocco che non si nota, al contrario del
         solco sul colmo, che si nota da lontano.
         """
-        celle = min(self.larghezza, self.profondita) + 2 * self.gronda
+        celle = min(self.larghezza, self.profondita) + 2 * self.sbalzo + 2 * self.gronda
         if celle % 2 == 0:
             celle -= 1
         return celle // 2 + 1
@@ -224,8 +230,8 @@ class Edificio:
         dall'alto - ed e' quello che va tenuto libero quando se ne mette
         un'altra accanto.
         """
-        return (self.x - self.gronda, self.z - self.gronda,
-                self.x1 + self.gronda, self.z1 + self.gronda)
+        g = self.gronda + self.sbalzo
+        return (self.x - g, self.z - g, self.x1 + g, self.z1 + g)
 
 
 class TavolozzaEdilizia:
@@ -357,18 +363,22 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     corrente_x = tav.trave(pal.legno, "x")
     corrente_z = tav.trave(pal.legno, "z")
 
+    sb = ed.sbalzo
     for piano in range(ed.piani):
         y_base = ed.base + piano * ed.altezza_piano
+        # il piano alto sporge di `sb` su ogni lato: il suo rettangolo e' piu' largo del piano terra
+        e = sb if piano >= 1 else 0
+        xa, xb, za, zb = x0 - e, x1 + e, z0 - e, z1 + e
         for k in range(ed.altezza_piano):
             gy = y_base + k
             ultimo = k == ed.altezza_piano - 1
-            for gx in range(x0, x1 + 1):
-                for gz in range(z0, z1 + 1):
-                    sul_bordo = gx in (x0, x1) or gz in (z0, z1)
+            for gx in range(xa, xb + 1):
+                for gz in range(za, zb + 1):
+                    sul_bordo = gx in (xa, xb) or gz in (za, zb)
                     if not sul_bordo:
                         vuota(gx, gy, gz)
                         continue
-                    angolo = gx in (x0, x1) and gz in (z0, z1)
+                    angolo = gx in (xa, xb) and gz in (za, zb)
                     if angolo and is_concept_bottega and piano == 0:
                         posa(gx, gy, gz, tav.b("stone_bricks", variant="chiseled"))
                     elif angolo:
@@ -376,7 +386,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     elif ultimo:
                         # il corrente corre nel verso del muro su cui sta
                         posa(gx, gy, gz,
-                             corrente_x if gz in (z0, z1) else corrente_z)
+                             corrente_x if gz in (za, zb) else corrente_z)
                     elif (k < 2 and piano == 0 and getattr(ed, "tipologia", "") == "rurale") or (k == 0 and piano == 0):
                         if is_concept_rurale and (gx * 7 + gz * 13 + gy * 5) % 6 == 0:
                             posa(gx, gy, gz, tav.b("mossy_cobblestone"))
@@ -388,16 +398,19 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                             posa(gx, gy, gz, tav.b("stone_bricks", variant="cracked"))
                         else:
                             posa(gx, gy, gz, muro_pt)
-                    elif ((gz in (z0, z1) and (gx - x0) % passo_montante == 0)
-                          or (gx in (x0, x1) and (gz - z0) % passo_montante == 0)):
+                    elif ((gz in (za, zb) and (gx - x0) % passo_montante == 0)
+                          or (gx in (xa, xb) and (gz - z0) % passo_montante == 0)):
                         posa(gx, gy, gz, telaio)      # montante
                     elif is_concept_bottega and (gx * 5 + gz * 11 + gy * 3) % 11 == 0:
                         posa(gx, gy, gz, tav.b("calcite"))     # le macchie chiare dell'intonaco
                     elif is_concept_rurale and k == ed.altezza_piano - 2:
-                        posa(gx, gy, gz, tav.b("log", axis="x" if gz in (z0, z1) else "z",
+                        posa(gx, gy, gz, tav.b("log", axis="x" if gz in (za, zb) else "z",
                                                material="spruce", stripped="true"))
                     else:
                         posa(gx, gy, gz, m)
+        if sb and piano == 0:
+            _mensole_sbalzo(posa, tav, pal, x0, x1, z0, z1, ed.base + ed.altezza_piano - 1, passo_montante,
+                            corrente_x, corrente_z)
         # solaio fra i piani, col vano scala aperto
         if piano < ed.piani - 1:
             for gx in range(x0 + 1, x1):
@@ -420,10 +433,12 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     for piano in range(ed.piani):
         gy = ed.base + piano * ed.altezza_piano + 1
         vetro = inferriata if (is_concept_bottega and piano == 0) else tav.vetro
-        for gx in range(x0 + 1, x1):
+        e = sb if piano >= 1 else 0
+        xa, xb, za, zb = x0 - e, x1 + e, z0 - e, z1 + e
+        for gx in range(xa + 1, xb):
             if (gx - x0) % passo_montante == 0:
                 continue
-            for gz in (z0, z1):
+            for gz in (za, zb):
                 if (gx, gz) == (px, pz):
                     continue
                 # Per la rurale compatta (<=9) la facciata col portico resta pulita ai lati della porta
@@ -435,17 +450,17 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 posa(gx, gy, gz, vetro)
                 posa(gx, gy + 1, gz, vetro)
                 if is_concept_bottega and piano >= 1:
-                    _fioriera(posa, tav, pal, gx, gy, gz, 0, -1 if gz == z0 else 1)
+                    _fioriera(posa, tav, pal, gx, gy, gz, 0, -1 if gz == za else 1)
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
                     if gx - 1 >= x0:
                         posa(gx - 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=NORD if gz == z0 else SUD))
                     if gx + 1 <= x1:
                         posa(gx + 1, gy, gz + (-1 if gz == z0 else 1), tav.botola(pal.legno, verso=NORD if gz == z0 else SUD))
-        for gz in range(z0 + 1, z1):
+        for gz in range(za + 1, zb):
             if (gz - z0) % passo_montante == 0:
                 continue
-            for gx in (x0, x1):
+            for gx in (xa, xb):
                 if (gx, gz) == (px, pz):
                     continue
                 if is_rurale and gx == px and ed.profondita <= 9:
@@ -455,7 +470,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 posa(gx, gy, gz, vetro)
                 posa(gx, gy + 1, gz, vetro)
                 if is_concept_bottega and piano >= 1:
-                    _fioriera(posa, tav, pal, gx, gy, gz, -1 if gx == x0 else 1, 0)
+                    _fioriera(posa, tav, pal, gx, gy, gz, -1 if gx == xa else 1, 0)
                 # Persiane / scuri in legno aperti ai lati
                 if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
                     if gz - 1 >= z0:
@@ -474,12 +489,13 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     passi = ed.falde
 
     # estremi della falda, in coordinate di gronda
+    sb_t = ed.sbalzo                     # i muri alti sono piu' larghi di quelli del piano terra
     if lungo_x:
-        a0, a1 = x0 - g, x1 + g          # lungo il colmo
-        b0, b1 = z0 - g, z1 + g          # lungo la pendenza
+        a0, a1 = x0 - sb_t - g, x1 + sb_t + g    # lungo il colmo
+        b0, b1 = z0 - sb_t - g, z1 + sb_t + g    # lungo la pendenza
     else:
-        a0, a1 = z0 - g, z1 + g
-        b0, b1 = x0 - g, x1 + g
+        a0, a1 = z0 - sb_t - g, z1 + sb_t + g
+        b0, b1 = x0 - sb_t - g, x1 + sb_t + g
     if (b1 - b0) % 2 == 1:
         b1 -= 1                          # campata dispari: vedi `falde`
 
@@ -909,11 +925,31 @@ def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
                                                     waterlogged="false"))
         colore = "red" if lat % 2 == 0 else "white"
         posa(cx_ + 2 * dx, ed.base + 2, cz_ + 2 * dz, tav.b("wool", color=colore))
-        posa(banco[0], ed.base + 3, banco[1], tav.b("wool", color=colore))
+        posa(banco[0], ed.base + 2, banco[1], tav.b("wool", color=colore))
     if laterali:
         for lat in (laterali[0], laterali[-1]):
             for gy in (ed.base, ed.base + 1):
                 posa(px + lat * lx + 2 * dx, gy, pz + lat * lz + 2 * dz, tav.staccionata(pal.legno))
+
+
+def _mensole_sbalzo(posa, tav: TavolozzaEdilizia, pal: Palette, x0: int, x1: int, z0: int, z1: int,
+                    gy: int, passo: int, corrente_x: int, corrente_z: int) -> None:
+    """Sotto il primo piano che sporge: una trave di quercia tutt'attorno, a livello del solaio, e sotto la
+    trave una mensola (scala rovesciata) in corrispondenza di ogni montante e agli angoli."""
+    for gx in range(x0 - 1, x1 + 2):
+        for gz in range(z0 - 1, z1 + 2):
+            if not (gx in (x0 - 1, x1 + 1) or gz in (z0 - 1, z1 + 1)):
+                continue
+            angolo = gx in (x0 - 1, x1 + 1) and gz in (z0 - 1, z1 + 1)
+            if angolo:
+                posa(gx, gy, gz, tav.b("log", axis="y", material=pal.legno, stripped="false"))
+                continue
+            posa(gx, gy, gz, corrente_x if gz in (z0 - 1, z1 + 1) else corrente_z)
+            sul_montante = ((gz in (z0 - 1, z1 + 1) and (gx - x0) % passo == 0)
+                            or (gx in (x0 - 1, x1 + 1) and (gz - z0) % passo == 0))
+            if sul_montante:
+                verso = SUD if gz == z0 - 1 else (NORD if gz == z1 + 1 else (EST if gx == x0 - 1 else OVEST))
+                posa(gx, gy - 1, gz, tav.scala(pal.legno, verso, meta="top"))
 
 
 def _fioriera(posa, tav: TavolozzaEdilizia, pal: Palette, gx: int, gy: int, gz: int,
