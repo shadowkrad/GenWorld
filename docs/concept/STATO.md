@@ -11,7 +11,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | ranch | si | si (2026-11-13) | parziale: palette bloccata (tetto bicolore ciottoli/quercia), recinto 8x5 con tettoia 3x6 su 4 pali, fieno, baule, abbeveratoio, lanterna, cavalli sotto la tettoia; mancano abbaini e soppalco del fienile | **Claude**: abbaini e soppalco fienile |
 | mulino | si | si (2026-11-13) | parziale: pale allungate e staccate oltre la gronda fatte; da completare granaio laterale e campicello annesso della scheda | **Claude**: allineamento a scheda |
 | fucina | si | si (2026-11-13) | embrionale: solo allestimento interno; scheda e concept pronti | **Claude**: implementazione palette e tettoia della scheda |
-| locanda | si | si (2026-11-13) | embrionale: scheda e concept pronti (2 piani, 12x12, taverna e alloggi) | **Claude**: implementazione da scheda |
+| locanda | si | si (2026-11-13) | parziale: palette bloccata (piano terra di ciottoli, piano alto d'abete con travi scure, tetto di quercia scura con 2 abbaini), portone doppio, fioriere, insegna con lanterna, tavoli; mancano balcone laterale e abbeveratoio (vedi `locanda/registro.md`) | **Alessio/Gemini**: guardare nel visualizzatore; **Claude**: poi patrizio |
 | pescatore | si | si (2026-11-13) | embrionale: scheda e concept pronti (palafitta su molo) | **Claude**: implementazione da scheda |
 | baita | si | si (2026-11-13) | embrionale: scheda e concept pronti (tronchi orizzontali, tetto neve) | **Claude**: implementazione da scheda |
 | palude | si | si (2026-11-13) | embrionale: scheda e concept pronti (palafitta scura con calderone) | **Claude**: implementazione da scheda |

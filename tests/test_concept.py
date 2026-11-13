@@ -108,7 +108,7 @@ class TestPaletteRurale(unittest.TestCase):
     def test_le_altre_tipologie_non_sono_toccate(self):
         """Una casa senza concept continua a seguire lo stile del luogo."""
         ed = E.Edificio(x=4, z=4, larghezza=9, profondita=9, base=20, seme=3, stile="deserto",
-                        tipologia="locanda")
+                        tipologia="baita")
         self.assertEqual(E.stile_effettivo(ed), "deserto")
         self.assertEqual(E.stile_effettivo(self.casa(stile="deserto")), "concept_rurale")
 
@@ -493,3 +493,67 @@ class TestGraticcio(unittest.TestCase):
                     self.assertEqual(x0 - (x + 1), 3)
                 else:
                     self.assertEqual(z0 - (z + 1), 3)
+
+
+# --- la locanda ----------------------------------------------------------------------------------------
+LOCANDA_MATERIALI = {
+    ("planks", "spruce"), ("log", "dark_oak"), ("stairs", "dark_oak"), ("planks", "dark_oak"),
+    ("slab", "dark_oak"), ("door", "oak"), ("trapdoor", "spruce"), ("fence", "spruce"), ("fence", "oak"),
+    ("stairs", "spruce"),
+}
+LOCANDA_ALTRI = {"cobblestone", "stone_bricks", "glass_pane", "lantern", "campfire", "barrel", "carpet", "dirt",
+                 "plant", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch"}
+
+
+class TestLocanda(unittest.TestCase):
+
+    def casa(self, stile="prato", porta=E.NORD, piani=2, larghezza=12, profondita=12):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=piani, seme=3,
+                          stile=stile, porta=porta, tipologia="locanda")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, LOCANDA_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), LOCANDA_MATERIALI, f"{nome} {materiale}")
+
+    def test_piano_terra_di_pietra_piano_alto_d_abete_con_travi_scure(self):
+        ed = self.casa()
+        b = volume(ed)
+        self.assertEqual(b[(ed.x + 1, ed.base + 1, ed.z)][0], "cobblestone")
+        self.assertEqual(b[(ed.x, ed.base + 1, ed.z)][0], "stone_bricks")
+        y = ed.base + ed.altezza_piano
+        self.assertEqual(b[(ed.x + 1, y, ed.z)][:1], ("planks",))            # abete
+        self.assertEqual(b[(ed.x + 4, y, ed.z)][1]["material"], "dark_oak")   # il montante scuro
+        self.assertEqual(b[(ed.x + 1, y + 3, ed.z)][1]["material"], "dark_oak")   # e la trave del solaio
+
+    def test_il_portone_ha_due_battenti_con_le_cerniere_opposte(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                porte = [(k, v) for k, v in b.items() if v[0] == "door" and k[1] == ed.base]
+                self.assertEqual(len(porte), 2)
+                self.assertEqual({v[1]["hinge"] for _, v in porte}, {"left", "right"})
+                self.assertTrue(all(v[1]["material"] == "oak" for _, v in porte))
+
+    def test_due_abbaini_a_capanna_sullo_spiovente(self):
+        ed = self.casa()
+        b = volume(ed)
+        lastre = [k for k, v in b.items() if v[0] == "slab" and v[1]["material"] == "dark_oak"]
+        self.assertGreaterEqual(len(lastre), 6)          # due tettoie di tre lastre
+        vetri = [k for k, v in b.items() if v[0] == "glass_pane" and k[1] > ed.base + 2 * ed.altezza_piano]
+        self.assertEqual(len(vetri), 2)
+
+    def test_insegna_tavoli_fioriere_e_camino_con_fuoco(self):
+        ed = self.casa()
+        nomi = [v[0] for v in volume(ed).values()]
+        for n in ("lantern", "carpet", "plant", "campfire"):
+            self.assertIn(n, nomi)
+        self.assertIn("barrel", nomi)

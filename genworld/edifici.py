@@ -78,8 +78,11 @@ PALETTE["concept_ranch"] = Palette(_planks("oak"), _log("oak"), _planks("oak"), 
 PALETTE["concept_graticcio"] = Palette(
     ("calcite", {}), _log("dark_oak"), _planks("dark_oak"), "spruce", ("cobblestone", {}), "dark_oak",
     muro_pt=("cobblestone", {}), bordo_tetto="dark_oak")
+PALETTE["concept_locanda"] = Palette(
+    _planks("spruce"), _log("dark_oak"), _planks("spruce"), "dark_oak", ("cobblestone", {}), "spruce",
+    muro_pt=("cobblestone", {}))
 PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
-                   "graticcio": "concept_graticcio"}
+                   "graticcio": "concept_graticcio", "locanda": "concept_locanda"}
 
 
 def stile_effettivo(ed) -> str:
@@ -366,13 +369,15 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     is_concept_bottega = getattr(ed, "tipologia", "") == "bottega"
     is_concept_ranch = getattr(ed, "tipologia", "") == "ranch"
     is_concept_graticcio = getattr(ed, "tipologia", "") == "graticcio"
-    is_pietra_sotto = is_concept_bottega or is_concept_graticcio     # piano terra in muratura
+    is_concept_locanda = getattr(ed, "tipologia", "") == "locanda"
+    is_pietra_sotto = is_concept_bottega or is_concept_graticcio or is_concept_locanda   # piano terra in muratura
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
-    if is_concept_graticcio:
-        passo_montante = 4               # moduli larghi 3 fra i montanti: ci sta la croce di Sant'Andrea
-    corrente_x = tav.trave(pal.legno, "x")
-    corrente_z = tav.trave(pal.legno, "z")
+    if is_concept_graticcio or is_concept_locanda:
+        passo_montante = 4               # moduli larghi 3 fra i montanti
+    legno_travi = "dark_oak" if is_concept_locanda else pal.legno         # le travi a contrasto
+    corrente_x = tav.trave(legno_travi, "x")
+    corrente_z = tav.trave(legno_travi, "z")
 
     sb = ed.sbalzo
     for piano in range(ed.piani):
@@ -459,6 +464,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             if is_concept_graticcio and not _vano_graticcio(gx - orig_x, piano, passo_montante, xb - xa):
                 continue
+            if is_concept_locanda and (gx - orig_x) % passo_montante != 2:
+                continue
             for gz in (za, zb):
                 if (gx, gz) == (px, pz):
                     continue
@@ -470,10 +477,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     continue
                 posa(gx, gy, gz, vetro)
                 posa(gx, gy + 1, gz, vetro)
-                if is_concept_bottega and piano >= 1:
+                if (is_concept_bottega or is_concept_locanda) and piano >= 1:
                     _fioriera(posa, tav, pal, gx, gy, gz, 0, -1 if gz == za else 1)
                 # Persiane / scuri in legno aperti ai lati
-                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
+                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda"):
                     if gx - 1 >= xa:
                         posa(gx - 1, gy, gz + (-1 if gz == za else 1), tav.botola(pal.legno, verso=NORD if gz == za else SUD))
                     if gx + 1 <= xb:
@@ -482,6 +489,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             if (gz - orig_z) % passo_montante == 0:
                 continue
             if is_concept_graticcio and not _vano_graticcio(gz - orig_z, piano, passo_montante, zb - za):
+                continue
+            if is_concept_locanda and (gz - orig_z) % passo_montante != 2:
                 continue
             for gx in (xa, xb):
                 if (gx, gz) == (px, pz):
@@ -492,10 +501,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     continue
                 posa(gx, gy, gz, vetro)
                 posa(gx, gy + 1, gz, vetro)
-                if is_concept_bottega and piano >= 1:
+                if (is_concept_bottega or is_concept_locanda) and piano >= 1:
                     _fioriera(posa, tav, pal, gx, gy, gz, -1 if gx == xa else 1, 0)
                 # Persiane / scuri in legno aperti ai lati
-                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita"):
+                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda"):
                     if gz - 1 >= za:
                         posa(gx + (-1 if gx == xa else 1), gy, gz - 1, tav.botola(pal.legno, verso=OVEST if gx == xa else EST))
                     if gz + 1 <= zb:
@@ -503,6 +512,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
 
     posa(px, ed.base, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "lower"))
     posa(px, ed.base + 1, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "upper"))
+    if is_concept_locanda:
+        _portone_locanda(posa, ed, tav, pal, px, pz)
     if is_concept_graticcio:
         # portale ad arco in pietra squadrata: chiave sopra la porta e spalle di scale rovesciate ai lati
         posa(px, ed.base + 2, pz, tav.b("stone_bricks", variant="normal"))
@@ -511,7 +522,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             gx, gz = (px, pz + lato) if lungo_z else (px + lato, pz)
             verso = (NORD if lato < 0 else SUD) if lungo_z else (OVEST if lato < 0 else EST)
             posa(gx, ed.base + 2, gz, tav.scala("stone_brick", verso, meta="top"))
-    else:
+    elif not is_concept_locanda:
         posa(px, ed.base + 2, pz, telaio)      # architrave
 
     # --- tetto a due falde ------------------------------------------------
@@ -553,6 +564,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         posa(gx, gy, gz, tav.b("deepslate_tiles"))
                     elif is_concept_graticcio:
                         posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
+                    elif is_concept_locanda:
+                        posa(gx, gy, gz, tav.b("planks", material="dark_oak"))
                     else:
                         posa(gx, gy, gz, corrente_x if lungo_x else corrente_z)
                     continue
@@ -578,6 +591,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
 
     if is_concept_bottega and passi >= 4:
         _abbaino_bottega(posa, ed, tav, lungo_x, g, passi, cima, a0, a1, b0, b1)
+    if is_concept_locanda and passi >= 4:
+        for scarto in (-3, 3):
+            _abbaino_bottega(posa, ed, tav, lungo_x, g, passi, cima, a0, a1, b0, b1, scarto=scarto,
+                             tetto="dark_oak", telaio="dark_oak")
 
     # Sottogronda a scale rovesciate per dare spessore alla gronda come nel concept
     if g > 0 and getattr(ed, "tipologia", "") in ("rurale", "baita", "graticcio"):
@@ -614,7 +631,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         _camino_rurale(posa, ed, tav, pal, lungo_x, g, passi, cima, b0, mattoni=is_concept_graticcio)
 
     # --- dettagli --------------------------------------------------------
-    if ed.tipologia not in ("rurale", "graticcio"):
+    if ed.tipologia not in ("rurale", "graticcio", "locanda"):
         if rng.random() < 0.6:
             in_x = 1 if ed.porta == OVEST else (-1 if ed.porta == EST else 0)
             in_z = 1 if ed.porta == NORD else (-1 if ed.porta == SUD else 0)
@@ -927,13 +944,59 @@ def _allestisci_pescatore(posa, ed: Edificio, tav: TavolozzaEdilizia,
         posa(cx - 1, ed.base, z1 + 2, tav.b("barrel", facing="up"))
 
 
+def _facciata(ed: Edificio) -> tuple[int, int, int, int, int, int]:
+    """(px, pz, dx, dz, lx, lz): la porta sul suo muro, il verso verso fuori e quello lungo la facciata."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+    if ed.porta == NORD:
+        return cx, z0, 0, -1, 1, 0
+    if ed.porta == SUD:
+        return cx, z1, 0, 1, 1, 0
+    if ed.porta == OVEST:
+        return x0, cz, -1, 0, 0, 1
+    return x1, cz, 1, 0, 0, 1
+
+
+def _portone_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, px: int, pz: int) -> None:
+    """Il portone a due battenti di quercia: la seconda porta accanto alla prima, con la cerniera dall'altra parte."""
+    _px, _pz, dx, dz, lx, lz = _facciata(ed)
+    verso = DIREZIONE[OPPOSTO[ed.porta]]
+    for meta, dy in (("lower", 0), ("upper", 1)):
+        posa(px, ed.base + dy, pz, tav.b("door", facing=verso, half=meta, hinge="left", material="oak",
+                                        open="false", powered="false"))
+        posa(px + lx, ed.base + dy, pz + lz, tav.b("door", facing=verso, half=meta, hinge="right",
+                                                  material="oak", open="false", powered="false"))
+
+
 def _allestisci_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia,
                         pal: Palette, rng: np.random.Generator) -> None:
-    """Locanda: tavolata comune con botti di birra/sidro."""
+    """Locanda del concept: tavolata e botti dentro; fuori l'insegna a sbalzo con la lanterna, due tavoli con
+    le panche e un barile accanto al portone."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
     posa(x0 + 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
     posa(x0 + 1, ed.base, z0 + 2, tav.b("barrel", facing="up"))
     posa(x0 + 1, ed.base, z0 + 3, tav.b("barrel", facing="up"))
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    mezza = (ed.larghezza if lx else ed.profondita) // 2
+    # l'insegna: un braccio di staccionata sopra la porta a sinistra, con la lanterna appesa
+    lat = -2
+    sx, sz = px + lat * lx + dx, pz + lat * lz + dz
+    posa(sx, ed.base + 2, sz, tav.staccionata("oak"))
+    posa(sx, ed.base + 1, sz, tav.b("lantern", hanging="true"))
+    # barili e tavoli all'aperto, uno per lato del portone
+    for lato in (-1, 1):
+        if mezza < 4:
+            continue
+        bx, bz = px + 2 * lato * lx + 2 * dx, pz + 2 * lato * lz + 2 * dz
+        posa(bx, ed.base, bz, tav.b("barrel", facing="up"))
+        for d in (2, 3):
+            tx, tz = px + 3 * lato * lx + d * dx, pz + 3 * lato * lz + d * dz
+            posa(tx, ed.base, tz, tav.staccionata(pal.legno))
+            posa(tx, ed.base + 1, tz, tav.b("carpet", color="brown"))
+            # le panche: scale che guardano il tavolo, da un lato solo
+        panca_x, panca_z = px + 4 * lato * lx + 2 * dx, pz + 4 * lato * lz + 2 * dz
+        verso = {(1, 0): EST, (-1, 0): OVEST, (0, 1): SUD, (0, -1): NORD}[(-lato * lx, -lato * lz)]
+        posa(panca_x, ed.base, panca_z, tav.scala(pal.legno, verso))
 
 
 def _pozzo(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette) -> None:
@@ -1084,7 +1147,8 @@ def _fioriera(posa, tav: TavolozzaEdilizia, pal: Palette, gx: int, gy: int, gz: 
 
 
 def _abbaino_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia, lungo_x: bool, g: int, passi: int,
-                     cima: int, a0: int, a1: int, b0: int, b1: int) -> None:
+                     cima: int, a0: int, a1: int, b0: int, b1: int, scarto: int = 0,
+                     tetto: str = "deepslate_tile", telaio: str = "oak") -> None:
     """L'abbaino della bottega, sullo spiovente verso la strada: una finestra incorniciata di legno
     nella falda e una piccola tettoia di lastre d'ardesia sopra. Dietro c'e' il sottotetto."""
     k = passi - 3
@@ -1093,16 +1157,16 @@ def _abbaino_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia, lungo_x: bool, 
     else:
         q = b1 - k if ed.porta == EST else b0 + k
     gy = cima - g + k
-    a_c = (a0 + a1) // 2
+    a_c = (a0 + a1) // 2 + scarto
     cella = (lambda a: (a, q)) if lungo_x else (lambda a: (q, a))
     for a in (a_c - 1, a_c + 1):
         gx, gz = cella(a)
-        posa(gx, gy, gz, tav.b("planks", material="oak"))
+        posa(gx, gy, gz, tav.b("planks", material=telaio))
     gx, gz = cella(a_c)
     posa(gx, gy, gz, tav.vetro)
     for a in (a_c - 1, a_c, a_c + 1):
         gx, gz = cella(a)
-        posa(gx, gy + 1, gz, tav.b("slab", material="deepslate_tile", type="bottom", waterlogged="false"))
+        posa(gx, gy + 1, gz, tav.b("slab", material=tetto, type="bottom", waterlogged="false"))
 
 
 def _camino_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, lungo_x: bool,
