@@ -22,7 +22,7 @@ Palette canonica = quella dell'immagine.
 
 ## Da confermare
 
-- **Colore dell'intonaco beige**: `smooth_sandstone` o `birch` o altro? Serve il blocco preciso.
+- (risolto) Intonaco beige: `smooth_sandstone`, telaio in quercia, macchie di `calcite`.
 - Macchie bianche: `calcite` o tronchi di betulla visibili?
 - Pareti del 1° piano: travi verticali in legno (quale)?
 

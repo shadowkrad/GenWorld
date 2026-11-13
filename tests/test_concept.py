@@ -46,8 +46,9 @@ RURALE_ALTRI = {
 }
 
 
-def blocchi_usati(ed) -> set:
-    """Tutti i (nome, material) che la costruzione di `ed` posa, su una griglia di chunk attorno."""
+def blocchi_usati(ed, con_variante: bool = False) -> set:
+    """Tutti i (nome, material) che la costruzione di `ed` posa, su una griglia di chunk attorno.
+    Con `con_variante` sono (nome, material, variant)."""
     s = Registratore()
     tav = E.TavolozzaEdilizia(s)
     trovati = set()
@@ -58,7 +59,8 @@ def blocchi_usati(ed) -> set:
             for i in np.unique(out):
                 nome, prop = s.inverso[int(i)]
                 if nome != ARIA:
-                    trovati.add((nome, prop.get("material")))
+                    trovati.add((nome, prop.get("material"), prop.get("variant")) if con_variante
+                                else (nome, prop.get("material")))
     return trovati
 
 
@@ -106,7 +108,7 @@ class TestPaletteRurale(unittest.TestCase):
     def test_le_altre_tipologie_non_sono_toccate(self):
         """Una casa senza concept continua a seguire lo stile del luogo."""
         ed = E.Edificio(x=4, z=4, larghezza=9, profondita=9, base=20, seme=3, stile="deserto",
-                        tipologia="bottega")
+                        tipologia="locanda")
         self.assertEqual(E.stile_effettivo(ed), "deserto")
         self.assertEqual(E.stile_effettivo(self.casa(stile="deserto")), "concept_rurale")
 
@@ -155,6 +157,84 @@ class TestCaminoRurale(unittest.TestCase):
         ed, b = self.volume(porta=E.NORD)             # lungo x: le testate sono a x = 4 e x = 14
         x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
         self.assertIn(x, (ed.x + 1, ed.x1 - 2))
+
+
+# --- la bottega ----------------------------------------------------------------------------------
+BOTTEGA_MATERIALI = {
+    ("planks", "oak"), ("log", "oak"), ("stairs", "deepslate_tile"), ("stairs", "deepslate_brick"),
+    ("slab", "deepslate_tile"), ("slab", "smooth_stone"), ("door", "oak"), ("fence", "oak"), ("bars", "iron"),
+    ("trapdoor", "oak"),
+}
+BOTTEGA_ALTRI = {
+    "stone_bricks", "sandstone", "calcite", "deepslate_tiles", "wool", "dirt", "plant",
+    "glass_pane", "lantern", "barrel",
+    # l'arredo interno e il banco del mestiere non sono nella scheda: nessun vincolo
+    "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch",
+} | {n for banco, attorno in E.BOTTEGA.values() for n in (banco, *attorno)}
+BOTTEGA_VARIANTI = {"stone_bricks": {"normal", "cracked", "chiseled"}, "sandstone": {"smooth"}}
+
+
+class TestPaletteBottega(unittest.TestCase):
+
+    def casa(self, stile="prato", porta=E.NORD, piani=2, mestiere="falegname", larghezza=9, profondita=9):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=piani, seme=3,
+                          stile=stile, porta=porta, tipologia="bottega", mestiere=mestiere)
+
+    def controlla(self, ed):
+        for nome, materiale, variante in blocchi_usati(ed, con_variante=True):
+            if materiale is None:
+                self.assertIn(nome, BOTTEGA_ALTRI, f"{nome} non e' nella scheda della bottega")
+                if nome in BOTTEGA_VARIANTI:
+                    self.assertIn(variante, BOTTEGA_VARIANTI[nome], f"{nome} {variante}")
+            else:
+                self.assertIn((nome, materiale), BOTTEGA_MATERIALI,
+                              f"{nome} di {materiale} non e' nella scheda della bottega")
+
+    def test_la_palette_e_quella_del_concept_per_ogni_stile_e_porta(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    self.controlla(self.casa(stile=stile, porta=porta))
+
+    def test_piano_terra_di_pietra_e_piano_alto_a_intonaco(self):
+        ed = self.casa()
+        s = Registratore()
+        tav = E.TavolozzaEdilizia(s)
+        blocchi = {}
+        for cx in range(-2, 3):
+            for cz in range(-2, 3):
+                out = np.zeros((16, 80, 16), np.uint32)
+                ox, oz = ed.x + cx * 16 - 8, ed.z + cz * 16 - 8
+                E.costruisci(out, 0, ox, oz, ed, tav)
+                for lx, gy, lz in zip(*np.nonzero(out)):
+                    blocchi[(ox + int(lx), int(gy), oz + int(lz))] = s.inverso[int(out[lx, gy, lz])]
+        # sul montante del piano terra (x0 + 3) non c'e' legno ma pietra squadrata
+        self.assertEqual(blocchi[(ed.x + 3, ed.base + 1, ed.z)][0], "stone_bricks")
+        # al piano alto: montante di quercia e, in mezzo, intonaco liscio (a volte una macchia di calcite)
+        y = ed.base + 4
+        self.assertEqual(blocchi[(ed.x + 3, y, ed.z)][:1], ("log",))
+        riga = {blocchi[(x, y, ed.z)][0] for x in range(ed.x + 1, ed.x1 - 1) if (x - ed.x) % 3}
+        self.assertTrue(riga <= {"sandstone", "calcite"} and "sandstone" in riga, riga)
+
+    def test_il_tetto_e_di_ardesia_con_il_bordo_di_mattoni(self):
+        usati = blocchi_usati(self.casa())
+        self.assertIn(("stairs", "deepslate_tile"), usati)
+        self.assertIn(("stairs", "deepslate_brick"), usati)
+        self.assertNotIn(("stairs", "spruce"), usati)
+
+    def test_inferriate_tendalino_e_fioriere(self):
+        usati = blocchi_usati(self.casa())
+        nomi = {n for n, _ in usati}
+        self.assertIn("bars", nomi)           # le inferriate del piano terra
+        self.assertIn("wool", nomi)           # il tendalino
+        self.assertIn("plant", nomi)          # i fiori delle fioriere
+
+    def test_c_e_un_abbaino_nel_tetto(self):
+        ed = self.casa(larghezza=11, profondita=9)
+        usati = blocchi_usati(ed)
+        self.assertIn(("slab", "deepslate_tile"), usati)       # la tettoia dell'abbaino
 
 
 if __name__ == "__main__":
