@@ -10,15 +10,11 @@
 Nota tecnica: `smooth_sandstone` come nome universale NON si traduce (resta `universal_minecraft:smooth_sandstone` e
 in gioco sparisce): si scrive `sandstone variant=smooth`.
 
-## Cosa NON coincide ancora
+## Cosa NON coincide ancora (confronto visivo Gemini con concept.jpg, 2026-11-13)
 
-1. (fatto) Sbalzo del primo piano, vedi sopra. Da guardare: le mensole nell'immagine sono piu' grandi e scolpite.
-2. **Insegna e lanterna** sulla facciata: non ancora.
-3. **Camino**: nessuno (l'immagine non ne mostra uno visibile), tolto il comignolo generico.
-4. **Fioriere**: sono un blocco di terra con un fiore e una botola davanti; nell'immagine sono casse di legno piu'
-   larghe, una per finestra. Da affinare.
-5. **Abbaino**: ora e' una finestra incorniciata nella falda con una piccola tettoia; nell'immagine sporge in avanti
-   a gradoni. Da affinare.
-6. (fatto da Gemini, commit 9c64537) Texture di ardesia e calcite nel visualizzatore. Se il tetto sembra ancora
-   color legno, ricaricare la pagina senza cache (Ctrl+F5): il browser tiene la vecchia.
-7. **Bancarella**: posizione e dimensioni da confrontare con l'immagine (ora a destra della porta, larga 3).
+1. **Mensole sbalzo**: nel concept ci sono puntoni diagonali inclinati e robusti sotto i montanti; nel codice attuale ci sono singole scale rovesciate.
+2. **Insegna e lanterna a bandiera**: nel concept sporgono ad angolo dal cantonale sinistro (staffa con insegna sagomata e lanterna appesa); nel codice non ci sono ancora.
+3. **Abbaino frontale**: nel concept sporge in avanti con proprio tettuccio a due falde d'ardesia e finestra centinata; nel codice e' incassato nella falda con lastre piatte sopra.
+4. **Fioriere**: nel concept sono fioriere continue larghe 2-3 blocchi sotto tutte le finestre del primo piano; nel codice sono blocchi 1x1 isolati.
+5. **Bancarella**: nel concept e' un bancone sagomato pieno con merci e tendalino spiovente inclinato; nel codice e' un bancone dritto con pali verticali.
+6. **Portale porta d'ingresso**: nel concept c'e' una cornice/arco in pietra squadrata sopra la porta con lanterna a parete; nel codice l'apertura e' a filo muro.
