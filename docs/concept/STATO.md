@@ -20,6 +20,14 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | deserto | si | si (2026-11-13) | embrionale: scheda e concept pronti (arenaria liscia, gradoni e tendalino) | **Claude**: implementazione da scheda |
 | patrizio | si | si (2026-11-13) | embrionale: scheda e concept pronti (3 piani, colonnato, ardesia e fontana) | **Claude**: implementazione da scheda |
 
+### Strutture Speciali e Monumentali
+
+| Struttura | Concept | Scheda | Codice | Prossima azione |
+|---|---|---|---|---|
+| torre | si | si (2026-11-13) | presente in `torri.py` | confrontare con `torre/concept.jpg` |
+| avamposto | si | si (2026-11-13) | presente in `avamposti.py` | confrontare con `avamposto/concept.jpg` |
+| mulino_vento | si | si (2026-11-13) | presente in `siti.py` (pale raggio 6 staccate) | confrontare con `mulino_vento/concept.jpg` |
+
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
 
 - un solo materiale di muro per tutti i piani; un solo materiale di tetto; nessun abbaino, fioriera, tendalino;
