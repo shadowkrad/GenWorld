@@ -220,7 +220,11 @@ class TestAltro(unittest.TestCase):
         x = SI.Sito("mulino", 100, 100, 70, 1, "M")
         d = SI.disegna(x)
         self.assertEqual([t for *_, t in d.forzieri], ["mulino"])
-        self.assertTrue(any(p[0] == "B" and p[7] == "lana" and p[3] == 96 for p in d.prim))
+        # le vele stanno a z - 6: il piano delle pale e' staccato dal tetto, che arriva a z - 3
+        self.assertTrue(any(p[0] == "B" and p[7] == "lana" and p[3] == 94 for p in d.prim))
+        tetto_z = min(p[3] for p in d.prim if p[0] == "B" and p[7] == "assi_ds")
+        vele_z = max(p[6] for p in d.prim if p[0] == "B" and p[7] == "lana")
+        self.assertLessEqual(vele_z, tetto_z - 3)
 
 
 class TestPosa(unittest.TestCase):

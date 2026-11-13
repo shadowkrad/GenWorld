@@ -270,3 +270,117 @@ class TestPaletteBottega(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --- il ranch ------------------------------------------------------------------------------------------
+RANCH_MATERIALI = {
+    ("planks", "oak"), ("log", "oak"), ("stairs", "oak"), ("stairs", "cobblestone"), ("slab", "oak"),
+    ("fence", "oak"), ("fence_gate", "oak"), ("trapdoor", "oak"), ("door", "oak"),
+}
+RANCH_ALTRI = {"cobblestone", "glass_pane", "hay_block", "cauldron", "lantern", "chest",
+               "ladder", "bed", "furnace", "crafting_table", "bookshelf", "torch", "barrel"}
+
+
+def volume(ed):
+    """Tutti i blocchi posati da `ed`: {(x, y, z): (nome, proprieta')}."""
+    s = Registratore()
+    tav = E.TavolozzaEdilizia(s)
+    blocchi = {}
+    for cx in range(-3, 4):
+        for cz in range(-3, 4):
+            out = np.zeros((16, 80, 16), np.uint32)
+            ox, oz = ed.x + cx * 16 - 8, ed.z + cz * 16 - 8
+            E.costruisci(out, 0, ox, oz, ed, tav)
+            for lx, gy, lz in zip(*np.nonzero(out)):
+                blocchi[(ox + int(lx), int(gy), oz + int(lz))] = s.inverso[int(out[lx, gy, lz])]
+    return blocchi
+
+
+class TestRanch(unittest.TestCase):
+
+    def casa(self, stile="prato", porta=E.NORD, larghezza=11, profondita=9):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, seme=3, stile=stile,
+                          porta=porta, tipologia="ranch")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, RANCH_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), RANCH_MATERIALI, f"{nome} {materiale}")
+
+    def test_il_tetto_e_bicolore_ciottoli_sul_bordo_e_quercia_dentro(self):
+        usati = blocchi_usati(self.casa())
+        self.assertIn(("stairs", "cobblestone"), usati)
+        self.assertIn(("stairs", "oak"), usati)
+
+    def test_la_tettoia_ha_quattro_pali_alti_tre_e_la_copertura(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                rx0, rx1, rz0, rz1, lungo_x = E.recinto_ranch(ed)
+                lungo = (rx1 - rx0 if lungo_x else rz1 - rz0) - 1
+                pali = [(x, z) for (x, y, z), v in b.items()
+                        if y == ed.base + 2 and v[0] == "fence" and rx0 < x < rx1 and rz0 < z < rz1]
+                self.assertEqual(len(pali), 4)
+                # la copertura: lastre di quercia dentro, staccionata sul perimetro, a base + 3
+                coperte = [k for k, v in b.items() if k[1] == ed.base + 3 and v[0] == "slab"
+                           and rx0 < k[0] < rx1 and rz0 < k[2] < rz1]
+                self.assertEqual(len(coperte), (lungo - 2) * 1)
+                # sotto la copertura c'e' la luce libera di tre blocchi tranne i pali
+                self.assertNotIn(("fence"), [b.get((rx0 + 2, ed.base + 1, rz0 + 2), ("",))[0]])
+
+    def test_dentro_fieno_baule_abbeveratoio_e_lanterna(self):
+        ed = self.casa()
+        nomi = [v[0] for v in volume(ed).values()]
+        self.assertEqual(nomi.count("hay_block"), 2)
+        for n in ("chest", "cauldron", "lantern"):
+            self.assertIn(n, nomi)
+
+    def test_i_cavalli_stanno_dentro_la_tettoia(self):
+        from genworld import fauna as F
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            for larghezza, profondita in ((11, 9), (9, 11)):
+                with self.subTest(porta=porta, larghezza=larghezza):
+                    ed = self.casa(porta=porta, larghezza=larghezza, profondita=profondita)
+                    rx0, rx1, rz0, rz1, _ = E.recinto_ranch(ed)
+                    b = volume(ed)
+                    for a in F.per_ranch([ed], seed=5):
+                        self.assertTrue(rx0 + 1 <= a.x <= rx1 and rz0 + 1 <= a.z <= rz1, (a.x, a.z))
+                        cella = (int(np.floor(a.x)), int(ed.base), int(np.floor(a.z)))
+                        self.assertNotIn(cella, b, "un cavallo nato dentro un blocco")
+
+
+class TestMulino(unittest.TestCase):
+
+    def test_le_pale_stanno_fuori_dal_tetto(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            for larghezza, profondita in ((9, 7), (7, 9)):
+                with self.subTest(porta=porta, larghezza=larghezza):
+                    ed = E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=2,
+                                    seme=3, porta=porta, tipologia="mulino")
+                    b = volume(ed)
+                    x0, z0, x1, z1 = ed.ingombro_tetto()
+                    lana = [k for k, v in b.items() if v[0] == "wool"]
+                    self.assertGreater(len(lana), 8)
+                    if larghezza >= profondita:
+                        fuori = [k[0] for k in lana]
+                        self.assertTrue(all(x < x0 or x >= x1 for x in fuori), "vele sul tetto")
+                    else:
+                        fuori = [k[2] for k in lana]
+                        self.assertTrue(all(z < z0 or z >= z1 for z in fuori), "vele sul tetto")
+
+    def test_le_pale_sono_grandi_raggio_cinque(self):
+        ed = E.Edificio(x=4, z=4, larghezza=9, profondita=7, base=20, piani=2, seme=3, porta=E.OVEST,
+                        tipologia="mulino")
+        b = volume(ed)
+        tx0 = ed.ingombro_tetto()[0]
+        croce = [k for k, v in b.items() if v[0] == "fence" and v[1].get("material") == "oak" and k[0] < tx0]
+        self.assertEqual(max(k[1] for k in croce) - min(k[1] for k in croce), 10)     # raggio 5 in verticale
+        self.assertEqual(max(k[2] for k in croce) - min(k[2] for k in croce), 10)     # e in orizzontale

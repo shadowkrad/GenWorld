@@ -662,17 +662,19 @@ def disegna_mulino(s: Sito) -> Disegno:
     d.b(x - 1, y + 1, z + 1, x - 1, y + 9, z + 1, "pioli:north")
     d.b(x, y + 1, z + 2, x, y + 2, z + 2, "aria")                          # la porta, a sud
     d.b(x - 1, y + 5, z - 2, x + 1, y + 6, z - 2, "vetro")
-    # le pale, sul lato nord: mozzo centrale, croce di staccionata e 4 vele a girante
+    # le pale, sul lato nord: un albero di tronco esce dalla parete oltre il tetto, e li' gira la croce di
+    # staccionata con 4 vele a girante, tutte staccate dallo spiovente (il tetto arriva a z - 3)
     cy = y + 8
-    d.p(x, cy, z - 3, "tronco")                                                 # mozzo centrale
-    # croce bilanciata (raggio 4 blocchi, resta sotto la cima del tetto)
-    d.b(x - 4, cy, z - 3, x + 4, cy, z - 3, "recinto")
-    d.b(x, cy - 4, z - 3, x, cy + 4, z - 3, "recinto")
+    zp = z - 5                                                                  # il piano delle pale
+    d.b(x, cy, z - 4, x, cy, zp + 1, "recinto")                                 # l'albero dalla parete al mozzo
+    d.p(x, cy, zp, "tronco")                                                    # mozzo centrale
+    d.b(x - 6, cy, zp, x + 6, cy, zp, "recinto")                                # croce bilanciata, raggio 6
+    d.b(x, cy - 6, zp, x, cy + 6, zp, "recinto")
     # 4 vele a girante asimmetrica per l'effetto di rotazione aerodinamica
-    d.b(x + 1, cy + 1, z - 4, x + 1, cy + 4, z - 4, "lana")                     # pala alta (vela a destra)
-    d.b(x + 1, cy - 1, z - 4, x + 4, cy - 1, z - 4, "lana")                     # pala destra (vela sotto)
-    d.b(x - 1, cy - 4, z - 4, x - 1, cy - 1, z - 4, "lana")                     # pala bassa (vela a sinistra)
-    d.b(x - 4, cy + 1, z - 4, x - 1, cy + 1, z - 4, "lana")                     # pala sinistra (vela sopra)
+    d.b(x + 1, cy + 1, zp - 1, x + 1, cy + 6, zp - 1, "lana")                   # pala alta (vela a destra)
+    d.b(x + 1, cy - 1, zp - 1, x + 6, cy - 1, zp - 1, "lana")                   # pala destra (vela sotto)
+    d.b(x - 1, cy - 6, zp - 1, x - 1, cy - 1, zp - 1, "lana")                   # pala bassa (vela a sinistra)
+    d.b(x - 6, cy + 1, zp - 1, x - 1, cy + 1, zp - 1, "lana")                  # pala sinistra (vela sopra)
     # dentro: sacchi di grano e il forziere del mugnaio
     d.p(x - 1, y + 1, z - 1, "fieno")
     d.p(x + 1, y + 1, z - 1, "barile")

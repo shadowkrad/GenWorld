@@ -73,7 +73,9 @@ PALETTE["concept_bottega"] = Palette(
     ("sandstone", {"variant": "smooth"}), _log("oak"), _planks("oak"), "deepslate_tile",
     ("stone_bricks", {"variant": "normal"}), "oak",
     muro_pt=("stone_bricks", {"variant": "normal"}), bordo_tetto="deepslate_brick")
-PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega"}
+PALETTE["concept_ranch"] = Palette(_planks("oak"), _log("oak"), _planks("oak"), "oak",
+                                   ("cobblestone", {}), "oak", bordo_tetto="cobblestone")
+PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch"}
 
 
 def stile_effettivo(ed) -> str:
@@ -358,6 +360,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # si ottiene una scatola, ed e' quello che si vedeva dall'alto.
     is_concept_rurale = getattr(ed, "tipologia", "") == "rurale"
     is_concept_bottega = getattr(ed, "tipologia", "") == "bottega"
+    is_concept_ranch = getattr(ed, "tipologia", "") == "ranch"
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
     corrente_x = tav.trave(pal.legno, "x")
@@ -557,7 +560,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # --- comignolo realistico (tecnica template: botole attorno al campfire) -
     # Canna in ciottoli che buca la falda, sormontata da campfire
     # avvolto sui 4 lati da botole in legno aperte
-    if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale and not is_concept_bottega:
+    if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale and not is_concept_bottega \
+            and not is_concept_ranch:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
@@ -715,80 +719,99 @@ def _cancello(tav, mat: str, verso: int) -> int:
     return tav.b("fence_gate")
 
 
+def recinto_ranch(ed: Edificio) -> tuple[int, int, int, int, bool]:
+    """Il recinto cavalli del ranch: (rx0, rx1, rz0, rz1, lungo_x). Largo 8 e profondo 5 (interno 6 x 3),
+    sul fianco lungo della casa, dalla parte opposta alla porta. Lo usano anche i cavalli (`fauna`)."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    if ed.larghezza >= ed.profondita:
+        rz0 = z1 + 1 if ed.porta != SUD else z0 - 5
+        return x0, min(x1, x0 + 7), rz0, rz0 + 4, True
+    rx0 = x1 + 1 if ed.porta != EST else x0 - 5
+    return rx0, rx0 + 4, z0, min(z1, z0 + 7), False
+
+
 def _allestisci_ranch(posa, vuota, ed: Edificio, tav: TavolozzaEdilizia,
                       pal: Palette, rng: np.random.Generator) -> None:
-    """Ranch: recinto cavalli su un fianco, cancello, mangiatoia e fienile."""
-    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    """Ranch del concept: recinto cavalli con cancello e, dentro, una tettoia di 3 x 6 su quattro pali, con
+    due balle di fieno, un baule, una lanterna e l'abbeveratoio."""
     stacc = tav.staccionata(pal.legno)
-    fieno = tav.b("hay_block", axis="y")
-    abbeveratoio = tav.b("cauldron", level="3")
-    
-    # Recinto sul fianco lungo est/ovest o nord/sud
-    if ed.larghezza >= ed.profondita:
-        # recinto a sud se porta a nord, o viceversa
-        rz0 = z1 + 1 if ed.porta != SUD else z0 - 5
-        rz1 = rz0 + 4
-        rx0, rx1 = x0, min(x1, x0 + 6)
-    else:
-        rx0 = x1 + 1 if ed.porta != EST else x0 - 5
-        rx1 = rx0 + 4
-        rz0, rz1 = z0, min(z1, z0 + 6)
+    rx0, rx1, rz0, rz1, lungo_x = recinto_ranch(ed)
 
     for gx in range(rx0, rx1 + 1):
         for gz in range(rz0, rz1 + 1):
-            bordo = (gx in (rx0, rx1)) or (gz in (rz0, rz1))
-            if bordo:
+            if gx in (rx0, rx1) or gz in (rz0, rz1):
                 # cancello al centro del lato esterno
                 if gx == (rx0 + rx1) // 2 and gz in (rz0, rz1):
                     posa(gx, ed.base, gz, _cancello(tav, pal.legno, ed.porta))
                 else:
                     posa(gx, ed.base, gz, stacc)
-    # mangiatoia e abbeveratoio nel recinto
-    posa(rx0 + 1, ed.base, rz0 + 1, fieno)
-    posa(rx0 + 2, ed.base, rz0 + 1, fieno)
-    posa(rx0 + 1, ed.base, rz1 - 1, abbeveratoio)
+
+    def cella(i: int, j: int) -> tuple[int, int]:
+        """i lungo il lato lungo del recinto, j di traverso, dall'angolo (rx0, rz0), 1 = primo interno."""
+        return (rx0 + i, rz0 + j) if lungo_x else (rx0 + j, rz0 + i)
+
+    lungo = (rx1 - rx0 if lungo_x else rz1 - rz0) - 1          # celle interne lungo il lato lungo
+    # la tettoia: copertura di lastre di quercia a base + 3, travi di staccionata sul perimetro, quattro pali
+    for i in range(1, lungo + 1):
+        for j in range(1, 4):
+            gx, gz = cella(i, j)
+            perimetro = i in (1, lungo) or j in (1, 3)
+            posa(gx, ed.base + 3, gz, stacc if perimetro else tav.b("slab", material=pal.legno, type="bottom",
+                                                                    waterlogged="false"))
+    for i, j in ((1, 1), (lungo, 1), (1, 3), (lungo, 3)):
+        gx, gz = cella(i, j)
+        for gy in (ed.base, ed.base + 1, ed.base + 2):
+            posa(gx, gy, gz, stacc)
+    # dentro: fieno, baule, abbeveratoio e una lanterna appesa alla copertura
+    for j in (1, 2):
+        gx, gz = cella(lungo - 1, j)
+        posa(gx, ed.base, gz, tav.b("hay_block", axis="y"))
+    gx, gz = cella(lungo, 2)
+    posa(gx, ed.base, gz, tav.b("chest", facing="west" if lungo_x else "north", type="single"))
+    gx, gz = cella(lungo - 1, 3)
+    posa(gx, ed.base, gz, tav.b("cauldron", level="3"))
+    gx, gz = cella(lungo - 2, 2)
+    posa(gx, ed.base + 2, gz, tav.b("lantern", hanging="true"))
 
 
 def _allestisci_mulino(posa, ed: Edificio, tav: TavolozzaEdilizia,
                        pal: Palette, rng: np.random.Generator) -> None:
-    """Mulino: mozzo centrale sporgente, croce in staccionate e 4 vele a girante."""
+    """Mulino: un albero di tronco esce dalla testata fino oltre la gronda, e li' gira la croce di staccionate
+    con quattro vele di lana (raggio 5): il piano delle pale resta staccato dal tetto."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
     cy = ed.colmo - 2
     stacc = tav.staccionata(pal.legno)
     lana = tav.b("wool", color="white")
     lungo_x = ed.larghezza >= ed.profondita
-    
-    # Mozzo delle pale sulla testata
+    R = 5                                           # raggio delle pale
+    fuori = ed.gronda + ed.sbalzo + 2               # il mozzo sta due blocchi oltre la gronda
+
     if lungo_x:
-        mx = x0 - 1 if ed.porta == OVEST else x1 + 1
+        verso = -1 if ed.porta == OVEST else 1
+        mx = (x0 - fuori) if verso < 0 else (x1 + fuori)
         mz = (z0 + z1) // 2
-        posa(mx, cy, mz, tav.trave(pal.legno, "x"))
-        # bracci a croce
-        for d in range(1, 4):
-            posa(mx, cy + d, mz, stacc)
-            posa(mx, cy - d, mz, stacc)
-            posa(mx, cy, mz + d, stacc)
-            posa(mx, cy, mz - d, stacc)
-        # vele a girante
-        for d in range(1, 4):
-            posa(mx, cy + d, mz + 1, lana)
-            posa(mx, cy - 1, mz + d, lana)
-            posa(mx, cy - d, mz - 1, lana)
-            posa(mx, cy + 1, mz - d, lana)
+        borda = x0 - 1 if verso < 0 else x1 + 1
+        for gx in range(min(mx, borda), max(mx, borda) + 1):
+            posa(gx, cy, mz, tav.trave(pal.legno, "x"))
+        piano = lambda a, c: (mx, cy + a, mz + c)       # a in altezza, c in larghezza
     else:
-        mz = z0 - 1 if ed.porta == NORD else z1 + 1
+        verso = -1 if ed.porta == NORD else 1
+        mz = (z0 - fuori) if verso < 0 else (z1 + fuori)
         mx = (x0 + x1) // 2
-        posa(mx, cy, mz, tav.trave(pal.legno, "z"))
-        for d in range(1, 4):
-            posa(mx, cy + d, mz, stacc)
-            posa(mx, cy - d, mz, stacc)
-            posa(mx + d, cy, mz, stacc)
-            posa(mx - d, cy, mz, stacc)
-        for d in range(1, 4):
-            posa(mx + 1, cy + d, mz, lana)
-            posa(mx + d, cy - 1, mz, lana)
-            posa(mx - 1, cy - d, mz, lana)
-            posa(mx - d, cy + 1, mz, lana)
+        borda = z0 - 1 if verso < 0 else z1 + 1
+        for gz in range(min(mz, borda), max(mz, borda) + 1):
+            posa(mx, cy, gz, tav.trave(pal.legno, "z"))
+        piano = lambda a, c: (mx + c, cy + a, mz)
+    # i quattro bracci a croce
+    for d in range(1, R + 1):
+        for a_, c_ in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            gx, gy, gz = piano(a_, c_)
+            posa(gx, gy, gz, stacc)
+    # le vele a girante: sul lato di ogni braccio, a partire da uno oltre il mozzo
+    for d in range(1, R + 1):
+        for a_, c_ in ((d, 1), (-1, d), (-d, -1), (1, -d)):
+            gx, gy, gz = piano(a_, c_)
+            posa(gx, gy, gz, lana)
 
 
 def _allestisci_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia,

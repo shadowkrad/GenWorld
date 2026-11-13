@@ -419,16 +419,10 @@ def per_ranch(edifici: list, seed: int = 0) -> list[Animale]:
     for ed in edifici:
         if getattr(ed, "tipologia", "") != "ranch":
             continue
-        # Coordinate del recinto dal costruttore _allestisci_ranch
-        x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-        if ed.larghezza >= ed.profondita:
-            rz0 = z1 + 1 if ed.porta != E.SUD else z0 - 5
-            rx0 = x0
-        else:
-            rx0 = x1 + 1 if ed.porta != E.EST else x0 - 5
-            rz0 = z0
-        cx = float(rx0 + 2.5)
-        cz = float(rz0 + 2.5)
+        # il recinto e' quello costruito da `edifici._allestisci_ranch`: i cavalli stanno al centro della tettoia
+        rx0, rx1, rz0, rz1, lungo_x = E.recinto_ranch(ed)
+        cx = float((rx0 + rx1) / 2.0 + 0.5)
+        cz = float((rz0 + rz1) / 2.0 + 0.5)
         quanti = int(rng.integers(1, 3))
         for _ in range(quanti):
             dx = float(rng.uniform(-0.8, 0.8))
