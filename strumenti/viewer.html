@@ -322,7 +322,9 @@
             "deepslate_bricks": 0x2b2b30,
             "deepslate_brick": 0x2b2b30,
             "calcite": 0xe2ded5,
-            "bricks": 0x96483b,
+            "bricks": 0x9e4337,
+            "brick": 0x9e4337,
+            "brick_block": 0x9e4337,
             "sandstone": 0xd8cb9d,
             "smooth_sandstone": 0xdfd4a8,
             "red_sandstone": 0xb75820,
@@ -514,6 +516,17 @@
                     } else if (tipo === "stone_bricks") {
                         if (y % 8 === 0 || (y < 8 && x === 0) || (y >= 8 && x === 8)) f *= 0.68;
                         else f = 0.92 + h * 0.12;
+                    } else if (tipo === "brick" || tipo === "brick_block" || tipo === "bricks") {
+                        // Mattoncini rossi con corsi orizzontali e giunti sfalsati
+                        const isMortar = (y % 4 === 0) || (y < 4 && x === 0) || (y >= 4 && y < 8 && x === 8) || (y >= 8 && y < 12 && x === 0) || (y >= 12 && x === 8);
+                        if (isMortar) {
+                            ctx.fillStyle = shadeColor(0xcbc2b6, 0.9 + h * 0.15);
+                            ctx.fillRect(x, y, 1, 1);
+                            continue;
+                        } else {
+                            f = 0.88 + h * 0.22;
+                            if (h > 0.82) f *= 1.1;
+                        }
                     } else if (tipo === "deepslate_tile" || tipo === "deepslate_brick") {
                         const isTile = (tipo === "deepslate_tile");
                         const stepY = isTile ? 4 : 8;
@@ -664,6 +677,7 @@
                 return getSingleMat("stone", col);
             }
             if (n === "cobblestone" || n === "mossy_cobblestone" || mprop.includes("cobble")) return getSingleMat("cobblestone", col);
+            if (n === "brick_block" || n === "bricks" || mprop === "brick" || mprop === "bricks" || mprop === "brick_block") return getSingleMat("brick_block", col);
             if (n.includes("brick") || mprop.includes("brick")) return getSingleMat("stone_bricks", col);
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate") return getSingleMat("planks", col);
             if (n === "farmland") return getSingleMat("farmland", col);
@@ -689,6 +703,9 @@
             }
             if (n === "bars") {
                 if (mat === "iron" || !mat) return COLORI_BLOCCHI["iron_bars"] || 0x8a9296;
+            }
+            if (n === "brick_block" || n === "bricks") {
+                return COLORI_BLOCCHI["brick_block"] || 0x9e4337;
             }
             if (n === "sandstone") {
                 if (vprop === "smooth") return COLORI_BLOCCHI["smooth_sandstone"] || 0xdfd4a8;
