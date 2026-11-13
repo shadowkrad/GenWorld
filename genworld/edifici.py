@@ -936,10 +936,41 @@ def _allestisci_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia,
     posa(x0 + 1, ed.base, z0 + 3, tav.b("barrel", facing="up"))
 
 
+def _pozzo(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette) -> None:
+    """Il pozzo del concept, sul fianco della casa e staccato di due blocchi dal muro: un anello di ciottoli
+    3 x 3 alto uno con l'acqua al centro, quattro pali di staccionata d'abete alti due ai quattro angoli, un
+    cupolino di scale e lastre d'abete a base + 3 e dal centro del cupolino una staccionata che scende verso
+    l'acqua (la catena)."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    if ed.porta in (NORD, SUD):
+        cx = x0 - 4
+        cz = z0 + 2 if ed.porta == NORD else z1 - 2
+    else:
+        cz = z0 - 4
+        cx = x0 + 2 if ed.porta == OVEST else x1 - 2
+    base = ed.base
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            if (dx, dz) == (0, 0):
+                posa(cx, base, cz, tav.b("water"))
+            else:
+                posa(cx + dx, base, cz + dz, tav.b("cobblestone"))
+    palo = tav.staccionata("spruce")
+    for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        for gy in (base + 1, base + 2):
+            posa(cx + dx, gy, cz + dz, palo)
+        posa(cx + dx, base + 3, cz + dz, tav.b("slab", material="spruce", type="bottom", waterlogged="false"))
+    for verso, (dx, dz) in ((NORD, (0, -1)), (SUD, (0, 1)), (OVEST, (-1, 0)), (EST, (1, 0))):
+        # le scale salgono verso il centro: il dorso alto e' dalla parte del colmo
+        posa(cx + dx, base + 3, cz + dz, tav.scala("spruce", OPPOSTO[verso]))
+    posa(cx, base + 3, cz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
+    posa(cx, base + 2, cz, palo)               # la catena
+
+
 def _allestisci_graticcio(posa, ed: Edificio, tav: TavolozzaEdilizia,
                           pal: Palette, rng: np.random.Generator) -> None:
-    """Graticcio: tutto quello che serve e' gia' in `costruisci` (sbalzo e mensole, croci, camino di mattoni)."""
-    return
+    """Graticcio: quasi tutto e' gia' in `costruisci` (sbalzo e mensole, croci, camino di mattoni); qui il pozzo."""
+    _pozzo(posa, ed, tav, pal)
 
 
 def _allestisci_deserto(posa, ed: Edificio, tav: TavolozzaEdilizia,

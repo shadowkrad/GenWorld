@@ -390,9 +390,9 @@ class TestMulino(unittest.TestCase):
 GRATICCIO_MATERIALI = {
     ("log", "dark_oak"), ("planks", "dark_oak"), ("stairs", "dark_oak"), ("trapdoor", "dark_oak"),
     ("door", "dark_oak"), ("fence", "dark_oak"), ("stairs", "spruce"), ("slab", "spruce"),
-    ("stairs", "stone_brick"), ("stairs", "brick"),
+    ("stairs", "stone_brick"), ("stairs", "brick"), ("fence", "spruce"),
 }
-GRATICCIO_ALTRI = {"cobblestone", "stone_bricks", "calcite", "brick_block", "campfire", "glass_pane",
+GRATICCIO_ALTRI = {"cobblestone", "stone_bricks", "calcite", "brick_block", "campfire", "glass_pane", "water",
                    "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "barrel"}
 
 
@@ -470,3 +470,26 @@ class TestGraticcio(unittest.TestCase):
         ed = self.casa()
         self.assertEqual(ed.sbalzo, 1)
         self.assertEqual(self.casa(piani=1).sbalzo, 0)
+
+    def test_il_pozzo_ha_anello_acqua_pali_e_cupolino(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                acque = [k for k, v in b.items() if v[0] == "water"]
+                self.assertEqual(len(acque), 1)
+                x, y, z = acque[0]
+                self.assertEqual(y, ed.base)
+                anello = [(x + dx, y, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if (dx, dz) != (0, 0)]
+                self.assertTrue(all(b[c][0] == "cobblestone" for c in anello))
+                for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                    self.assertEqual(b[(x + dx, y + 1, z + dz)][0], "fence")
+                    self.assertEqual(b[(x + dx, y + 2, z + dz)][0], "fence")
+                self.assertEqual(b[(x, y + 3, z)][0], "slab")
+                self.assertEqual(b[(x, y + 2, z)][0], "fence")                      # la catena
+                # staccato di due blocchi dal muro: fra il pozzo e il piano terra restano due celle libere
+                x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+                if porta in (E.NORD, E.SUD):
+                    self.assertEqual(x0 - (x + 1), 3)
+                else:
+                    self.assertEqual(z0 - (z + 1), 3)

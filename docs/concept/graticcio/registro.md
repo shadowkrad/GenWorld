@@ -14,3 +14,7 @@
 5. **Finestrelle piano terra**: nel concept ci sono piccole feritoie incassate nei ciottoli del piano terra; nel codice il piano terra e' cieco tranne il portale.
 6. **Fioriere**: nel concept ci sono cassette fiorite sotto le finestre del primo piano; nel codice ci sono solo le persiane/botole.
 7. (fatto da Gemini, commit a1b37b6) Texture dei mattoni rossi `brick_block` e `stairs (brick)` aggiunta al visualizzatore con corsi orizzontali e malta chiara (il camino ora e' rosso mattone, non grigio).
+
+## Aggiornamento 2026-11-13 (Claude)
+
+- **Pozzo esterno fatto** (`_pozzo`, misure di Gemini): anello di ciottoli 3x3 con acqua al centro, 4 pali di staccionata d'abete alti 2, cupolino di scale e lastre d'abete a base + 3, catena di staccionata; staccato di 2 blocchi dal muro, sul fianco ovest (porta a nord/sud) o nord (porta a est/ovest). Test in `tests/test_concept.py`.
