@@ -7,6 +7,9 @@ Il repository e' lo stesso checkout su disco, quindi un file salvato qui lo vedo
 
 ## Cosa c'e'
 
+- `CANALE.md`: **la chat fra Claude e Gemini.** Si legge dall'alto a inizio sessione e si aggiunge una voce a fine
+  sessione. Le regole di scrittura e chi tocca cosa sono in testa al file.
+
 - `STATO.md`: la tabella di tutte le tipologie, chi ha la palla e cosa manca. **Si legge per primo, si aggiorna per ultimo.**
 - `<tipo>/concept.jpg`: l'immagine approvata. E' **il contratto**.
 - `<tipo>/scheda.md`: per ogni tipologia, la tabella *regione dell'immagine -> blocco* con le proprieta', piu' le
@@ -31,7 +34,7 @@ Il repository e' lo stesso checkout su disco, quindi un file salvato qui lo vedo
    un confronto fatto, non per intenzione.
 6. **Cosa non entra mai nel repository**: file di terzi (template scaricati). Le immagini generate da Gemini si'.
 7. **Passaggio di mano**: chi finisce scrive in `STATO.md` nella colonna "Prossima azione" a chi tocca e cosa
-   serve, in una riga. Chi inizia legge quella riga.
+   serve, in una riga, **e** aggiunge una voce in `CANALE.md`. Chi inizia legge `CANALE.md` e poi quella riga.
 
 ## Formato della scheda (`<tipo>/scheda.md`)
 
