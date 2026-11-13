@@ -384,3 +384,89 @@ class TestMulino(unittest.TestCase):
         croce = [k for k, v in b.items() if v[0] == "fence" and v[1].get("material") == "oak" and k[0] < tx0]
         self.assertEqual(max(k[1] for k in croce) - min(k[1] for k in croce), 10)     # raggio 5 in verticale
         self.assertEqual(max(k[2] for k in croce) - min(k[2] for k in croce), 10)     # e in orizzontale
+
+
+# --- il graticcio --------------------------------------------------------------------------------------
+GRATICCIO_MATERIALI = {
+    ("log", "dark_oak"), ("planks", "dark_oak"), ("stairs", "dark_oak"), ("trapdoor", "dark_oak"),
+    ("door", "dark_oak"), ("fence", "dark_oak"), ("stairs", "spruce"), ("slab", "spruce"),
+    ("stairs", "stone_brick"), ("stairs", "brick"),
+}
+GRATICCIO_ALTRI = {"cobblestone", "stone_bricks", "calcite", "brick_block", "campfire", "glass_pane",
+                   "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "barrel"}
+
+
+class TestGraticcio(unittest.TestCase):
+
+    def casa(self, stile="bosco", porta=E.NORD, piani=2, larghezza=11, profondita=9):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=piani, seme=3,
+                          stile=stile, porta=porta, tipologia="graticcio")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, GRATICCIO_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), GRATICCIO_MATERIALI, f"{nome} {materiale}")
+
+    def test_piano_terra_di_ciottoli_e_piano_alto_a_graticcio_bianco(self):
+        ed = self.casa()
+        b = volume(ed)
+        self.assertEqual(b[(ed.x + 1, ed.base + 1, ed.z)][0], "cobblestone")          # il piano terra
+        self.assertEqual(b[(ed.x, ed.base + 1, ed.z)][0], "stone_bricks")            # il cantonale
+        za = ed.z - ed.sbalzo
+        y = ed.base + ed.altezza_piano
+        self.assertEqual(b[(ed.x - 1, y, za)][:1], ("log",))                          # il montante d'angolo
+        riga = {b[(x, y + 2, za)][0] for x in range(ed.x, ed.x1) if (x, y + 2, za) in b}
+        self.assertIn("calcite", riga)                                               # il tamponamento bianco
+
+    def test_la_croce_di_sant_andrea_ha_cinque_pezzi(self):
+        ed = self.casa()
+        b = volume(ed)
+        za, xa = ed.z - ed.sbalzo, ed.x - ed.sbalzo
+        y0 = ed.base + ed.altezza_piano
+        # il primo modulo della parete nord del piano alto: colonne 1..3 dopo il montante d'angolo
+        pezzi = {(c, k): b.get((xa + c, y0 + k, za)) for c in (1, 2, 3) for k in (0, 1, 2)}
+        self.assertEqual(pezzi[(2, 1)][:1], ("planks",))
+        for c, verso, meta in ((1, "east", "bottom"), (3, "west", "bottom")):
+            nome, prop = pezzi[(c, 0)]
+            self.assertEqual((nome, prop["facing"], prop["half"]), ("stairs", verso, meta))
+        for c, verso in ((1, "east"), (3, "west")):
+            nome, prop = pezzi[(c, 2)]
+            self.assertEqual((nome, prop["facing"], prop["half"]), ("stairs", verso, "top"))
+        for c, k in ((2, 0), (2, 2), (1, 1), (3, 1)):
+            self.assertEqual(pezzi[(c, k)][0], "calcite")
+
+    def test_il_camino_e_di_mattoni_rossi_con_il_cappello_di_scale(self):
+        ed = self.casa()
+        b = volume(ed)
+        fuochi = [k for k, v in b.items() if v[0] == "campfire"]
+        self.assertEqual(len(fuochi), 1)
+        x, y, z = fuochi[0]
+        self.assertEqual(b[(x, y - 1, z)][0], "brick_block")
+        scale = [b.get((x + dx, y, z + dz), ("",))[0] for dx, dz in ((0, -1), (0, 1), (-1, 0), (1, 0))]
+        self.assertEqual(scale, ["stairs"] * 4)
+
+    def test_il_portale_e_ad_arco_in_pietra(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                cx, cz = (ed.x + ed.x1 - 1) // 2, (ed.z + ed.z1 - 1) // 2
+                px, pz = {E.NORD: (cx, ed.z), E.SUD: (cx, ed.z1 - 1), E.OVEST: (ed.x, cz),
+                          E.EST: (ed.x1 - 1, cz)}[porta]
+                self.assertEqual(b[(px, ed.base + 2, pz)][0], "stone_bricks")
+                spalle = [b[(px + dx, ed.base + 2, pz + dz)] for dx, dz in
+                          (((-1, 0), (1, 0)) if porta in (E.NORD, E.SUD) else ((0, -1), (0, 1)))]
+                self.assertTrue(all(n == "stairs" and p["half"] == "top" and p["material"] == "stone_brick"
+                                    for n, p in spalle))
+
+    def test_il_primo_piano_sporge(self):
+        ed = self.casa()
+        self.assertEqual(ed.sbalzo, 1)
+        self.assertEqual(self.casa(piani=1).sbalzo, 0)
