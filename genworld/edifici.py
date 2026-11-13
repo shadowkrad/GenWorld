@@ -509,7 +509,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # --- comignolo realistico (tecnica template: botole attorno al campfire) -
     # Canna in ciottoli che buca la falda, sormontata da campfire
     # avvolto sui 4 lati da botole in legno aperte
-    if ed.larghezza >= 6 and ed.profondita >= 6:
+    if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
@@ -526,6 +526,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
 
     # --- interni ---------------------------------------------------------
     _arreda(posa, ed, tav, pal, rng)
+
+    if is_concept_rurale and ed.larghezza >= 6 and ed.profondita >= 6:
+        _camino_rurale(posa, ed, tav, pal, lungo_x, g, passi, cima, b0)
 
     # --- dettagli --------------------------------------------------------
     if ed.tipologia != "rurale":
@@ -852,6 +855,47 @@ def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
     """Bottega artigiana: bancone di vendita con botte e mercanzie."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
     posa(x1 - 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
+
+
+def _camino_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, lungo_x: bool,
+                   g: int, passi: int, cima: int, b0: int) -> None:
+    """Il camino del concept: una canna di ciottoli lungo il muro di testata, vicino al colmo, che esce
+    dalla falda larga 2 x 2 e si restringe a 1 x 1 sotto il cappello (fuoco da campo fra quattro botole
+    in piedi). Dentro la casa e' una canna 1 x 1 addossata al muro di testata, dal pavimento in su."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    porta = ed.porta
+    if lungo_x:
+        a_in, passo = (x1 - 1, -1) if porta != EST else (x0 + 1, 1)
+        lato = -1 if porta == SUD else 1
+    else:
+        a_in, passo = (z1 - 1, -1) if porta != SUD else (z0 + 1, 1)
+        lato = -1 if porta == OVEST else 1
+    q_colmo = b0 + passi - 1                       # la riga del colmo, nell'asse della pendenza
+    q_c = q_colmo + lato                           # la riga accanto: lo spiovente piu' alto
+    y_colmo = cima - g + passi - 1
+    y_spiovente = y_colmo - 1
+
+    def cella(a: int, q: int) -> tuple[int, int]:
+        return (a, q) if lungo_x else (q, a)
+
+    pietra = tav.b("cobblestone")
+    # la canna dal pavimento fino a un blocco sopra il colmo
+    gx, gz = cella(a_in, q_c)
+    for gy in range(ed.base, y_colmo + 2):
+        posa(gx, gy, gz, pietra)
+    # il corpo largo 2 x 2 sopra la falda: parte dal colmo e dallo spiovente, dove le scale lo reggono
+    for a, q, da in ((a_in + passo, q_c, y_spiovente), (a_in, q_colmo, y_colmo),
+                     (a_in + passo, q_colmo, y_colmo)):
+        gx, gz = cella(a, q)
+        for gy in range(da, y_colmo + 2):
+            posa(gx, gy, gz, pietra)
+    # restringimento e cappello
+    gx, gz = cella(a_in, q_c)
+    posa(gx, y_colmo + 2, gz, pietra)
+    posa(gx, y_colmo + 3, gz, tav.b("campfire", facing="north", lit="true",
+                                    signal_fire="false", waterlogged="false"))
+    for verso, (dx, dz) in ((NORD, (0, -1)), (SUD, (0, 1)), (OVEST, (-1, 0)), (EST, (1, 0))):
+        posa(gx + dx, y_colmo + 3, gz + dz, tav.botola(pal.legno, verso=verso, meta="bottom", aperta=True))
 
 
 def _allestisci_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia,

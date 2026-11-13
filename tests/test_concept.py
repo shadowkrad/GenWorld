@@ -111,5 +111,51 @@ class TestPaletteRurale(unittest.TestCase):
         self.assertEqual(E.stile_effettivo(self.casa(stile="deserto")), "concept_rurale")
 
 
+class TestCaminoRurale(unittest.TestCase):
+    """Il camino del concept: canna di ciottoli vicino al colmo, larga 2 sopra la falda, cappello con fuoco e
+    quattro botole in piedi."""
+
+    def volume(self, porta=E.NORD, larghezza=11, profondita=9):
+        ed = E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, seme=3,
+                        tipologia="rurale", porta=porta)
+        s = Registratore()
+        tav = E.TavolozzaEdilizia(s)
+        blocchi = {}
+        for cx in range(-2, 3):
+            for cz in range(-2, 3):
+                out = np.zeros((16, 80, 16), np.uint32)
+                ox, oz = ed.x + cx * 16 - 8, ed.z + cz * 16 - 8
+                E.costruisci(out, 0, ox, oz, ed, tav)
+                for lx, gy, lz in zip(*np.nonzero(out)):
+                    blocchi[(ox + int(lx), int(gy), oz + int(lz))] = s.inverso[int(out[lx, gy, lz])]
+        return ed, blocchi
+
+    def test_per_ogni_porta_il_cappello_ha_il_fuoco_e_quattro_botole_in_piedi(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                ed, b = self.volume(porta=porta)
+                fuochi = [k for k, v in b.items() if v[0] == "campfire"]
+                self.assertEqual(len(fuochi), 1)
+                x, y, z = fuochi[0]
+                for dx, dz in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                    nome, prop = b[(x + dx, y, z + dz)]
+                    self.assertEqual((nome, prop["open"]), ("trapdoor", "true"))
+                self.assertEqual(b[(x, y - 1, z)][0], "cobblestone")      # il fuoco sta sulla pietra
+
+    def test_la_canna_parte_dal_pavimento_ed_e_larga_due_sopra_la_falda(self):
+        ed, b = self.volume()
+        x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
+        for gy in range(ed.base, y):
+            self.assertEqual(b[(x, gy, z)][0], "cobblestone", gy)
+        # un livello sotto il restringimento il corpo e' un quadrato di 2 x 2
+        livello = [k for k, v in b.items() if k[1] == y - 2 and v[0] == "cobblestone"]
+        self.assertEqual(len(livello), 4)
+
+    def test_il_camino_sta_vicino_al_muro_di_testata(self):
+        ed, b = self.volume(porta=E.NORD)             # lungo x: le testate sono a x = 4 e x = 14
+        x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
+        self.assertIn(x, (ed.x + 1, ed.x1 - 2))
+
+
 if __name__ == "__main__":
     unittest.main()

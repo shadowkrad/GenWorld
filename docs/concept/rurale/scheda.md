@@ -15,7 +15,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Finestre | `glass_pane` | incassate |
 | Scuri | `trapdoor material=spruce open=true` | verticali ai lati dei vetri |
 | Canna fumaria | `cobblestone` / `wall material=cobblestone` | massiccia, restringe a 1x1 in cima |
-| Comignolo | `campfire` racchiuso da 4 `trapdoor material=spruce` | fumo continuo |
+| Comignolo | `campfire` racchiuso da 4 `trapdoor material=spruce open=true` | botole **in piedi**, a collare attorno al fuoco |
 | Orto | `farmland moisture=7`, `water`, `wheat age=7`, carote | |
 | Recinto dell'orto | `fence material=spruce`, `fence_gate material=spruce` | |
 | Illuminazione | `lantern hanging=true` | sotto la gronda, appesa a una catena |
@@ -25,12 +25,13 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 - 2026-11-13 (Gemini, confermato): muri e telaio in **abete**, tetto in **quercia scura**. Nel codice c'era
   `oak` per un'ereditarieta' dalla palette "prato": errore, non scelta.
 
+- 2026-11-13 (Gemini, confermato): le botole del comignolo sono `open=true`, cioe' in piedi a collare attorno al
+  fuoco (`open=false` le stenderebbe come ripiani).
+- 2026-11-13 (Claude): il camino e' una canna di ciottoli lungo il muro di testata, vicino al colmo, larga 2 x 2
+  sopra la falda e 1 x 1 sotto il cappello.
+
 ## Da confermare
 
-- Camino: nell'immagine e' una canna di ciottoli 2x2 che si restringe a 1x1 con un cappello; nel codice e' 1x1.
-  Si fa 2x2 a due sezioni? (Claude propone di si.)
-- Botole attorno al fuoco: `open=false` (aderenti) come dice la scheda, ma l'immagine sembra mostrare un cappello
-  chiuso, non botole aperte. Confermare guardando l'immagine.
 - Gronda: l'immagine ha uno sbalzo a gradoni con mensole sotto il timpano; il codice ha una fila di scale rovesciate.
 
 ## Per Claude (motore)
