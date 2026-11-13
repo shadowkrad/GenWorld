@@ -318,14 +318,23 @@
             "cracked_stone_bricks": 0x696969,
             "mossy_stone_bricks": 0x5f6e57,
             "deepslate_tiles": 0x36363c,
+            "deepslate_tile": 0x36363c,
             "deepslate_bricks": 0x2b2b30,
+            "deepslate_brick": 0x2b2b30,
+            "calcite": 0xe2ded5,
             "bricks": 0x96483b,
             "sandstone": 0xd8cb9d,
+            "smooth_sandstone": 0xdfd4a8,
             "red_sandstone": 0xb75820,
+            "smooth_stone": 0x9fa1a4,
+            "smooth_stone_slab": 0x9fa1a4,
+            "bars": 0x8a9296,
+            "iron_bars": 0x8a9296,
             "andesite": 0x888889,
             "polished_andesite": 0x848486,
             "granite": 0x956756,
             "diorite": 0xbfbfbf,
+            "cornflower": 0x466ae8,
             
             // Legni (assi)
             "oak_planks": 0xa2824e,
@@ -505,6 +514,29 @@
                     } else if (tipo === "stone_bricks") {
                         if (y % 8 === 0 || (y < 8 && x === 0) || (y >= 8 && x === 8)) f *= 0.68;
                         else f = 0.92 + h * 0.12;
+                    } else if (tipo === "deepslate_tile" || tipo === "deepslate_brick") {
+                        const isTile = (tipo === "deepslate_tile");
+                        const stepY = isTile ? 4 : 8;
+                        const isGrid = (y % stepY === 0) || (isTile ? (x % 4 === 0) : ((y < 8 && x === 0) || (y >= 8 && x === 8)));
+                        if (isGrid) f *= 0.55;
+                        else f = 0.85 + h * 0.18;
+                    } else if (tipo === "calcite") {
+                        f = 0.94 + h * 0.16;
+                        if (h > 0.78) f *= 1.14;
+                        else if (h < 0.22) f *= 0.86;
+                    } else if (tipo === "sandstone_smooth") {
+                        f = 0.96 + h * 0.08;
+                        if (x === 0 || x === 15 || y === 0 || y === 15) f *= 0.88;
+                    } else if (tipo === "bars") {
+                        const isBar = (x === 3 || x === 4 || x === 11 || x === 12 || y === 3 || y === 4 || y === 11 || y === 12 || x === 0 || x === 15 || y === 0 || y === 15);
+                        if (isBar) {
+                            ctx.fillStyle = shadeColor(baseHex, 0.88 + h * 0.24);
+                            ctx.fillRect(x, y, 1, 1);
+                        } else {
+                            ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+                            ctx.fillRect(x, y, 1, 1);
+                        }
+                        continue;
                     } else if (tipo === "log_side") {
                         f = 0.8 + hash2D(x, 0, seed) * 0.25 + h * 0.1;
                         if (x % 4 === 0 && h < 0.4) f *= 0.7;
@@ -595,6 +627,7 @@
         function ottieniMateriale(v, col, isTransp) {
             const n = v.name.toLowerCase();
             const mprop = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
+            const vprop = (v.props && v.props.variant) ? v.props.variant.toLowerCase() : "";
 
             if (n === "grass_block") {
                 const key = "grass_block_6faces";
@@ -620,8 +653,16 @@
                 return arr;
             }
             if (n === "glass" || n === "glass_pane") return getSingleMat("glass", col, true, 0.75);
+            if (n === "bars") return getSingleMat("bars", col, true, 0.9);
             if (n === "water") return getSingleMat("water", col, true, 0.65);
             if (n === "trapdoor") return getSingleMat("trapdoor", col);
+            if (n.includes("deepslate_tile") || mprop.includes("deepslate_tile")) return getSingleMat("deepslate_tile", col);
+            if (n.includes("deepslate_brick") || mprop.includes("deepslate_brick")) return getSingleMat("deepslate_brick", col);
+            if (n === "calcite") return getSingleMat("calcite", col);
+            if (n === "sandstone") {
+                if (vprop === "smooth") return getSingleMat("sandstone_smooth", col);
+                return getSingleMat("stone", col);
+            }
             if (n === "cobblestone" || n === "mossy_cobblestone" || mprop.includes("cobble")) return getSingleMat("cobblestone", col);
             if (n.includes("brick") || mprop.includes("brick")) return getSingleMat("stone_bricks", col);
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate") return getSingleMat("planks", col);
@@ -630,7 +671,7 @@
             if (n.includes("leaves")) return getSingleMat("leaves", col);
             if (n === "hay_block") return getSingleMat("hay", col);
             if (n.includes("wool")) return getSingleMat("wool", col);
-            if (n === "stone" || n === "andesite" || n === "polished_andesite") return getSingleMat("stone", col);
+            if (n === "stone" || n === "andesite" || n === "polished_andesite" || mprop === "smooth_stone") return getSingleMat("stone", col);
 
             return getSingleMat("wool", col, isTransp, isTransp ? 0.5 : 1.0);
         }
@@ -638,11 +679,33 @@
         function risolviColore(v) {
             const n = v.name.toLowerCase();
             const mat = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
+            const vprop = (v.props && v.props.variant) ? v.props.variant.toLowerCase() : "";
+            const color = (v.props && v.props.color) ? v.props.color.toLowerCase() : "";
+
+            if (n === "wool" || n.includes("wool")) {
+                if (color && COLORI_BLOCCHI[color + "_wool"]) return COLORI_BLOCCHI[color + "_wool"];
+                if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
+                return COLORI_BLOCCHI["white_wool"];
+            }
+            if (n === "bars") {
+                if (mat === "iron" || !mat) return COLORI_BLOCCHI["iron_bars"] || 0x8a9296;
+            }
+            if (n === "sandstone") {
+                if (vprop === "smooth") return COLORI_BLOCCHI["smooth_sandstone"] || 0xdfd4a8;
+                return COLORI_BLOCCHI["sandstone"];
+            }
+            if (n === "plant") {
+                const pt = (v.props && (v.props.plant_type || v.props.species)) ? (v.props.plant_type || v.props.species).toLowerCase() : "";
+                if (pt && COLORI_BLOCCHI[pt]) return COLORI_BLOCCHI[pt];
+                return COLORI_BLOCCHI["poppy"];
+            }
 
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate" || n === "door" || n === "trapdoor") {
                 if (mat) {
                     if (COLORI_BLOCCHI[mat + "_planks"]) return COLORI_BLOCCHI[mat + "_planks"];
                     if (COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];
+                    if (mat.endsWith("s") && COLORI_BLOCCHI[mat.slice(0, -1)]) return COLORI_BLOCCHI[mat.slice(0, -1)];
+                    if (!mat.endsWith("s") && COLORI_BLOCCHI[mat + "s"]) return COLORI_BLOCCHI[mat + "s"];
                 }
                 return COLORI_BLOCCHI["oak_planks"];
             }
@@ -696,7 +759,7 @@
 
                 const col = risolviColore(v);
                 const n = v.name;
-                const isTransp = (n === "glass" || n === "glass_pane" || n === "water");
+                const isTransp = (n === "glass" || n === "glass_pane" || n === "water" || n === "bars");
 
                 // Geometria e materiale texturizzato
                 let mesh;
@@ -792,9 +855,9 @@
                         mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.95 : 0.05), v.z - oz + 0.5);
                     }
                     voxelGroup.add(mesh);
-                } else if (n === "poppy" || n === "dandelion" || n === "short_grass") {
-                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.3), mat);
-                    mesh.position.set(v.x - ox + 0.5, v.y + 0.25, v.z - oz + 0.5);
+                } else if (n === "poppy" || n === "dandelion" || n === "short_grass" || n === "plant") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 0.35), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.28, v.z - oz + 0.5);
                     voxelGroup.add(mesh);
                 } else if (n === "chain") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
@@ -827,7 +890,14 @@
                 }
 
                 // Conteggio per legenda
-                const lbl = n + (v.props && v.props.material ? ` (${v.props.material})` : "");
+                let extra = "";
+                if (v.props) {
+                    if (v.props.material) extra = ` (${v.props.material})`;
+                    else if (v.props.color) extra = ` (${v.props.color})`;
+                    else if (v.props.variant) extra = ` (${v.props.variant})`;
+                    else if (v.props.plant_type) extra = ` (${v.props.plant_type})`;
+                }
+                const lbl = n + extra;
                 counts[lbl] = (counts[lbl] || { count: 0, color: col });
                 counts[lbl].count++;
             });
