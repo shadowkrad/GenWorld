@@ -88,7 +88,9 @@ PALETTE["concept_fucina"] = Palette(
 PALETTE["concept_patrizio"] = Palette(
     ("calcite", {}), _log("dark_oak"), ("stone_bricks", {"variant": "normal"}), "deepslate_tile",
     ("stone_bricks", {"variant": "normal"}), "dark_oak")
-PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
+PALETTE["concept_baita"] = Palette(
+    _planks("spruce"), _log("spruce"), _planks("spruce"), "spruce", ("cobblestone", {}), "spruce")
+PALETTE_CONCEPT = {"baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
                    "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina",
                    "patrizio": "concept_patrizio"}
 
@@ -455,10 +457,11 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     is_concept_graticcio = getattr(ed, "tipologia", "") == "graticcio"
     is_concept_locanda = getattr(ed, "tipologia", "") == "locanda"
     is_concept_fucina = getattr(ed, "tipologia", "") == "fucina"
+    is_concept_baita = getattr(ed, "tipologia", "") == "baita"
     is_pietra_sotto = is_concept_bottega or is_concept_graticcio or is_concept_locanda   # piano terra in muratura
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
-    if is_concept_graticcio or is_concept_locanda:
+    if is_concept_graticcio or is_concept_locanda or is_concept_baita:
         passo_montante = 4               # moduli larghi 3 fra i montanti
     legno_travi = "dark_oak" if is_concept_locanda else pal.legno         # le travi a contrasto
     corrente_x = tav.trave(legno_travi, "x")
@@ -493,7 +496,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         # il corrente corre nel verso del muro su cui sta
                         posa(gx, gy, gz,
                              corrente_x if gz in (za, zb) else corrente_z)
-                    elif (k < 2 and piano == 0 and getattr(ed, "tipologia", "") == "rurale") or (k == 0 and piano == 0):
+                    elif (k < 2 and piano == 0 and getattr(ed, "tipologia", "") in ("rurale", "baita")) \
+                            or (k == 0 and piano == 0):
                         if is_concept_rurale and (gx * 7 + gz * 13 + gy * 5) % 6 == 0:
                             posa(gx, gy, gz, tav.b("mossy_cobblestone"))
                         else:
@@ -514,6 +518,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                              else _croce_scala(tav, pal, gx, gz, k, za, zb, xa, xb, passo_montante))
                     elif is_concept_bottega and (gx * 5 + gz * 11 + gy * 3) % 11 == 0:
                         posa(gx, gy, gz, tav.b("calcite"))     # le macchie chiare dell'intonaco
+                    elif is_concept_baita:
+                        # pareti a tronchi orizzontali scortecciati, come nel concept
+                        posa(gx, gy, gz, tav.b("log", axis="x" if gz in (za, zb) else "z", material="spruce",
+                                               stripped="true"))
                     elif is_concept_rurale and k == ed.altezza_piano - 2:
                         posa(gx, gy, gz, tav.b("log", axis="x" if gz in (za, zb) else "z",
                                                material="spruce", stripped="true"))
@@ -554,7 +562,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             if is_concept_graticcio and not _vano_graticcio(gx - orig_x, piano, passo_montante, xb - xa):
                 continue
-            if is_concept_locanda and (gx - orig_x) % passo_montante != 2:
+            if (is_concept_locanda or is_concept_baita) and (gx - orig_x) % passo_montante != 2:
                 continue
             for gz in (za, zb):
                 if (gx, gz) == (px, pz):
@@ -580,7 +588,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             if is_concept_graticcio and not _vano_graticcio(gz - orig_z, piano, passo_montante, zb - za):
                 continue
-            if is_concept_locanda and (gz - orig_z) % passo_montante != 2:
+            if (is_concept_locanda or is_concept_baita) and (gz - orig_z) % passo_montante != 2:
                 continue
             for gx in (xa, xb):
                 if (gx, gz) == (px, pz):
@@ -657,6 +665,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
                     elif is_concept_locanda:
                         posa(gx, gy, gz, tav.b("planks", material="dark_oak"))
+                    elif is_concept_baita:
+                        posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
                     elif is_concept_fucina:
                         posa(gx, gy, gz, tav.b("deepslate_tiles"))
                     else:
@@ -665,6 +675,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 gx, gz = (a, q) if lungo_x else (q, a)
                 materiale_falda = pal.bordo_tetto if (k == 0 and pal.bordo_tetto) else pal.tetto
                 posa(gx, gy, gz, tav.scala(materiale_falda, verso))
+                if is_concept_baita and k % 2 == 1 and q0 < q1 - 1:
+                    # la neve a strisce sugli spioventi: uno strato sopra un gradino si' e uno no
+                    posa(gx, gy + 1, gz, tav.b("snow", layers="2"))
         # timpano: il muro triangolare alle due testate, sotto la falda
         if q0 < q1:
             for a in (a0 + g, a1 - g):
@@ -702,7 +715,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # Canna in ciottoli che buca la falda, sormontata da campfire
     # avvolto sui 4 lati da botole in legno aperte
     if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale and not is_concept_bottega \
-            and not is_concept_ranch and not is_concept_graticcio and not is_concept_fucina:
+            and not is_concept_ranch and not is_concept_graticcio and not is_concept_fucina \
+            and not is_concept_baita:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
@@ -721,7 +735,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if not is_concept_fucina:
         _arreda(posa, ed, tav, pal, rng)
 
-    if (is_concept_rurale or is_concept_graticcio or is_concept_fucina) and ed.larghezza >= 6 \
+    if (is_concept_rurale or is_concept_graticcio or is_concept_fucina or is_concept_baita) and ed.larghezza >= 6 \
             and ed.profondita >= 6:
         _camino_rurale(posa, ed, tav, pal, lungo_x, g, passi, cima, b0,
                        mattoni=is_concept_graticcio or is_concept_fucina, forgia=is_concept_fucina)
@@ -1059,11 +1073,31 @@ def _allestisci_patrizio(posa, ed: Edificio, tav: TavolozzaEdilizia,
 
 def _allestisci_baita(posa, ed: Edificio, tav: TavolozzaEdilizia,
                       pal: Palette, rng: np.random.Generator) -> None:
-    """Baita montana: catasta di legna all'esterno e focolare in pietra."""
-    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 - 1, ed.base, z0 + 1, tav.trave(pal.legno, "z"))
-    posa(x0 - 1, ed.base, z0 + 2, tav.trave(pal.legno, "z"))
-    posa(x0 - 1, ed.base + 1, z0 + 1, tav.trave(pal.legno, "z"))
+    """Baita del concept: accanto alla porta un portico di legno con la legnaia, la ringhiera di staccionata e la
+    lanterna. Il portico e' una tettoia di lastre d'abete su due pali, profonda due blocchi e larga tre."""
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    mezza = (ed.larghezza if lx else ed.profondita) // 2
+    if mezza < 4:
+        return
+    base = ed.base
+    palo = tav.staccionata("spruce")
+    lastra = tav.b("slab", material="spruce", type="bottom", waterlogged="false")
+    for lat in (2, 3, 4):
+        for d in (1, 2):
+            gx, gz = px + lat * lx + d * dx, pz + lat * lz + d * dz
+            posa(gx, base + 3, gz, lastra)                       # la copertura
+    for lat in (2, 4):                                          # i due pali sul bordo esterno
+        for gy in (base, base + 1, base + 2):
+            posa(px + lat * lx + 2 * dx, gy, pz + lat * lz + 2 * dz, palo)
+    for lat in (3,):                                            # la ringhiera fra i pali
+        posa(px + lat * lx + 2 * dx, base, pz + lat * lz + 2 * dz, palo)
+    # la legnaia: tronchi sdraiati lungo il muro, due alti e tre lunghi
+    asse = "x" if lx else "z"
+    for lat in (2, 3, 4):
+        for gy in (base, base + 1):
+            posa(px + lat * lx + dx, gy, pz + lat * lz + dz,
+                 tav.b("log", axis=asse, material="spruce", stripped="true"))
+    posa(px + 3 * lx + 2 * dx, base + 2, pz + 3 * lz + 2 * dz, tav.b("lantern", hanging="true"))
 
 
 def _allestisci_savana(posa, ed: Edificio, tav: TavolozzaEdilizia,

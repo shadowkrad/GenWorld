@@ -107,8 +107,9 @@ class TestPaletteRurale(unittest.TestCase):
 
     def test_le_altre_tipologie_non_sono_toccate(self):
         """Una casa senza concept continua a seguire lo stile del luogo."""
+        senza_concept = next(t for t in E.TIPOLOGIE if t not in E.PALETTE_CONCEPT)     # la prima ancora senza concept
         ed = E.Edificio(x=4, z=4, larghezza=9, profondita=9, base=20, seme=3, stile="deserto",
-                        tipologia="baita")
+                        tipologia=senza_concept)
         self.assertEqual(E.stile_effettivo(ed), "deserto")
         self.assertEqual(E.stile_effettivo(self.casa(stile="deserto")), "concept_rurale")
 
@@ -771,3 +772,72 @@ class TestFontanaPatrizio(unittest.TestCase):
                 piazzetta = [(x, y, z) for (x, y, z) in b if y >= ed.base + 2 and not
                              (palazzo[0] - 1 <= x <= palazzo[2] + 1 and palazzo[1] - 1 <= z <= palazzo[3] + 1)]
                 self.assertEqual(piazzetta, [(x, y, z) for (x, y, z) in piazzetta if y == ed.base + 2])
+
+
+# --- la baita ------------------------------------------------------------------------------------------
+BAITA_MATERIALI = {("log", "spruce"), ("stairs", "spruce"), ("slab", "spruce"), ("planks", "spruce"),
+                   ("door", "spruce"), ("trapdoor", "spruce"), ("fence", "spruce")}
+BAITA_ALTRI = {"cobblestone", "glass_pane", "snow", "campfire", "lantern", "ladder", "bed", "furnace",
+               "crafting_table", "chest", "bookshelf", "torch", "barrel"}
+
+
+class TestBaita(unittest.TestCase):
+
+    def casa(self, stile="montagna", porta=E.NORD, larghezza=9, profondita=10):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile=stile, porta=porta, tipologia="baita")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, BAITA_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), BAITA_MATERIALI, f"{nome} {materiale}")
+
+    def test_pareti_a_tronchi_orizzontali_cantonali_in_piedi_zoccolo_di_ciottoli(self):
+        ed = self.casa()
+        b = volume(ed)
+        x1, z1 = ed.x1 - 1, ed.z1 - 1
+        # il filo nord: tronchi lungo x scortecciati; il filo est: tronchi lungo z
+        self.assertEqual(b[(ed.x + 1, ed.base + 2, ed.z)][1], {"axis": "x", "material": "spruce", "stripped": "true"})
+        self.assertEqual(b[(x1, ed.base + 2, ed.z + 1)][1], {"axis": "z", "material": "spruce", "stripped": "true"})
+        for k in range(3):                                                # il cantonale: tronco in piedi
+            self.assertEqual(b[(ed.x, ed.base + k, ed.z)][1]["axis"], "y")
+        for k in (0, 1):                                                  # lo zoccolo di due corsi
+            self.assertEqual(b[(ed.x + 1, ed.base + k, ed.z)][0], "cobblestone")
+
+    def test_la_neve_sta_a_strisce_sugli_spioventi(self):
+        ed = self.casa()
+        b = volume(ed)
+        nevi = [k for k, v in b.items() if v[0] == "snow"]
+        self.assertGreater(len(nevi), 10)
+        livelli = {y for _, y, _ in nevi}
+        self.assertGreaterEqual(len(livelli), 2)
+        self.assertTrue(all(b[k][1]["layers"] == "2" for k in nevi))
+
+    def test_camino_di_ciottoli_oltre_il_colmo(self):
+        b = volume(self.casa())
+        fuochi = [k for k, v in b.items() if v[0] == "campfire"]
+        self.assertEqual(len(fuochi), 1)
+        x, y, z = fuochi[0]
+        self.assertEqual(b[(x, y - 1, z)][0], "cobblestone")
+        colmo = max(yy for (_, yy, _), v in b.items() if v[0] in ("slab", "stairs"))
+        self.assertGreaterEqual(y, colmo)
+
+    def test_il_portico_ha_legnaia_ringhiera_lanterna_e_tettoia(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                tronchi = [k for k, v in b.items() if v[0] == "log" and v[1]["stripped"] == "true"
+                           and k[1] in (ed.base, ed.base + 1)]
+                self.assertGreaterEqual(len([k for k in tronchi]), 6)
+                nomi = [v[0] for v in b.values()]
+                self.assertIn("lantern", nomi)
+                lastre = [k for k, v in b.items() if v[0] == "slab" and k[1] == ed.base + 3]
+                self.assertEqual(len(lastre), 6)

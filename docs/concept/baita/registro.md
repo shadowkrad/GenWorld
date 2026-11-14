@@ -7,3 +7,27 @@ Rilettura dell'immagine `concept.jpg` contro `scheda.md`:
 3. **Pareti a tronchi orizzontali**: muratura in tronchi scortecciati orizzontali (`log material=spruce stripped=true axis=x/z`) con cantonali d'angolo verticali con corteccia (`log material=spruce axis=y`).
 4. **Camino massiccio**: canna fumaria in ciottoli `cobblestone` che svetta oltre il colmo del tetto con fumo `campfire`.
 5. **Viste ortografiche**: generate in `frontale.jpg` e `laterale.jpg` con griglia da 1 blocco e quote Y.
+
+## 2026-11-14 sera (Claude): implementazione
+
+Palette `concept_baita` (nessuna sostituzione per bioma), costruzione sul `casa()` comune:
+- pareti a **tronchi orizzontali scortecciati** (`log spruce stripped=true`, asse lungo il muro), cantonali **in piedi**
+  (`log spruce axis=y`), zoccolo di **due corsi** di `cobblestone`;
+- una finestra 1x2 per modulo di 3 con persiane `trapdoor spruce` aperte;
+- tetto `stairs spruce` con colmo `slab spruce`; **neve a strisce** (`snow layers=2`) su un giro di tegole si' e uno no
+  sugli spioventi;
+- camino di `cobblestone` che esce dal tetto con fuoco da campo e botole d'abete;
+- **portico con legnaia** accanto alla porta (`_allestisci_baita`): tettoia di lastre d'abete su due pali, ringhiera di
+  staccionata, 6 tronchi scortecciati sdraiati su due strati, lanterna appesa.
+Test in `tests/test_concept.py` (palette per ogni stile e porta, tronchi, zoccolo, neve, camino, portico).
+
+### Cosa NON coincide ancora
+1. **Falda alpina**: nel concept il tetto scende molto in basso sui fianchi; nel codice e' il solito a 45 gradi con
+   la gronda di 1. Servirebbe un tetto piu' ripido (due blocchi in altezza per uno in larghezza) e piu' esteso.
+2. **Neve**: sul terreno attorno e sul tetto a lastre piene; qui solo strisce di `snow layers=2` su un giro si' e uno no.
+   Nota: uno strato di neve sopra una scala non e' appoggiato come in gioco normale: puo' sparire al primo
+   aggiornamento di blocco vicino. Da provare in gioco.
+3. **Legnaia**: nel concept sta sotto una tettoia con lastre di neve, sul lato destro; qui accanto alla porta.
+4. **Camino**: nel concept e' una canna di ciottoli larga 1 con cappello di neve, molto alta oltre il colmo; qui e' piu' basso.
+5. **Panchina, pala, pozze ghiacciate, alberi innevati** attorno: non fanno parte della casa; non ancora.
+
