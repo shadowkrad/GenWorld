@@ -82,8 +82,11 @@ PALETTE["concept_graticcio"] = Palette(
 PALETTE["concept_locanda"] = Palette(
     _planks("spruce"), _log("dark_oak"), _planks("spruce"), "dark_oak", ("cobblestone", {}), "spruce",
     muro_pt=("cobblestone", {}))
+PALETTE["concept_fucina"] = Palette(
+    ("stone_bricks", {"variant": "normal"}), _log("dark_oak"), _planks("dark_oak"), "deepslate_tile",
+    ("cobblestone", {}), "dark_oak", bordo_tetto="deepslate_brick")
 PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
-                   "graticcio": "concept_graticcio", "locanda": "concept_locanda"}
+                   "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina"}
 
 
 def stile_effettivo(ed) -> str:
@@ -436,6 +439,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     is_concept_ranch = getattr(ed, "tipologia", "") == "ranch"
     is_concept_graticcio = getattr(ed, "tipologia", "") == "graticcio"
     is_concept_locanda = getattr(ed, "tipologia", "") == "locanda"
+    is_concept_fucina = getattr(ed, "tipologia", "") == "fucina"
     is_pietra_sotto = is_concept_bottega or is_concept_graticcio or is_concept_locanda   # piano terra in muratura
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
@@ -452,6 +456,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         e = sb if piano >= 1 else 0
         xa, xb, za, zb = x0 - e, x1 + e, z0 - e, z1 + e
         orig_x, orig_z = (xa, za) if is_concept_graticcio else (x0, z0)
+        if is_concept_fucina:
+            _muri_fucina(posa, vuota, tav, pal, ed, x0, x1, z0, z1)
+            continue
         for k in range(ed.altezza_piano):
             gy = y_base + k
             ultimo = k == ed.altezza_piano - 1
@@ -522,6 +529,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     for piano in range(ed.piani):
         gy = ed.base + piano * ed.altezza_piano + 1
         vetro = inferriata if (is_concept_bottega and piano == 0) else tav.vetro
+        if is_concept_fucina:
+            continue                                         # tettoia aperta: niente finestre
         e = sb if piano >= 1 else 0
         xa, xb, za, zb = x0 - e, x1 + e, z0 - e, z1 + e
         orig_x, orig_z = (xa, za) if is_concept_graticcio else (x0, z0)
@@ -576,8 +585,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     if gz + 1 <= zb:
                         posa(gx + (-1 if gx == xa else 1), gy, gz + 1, tav.botola(pal.legno, verso=OVEST if gx == xa else EST))
 
-    posa(px, ed.base, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "lower"))
-    posa(px, ed.base + 1, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "upper"))
+    if not is_concept_fucina:
+        posa(px, ed.base, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "lower"))
+        posa(px, ed.base + 1, pz, tav.porta(pal.legno, OPPOSTO[ed.porta], "upper"))
     if is_concept_locanda:
         _portone_locanda(posa, ed, tav, pal, px, pz)
     if is_concept_graticcio:
@@ -632,6 +642,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
                     elif is_concept_locanda:
                         posa(gx, gy, gz, tav.b("planks", material="dark_oak"))
+                    elif is_concept_fucina:
+                        posa(gx, gy, gz, tav.b("deepslate_tiles"))
                     else:
                         posa(gx, gy, gz, corrente_x if lungo_x else corrente_z)
                     continue
@@ -675,7 +687,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # Canna in ciottoli che buca la falda, sormontata da campfire
     # avvolto sui 4 lati da botole in legno aperte
     if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale and not is_concept_bottega \
-            and not is_concept_ranch and not is_concept_graticcio:
+            and not is_concept_ranch and not is_concept_graticcio and not is_concept_fucina:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
@@ -691,13 +703,16 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         posa(fx + 1, gola, fz, tav.botola(pal.legno, verso=EST, meta="bottom", aperta=True))
 
     # --- interni ---------------------------------------------------------
-    _arreda(posa, ed, tav, pal, rng)
+    if not is_concept_fucina:
+        _arreda(posa, ed, tav, pal, rng)
 
-    if (is_concept_rurale or is_concept_graticcio) and ed.larghezza >= 6 and ed.profondita >= 6:
-        _camino_rurale(posa, ed, tav, pal, lungo_x, g, passi, cima, b0, mattoni=is_concept_graticcio)
+    if (is_concept_rurale or is_concept_graticcio or is_concept_fucina) and ed.larghezza >= 6 \
+            and ed.profondita >= 6:
+        _camino_rurale(posa, ed, tav, pal, lungo_x, g, passi, cima, b0,
+                       mattoni=is_concept_graticcio or is_concept_fucina, forgia=is_concept_fucina)
 
     # --- dettagli --------------------------------------------------------
-    if ed.tipologia not in ("rurale", "graticcio", "locanda"):
+    if ed.tipologia not in ("rurale", "graticcio", "locanda", "fucina"):
         if rng.random() < 0.6:
             in_x = 1 if ed.porta == OVEST else (-1 if ed.porta == EST else 0)
             in_z = 1 if ed.porta == NORD else (-1 if ed.porta == SUD else 0)
@@ -930,13 +945,83 @@ def _allestisci_mulino(posa, ed: Edificio, tav: TavolozzaEdilizia,
 
 def _allestisci_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia,
                        pal: Palette, rng: np.random.Generator) -> None:
-    """Fucina rurale: camino con altoforno, incudine, mola e vasca tempra."""
+    """Fucina del concept: la forgia, il camino e gli arredi stanno in `_camino_rurale` / `_forgia`, perche'
+    dipendono da dove sale il camino; qui restano le lanterne appese alla trave."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 + 1, ed.base, z1 - 1, tav.b("blast_furnace", facing="north", lit="true"))
-    posa(x0 + 1, ed.base + 1, z1 - 1, tav.b("campfire", facing="north", lit="true", signal_fire="false"))
-    posa(x0 + 2, ed.base, z1 - 1, tav.b("anvil", facing="north", damage="0"))
-    posa(x0 + 3, ed.base, z1 - 1, tav.b("grindstone", face="floor", facing="north"))
-    posa(x1 - 1, ed.base, z1 - 1, tav.b("cauldron", level="3"))
+    alto = ed.base + ed.altezza_piano - 2
+    # una lanterna appesa alla trave di mezzo del lato opposto al retro, sul lato della porta
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    posa(px + 2 * lx, alto, pz + 2 * lz, tav.b("lantern", hanging="true"))
+
+
+def _muri_fucina(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio,
+                 x0: int, x1: int, z0: int, z1: int) -> None:
+    """La tettoia della fucina: quattro pilastri massicci di quercia scura (e uno a meta' dei lati lunghi), la
+    trave tutt'attorno in cima, il retro e i fianchi di pietra (i fianchi bassi), il davanti aperto, il pavimento
+    di terra battuta e ghiaia."""
+    base, alt = ed.base, ed.altezza_piano
+    pilastro = tav.b("log", axis="y", material=pal.legno, stripped="false")
+    trave_x, trave_z = tav.trave(pal.legno, "x"), tav.trave(pal.legno, "z")
+    pietra = tav.b("stone_bricks", variant="normal")
+    crepata = tav.b("stone_bricks", variant="cracked")
+    zoccolo = tav.b("cobblestone")
+    # il retro e' il lato opposto alla porta
+    retro = {NORD: ("z", z1), SUD: ("z", z0), OVEST: ("x", x1), EST: ("x", x0)}[ed.porta]
+    lungo_x = ed.larghezza >= ed.profondita
+    meta_x, meta_z = (x0 + x1) // 2, (z0 + z1) // 2
+    for gx in range(x0, x1 + 1):
+        for gz in range(z0, z1 + 1):
+            # il pavimento: terra battuta, ghiaia e qualche ciottolo, al posto della fondazione
+            h = (gx * 7 + gz * 13) % 7
+            posa(gx, base - 1, gz, tav.b("gravel") if h == 0 else (zoccolo if h == 1 else tav.b("coarse_dirt")))
+            bordo = gx in (x0, x1) or gz in (z0, z1)
+            if not bordo:
+                for k in range(alt):
+                    vuota(gx, base + k, gz)
+                continue
+            angolo = gx in (x0, x1) and gz in (z0, z1)
+            medio = ((gx == meta_x and gz in (z0, z1) and lungo_x) or (gz == meta_z and gx in (x0, x1) and not lungo_x))
+            for k in range(alt):
+                gy = base + k
+                if k == alt - 1:
+                    posa(gx, gy, gz, pilastro if angolo else (trave_x if gz in (z0, z1) else trave_z))
+                elif angolo or medio:
+                    posa(gx, gy, gz, pilastro)
+                else:
+                    sul_retro = (gz == retro[1]) if retro[0] == "z" else (gx == retro[1])
+                    sul_davanti = (gz == (z0 if ed.porta == NORD else z1)) if ed.porta in (NORD, SUD) \
+                        else (gx == (x0 if ed.porta == OVEST else x1))
+                    if sul_retro:
+                        posa(gx, gy, gz, crepata if (gx * 5 + gz * 11 + k) % 9 == 0 else pietra)
+                    elif sul_davanti:
+                        vuota(gx, gy, gz)                         # il davanti e' aperto
+                    elif k < 2:
+                        posa(gx, gy, gz, zoccolo if k == 0 else pietra)   # i fianchi, bassi
+                    else:
+                        vuota(gx, gy, gz)
+
+
+def _forgia(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, cella, a_in: int, passo: int,
+            q_c: int, lato: int) -> None:
+    """La forgia di mattoni davanti alla canna del camino: l'altoforno acceso nella cappa, la vasca di tempra
+    accanto, l'incudine su un ceppo di quercia al centro, la mola, due barili, un baule."""
+    base = ed.base
+    verso_stanza = (EST if passo > 0 else OVEST) if ed.larghezza >= ed.profondita \
+        else (SUD if passo > 0 else NORD)
+    dir_ = DIREZIONE[verso_stanza]
+    gx, gz = cella(a_in + passo, q_c)
+    posa(gx, base, gz, tav.b("blast_furnace", facing=dir_, lit="true"))
+    posa(gx, base + 1, gz, tav.b("brick_block"))                    # la cappa
+    gx, gz = cella(a_in + passo, q_c - lato)
+    posa(gx, base, gz, tav.b("cauldron", level="3"))                # la vasca di tempra
+    gx, gz = cella(a_in + 3 * passo, q_c)
+    posa(gx, base, gz, tav.b("log", axis="y", material=pal.legno, stripped="false"))
+    posa(gx, base + 1, gz, tav.b("anvil", facing="north", damage="0"))    # l'incudine sul ceppo
+    gx, gz = cella(a_in + 3 * passo, q_c - 2 * lato)
+    posa(gx, base, gz, tav.b("grindstone", face="floor", facing="north"))
+    for k, off in enumerate((2, 3)):
+        gx, gz = cella(a_in + passo, q_c + off * lato)
+        posa(gx, base, gz, tav.b("barrel", facing="up", open="false") if k == 0 else tav.b("chest", facing=dir_, type="single"))
 
 
 def _allestisci_patrizio(posa, ed: Edificio, tav: TavolozzaEdilizia,
@@ -1236,7 +1321,8 @@ def _abbaino_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia, lungo_x: bool, 
 
 
 def _camino_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, lungo_x: bool,
-                   g: int, passi: int, cima: int, b0: int, mattoni: bool = False) -> None:
+                   g: int, passi: int, cima: int, b0: int, mattoni: bool = False,
+                   forgia: bool = False) -> None:
     """Il camino del concept: una canna di ciottoli lungo il muro di testata, vicino al colmo, che esce
     dalla falda larga 2 x 2 e si restringe a 1 x 1 sotto il cappello (fuoco da campo fra quattro botole
     in piedi). Dentro la casa e' una canna 1 x 1 addossata al muro di testata, dal pavimento in su."""
@@ -1267,6 +1353,8 @@ def _camino_rurale(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, lun
         gx, gz = cella(a, q)
         for gy in range(da, y_colmo + 2):
             posa(gx, gy, gz, pietra)
+    if forgia:
+        _forgia(posa, ed, tav, pal, cella, a_in, passo, q_c, lato)
     # restringimento e cappello
     gx, gz = cella(a_in, q_c)
     posa(gx, y_colmo + 2, gz, pietra)

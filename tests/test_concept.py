@@ -557,3 +557,77 @@ class TestLocanda(unittest.TestCase):
         for n in ("lantern", "carpet", "plant", "campfire"):
             self.assertIn(n, nomi)
         self.assertIn("barrel", nomi)
+
+
+# --- la fucina -----------------------------------------------------------------------------------------
+FUCINA_MATERIALI = {("log", "dark_oak"), ("stairs", "deepslate_tile"), ("stairs", "deepslate_brick"),
+                    ("stairs", "brick")}
+FUCINA_ALTRI = {"stone_bricks", "cobblestone", "coarse_dirt", "gravel", "deepslate_tiles", "brick_block",
+                "campfire", "blast_furnace", "anvil", "grindstone", "cauldron", "barrel", "chest", "lantern"}
+
+
+class TestFucina(unittest.TestCase):
+
+    def casa(self, stile="montagna", porta=E.NORD, larghezza=10, profondita=10):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile=stile, porta=porta, tipologia="fucina", mestiere="fabbro")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, FUCINA_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), FUCINA_MATERIALI, f"{nome} {materiale}")
+
+    def test_quattro_pilastri_massicci_e_il_davanti_aperto(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                x1, z1 = ed.x1 - 1, ed.z1 - 1
+                for gx, gz in ((ed.x, ed.z), (x1, ed.z), (ed.x, z1), (x1, z1)):
+                    for k in range(ed.altezza_piano):
+                        self.assertEqual(b[(gx, ed.base + k, gz)][:2], ("log", {"axis": "y", "material": "dark_oak",
+                                                                               "stripped": "false"}) if k < 3
+                                         else b[(gx, ed.base + k, gz)][:2])
+                # il davanti: tra i pilastri, a livello del suolo, niente muro
+                fronte = {E.NORD: (ed.x + 2, ed.z), E.SUD: (ed.x + 2, z1), E.OVEST: (ed.x, ed.z + 2),
+                          E.EST: (x1, ed.z + 2)}[porta]
+                self.assertNotIn((fronte[0], ed.base + 1, fronte[1]), b)
+                retro = {E.NORD: (ed.x + 2, z1), E.SUD: (ed.x + 2, ed.z), E.OVEST: (x1, ed.z + 2),
+                         E.EST: (ed.x, ed.z + 2)}[porta]
+                self.assertEqual(b[(retro[0], ed.base + 1, retro[1])][0], "stone_bricks")      # il retro e' di pietra
+
+    def test_la_forgia_ha_altoforno_acceso_incudine_su_ceppo_e_vasca(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                b = volume(self.casa(porta=porta))
+                forni = [(k, v) for k, v in b.items() if v[0] == "blast_furnace"]
+                self.assertEqual(len(forni), 1)
+                self.assertEqual(forni[0][1][1]["lit"], "true")
+                incudini = [k for k, v in b.items() if v[0] == "anvil"]
+                self.assertEqual(len(incudini), 1)
+                x, y, z = incudini[0]
+                self.assertEqual(b[(x, y - 1, z)][0], "log")                 # sul ceppo
+                for n in ("cauldron", "grindstone", "barrel", "chest", "lantern"):
+                    self.assertIn(n, [v[0] for v in b.values()])
+
+    def test_il_camino_e_di_mattoni_rossi_con_il_cappello_di_scale(self):
+        b = volume(self.casa())
+        fuochi = [k for k, v in b.items() if v[0] == "campfire"]
+        self.assertEqual(len(fuochi), 1)
+        x, y, z = fuochi[0]
+        self.assertEqual(b[(x, y - 1, z)][0], "brick_block")
+
+    def test_tetto_d_ardesia_e_pavimento_di_terra_battuta(self):
+        ed = self.casa()
+        b = volume(ed)
+        nomi = {v[0] for v in b.values()}
+        self.assertIn("deepslate_tiles", nomi)
+        pavimento = {b[(x, ed.base - 1, z)][0] for x in range(ed.x + 1, ed.x1 - 1) for z in range(ed.z + 1, ed.z1 - 1)}
+        self.assertTrue(pavimento <= {"coarse_dirt", "gravel", "cobblestone"} and "coarse_dirt" in pavimento, pavimento)
