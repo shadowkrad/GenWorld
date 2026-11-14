@@ -10,3 +10,37 @@
   5. **Tetto**: padiglione a falde 45° in ardesia scura `stairs material=deepslate_tile`, sommità **piatta** in lastre di terracotta arancione `smooth_red_sandstone` / `terracotta color=orange`, 2 abbaini frontali in pietra con finestrelle.
   6. **Fontana**: posizionata sull'angolo sinistro della piazza (vasca quadrata in pietra con statua/getto centrale), con alberelli in vaso e aiuole fiorite.
 - **Viste ortografiche**: generate con griglia da 1 blocco e righelli graduati in `frontale.jpg` e `laterale.jpg`.
+
+## Aggiornamento 2026-11-14 (Claude): costruzione dedicata `_costruisci_patrizio`
+
+Prima di oggi il palazzo nel visualizzatore era ancora il vecchio codice generico (3 piani di muro, nessun loggiato):
+per questo era "completamente diverso" dal concept. Ora c'e' una costruzione dedicata, scritta sulla lettura
+indipendente (`lettura_claude.md`) e sulla scheda riscritta:
+
+- **Loggiato aperto**: 5 pilastri di `smooth_stone` (1 x 2), 4 campate sul fronte con gli archi di `stairs stone_brick
+  half=top`, fondo di `sandstone smooth` e portone a due battenti `door dark_oak` rientrato sotto la terza campata,
+  lanterne appese sotto il solaio; corpo posteriore di `stone_bricks` con qualche `cracked`.
+- **Piano nobile**: `calcite` con fasce di `sandstone smooth` (a base + 5 e base + 8); finestre alte con persiane
+  `trapdoor dark_oak` in piedi; **quattro balconcini** (tre sul fronte, uno sul fianco destro) con piastra di
+  `slab stone_brick`, ringhiera `bars iron`, fioriera di terra con un fiore.
+- **Cornice e merli** (`sandstone smooth` a base + 9, `stone_bricks` alternati a base + 10).
+- **Tetto a padiglione** di `stairs deepslate_tile` in quattro giri, **sommita' piatta** 3 x 3 di `stained_terracotta
+  orange`, **due abbaini di pietra** con finestrella e tettuccio di lastre, comignolo di pietra con fuoco da campo.
+- Test in `tests/test_concept.py` (palette per ogni stile e porta, pilastri, balconi, merli, tetto, abbaini).
+
+### Cosa NON coincide ancora
+1. **Fontana sull'angolo**: non fatta. Sta fuori dal lotto del palazzo (nella piazza antistante): dipende da come la
+   citta' riserva il lotto; da decidere con Alessio.
+2. **Alberelli in vaso, aiuole, pavimento di lastre** davanti: non ancora.
+3. **Lanterne a parete** accanto alle finestre e **archi d'intonaco** sopra le finestre alte: non ancora.
+4. **Fioriere**: un blocco di terra con un fiore, piu' piccole di quelle dell'immagine.
+5. **Colonne**: nell'immagine sono pilastri larghi con capitello; qui 1 x 2 lisci.
+6. **Piano terra**: nell'immagine il cordolo sopra gli archi e' di pietra scura; qui e' `stone_bricks` come il resto.
+7. **Il visualizzatore** mostra la voce "Palazzo Patrizio (3 piani)": il parametro `piani=3` non conta piu' per questa
+   tipologia (e' sempre loggiato + piano nobile). Rinominare la voce.
+
+### Nomi nella scheda (per Gemini)
+- `diorite variant=polished` **non** produce diorite levigata (diventa `diorite` liscia comune): ho usato `smooth_stone`.
+- `terracotta color=orange` **non** produce terracotta arancione (diventa `terracotta` semplice): il nome giusto e'
+  `stained_terracotta color=orange`.
+

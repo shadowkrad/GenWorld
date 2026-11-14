@@ -631,3 +631,75 @@ class TestFucina(unittest.TestCase):
         self.assertIn("deepslate_tiles", nomi)
         pavimento = {b[(x, ed.base - 1, z)][0] for x in range(ed.x + 1, ed.x1 - 1) for z in range(ed.z + 1, ed.z1 - 1)}
         self.assertTrue(pavimento <= {"coarse_dirt", "gravel", "cobblestone"} and "coarse_dirt" in pavimento, pavimento)
+
+
+# --- il palazzo patrizio -------------------------------------------------------------------------------
+PATRIZIO_MATERIALI = {("stairs", "stone_brick"), ("stairs", "deepslate_tile"), ("slab", "stone_brick"),
+                      ("door", "dark_oak"), ("trapdoor", "dark_oak"), ("bars", "iron")}
+PATRIZIO_ALTRI = {"calcite", "sandstone", "stone_bricks", "smooth_stone", "stained_terracotta", "campfire",
+                  "glass_pane", "lantern", "ladder", "dirt", "plant"}
+
+
+class TestPatrizio(unittest.TestCase):
+
+    def casa(self, stile="nobile", porta=E.NORD, larghezza=13, profondita=13):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=3, seme=3,
+                          stile=stile, porta=porta, tipologia="patrizio")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, PATRIZIO_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), PATRIZIO_MATERIALI, f"{nome} {materiale}")
+
+    def test_loggiato_con_cinque_pilastri_e_portone_doppio_rientrato(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                for y in range(4):
+                    colonne = {(x, z) for (x, yy, z), v in b.items() if yy == ed.base + y and v[0] == "smooth_stone"}
+                    self.assertEqual(len(colonne), 10, y)                          # 5 pilastri, ciascuno 1 x 2
+                porte = [k for k, v in b.items() if v[0] == "door" and k[1] == ed.base]
+                self.assertEqual(len(porte), 2)
+                self.assertEqual({b[k][1]["hinge"] for k in porte}, {"left", "right"})
+
+    def test_il_piano_nobile_e_di_intonaco_con_fasce_e_quattro_balconcini(self):
+        ed = self.casa()
+        b = volume(ed)
+        nomi = [v[0] for k, v in b.items() if k[1] in range(ed.base + 5, ed.base + 9)]
+        self.assertIn("calcite", nomi)
+        self.assertIn("sandstone", nomi)
+        ringhiere = [k for k, v in b.items() if v[0] == "bars"]
+        self.assertEqual(len(ringhiere), 4)
+        piastre = [k for k, v in b.items() if v[0] == "slab" and k[1] == ed.base + 4]
+        self.assertEqual(len(piastre), 8)
+
+    def test_i_merli_corrono_tutt_attorno_sopra_la_cornice(self):
+        ed = self.casa()
+        b = volume(ed)
+        cornice = [k for k, v in b.items() if k[1] == ed.base + 9 and v[0] == "sandstone"]
+        merli = [k for k, v in b.items() if k[1] == ed.base + 10 and v[0] == "stone_bricks"]
+        self.assertEqual(len(cornice), 4 * 12)
+        self.assertGreaterEqual(len(merli), 24)
+
+    def test_tetto_a_padiglione_con_sommita_piatta_di_terracotta_e_due_abbaini(self):
+        ed = self.casa()
+        b = volume(ed)
+        piatta = [k for k, v in b.items() if v[0] == "stained_terracotta"]
+        self.assertEqual({y for _, y, _ in piatta}, {ed.base + 13})
+        self.assertEqual(len(piatta), 9)                       # il quadrato 3 x 3 dentro l'ultimo giro
+        tegole = [k for k, v in b.items() if v[0] == "stairs" and v[1]["material"] == "deepslate_tile"]
+        self.assertEqual({y for _, y, _ in tegole}, set(range(ed.base + 10, ed.base + 14)))
+        abbaini = [k for k, v in b.items() if v[0] == "glass_pane" and k[1] == ed.base + 11]
+        self.assertEqual(len(abbaini), 2)
+
+    def test_un_solo_comignolo_con_fuoco(self):
+        b = volume(self.casa())
+        self.assertEqual(len([1 for v in b.values() if v[0] == "campfire"]), 1)

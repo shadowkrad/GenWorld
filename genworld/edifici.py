@@ -85,8 +85,12 @@ PALETTE["concept_locanda"] = Palette(
 PALETTE["concept_fucina"] = Palette(
     ("stone_bricks", {"variant": "normal"}), _log("dark_oak"), _planks("dark_oak"), "deepslate_tile",
     ("cobblestone", {}), "dark_oak", bordo_tetto="deepslate_brick")
+PALETTE["concept_patrizio"] = Palette(
+    ("calcite", {}), _log("dark_oak"), ("stone_bricks", {"variant": "normal"}), "deepslate_tile",
+    ("stone_bricks", {"variant": "normal"}), "dark_oak")
 PALETTE_CONCEPT = {"rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
-                   "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina"}
+                   "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina",
+                   "patrizio": "concept_patrizio"}
 
 
 def stile_effettivo(ed) -> str:
@@ -426,6 +430,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     if sotto_di_qui is None or sotto_di_qui != tav.aria:
                         break
                     posa(gx, ed.base - giu, gz, basamento)
+
+    if getattr(ed, "tipologia", "") == "patrizio":
+        _costruisci_patrizio(posa, vuota, tav, pal, ed)
+        return
 
     altezza = ed.piani * ed.altezza_piano
 
@@ -1093,6 +1101,190 @@ def _allestisci_pescatore(posa, ed: Edificio, tav: TavolozzaEdilizia,
         posa(cx, ed.base, z1 + 1, tav.blocco[(ed.stile, "pavimento")])
         posa(cx, ed.base, z1 + 2, tav.blocco[(ed.stile, "pavimento")])
         posa(cx - 1, ed.base, z1 + 2, tav.b("barrel", facing="up"))
+
+
+def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
+    """Il palazzo patrizio del concept (docs/concept/patrizio): un loggiato aperto ad archi sul fronte con la
+    porta rientrata, un solo piano nobile a intonaco con quattro balconcini fioriti e persiane scure, una cornice
+    con merli di pietra, un tetto a padiglione d'ardesia dalla sommita' piatta di terracotta arancione con due
+    abbaini di pietra e un comignolo. Le quote sono quelle di `base`: loggiato 0..3, solaio 4, piano nobile
+    5..8, cornice 9, merli e primo giro di tegole 10, sommita' a 13."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita      # il fronte
+    Vd = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza      # la profondita'
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        """(u, v) del palazzo -> (x, z) di mondo: u lungo il fronte, v dal fronte verso il retro."""
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    B = tav.b
+    pietra = B("stone_bricks", variant="normal")
+    crepata = B("stone_bricks", variant="cracked")
+    crema = B("sandstone", variant="smooth")
+    calcite = B("calcite")
+    pilastro = B("smooth_stone")
+    uscita, ingresso = verso(0, -1), verso(0, 1)           # verso fuori e verso dentro, dal fronte
+    # --- pianta: cinque pilastri e quattro campate sul fronte ----------------------------------------
+    pilastri = [round(i * (Uw - 1) / 4) for i in range(5)]
+    campate = [(pilastri[i] + 1, pilastri[i + 1] - 1) for i in range(4)]       # (primo, ultimo) u di ogni campata
+    porta_u = campate[2][0]                                                       # il portone: sotto la terza campata
+    # --- il vuoto, i muri del piano terra e il solaio ----------------------------------------------------
+    for u in range(Uw):
+        for v in range(Vd):
+            gx, gz = P(u, v)
+            for y in range(0, 9):
+                vuota(gx, base + y, gz)
+    for u in range(Uw):
+        for v in range(3, Vd):
+            bordo = u in (0, Uw - 1) or v in (3, Vd - 1)
+            for y in range(4):
+                if not bordo:
+                    continue
+                if v == 3 and 0 < u < Uw - 1:
+                    metti(u, v, y, crema)                      # il fondo del loggiato, a intonaco caldo
+                else:
+                    h = (u * 7 + v * 13 + y * 5) % 9
+                    metti(u, v, y, crepata if h == 0 else pietra)
+    for u in range(Uw):                                       # il solaio, che e' anche il cordolo del fronte
+        for v in range(Vd):
+            metti(u, v, 4, pietra)
+    vano = (1, 4)                                              # il buco della scala a pioli
+    metti(*vano, 4, tav.aria)
+    for y in range(0, 5):
+        metti(vano[0], vano[1], y, B("ladder", facing=DIREZIONE[verso(1, 0)]))
+    # pilastri (1 largo, 2 profondi) con gli archi di gradini rovesciati sopra ogni campata
+    for u in pilastri:
+        for v in (0, 1):
+            for y in range(4):
+                metti(u, v, y, pilastro)
+    for primo, ultimo in campate:
+        metti(primo, 0, 3, tav.scala("stone_brick", verso(-1, 0), meta="top"))
+        metti(ultimo, 0, 3, tav.scala("stone_brick", verso(1, 0), meta="top"))
+        metti((primo + ultimo) // 2, 1, 3, B("lantern", hanging="true"))
+    # il portone a due battenti, rientrato sotto la terza campata
+    for k, hinge in enumerate(("left", "right")):
+        for meta, dy in (("lower", 0), ("upper", 1)):
+            metti(porta_u + k, 3, dy, B("door", facing=DIREZIONE[ingresso], half=meta, hinge=hinge,
+                                        material="dark_oak", open="false", powered="false"))
+    # finestre dei fianchi del piano terra
+    for v in (6, 9):
+        if v < Vd - 1:
+            for u in (0, Uw - 1):
+                metti(u, v, 1, tav.vetro)
+                metti(u, v, 2, tav.vetro)
+    # --- il piano nobile: intonaco chiaro con fasce crema ------------------------------------------------
+    for u in range(Uw):
+        for v in range(Vd):
+            if not (u in (0, Uw - 1) or v in (0, Vd - 1)):
+                continue
+            for y in range(5, 9):
+                fascia = y in (5, 8)
+                metti(u, v, y, crema if fascia else calcite)
+    # finestre alte con persiane scure e balconcini: una per campata sul fronte, qualcuna sui fianchi
+    for i, (primo, ultimo) in enumerate(campate):
+        metti(primo, 0, 6, tav.vetro)
+        metti(primo, 0, 7, tav.vetro)
+        for du in (-1, 1):                                       # le persiane, fuori dal muro ai lati
+            for y in (6, 7):
+                metti(primo + du, -1, y, tav.botola("dark_oak", verso=uscita, aperta=True))
+        if i < 3:                                                # il balconcino: piastra, ringhiera, fioriera
+            for du in (0, 1):
+                metti(primo + du, -1, 4, B("slab", material="stone_brick", type="top", waterlogged="false"))
+            metti(primo + 1, -1, 5, B("bars", material="iron", north="false", south="false", east="false",
+                                      west="false"))
+            metti(primo, -1, 5, B("dirt"))
+            metti(primo, -1, 6, B("plant", plant_type=("poppy", "dandelion", "cornflower")[i]))
+    for v in (3, 6, 9):                                          # finestre sui fianchi e sul retro
+        if v < Vd - 1:
+            for u in (0, Uw - 1):
+                metti(u, v, 6, tav.vetro)
+                metti(u, v, 7, tav.vetro)
+    for u in (3, 6, 9):
+        if u < Uw - 1:
+            metti(u, Vd - 1, 6, tav.vetro)
+            metti(u, Vd - 1, 7, tav.vetro)
+    # il quarto balconcino sul fianco: una finestra con piastra, ringhiera e fioriera fuori
+    for dv in (1, 2):
+        metti(Uw, dv, 4, B("slab", material="stone_brick", type="top", waterlogged="false"))
+    metti(Uw, 2, 5, B("bars", material="iron", north="false", south="false", east="false", west="false"))
+    metti(Uw, 1, 5, B("dirt"))
+    metti(Uw, 1, 6, B("plant", plant_type="poppy"))
+    metti(Uw - 1, 1, 6, tav.vetro)
+    metti(Uw - 1, 1, 7, tav.vetro)
+    # --- cornice e merli ------------------------------------------------------------------------------------
+    for u in range(Uw):
+        for v in range(Vd):
+            if not (u in (0, Uw - 1) or v in (0, Vd - 1)):
+                continue
+            metti(u, v, 9, crema)
+            if (u + v) % 2 == 0 or (u in (0, Uw - 1) and v in (0, Vd - 1)):
+                metti(u, v, 10, pietra)
+    # --- il tetto a padiglione, in coordinate di mondo (e' simmetrico) ---------------------------------------
+    def tegola(verso_: str, forma: str = "straight") -> int:
+        return B("stairs", material=pal.tetto, facing=verso_, half="bottom", shape=forma, waterlogged="false")
+
+    for i in range(1, 5):
+        y = base + 9 + i
+        a0, a1, b0, b1 = x0 + i, x1 - i, z0 + i, z1 - i
+        if a0 > a1 or b0 > b1:
+            break
+        for gx in range(a0, a1 + 1):
+            for gz in range(b0, b1 + 1):
+                if not (gx in (a0, a1) or gz in (b0, b1)):
+                    continue
+                if gz == b0 and gx == a0:
+                    blocco = tegola("south", "outer_left")
+                elif gz == b0 and gx == a1:
+                    blocco = tegola("south", "outer_right")
+                elif gz == b1 and gx == a0:
+                    blocco = tegola("east", "outer_left")
+                elif gz == b1 and gx == a1:
+                    blocco = tegola("north", "outer_left")
+                elif gz == b0:
+                    blocco = tegola("south")
+                elif gz == b1:
+                    blocco = tegola("north")
+                elif gx == a0:
+                    blocco = tegola("east")
+                else:
+                    blocco = tegola("west")
+                posa(gx, y, gz, blocco)
+    cima = B("stained_terracotta", color="orange")
+    for gx in range(x0 + 5, x1 - 4):                              # la sommita' piatta, dentro l'ultimo giro
+        for gz in range(z0 + 5, z1 - 4):
+            posa(gx, base + 13, gz, cima)
+    # --- due abbaini di pietra sullo spiovente del fronte -----------------------------------------------------
+    for u in (round(Uw * 0.25), round(Uw * 0.75)):
+        for du in (-1, 1):
+            metti(u + du, 2, 11, pietra)
+        metti(u, 2, 11, tav.vetro)
+        for du in (-1, 0, 1):
+            metti(u + du, 2, 12, B("slab", material="stone_brick", type="bottom", waterlogged="false"))
+    # --- il comignolo, sul retro a sinistra ------------------------------------------------------------------------
+    cu, cv = 2, Vd - 3
+    for y in range(5, 14):
+        metti(cu, cv, y, pietra)
+    metti(cu, cv, 14, B("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
+    for du, dv in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        metti(cu + du, cv + dv, 14, tav.botola("dark_oak", verso=verso(du, dv), aperta=True))
 
 
 def _facciata(ed: Edificio) -> tuple[int, int, int, int, int, int]:
