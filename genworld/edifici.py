@@ -15,6 +15,7 @@ per i villaggi lacustri.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -201,6 +202,7 @@ class Edificio:
     seme: int = 0
     villaggio: int = -1    # a quale insediamento appartiene (indice del sito)
     tipologia: str = "rurale"  # una delle 14 tipologie procedurali
+    usa_template_concept: bool = False  # se True, posa il template esatto .nbt da templates/concept/ se disponibile
 
     @property
     def sbalzo(self) -> int:
@@ -300,12 +302,76 @@ class TavolozzaEdilizia:
 
 
 # --------------------------------------------------------------------------
+# Costruzione da Template Concept NBT (Voxel esatto da visualizzatore/concept)
+# --------------------------------------------------------------------------
+
+_CACHE_MODELLI_CONCEPT: dict[str, Any] = {}
+_CACHE_CATALOGHI_CONCEPT: dict[tuple[int, str], Any] = {}
+
+
+def costruisci_da_template_concept(out: np.ndarray, y0: int, ox: int, oz: int,
+                                   ed: Edificio, tav: TavolozzaEdilizia,
+                                   cartella_template: str = "templates/concept") -> bool:
+    """Posa un modello esatto .nbt Structure Block se presente per la tipologia dell'edificio.
+
+    Ritorna True se il template e' stato trovato e posato nel chunk, False altrimenti.
+    """
+    import os
+    from . import template as TM
+
+    tipo = getattr(ed, "tipologia", "rurale")
+    percorso_nbt = os.path.join(cartella_template, f"{tipo}.nbt")
+    if not os.path.isfile(percorso_nbt):
+        return False
+
+    if percorso_nbt not in _CACHE_MODELLI_CONCEPT:
+        try:
+            m = TM.carica(percorso_nbt)
+            _CACHE_MODELLI_CONCEPT[percorso_nbt] = m
+        except Exception as e:
+            print(f"Errore caricamento template concept {percorso_nbt}: {e}")
+            return False
+    else:
+        m = _CACHE_MODELLI_CONCEPT[percorso_nbt]
+
+    chiave_cat = (id(tav._s), percorso_nbt)
+    if chiave_cat not in _CACHE_CATALOGHI_CONCEPT:
+        cat = TM.Catalogo([m], tav._s)
+        _CACHE_CATALOGHI_CONCEPT[chiave_cat] = cat
+    else:
+        cat = _CACHE_CATALOGHI_CONCEPT[chiave_cat]
+
+    porta_modello = m.porta if m.porta is not None else 0
+    porta_ed = getattr(ed, "porta", NORD)
+    quarti = (porta_ed - porta_modello) % 4
+
+    ix, iz = m.ingombro(quarti)
+    px = ed.x + (ed.larghezza - ix) // 2
+    pz = ed.z + (ed.profondita - iz) // 2
+    base_c = ed.base - m.affondo
+
+    stile = stile_effettivo(ed)
+    id_basamento = tav.blocco.get((stile, "basamento"), tav.aria)
+
+    TM.fondazione(out, y0, ox, oz, cat, 0, quarti, px, pz, base_c,
+                  id_basamento, tav.aria)
+    TM.costruisci(out, y0, ox, oz, cat, 0, quarti, px, pz, base_c)
+    return True
+
+
+# --------------------------------------------------------------------------
 # Costruzione
 # --------------------------------------------------------------------------
 
 def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                ed: Edificio, tav: TavolozzaEdilizia) -> None:
     """Stampa un edificio dentro l'array di chunk (16, H, 16)."""
+    usa_nbt = (getattr(ed, "usa_template_concept", False) or
+               os.environ.get("GENWORLD_CONCEPT_NBT", "").strip().lower() in ("1", "true", "yes"))
+    if usa_nbt:
+        if costruisci_da_template_concept(out, y0, ox, oz, ed, tav):
+            return
+
     H = out.shape[1]
     stile = stile_effettivo(ed)
     pal = PALETTE[stile]

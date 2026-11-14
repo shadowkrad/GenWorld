@@ -197,10 +197,73 @@
             display: none;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
+        /* Stili Voxel Studio / Editor */
+        #editor-banner {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(16, 185, 129, 0.9);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 20;
+            pointer-events: none;
+        }
+        .tool-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .tool-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #60a5fa;
+        }
+        .editor-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .prop-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .btn-action-primary {
+            background: #16a34a;
+            color: white;
+            font-weight: 700;
+        }
+        .btn-action-primary:hover {
+            background: #15803d;
+        }
+        .btn-action-accent {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-action-accent:hover {
+            background: #1d4ed8;
+        }
     </style>
     <!-- Three.js + OrbitControls da CDN affidabile -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
     <!-- Dati precaricati per funzionamento offline / file:// senza server CORS -->
     <script src="strutture_data.js"></script>
 </head>
@@ -208,6 +271,7 @@
 
     <div id="viewport">
         <canvas id="canvas3d"></canvas>
+        <div id="editor-banner">🛠️ STUDIO VOXEL ATTIVO | Click Sx: Posa | Click Dx / Shift: Rimuovi | Alt: Pipetta</div>
         <div id="hud-controls">
             🖱️ <b>Click sx</b>: Ruota | <b>Click dx</b>: Trascina | <b>Rotella</b>: Zoom
         </div>
@@ -245,6 +309,98 @@
                     <option value="torre">Torre di Guardia con Capo</option>
                 </optgroup>
             </select>
+        </div>
+
+        <!-- Sezione Voxel Studio / Editor -->
+        <div class="section" style="border: 1px solid #16a34a; background: #13231a;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-weight: 700; color: #4ade80; font-size: 0.85rem;">🛠️ Voxel Studio</span>
+                <span id="editor-status-badge" class="badge" style="background: #334155; color: #94a3b8;">OFF</span>
+            </div>
+            <button id="btn-toggle-editor" class="btn-action-primary">Attiva Modalità Modifica (E)</button>
+
+            <div id="editor-controls-panel" style="display: none; margin-top: 12px; border-top: 1px solid #2e3340; padding-top: 10px;">
+                <label style="font-size: 0.72rem; color: #94a3b8;">STRUMENTO ATTIVO:</label>
+                <div class="editor-grid-3">
+                    <button id="tool-place" class="tool-btn active">➕ Posa</button>
+                    <button id="tool-remove" class="tool-btn">➖ Rimuovi</button>
+                    <button id="tool-pipette" class="tool-btn">💧 Pipetta</button>
+                </div>
+
+                <label for="ed-categoria" style="font-size: 0.72rem; color: #94a3b8; margin-top: 6px;">CATEGORIA BLOCCO:</label>
+                <select id="ed-categoria" style="margin-bottom: 6px;">
+                    <option value="pietra">Pietra & Muratura</option>
+                    <option value="legno">Legname & Struttura</option>
+                    <option value="tetti">Scale & Lastre</option>
+                    <option value="aperture">Porte & Finestre</option>
+                    <option value="arredi">Dettagli & Arredi</option>
+                    <option value="natura">Terra, Acqua & Colture</option>
+                </select>
+
+                <label for="ed-blocco" style="font-size: 0.72rem; color: #94a3b8;">BLOCCO DA POSARE:</label>
+                <select id="ed-blocco" style="margin-bottom: 6px;"></select>
+
+                <div id="ed-prop-container">
+                    <div class="prop-row">
+                        <div>
+                            <label for="ed-material" style="font-size: 0.7rem; color: #94a3b8;">Materiale:</label>
+                            <select id="ed-material">
+                                <option value="spruce">Abete (spruce)</option>
+                                <option value="dark_oak">Rovere Scuro (dark_oak)</option>
+                                <option value="oak">Quercia (oak)</option>
+                                <option value="birch">Betulla (birch)</option>
+                                <option value="jungle">Giungla (jungle)</option>
+                                <option value="acacia">Acacia (acacia)</option>
+                                <option value="mangrove">Mangrovia (mangrove)</option>
+                                <option value="cherry">Ciliegio (cherry)</option>
+                                <option value="iron">Ferro (iron)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ed-facing" style="font-size: 0.7rem; color: #94a3b8;">Direzione (facing):</label>
+                            <select id="ed-facing">
+                                <option value="north">Nord</option>
+                                <option value="south">Sud</option>
+                                <option value="east">Est</option>
+                                <option value="west">Ovest</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="prop-row">
+                        <div>
+                            <label for="ed-half" style="font-size: 0.7rem; color: #94a3b8;">Metà (half):</label>
+                            <select id="ed-half">
+                                <option value="bottom">Basso (bottom)</option>
+                                <option value="top">Alto (top)</option>
+                                <option value="lower">Inferiore (door lower)</option>
+                                <option value="upper">Superiore (door upper)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ed-axis" style="font-size: 0.7rem; color: #94a3b8;">Asse (log axis):</label>
+                            <select id="ed-axis">
+                                <option value="y">Y (verticale)</option>
+                                <option value="x">X (est-ovest)</option>
+                                <option value="z">Z (nord-sud)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 6px; margin-top: 10px;">
+                    <button id="btn-undo" class="tool-btn" style="flex:1;">↩️ Annulla (Ctrl+Z)</button>
+                    <button id="btn-redo" class="tool-btn" style="flex:1;">↪️ Ripristina</button>
+                </div>
+
+                <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 10px; margin-bottom: 4px;">ESPORTA / IMPORTA:</div>
+                <div class="btn-group">
+                    <button id="btn-export-json" class="btn-action-accent">💾 Salva JSON</button>
+                    <button id="btn-export-nbt" class="btn-action-primary">📦 Salva .NBT</button>
+                </div>
+                <input type="file" id="file-importer" accept=".json,.nbt" style="display:none;">
+                <button id="btn-import-file" style="margin-top: 6px; background: #334155;">📂 Carica File (.json / .nbt)</button>
+            </div>
         </div>
 
         <div class="section">
@@ -394,9 +550,21 @@
         let scene, camera, renderer, controls;
         let catalogoDati = null;
         let strutturaCorrente = null;
+        let strutturaChiaveCorrente = "rurale";
         let voxelGroup = null;
         let gridHelper = null;
         let showEdges = false;
+
+        // Variabili Voxel Studio / Editor
+        let editorAttivo = false;
+        let strumentoEditor = "posa"; // "posa", "rimuovi", "pipetta"
+        let ghostBox = null;
+        let raycaster = new THREE.Raycaster();
+        let mouse = new THREE.Vector2();
+        let bersaglioVoxel = null; // { x, y, z, targetV, targetIndex, isRemove, isPipette }
+        let undoStack = [];
+        let redoStack = [];
+        let pointerDownPos = { x: 0, y: 0 };
 
         function initScene() {
             const container = document.getElementById("viewport");
@@ -435,6 +603,18 @@
 
             voxelGroup = new THREE.Group();
             scene.add(voxelGroup);
+
+            // Ghost Box per anteprima Voxel Studio
+            const ghostGeo = new THREE.BoxGeometry(1.02, 1.02, 1.02);
+            const ghostMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.45, depthWrite: false });
+            ghostBox = new THREE.Mesh(ghostGeo, ghostMat);
+            const ghostWire = new THREE.LineSegments(
+                new THREE.EdgesGeometry(ghostGeo),
+                new THREE.LineBasicMaterial({ color: 0x22c55e, linewidth: 2 })
+            );
+            ghostBox.add(ghostWire);
+            ghostBox.visible = false;
+            scene.add(ghostBox);
 
             window.addEventListener("resize", onWindowResize);
             setupUI();
@@ -736,6 +916,7 @@
 
         function renderStruttura(chiave, mantieniSlice = false) {
             if (!catalogoDati || !catalogoDati[chiave]) return;
+            strutturaChiaveCorrente = chiave;
             strutturaCorrente = catalogoDati[chiave];
 
             // Pulisci scena (non distruggere materiali in cache)
@@ -764,6 +945,12 @@
             const ox = dims[0] / 2;
             const oz = dims[2] / 2;
 
+            function registraVoxelMesh(obj, voxelObj, idx) {
+                obj.userData = { voxel: voxelObj, index: idx };
+                obj.traverse(ch => { if (ch.isMesh) ch.userData = { voxel: voxelObj, index: idx }; });
+                voxelGroup.add(obj);
+            }
+
             // Raggruppa per tipo e colore
             const cubeGeo = new THREE.BoxGeometry(1, 1, 1);
             const edgeGeo = new THREE.EdgesGeometry(cubeGeo);
@@ -771,7 +958,7 @@
 
             const maxSlice = parseInt(slider.value, 10);
 
-            voxels.forEach(v => {
+            voxels.forEach((v, vIdx) => {
                 if (v.y > maxSlice) return;
 
                 const col = risolviColore(v);
@@ -809,12 +996,12 @@
                     stairGroup.add(topStep);
 
                     stairGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(stairGroup);
+                    registraVoxelMesh(stairGroup, v, vIdx);
                 } else if (n === "slab") {
                     const isTop = (v.props && v.props.half === "top");
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.75 : 0.25), v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "door") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
                     const doorGroup = new THREE.Group();
@@ -832,7 +1019,7 @@
                         doorGroup.add(win);
                     }
                     doorGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(doorGroup);
+                    registraVoxelMesh(doorGroup, v, vIdx);
                 } else if (n === "campfire") {
                     // Fuoco da campo con graticola/ceppi di base e fiamma interna
                     const campGroup = new THREE.Group();
@@ -843,7 +1030,7 @@
                     fireCore.position.y = 0.15;
                     campGroup.add(fireCore);
                     campGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(campGroup);
+                    registraVoxelMesh(campGroup, v, vIdx);
                 } else if (n === "trapdoor") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
                     const isOpen = !(v.props && v.props.open === "false");
@@ -871,31 +1058,31 @@
                         mesh = new THREE.Mesh(tg, mat);
                         mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.95 : 0.05), v.z - oz + 0.5);
                     }
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "poppy" || n === "dandelion" || n === "short_grass" || n === "plant") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.28, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "chain") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "lantern") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.45, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "farmland") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 1), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.45, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "wheat" || n === "carrots") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.3, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "fence" || n === "fence_gate" || n.includes("wall")) {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 } else {
                     mesh = new THREE.Mesh(cubeGeo, mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
@@ -903,7 +1090,7 @@
                         const wire = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x000000, opacity: 0.25, transparent: true }));
                         mesh.add(wire);
                     }
-                    voxelGroup.add(mesh);
+                    registraVoxelMesh(mesh, v, vIdx);
                 }
 
                 // Conteggio per legenda
@@ -934,6 +1121,397 @@
 
             // Adatta camera
             controls.target.set(0, dims[1] / 2, 0);
+        }
+
+        // --- MODULO VOXEL STUDIO / EDITOR 3D ---
+        const BLOCCHI_CATEGORIE = {
+            "pietra": [
+                { id: "cobblestone", label: "Pietrisco (Cobblestone)" },
+                { id: "mossy_cobblestone", label: "Pietrisco Muschioso" },
+                { id: "stone", label: "Pietra Liscia (Stone)" },
+                { id: "stone_bricks", label: "Mattoni di Pietra" },
+                { id: "mossy_stone_bricks", label: "Mattoni Muschiosi" },
+                { id: "cracked_stone_bricks", label: "Mattoni Crepati" },
+                { id: "deepslate_tiles", label: "Ardesia a Piastrelle (Deepslate Tiles)" },
+                { id: "deepslate_bricks", label: "Mattoni d'Ardesia (Deepslate Bricks)" },
+                { id: "calcite", label: "Calcite Chiara" },
+                { id: "smooth_sandstone", label: "Arenaria Levigata / Intonaco" },
+                { id: "cut_sandstone", label: "Arenaria Intagliata" },
+                { id: "bricks", label: "Mattoni Rossi (Bricks)" }
+            ],
+            "legno": [
+                { id: "planks", label: "Assi di Legno (Planks)" },
+                { id: "log", label: "Tronco Naturale (Log)" },
+                { id: "fence", label: "Staccionata (Fence)" },
+                { id: "fence_gate", label: "Cancelletto (Fence Gate)" }
+            ],
+            "tetti": [
+                { id: "stairs", label: "Scala a Gradini (Stairs)" },
+                { id: "slab", label: "Lastra Mezza Altezza (Slab)" }
+            ],
+            "aperture": [
+                { id: "door", label: "Porta (Door)" },
+                { id: "trapdoor", label: "Botola (Trapdoor)" },
+                { id: "glass", label: "Vetro Pieno (Glass)" },
+                { id: "glass_pane", label: "Pannello di Vetro (Glass Pane)" },
+                { id: "bars", label: "Inferriata / Sbarre di Ferro (Bars)" }
+            ],
+            "arredi": [
+                { id: "lantern", label: "Lanterna Sospesa" },
+                { id: "torch", label: "Torcia" },
+                { id: "chain", label: "Catena di Ferro" },
+                { id: "campfire", label: "Fuoco da Campo (Campfire)" },
+                { id: "bed", label: "Letto" },
+                { id: "crafting_table", label: "Banco da Lavoro" },
+                { id: "furnace", label: "Fornace" },
+                { id: "chest", label: "Baule" },
+                { id: "barrel", label: "Barile" },
+                { id: "bookshelf", label: "Libreria" },
+                { id: "wool", label: "Lana / Tendalino (Wool)" },
+                { id: "hay_block", label: "Balla di Fieno" }
+            ],
+            "natura": [
+                { id: "grass_block", label: "Blocco d'Erba" },
+                { id: "dirt", label: "Terra" },
+                { id: "dirt_path", label: "Sentiero Battuto (Dirt Path)" },
+                { id: "farmland", label: "Terra Zappata (Farmland)" },
+                { id: "wheat", label: "Grano" },
+                { id: "carrots", label: "Carote" },
+                { id: "water", label: "Acqua" },
+                { id: "oak_leaves", label: "Foglie di Quercia" },
+                { id: "short_grass", label: "Erba Alta / Bassa" },
+                { id: "poppy", label: "Papavero Rosso" },
+                { id: "dandelion", label: "Dente di Leone Giallo" }
+            ]
+        };
+
+        function popolaSelectBlocchi(categoria) {
+            const sel = document.getElementById("ed-blocco");
+            sel.innerHTML = "";
+            const lista = BLOCCHI_CATEGORIE[categoria] || [];
+            lista.forEach(b => {
+                const opt = document.createElement("option");
+                opt.value = b.id;
+                opt.textContent = b.label;
+                sel.appendChild(opt);
+            });
+        }
+
+        function toggleEditor(forza = null) {
+            editorAttivo = (forza !== null) ? forza : !editorAttivo;
+            const pnl = document.getElementById("editor-controls-panel");
+            const badge = document.getElementById("editor-status-badge");
+            const btn = document.getElementById("btn-toggle-editor");
+            const banner = document.getElementById("editor-banner");
+
+            if (editorAttivo) {
+                pnl.style.display = "block";
+                badge.innerText = "ATTIVO";
+                badge.style.background = "#166534";
+                badge.style.color = "#bbf7d0";
+                btn.innerText = "Chiudi Studio Voxel (E)";
+                btn.style.background = "#dc2626";
+                banner.style.display = "block";
+            } else {
+                pnl.style.display = "none";
+                badge.innerText = "OFF";
+                badge.style.background = "#334155";
+                badge.style.color = "#94a3b8";
+                btn.innerText = "Attiva Modalità Modifica (E)";
+                btn.style.background = "#16a34a";
+                banner.style.display = "none";
+                if (ghostBox) ghostBox.visible = false;
+                bersaglioVoxel = null;
+            }
+        }
+
+        function setStrumento(tool) {
+            strumentoEditor = tool;
+            document.getElementById("tool-place").classList.toggle("active", tool === "posa");
+            document.getElementById("tool-remove").classList.toggle("active", tool === "rimuovi");
+            document.getElementById("tool-pipette").classList.toggle("active", tool === "pipetta");
+        }
+
+        function ottieniProprietaCorrenti(nomeBlocco) {
+            const mat = document.getElementById("ed-material").value;
+            const facing = document.getElementById("ed-facing").value;
+            const half = document.getElementById("ed-half").value;
+            const axis = document.getElementById("ed-axis").value;
+            const props = {};
+
+            if (["planks", "stairs", "slab", "fence", "fence_gate", "door", "trapdoor"].includes(nomeBlocco)) {
+                props.material = mat;
+            }
+            if (["stairs", "door", "trapdoor", "furnace", "fence_gate"].includes(nomeBlocco)) {
+                props.facing = facing;
+            }
+            if (["stairs", "slab", "door", "trapdoor"].includes(nomeBlocco)) {
+                props.half = half;
+            }
+            if (nomeBlocco === "log") {
+                props.material = mat;
+                props.axis = axis;
+                props.stripped = "false";
+            }
+            if (nomeBlocco === "wool") {
+                props.color = "red";
+            }
+            if (nomeBlocco === "farmland") {
+                props.moisture = "7";
+            }
+            if (nomeBlocco === "wheat" || nomeBlocco === "carrots") {
+                props.age = "7";
+            }
+            if (nomeBlocco === "lantern") {
+                props.hanging = "true";
+            }
+            return props;
+        }
+
+        function eseguiPosa(gx, gy, gz) {
+            if (!strutturaCorrente) return;
+            const nomeBlocco = document.getElementById("ed-blocco").value;
+            const props = ottieniProprietaCorrenti(nomeBlocco);
+
+            // Controlla se la cella e' gia' occupata
+            const voxels = strutturaCorrente.voxels;
+            const esistenteIdx = voxels.findIndex(v => v.x === gx && v.y === gy && v.z === gz);
+            if (esistenteIdx >= 0) {
+                // Sostituisci
+                const vecchio = JSON.parse(JSON.stringify(voxels[esistenteIdx]));
+                voxels[esistenteIdx] = { x: gx, y: gy, z: gz, name: nomeBlocco, props: props };
+                undoStack.push({ action: "sostituisci", index: esistenteIdx, vecchio: vecchio, nuovo: voxels[esistenteIdx] });
+            } else {
+                // Aggiungi
+                const nuovo = { x: gx, y: gy, z: gz, name: nomeBlocco, props: props };
+                voxels.push(nuovo);
+                strutturaCorrente.totale_blocchi = voxels.length;
+                undoStack.push({ action: "posa", voxel: nuovo, index: voxels.length - 1 });
+            }
+            redoStack = [];
+            renderStruttura(strutturaChiaveCorrente, true);
+        }
+
+        function eseguiRimozione(vObj, vIdx) {
+            if (!strutturaCorrente || !vObj) return;
+            const voxels = strutturaCorrente.voxels;
+            const idx = (vIdx !== undefined && vIdx >= 0 && vIdx < voxels.length) ? vIdx : voxels.indexOf(vObj);
+            if (idx >= 0) {
+                const rimosso = JSON.parse(JSON.stringify(voxels[idx]));
+                voxels.splice(idx, 1);
+                strutturaCorrente.totale_blocchi = voxels.length;
+                undoStack.push({ action: "rimuovi", voxel: rimosso, index: idx });
+                redoStack = [];
+                renderStruttura(strutturaChiaveCorrente, true);
+            }
+        }
+
+        function eseguiPipetta(vObj) {
+            if (!vObj) return;
+            const n = vObj.name;
+            // Trova categoria
+            let catTrovata = "pietra";
+            for (let [cat, lista] of Object.entries(BLOCCHI_CATEGORIE)) {
+                if (lista.some(b => b.id === n)) {
+                    catTrovata = cat;
+                    break;
+                }
+            }
+            document.getElementById("ed-categoria").value = catTrovata;
+            popolaSelectBlocchi(catTrovata);
+            document.getElementById("ed-blocco").value = n;
+
+            if (vObj.props) {
+                if (vObj.props.material) document.getElementById("ed-material").value = vObj.props.material;
+                if (vObj.props.facing) document.getElementById("ed-facing").value = vObj.props.facing;
+                if (vObj.props.half) document.getElementById("ed-half").value = vObj.props.half;
+                if (vObj.props.axis) document.getElementById("ed-axis").value = vObj.props.axis;
+            }
+            setStrumento("posa");
+        }
+
+        function eseguiUndo() {
+            if (undoStack.length === 0 || !strutturaCorrente) return;
+            const op = undoStack.pop();
+            const voxels = strutturaCorrente.voxels;
+
+            if (op.action === "posa") {
+                const idx = voxels.indexOf(op.voxel);
+                if (idx >= 0) voxels.splice(idx, 1);
+                else voxels.pop();
+                redoStack.push(op);
+            } else if (op.action === "rimuovi") {
+                voxels.splice(op.index, 0, op.voxel);
+                redoStack.push(op);
+            } else if (op.action === "sostituisci") {
+                voxels[op.index] = op.vecchio;
+                redoStack.push(op);
+            }
+            strutturaCorrente.totale_blocchi = voxels.length;
+            renderStruttura(strutturaChiaveCorrente, true);
+        }
+
+        function eseguiRedo() {
+            if (redoStack.length === 0 || !strutturaCorrente) return;
+            const op = redoStack.pop();
+            const voxels = strutturaCorrente.voxels;
+
+            if (op.action === "posa") {
+                voxels.push(op.voxel);
+                undoStack.push(op);
+            } else if (op.action === "rimuovi") {
+                voxels.splice(op.index, 1);
+                undoStack.push(op);
+            } else if (op.action === "sostituisci") {
+                voxels[op.index] = op.nuovo;
+                undoStack.push(op);
+            }
+            strutturaCorrente.totale_blocchi = voxels.length;
+            renderStruttura(strutturaChiaveCorrente, true);
+        }
+
+        function esportaJSON() {
+            if (!strutturaCorrente) return;
+            const datiStr = JSON.stringify(strutturaCorrente, null, 2);
+            const blob = new Blob([datiStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${strutturaChiaveCorrente}_voxel.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function esportaNBT() {
+            if (!strutturaCorrente) return;
+            // Se pako non e' disponibile, avvisa e offri JSON
+            if (typeof pako === "undefined") {
+                alert("pako.js non disponibile offline: viene scaricato il file JSON.\nPuoi convertirlo in .nbt con:\npython strumenti/voxel_a_nbt.py esporta --input file.json --output file.nbt");
+                esportaJSON();
+                return;
+            }
+
+            try {
+                // Costruisci buffer NBT binario Structure Block nativo Minecraft
+                const voxels = strutturaCorrente.voxels;
+                const dims = strutturaCorrente.dimensioni || [16, 20, 16];
+
+                // Palette unica
+                const palette = [];
+                const palMap = {};
+                voxels.forEach(v => {
+                    let nome = v.name;
+                    if (!nome.startsWith("minecraft:")) nome = "minecraft:" + nome;
+                    const props = v.props || {};
+                    const key = nome + JSON.stringify(props);
+                    if (palMap[key] === undefined) {
+                        palMap[key] = palette.length;
+                        palette.push({ Name: nome, Properties: props });
+                    }
+                });
+
+                // Scrittore NBT minimale
+                const writer = new NBTWriter();
+                writer.writeCompoundStart("");
+                writer.writeIntList("size", dims);
+                writer.writeInt("DataVersion", 3953);
+
+                // Palette List of Compound
+                writer.writeListHeader("palette", 10, palette.length);
+                palette.forEach(p => {
+                    writer.writeCompoundStart("");
+                    writer.writeString("Name", p.Name);
+                    const propKeys = Object.keys(p.Properties);
+                    if (propKeys.length > 0) {
+                        writer.writeCompoundStart("Properties");
+                        propKeys.forEach(k => {
+                            writer.writeString(k, String(p.Properties[k]));
+                        });
+                        writer.writeEnd();
+                    }
+                    writer.writeEnd();
+                });
+
+                // Blocks List of Compound
+                writer.writeListHeader("blocks", 10, voxels.length);
+                voxels.forEach(v => {
+                    let nome = v.name;
+                    if (!nome.startsWith("minecraft:")) nome = "minecraft:" + nome;
+                    const props = v.props || {};
+                    const key = nome + JSON.stringify(props);
+                    const state = palMap[key] || 0;
+
+                    writer.writeCompoundStart("");
+                    writer.writeInt("state", state);
+                    writer.writeIntList("pos", [v.x, v.y, v.z]);
+                    writer.writeEnd();
+                });
+
+                writer.writeListHeader("entities", 10, 0);
+                writer.writeString("author", "GenWorld");
+                writer.writeEnd(); // Radice
+
+                const rawBytes = writer.getBytes();
+                const compresso = pako.gzip(rawBytes);
+                const blob = new Blob([compresso], { type: "application/octet-stream" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${strutturaChiaveCorrente}.nbt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error("Errore esportazione NBT:", err);
+                alert("Errore generazione NBT: " + err.message + "\nScaricamento JSON alternativo.");
+                esportaJSON();
+            }
+        }
+
+        // Helper compatto per serializzare NBT binario Big-Endian
+        class NBTWriter {
+            constructor() {
+                this.buffer = new Uint8Array(1024 * 1024 * 4); // 4MB iniziale
+                this.view = new DataView(this.buffer.buffer);
+                this.offset = 0;
+            }
+            ensure(size) {
+                if (this.offset + size >= this.buffer.length) {
+                    const nuovo = new Uint8Array(this.buffer.length * 2 + size);
+                    nuovo.set(this.buffer);
+                    this.buffer = nuovo;
+                    this.view = new DataView(this.buffer.buffer);
+                }
+            }
+            writeU8(val) { this.ensure(1); this.view.setUint8(this.offset++, val); }
+            writeI16(val) { this.ensure(2); this.view.setInt16(this.offset, val, false); this.offset += 2; }
+            writeI32(val) { this.ensure(4); this.view.setInt32(this.offset, val, false); this.offset += 4; }
+            writeUTF(str) {
+                const utf8 = new TextEncoder().encode(str);
+                this.writeI16(utf8.length);
+                this.ensure(utf8.length);
+                this.buffer.set(utf8, this.offset);
+                this.offset += utf8.length;
+            }
+            writeTagHeader(tagId, name) {
+                this.writeU8(tagId);
+                this.writeUTF(name);
+            }
+            writeCompoundStart(name) { this.writeTagHeader(10, name); }
+            writeInt(name, val) { this.writeTagHeader(3, name); this.writeI32(val); }
+            writeString(name, val) { this.writeTagHeader(8, name); this.writeUTF(val); }
+            writeIntList(name, arr) {
+                this.writeTagHeader(9, name);
+                this.writeU8(3); // IntTag
+                this.writeI32(arr.length);
+                arr.forEach(v => this.writeI32(v));
+            }
+            writeListHeader(name, elemTagId, count) {
+                this.writeTagHeader(9, name);
+                this.writeU8(elemTagId);
+                this.writeI32(count);
+            }
+            writeEnd() { this.writeU8(0); }
+            getBytes() { return this.buffer.subarray(0, this.offset); }
         }
 
         function setupUI() {
@@ -979,6 +1557,165 @@
             document.getElementById("btn-cam-front").addEventListener("click", () => {
                 camera.position.set(-28, 6, 0);
                 controls.target.set(0, 4, 0);
+            });
+
+            // --- Eventi Voxel Studio ---
+            popolaSelectBlocchi("pietra");
+
+            document.getElementById("btn-toggle-editor").addEventListener("click", () => {
+                toggleEditor();
+            });
+
+            document.getElementById("tool-place").addEventListener("click", () => setStrumento("posa"));
+            document.getElementById("tool-remove").addEventListener("click", () => setStrumento("rimuovi"));
+            document.getElementById("tool-pipette").addEventListener("click", () => setStrumento("pipetta"));
+
+            document.getElementById("ed-categoria").addEventListener("change", e => {
+                popolaSelectBlocchi(e.target.value);
+            });
+
+            document.getElementById("btn-undo").addEventListener("click", eseguiUndo);
+            document.getElementById("btn-redo").addEventListener("click", eseguiRedo);
+
+            document.getElementById("btn-export-json").addEventListener("click", esportaJSON);
+            document.getElementById("btn-export-nbt").addEventListener("click", esportaNBT);
+
+            const fileInp = document.getElementById("file-importer");
+            document.getElementById("btn-import-file").addEventListener("click", () => fileInp.click());
+            fileInp.addEventListener("change", e => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                if (f.name.endsWith(".json")) {
+                    reader.onload = ev => {
+                        try {
+                            const data = JSON.parse(ev.target.result);
+                            const chiave = f.name.replace(".json", "");
+                            if (!catalogoDati) catalogoDati = {};
+                            catalogoDati[chiave] = data;
+                            // Aggiungi a select se manca
+                            const sel = document.getElementById("sel-struttura");
+                            let opt = Array.from(sel.options).find(o => o.value === chiave);
+                            if (!opt) {
+                                opt = document.createElement("option");
+                                opt.value = chiave;
+                                opt.textContent = `[Importato] ${data.nome || chiave}`;
+                                sel.appendChild(opt);
+                            }
+                            sel.value = chiave;
+                            renderStruttura(chiave);
+                        } catch (err) {
+                            alert("Errore lettura JSON: " + err.message);
+                        }
+                    };
+                    reader.readAsText(f);
+                } else {
+                    alert("Per i file binari .nbt Structure Block, puoi convertirli in JSON voxel con:\npython strumenti/voxel_a_nbt.py importa --input " + f.name + " --output struttura.json");
+                }
+            });
+
+            // Interazione 3D Mouse / Canvas
+            const cvs = renderer.domElement;
+
+            cvs.addEventListener("pointerdown", e => {
+                pointerDownPos.x = e.clientX;
+                pointerDownPos.y = e.clientY;
+            });
+
+            cvs.addEventListener("pointermove", e => {
+                if (!editorAttivo || !strutturaCorrente) {
+                    if (ghostBox) ghostBox.visible = false;
+                    return;
+                }
+                const rect = cvs.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(voxelGroup.children, true);
+
+                const dims = strutturaCorrente.dimensioni;
+                const ox = dims[0] / 2;
+                const oz = dims[2] / 2;
+
+                if (intersects.length > 0) {
+                    const hit = intersects[0];
+                    const vData = hit.object.userData;
+                    if (vData && vData.voxel) {
+                        const v = vData.voxel;
+                        const norm = hit.face ? hit.face.normal.clone() : new THREE.Vector3(0, 1, 0);
+
+                        const isRemove = (strumentoEditor === "rimuovi" || e.shiftKey);
+                        const isPipette = (strumentoEditor === "pipetta" || e.altKey);
+
+                        let gx, gy, gz;
+                        if (isRemove || isPipette) {
+                            gx = v.x; gy = v.y; gz = v.z;
+                            ghostBox.material.color.setHex(isPipette ? 0x38bdf8 : 0xef4444);
+                            ghostBox.position.set(gx - ox + 0.5, gy + 0.5, gz - oz + 0.5);
+                        } else {
+                            gx = v.x + Math.round(norm.x);
+                            gy = v.y + Math.round(norm.y);
+                            gz = v.z + Math.round(norm.z);
+                            ghostBox.material.color.setHex(0x4ade80);
+                            ghostBox.position.set(gx - ox + 0.5, gy + 0.5, gz - oz + 0.5);
+                        }
+                        ghostBox.visible = true;
+                        bersaglioVoxel = { x: gx, y: gy, z: gz, targetV: v, targetIndex: vData.index, isRemove, isPipette };
+                        return;
+                    }
+                }
+                ghostBox.visible = false;
+                bersaglioVoxel = null;
+            });
+
+            cvs.addEventListener("pointerup", e => {
+                if (!editorAttivo || !strutturaCorrente || !bersaglioVoxel) return;
+
+                // Controlla che non sia stato un drag di camera
+                const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+                if (dist > 6) return;
+
+                if (e.button === 2) {
+                    // Click destro: rimuovi blocco puntato
+                    if (bersaglioVoxel.targetV) {
+                        eseguiRimozione(bersaglioVoxel.targetV, bersaglioVoxel.targetIndex);
+                    }
+                } else if (e.button === 0) {
+                    // Click sinistro
+                    if (bersaglioVoxel.isPipette) {
+                        eseguiPipetta(bersaglioVoxel.targetV);
+                    } else if (bersaglioVoxel.isRemove) {
+                        eseguiRimozione(bersaglioVoxel.targetV, bersaglioVoxel.targetIndex);
+                    } else {
+                        eseguiPosa(bersaglioVoxel.x, bersaglioVoxel.y, bersaglioVoxel.z);
+                    }
+                }
+            });
+
+            cvs.addEventListener("contextmenu", e => {
+                if (editorAttivo) e.preventDefault(); // Permetti click destro per rimozione
+            });
+
+            // Tasti Rapidi Tastiera
+            window.addEventListener("keydown", e => {
+                // Tasto E per toggle editor se non siamo in un input
+                if (e.key === "e" || e.key === "E") {
+                    if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+                        toggleEditor();
+                    }
+                }
+                // Ctrl+Z Undo
+                if (e.ctrlKey && (e.key === "z" || e.key === "Z")) {
+                    e.preventDefault();
+                    if (e.shiftKey) eseguiRedo();
+                    else eseguiUndo();
+                }
+                // Ctrl+Y Redo
+                if (e.ctrlKey && (e.key === "y" || e.key === "Y")) {
+                    e.preventDefault();
+                    eseguiRedo();
+                }
             });
         }
 
