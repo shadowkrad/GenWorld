@@ -295,7 +295,7 @@
                     <option value="fucina">Fucina del Fabbro (montagna)</option>
                     <option value="mulino">Mulino Abitativo</option>
                     <option value="ranch">Tenuta con Ranch & Recinto</option>
-                    <option value="patrizio">Palazzo Patrizio (3 piani)</option>
+                    <option value="patrizio">Palazzo Patrizio (loggiato & fontana)</option>
                     <option value="baita">Baita Montana (spiovente)</option>
                     <option value="deserto">Casa del Deserto</option>
                     <option value="pescatore">Capanna Pescatore</option>
@@ -426,6 +426,7 @@
                 <button id="btn-cam-iso">Vista Isometria</button>
                 <button id="btn-cam-front">Vista Frontale</button>
             </div>
+            <button id="btn-cam-piazza" style="margin-top: 6px; background: #1e293b; border: 1px solid #334155;">Vista Piazzetta / Loggiato</button>
         </div>
 
         <div class="section">
@@ -1557,6 +1558,11 @@
             document.getElementById("btn-cam-front").addEventListener("click", () => {
                 camera.position.set(-28, 6, 0);
                 controls.target.set(0, 4, 0);
+            });
+
+            document.getElementById("btn-cam-piazza").addEventListener("click", () => {
+                camera.position.set(-18, 5, -8);
+                controls.target.set(0, 4, 2);
             });
 
             // --- Eventi Voxel Studio ---

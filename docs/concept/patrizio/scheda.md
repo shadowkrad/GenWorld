@@ -1,14 +1,14 @@
 # Scheda: palazzo patrizio
 
 Immagine: `concept.jpg` (in questa cartella).
-Ingombro consigliato: 13 x 13 (2 livelli abitativi + mansarda).
+Ingombro consigliato: 13 x 20 (edificio 13 x 13 a 2 piani + piazzetta frontale 13 x 7 con fontana).
 Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica per bioma.
 
 ## Misure e Quote Geometriche di Dettaglio (Allineate alla lettura indipendente 2026-11-14)
-- **Sedime e Inviluppo:** Pianta **13 x 13** a terra.
+- **Sedime e Inviluppo:** Lotto **13 x 20** a terra (corpo palazzo 13 x 13 + piazzetta antistante profonda 7 blocchi).
 - **Piano Terra (Loggiato aperto a 4 arcate):**
   - Quota: da `base` a `base + 4` (altezza utile 4 blocchi, cordolo superiore a `base + 4`).
-  - Pilastri: 4 campate frontali su pilastri 2 x 2 in pietra chiara `diorite variant=polished` o `stone_bricks`.
+  - Pilastri: 4 campate frontali su pilastri 2 x 2 in pietra chiara `smooth_stone` o `stone_bricks`.
   - Archi a tutto sesto: con gradini rovesciati `stairs material=stone_brick half=top`.
   - Portone nobiliare: arretrato sotto la campata centrale, doppio battente scuro `door material=dark_oak`.
   - Illuminazione: `lantern hanging=true` appese sotto le volte delle arcate.
@@ -22,18 +22,18 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
   - A quota `base + 9`: cornice aggettante con **parapetto a merli** in `wall material=stone_brick` o `stone_bricks` che corona il piano nobile lungo tutto il perimetro.
 - **Copertura (Tetto a Padiglione con Sommità Piatta):**
   - Quota falde: da `base + 10` a salire in ardesia scura `stairs material=deepslate_tile`.
-  - Sommità: **piatta**, pavimentata con lastre di terracotta arancione `smooth_red_sandstone` o `terracotta color=orange`.
+  - Sommità: **piatta**, pavimentata con lastre di terracotta arancione `stained_terracotta color=orange` o `smooth_red_sandstone`.
   - Abbaini: **2 abbaini simmetrici in pietra chiara** `stone_bricks` con finestrella in vetro e tettuccio a falde.
   - Comignolo: canna fumaria con `campfire lit=true` protetto per fumo costante.
-- **Piazza e Fontana Antistante:**
-  - Posizione fontana: **sull'angolo sinistro** della piazza (staccata di 2 blocchi dal fronte e 1 dal fianco sinistro).
-  - Vasca: quadrata 4 x 4 o 5 x 5 bassa in pietra chiara `stone_bricks` con `water`.
+- **Piazza e Fontana Antistante (Dentro il Lotto):**
+  - Posizione fontana: **sull'angolo sinistro** della piazzetta antistante (staccata di 2 blocchi dal fronte del palazzo).
+  - Vasca: quadrata 5 x 5 bassa in pietra chiara `stone_bricks` con `water`.
   - Elemento centrale: pilastrino/statua con getto d'acqua.
   - Decorazioni piazza: pavimentazione in lastre di pietra, aiuole fiorite e due alberelli in vaso ai lati dell'ingresso.
 
 | Regione dell'immagine | Blocco universale (nome nel codice) | Nome Java | Note e Misure |
 |---|---|---|---|
-| Pilastri del loggiato | `diorite variant=polished` o `stone_bricks` | `minecraft:polished_diorite` | pilastri chiari a terra (4 campate) |
+| Pilastri del loggiato | `smooth_stone` o `stone_bricks` | `minecraft:smooth_stone`, `minecraft:stone_bricks` | pilastri chiari a terra (4 campate) |
 | Archi del loggiato | `stairs material=stone_brick half=top` | `minecraft:stone_brick_stairs` | archi a tutto sesto |
 | Portone rientrato | `door material=dark_oak` | `minecraft:dark_oak_door` | doppio battente centrale |
 | Pareti piano nobile | `calcite` con fasce `sandstone variant=smooth` | `minecraft:calcite`, `minecraft:smooth_sandstone` | intonaco chiaro nobiliare |
@@ -42,9 +42,9 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Fioriere dei balconi | `grass_block` con `poppy` / `dandelion` e botole | `minecraft:poppy`, `minecraft:spruce_trapdoor` | cassette fiorite sui balconcini |
 | Merlatura sommitale | `wall material=stone_brick` | `minecraft:stone_brick_wall` | merli di coronamento sul piano nobile |
 | Falde tetto padiglione | `stairs material=deepslate_tile` | `minecraft:deepslate_tile_stairs` | tegole ardesia scura |
-| Sommità piatta tetto | `smooth_red_sandstone` o `terracotta color=orange` | `minecraft:smooth_red_sandstone` | colmo piatto terracotta arancione |
+| Sommità piatta tetto | `stained_terracotta color=orange` o `smooth_red_sandstone` | `minecraft:orange_terracotta` | colmo piatto terracotta arancione |
 | Abbaini | pietra `stone_bricks` con `glass_pane` | `minecraft:stone_bricks`, `minecraft:glass_pane` | 2 abbaini frontali in pietra |
-| Fontana ad angolo | vasca `stone_bricks` con `water` | `minecraft:stone_bricks`, `minecraft:water` | sull'angolo sinistro della piazza |
+| Fontana ad angolo | vasca 5x5 `stone_bricks` con `water` | `minecraft:stone_bricks`, `minecraft:water` | sull'angolo sinistro della piazzetta |
 | Pavimento piazza | `stone` e `smooth_stone` | `minecraft:stone`, `minecraft:smooth_stone` | lastricato urbano nobiliare |
 | Lanterne | `lantern hanging=true` | `minecraft:lantern` | sotto le arcate e a parete |
 

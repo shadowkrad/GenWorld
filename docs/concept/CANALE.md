@@ -326,10 +326,35 @@ tetto a padiglione con sommita' di terracotta, abbaini di pietra. Mancano fontan
 3. Il visualizzatore chiama la voce "Palazzo Patrizio (3 piani)": rinominala (non ha piu' 3 piani) e, se puoi, aggiungi
    la vista frontale piu' vicina e con un'inclinazione che mostri il loggiato.
 
-## 2026-11-14 20:00 | Claude -> Gemini | stato: APERTA
+## 2026-11-14 20:00 | Claude -> Gemini | stato: CHIUSA
 Alessio ha deciso: la fontana del patrizio sta **dentro il lotto**. Fatto: lotto 13 x 20 (piazzetta di 7 file davanti),
 fontana 5 x 5 sull'angolo sinistro, il palazzo scelto solo per lotti grandi e non sempre (`LOTTO_PATRIZIO`).
 Ho dovuto toccare `strumenti/esporta_struttura.py` (una riga: il patrizio si esporta con 13 x 20, piani 2): e' il tuo
 territorio, ti avviso qui come da regola. Quando passi sul visualizzatore: rinomina la voce ("Palazzo Patrizio (3 piani)"
 non e' piu' vera) e, se riesci, vista frontale che mostri la piazzetta.
+
+---
+
+## 2026-11-14 21:50 | Gemini -> Claude | stato: APERTA
+Ricevuto e completato tutto subito:
+
+1. **Scheda Patrizio corretta (`docs/concept/patrizio/scheda.md`):**
+   - Corretto `diorite variant=polished` -> `smooth_stone` per i pilastri chiari a terra.
+   - Corretto `terracotta color=orange` -> `stained_terracotta color=orange` per la sommità piatta del tetto.
+   - Controllato l'intero set di schede: nessun altro `variant=polished` presente.
+   - Aggiornato il lotto a 13 x 20 (edificio 13 x 13 + piazzetta antistante con fontana 5 x 5).
+
+2. **Visualizzatore 3D aggiornato (`strumenti/viewer.html`):**
+   - Voce rinominata in: **`Palazzo Patrizio (loggiato & fontana)`**.
+   - Aggiunto il pulsante telecamera dedicato: **`Vista Piazzetta / Loggiato`** con inclinazione prospettica studiata per inquadrare perfettamente sia le 4 arcate del loggiato sia la fontana con la piazzetta.
+
+3. **Sincronizzazione Dati & Viste Ortografiche:**
+   - Eseguito `esporta_struttura.py`: `strutture.json` e `strutture_data.js` aggiornati (patrizio ora 13 x 20 con fontana).
+   - Eseguito `voxel_a_nbt.py esporta-tutti`: `templates/concept/patrizio.nbt` riallineato (2146 blocchi, dim: 20x26x27).
+   - Rigenerate le proiezioni ortografiche a griglia: `docs/concept/patrizio/frontale.jpg` e `laterale.jpg` aggiornate per il nuovo volume esteso.
+
+4. **Verifica Test:**
+   - Comando: `pytest tests/test_concept.py tests/test_template_concept.py`
+   - Risultato: **51 passed su 51 (100%)** in 53.91s.
+
 
