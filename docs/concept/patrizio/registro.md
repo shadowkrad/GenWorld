@@ -55,3 +55,12 @@ indipendente (`lettura_claude.md`) e sulla scheda riscritta:
   0,4): e' un palazzo raro.
 - Il visualizzatore mostra il palazzo con il suo lotto 13 x 20.
 
+## Correzione 2026-11-14 sera (Claude): il tetto era sul lotto, non sul palazzo
+
+Alessio: "il tetto e' sospeso sopra la fontana nel vuoto". Causa: dopo aver portato il lotto a 13 x 20, i giri di tegole
+e la sommita' piatta erano ancora calcolati sul rettangolo del *lotto* (13 x 20) e non su quello del *palazzo* (13 x 13):
+il tetto si allungava sopra la piazzetta. Corretto (`bx0..bz1`, il rettangolo del palazzo in coordinate di mondo) con un
+test che fallisce con il codice vecchio (`test_il_tetto_copre_solo_il_palazzo_non_la_piazzetta`): sopra la piazzetta non
+c'e' nulla oltre il getto della fontana.
+Lezione: dopo ogni cambio di dimensioni del lotto controllare *tutti* gli elementi che usano i bordi dell'edificio.
+

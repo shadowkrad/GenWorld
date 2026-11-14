@@ -1145,6 +1145,9 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
         gx, gz = P(u, v)
         posa(gx, base + y, gz, blocco)
 
+    # il rettangolo del PALAZZO in coordinate di mondo (il lotto e' piu' grande: davanti c'e' la piazzetta)
+    bx0, bx1 = sorted((P(0, 0)[0], P(Uw - 1, Vd - 1)[0]))
+    bz0, bz1 = sorted((P(0, 0)[1], P(Uw - 1, Vd - 1)[1]))
     B = tav.b
     pietra = B("stone_bricks", variant="normal")
     crepata = B("stone_bricks", variant="cracked")
@@ -1253,7 +1256,7 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
 
     for i in range(1, 5):
         y = base + 9 + i
-        a0, a1, b0, b1 = x0 + i, x1 - i, z0 + i, z1 - i
+        a0, a1, b0, b1 = bx0 + i, bx1 - i, bz0 + i, bz1 - i
         if a0 > a1 or b0 > b1:
             break
         for gx in range(a0, a1 + 1):
@@ -1278,8 +1281,8 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
                     blocco = tegola("west")
                 posa(gx, y, gz, blocco)
     cima = B("stained_terracotta", color="orange")
-    for gx in range(x0 + 5, x1 - 4):                              # la sommita' piatta, dentro l'ultimo giro
-        for gz in range(z0 + 5, z1 - 4):
+    for gx in range(bx0 + 5, bx1 - 4):                            # la sommita' piatta, dentro l'ultimo giro
+        for gz in range(bz0 + 5, bz1 - 4):
             posa(gx, base + 13, gz, cima)
     # --- due abbaini di pietra sullo spiovente del fronte -----------------------------------------------------
     for u in (round(Uw * 0.25), round(Uw * 0.75)):

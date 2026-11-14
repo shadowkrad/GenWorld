@@ -746,3 +746,28 @@ class TestFontanaPatrizio(unittest.TestCase):
         self.assertNotIn((ed.x + 6, ed.base + 1, ed.z + 3), b)
         self.assertIn(b[(ed.x + 6, ed.base - 1, ed.z + 3)][0], ("smooth_stone", "stone_bricks"))
         self.assertEqual(b[(ed.x + 6, ed.base + 4, ed.z + 7)][0], "stone_bricks")        # il solaio sul fronte
+
+    def test_il_tetto_copre_solo_il_palazzo_non_la_piazzetta(self):
+        """Il tetto e' sospeso sopra la fontana se si calcola sul lotto invece che sul palazzo."""
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+                if porta == E.NORD:
+                    palazzo = (x0, z0 + 7, x1, z1)
+                elif porta == E.SUD:
+                    palazzo = (x0, z0, x1, z1 - 7)
+                elif porta == E.OVEST:
+                    palazzo = (x0 + 7, z0, x1, z1)
+                else:
+                    palazzo = (x0, z0, x1 - 7, z1)
+                alti = [k for k, v in b.items() if k[1] >= ed.base + 9 and v[0] != "campfire"]
+                self.assertTrue(alti)
+                for x, y, z in alti:
+                    self.assertTrue(palazzo[0] <= x <= palazzo[2] and palazzo[1] <= z <= palazzo[3], (x, y, z))
+                # sopra la fontana (la piazzetta) non c'e' niente oltre il terreno
+                # (i balconcini sporgono di uno dal fronte: si lascia un margine di un blocco)
+                piazzetta = [(x, y, z) for (x, y, z) in b if y >= ed.base + 2 and not
+                             (palazzo[0] - 1 <= x <= palazzo[2] + 1 and palazzo[1] - 1 <= z <= palazzo[3] + 1)]
+                self.assertEqual(piazzetta, [(x, y, z) for (x, y, z) in piazzetta if y == ed.base + 2])
