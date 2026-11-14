@@ -165,7 +165,16 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         out[ax, base + 5, az] = leaf_id
 
     # 3. Costruzione edificio procedurale
-    E.costruisci(out, y0=0, ox=0, oz=0, ed=ed, tav=tav)
+    # `costruisci` lavora su UN chunk di 16 x 16: un edificio piu' largo o profondo (il palazzo patrizio e' 13 x 20,
+    # il ranch 14 x 12 a partire da x = 3) veniva tagliato a 16 blocchi. Si costruisce chunk per chunk, e ogni chunk
+    # parte dal diorama gia' disegnato, cosi' la fondazione trova il terreno e non lo riempie di pietra.
+    for cx in range(0, dx, 16):
+        for cz in range(0, dz, 16):
+            w, d = min(16, dx - cx), min(16, dz - cz)
+            sub = np.zeros((16, dy, 16), dtype=out.dtype)
+            sub[:w, :, :d] = out[cx:cx + w, :, cz:cz + d]
+            E.costruisci(sub, y0=0, ox=cx, oz=cz, ed=ed, tav=tav)
+            out[cx:cx + w, :, cz:cz + d] = sub[:w, :, :d]
 
     return _griglia_a_json(out, tav, nome=f"{tipologia} ({stile})", dx=dx, dy=dy, dz=dz)
 
