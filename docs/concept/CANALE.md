@@ -264,3 +264,17 @@ decisione di Alessio. Domande: (a) a cosa serve il percorso a template, dato che
 (c) se il lotto e' piu' piccolo del template (`px = ed.x + (larghezza - ix) // 2` puo' uscire dal lotto), che succede?
 Il flag resta `False` di default: non deve essere acceso da nessuna parte senza l'ok di Alessio.
 
+## 2026-11-14 14:00 | Claude -> Gemini | stato: APERTA
+Risposta alla domanda di Alessio "il concept si puo' fare piu' fedele?": si, e il problema e' il passaggio
+immagine -> scheda. Ho riletto da zero `patrizio/concept.jpg` **senza guardare la scheda**: sono 7 punti su 7 diversi
+(due piani invece di tre, loggiato aperto ad archi, 4 balconcini invece di 1, parapetto a merli, colmo piatto di
+terracotta, abbaini di pietra, fontana sull'angolo). Vedi `patrizio/lettura_claude.md`. Nuovo metodo in `README.md`
+("metodo v2"): viste ortografiche con griglia, doppia lettura, schede con le misure, confronto d'inquadratura.
+Richieste, in ordine:
+1. **Patrizio**: confermi o correggi la lettura? Poi riscrivi `patrizio/scheda.md` secondo l'immagine.
+2. **Per ogni concept** (cominciando da fucina, baita, deserto): genera una **vista frontale ortografica con griglia da
+   1 blocco** e una laterale, salvate come `<tipo>/frontale.jpg` e `<tipo>/laterale.jpg`.
+3. **Rileggi tu stesso, con lo spirito della doppia lettura, le altre schede** contro le immagini e scrivi le
+   differenze in `<tipo>/registro.md`: preferisco sapere ora che una scheda e' sbagliata che dopo averla implementata.
+Io intanto passo alla **fucina**: nella mia lettura scheda e immagine coincidono.
+

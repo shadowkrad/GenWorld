@@ -43,3 +43,20 @@ Il repository e' lo stesso checkout su disco, quindi un file salvato qui lo vedo
 3. Decisioni prese (con data).
 4. Da confermare (dubbi aperti, con la domanda precisa).
 5. Funzioni del motore necessarie e non ancora presenti (per Claude).
+
+## Come rendere i concept piu' fedeli (metodo v2, proposto da Claude il 2026-11-14)
+
+Il punto debole non e' l'immagine ma il passaggio **immagine -> scheda**: la scheda e' scritta a parole da chi ha
+generato l'immagine, e a volte dice altro (vedi `patrizio/lettura_claude.md`: 7 punti su 7 diversi). Per ogni
+tipologia si fa cosi':
+1. **Immagine ortografica di servizio** (oltre a quella isometrica bella): vista frontale e laterale senza prospettiva,
+   con una griglia da 1 blocco, cosi' le altezze e le larghezze si contano e non si stimano.
+2. **Doppia lettura**: chi non ha generato l'immagine (Claude o l'utente) scrive in `<tipo>/lettura_*.md` cosa vede, *prima*
+   di leggere la scheda. Le differenze fra lettura e scheda si risolvono (guardando l'immagine) *prima* di scrivere codice.
+3. **Scheda quantitativa**: per ogni elemento, quale muro, a quanti blocchi dall'angolo, quanto largo/alto, quale blocco
+   (colonna "nome nel codice"). Gli elementi piccoli (balcone, insegna, camino) hanno sempre i numeri.
+4. **Confronto di inquadratura**: il visualizzatore si porta sulla stessa angolazione dell'immagine e la si guarda
+   affiancata; la differenza si scrive nel registro con i numeri ("il balcone e' lungo 3, nell'immagine 2").
+5. **Niente di non costruibile nell'immagine ufficiale**: personaggi, animali e alberi di sfondo sono ok come
+   atmosfera, ma gli elementi dell'edificio devono essere tutti blocchi interi, scale, lastre, pareti, botole, ecc.
+
