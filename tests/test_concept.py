@@ -703,3 +703,46 @@ class TestPatrizio(unittest.TestCase):
     def test_un_solo_comignolo_con_fuoco(self):
         b = volume(self.casa())
         self.assertEqual(len([1 for v in b.values() if v[0] == "campfire"]), 1)
+
+
+class TestFontanaPatrizio(unittest.TestCase):
+    """La fontana sta dentro il lotto: il lotto e' 13 di fronte e 20 di profondita', il palazzo in fondo."""
+
+    def casa(self, porta=E.NORD, larghezza=13, profondita=20):
+        if porta in (E.EST, E.OVEST):
+            larghezza, profondita = profondita, larghezza
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=3, seme=3,
+                          stile="nobile", porta=porta, tipologia="patrizio")
+
+    def test_la_fontana_ha_vasca_5x5_acqua_pilastrino_e_getto(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                acque = [k for k, v in b.items() if v[0] == "water"]
+                self.assertEqual(len(acque), 9)                           # 8 di specchio + il getto
+                self.assertEqual({y for _, y, _ in acque}, {ed.base, ed.base + 2})
+                pilastrini = [k for k, v in b.items() if v[0] == "smooth_stone" and k[1] in (ed.base, ed.base + 1)
+                              and k[1] >= ed.base]
+                # i pilastri del loggiato (10 colonne x 2 quote) piu' i due blocchi del pilastrino
+                self.assertEqual(len(pilastrini), 10 * 2 + 2)
+                vasca = [k for k, v in b.items() if k[1] == ed.base and v[0] == "stone_bricks"
+                         and any(abs(k[0] - a[0]) + abs(k[2] - a[2]) == 1 for a in acque if a[1] == ed.base)]
+                self.assertGreaterEqual(len(vasca), 12)
+
+    def test_la_fontana_resta_dentro_il_lotto(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                for (x, y, z), v in b.items():
+                    if y >= ed.base - 1 and v[0] in ("water", "smooth_stone", "stone_bricks"):
+                        self.assertTrue(ed.x <= x < ed.x1 and ed.z <= z < ed.z1, (x, y, z, v[0]))
+
+    def test_il_palazzo_sta_in_fondo_al_lotto_con_la_piazza_davanti(self):
+        ed = self.casa(porta=E.NORD)
+        b = volume(ed)
+        # il fronte del palazzo e' a z = ed.z + 7: nella piazza davanti non ci sono muri ma lastre di pietra
+        self.assertNotIn((ed.x + 6, ed.base + 1, ed.z + 3), b)
+        self.assertIn(b[(ed.x + 6, ed.base - 1, ed.z + 3)][0], ("smooth_stone", "stone_bricks"))
+        self.assertEqual(b[(ed.x + 6, ed.base + 4, ed.z + 7)][0], "stone_bricks")        # il solaio sul fronte

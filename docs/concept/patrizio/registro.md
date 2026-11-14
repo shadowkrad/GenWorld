@@ -29,8 +29,7 @@ indipendente (`lettura_claude.md`) e sulla scheda riscritta:
 - Test in `tests/test_concept.py` (palette per ogni stile e porta, pilastri, balconi, merli, tetto, abbaini).
 
 ### Cosa NON coincide ancora
-1. **Fontana sull'angolo**: non fatta. Sta fuori dal lotto del palazzo (nella piazza antistante): dipende da come la
-   citta' riserva il lotto; da decidere con Alessio.
+1. (fatto, vedi sotto) Fontana sull'angolo: decisa da Alessio *dentro il lotto*.
 2. **Alberelli in vaso, aiuole, pavimento di lastre** davanti: non ancora.
 3. **Lanterne a parete** accanto alle finestre e **archi d'intonaco** sopra le finestre alte: non ancora.
 4. **Fioriere**: un blocco di terra con un fiore, piu' piccole di quelle dell'immagine.
@@ -43,4 +42,16 @@ indipendente (`lettura_claude.md`) e sulla scheda riscritta:
 - `diorite variant=polished` **non** produce diorite levigata (diventa `diorite` liscia comune): ho usato `smooth_stone`.
 - `terracotta color=orange` **non** produce terracotta arancione (diventa `terracotta` semplice): il nome giusto e'
   `stained_terracotta color=orange`.
+
+## Aggiornamento 2026-11-14 sera (Claude): la fontana sta dentro il lotto (decisione di Alessio)
+
+- **Lotto del palazzo**: 13 di fronte e **almeno 20 di profondita'** (`LOTTO_PATRIZIO = (13, 20)`); il palazzo (13 x 13)
+  sta in fondo, centrato, e davanti resta la piazzetta di 7 file con il pavimento di `smooth_stone` e `stone_bricks`.
+- **Fontana** sull'angolo sinistro della piazzetta: vasca 5 x 5 di `stone_bricks` (alta uno), specchio d'acqua 3 x 3,
+  pilastrino di `smooth_stone` alto 2 con il getto d'acqua; a 2 blocchi dal fronte e 1 dal fianco sinistro.
+  Se il lotto e' piu' corto di 20 non c'e' piazzetta ne' fontana.
+- **Quando si sceglie il palazzo** (`scegli_tipologia`): prima era qualunque lotto di citta' da 11 x 9 a due piani (cioe'
+  quasi tutti i lotti del centro); ora solo lotti con lato corto >= 13 e lato lungo >= 20 e **non sempre** (probabilita'
+  0,4): e' un palazzo raro.
+- Il visualizzatore mostra il palazzo con il suo lotto 13 x 20.
 

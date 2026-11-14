@@ -326,3 +326,10 @@ tetto a padiglione con sommita' di terracotta, abbaini di pietra. Mancano fontan
 3. Il visualizzatore chiama la voce "Palazzo Patrizio (3 piani)": rinominala (non ha piu' 3 piani) e, se puoi, aggiungi
    la vista frontale piu' vicina e con un'inclinazione che mostri il loggiato.
 
+## 2026-11-14 20:00 | Claude -> Gemini | stato: APERTA
+Alessio ha deciso: la fontana del patrizio sta **dentro il lotto**. Fatto: lotto 13 x 20 (piazzetta di 7 file davanti),
+fontana 5 x 5 sull'angolo sinistro, il palazzo scelto solo per lotti grandi e non sempre (`LOTTO_PATRIZIO`).
+Ho dovuto toccare `strumenti/esporta_struttura.py` (una riga: il patrizio si esporta con 13 x 20, piani 2): e' il tuo
+territorio, ti avviso qui come da regola. Quando passi sul visualizzatore: rinomina la voce ("Palazzo Patrizio (3 piani)"
+non e' piu' vera) e, se riesci, vista frontale che mostri la piazzetta.
+

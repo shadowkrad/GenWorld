@@ -138,6 +138,10 @@ PALETTE_PER_BIOMA = {
 }
 
 
+# il lotto minimo del palazzo patrizio: (fronte, profondita'), compresa la piazzetta con la fontana
+LOTTO_PATRIZIO = (13, 20)
+
+
 def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = None,
                      piani: int = 1, larghezza: int = 8, profondita: int = 8,
                      palafitta: bool = False, in_citta: bool = False,
@@ -171,7 +175,10 @@ def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = N
 
     # 4. Citta' murata densa
     if in_citta:
-        if max(larghezza, profondita) >= 11 and min(larghezza, profondita) >= 9 and piani >= 2:
+        # il palazzo (13 x 13) vuole un lotto con la piazzetta e la fontana davanti: 13 di fronte e 20 di
+        # profondita' (la facciata guarda il lato corto); e' un edificio raro, non uno per ogni lotto grande
+        if (min(larghezza, profondita) >= LOTTO_PATRIZIO[0] and max(larghezza, profondita) >= LOTTO_PATRIZIO[1]
+                and piani >= 2 and (rng is None or rng.random() < 0.4)):
             return "patrizio"
         if mestiere:
             return "bottega"
@@ -1112,11 +1119,14 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
     base = ed.base
     front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
-    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita      # il fronte
-    Vd = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza      # la profondita'
+    Ul = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita      # il fronte del lotto
+    Vl = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza      # la profondita' del lotto
+    Uw, Vd = min(Ul, 13), min(Vl, 13)                                    # il palazzo e' 13 x 13
+    ou, ov = (Ul - Uw) // 2, Vl - Vd                                     # centrato, in fondo: davanti la piazza
 
     def P(u: int, v: int) -> tuple[int, int]:
         """(u, v) del palazzo -> (x, z) di mondo: u lungo il fronte, v dal fronte verso il retro."""
+        u, v = u + ou, v + ov                       # dal palazzo al lotto
         if front == "n":
             return x0 + u, z0 + v
         if front == "s":
@@ -1278,6 +1288,22 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
         metti(u, 2, 11, tav.vetro)
         for du in (-1, 0, 1):
             metti(u + du, 2, 12, B("slab", material="stone_brick", type="bottom", waterlogged="false"))
+    # --- la piazzetta davanti con la fontana sull'angolo sinistro --------------------------------------------------
+    if ov >= 7:
+        for u in range(-ou, Uw + ou):
+            for v in range(-ov, 0):
+                h = (u * 5 + v * 11) % 7
+                metti(u, v, -1, B("stone_bricks", variant="normal") if h == 0 else B("smooth_stone"))
+                for y in range(0, 4):
+                    metti(u, v, y, tav.aria)               # sgombra l'erba alta e le cose rimaste
+        for u in range(1, 6):                                    # la vasca 5 x 5, a due blocchi dal fronte
+            for v in range(-7, -2):
+                bordo = u in (1, 5) or v in (-7, -3)
+                metti(u, v, 0, pietra if bordo else B("water"))
+        metti(3, -5, 0, pilastro)                                # il pilastrino al centro
+        metti(3, -5, 1, pilastro)
+        metti(3, -5, 2, B("water"))                              # e il getto
+
     # --- il comignolo, sul retro a sinistra ------------------------------------------------------------------------
     cu, cv = 2, Vd - 3
     for y in range(5, 14):
