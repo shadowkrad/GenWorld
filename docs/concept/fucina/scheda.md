@@ -18,4 +18,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Arredi e scorte | `barrel`, `chest`, `lantern` | ceste di carbone e barre di ferro |
 
 ## Decisioni
-- 2026-11-13 (confermato): camino in mattoni rossi `brick_block` e tetto in ardesia `deepslate_tile`.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): camino in mattoni rossi `brick_block` e tetto in ardesia `deepslate_tile`.

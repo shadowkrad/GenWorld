@@ -12,8 +12,8 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Pareti della capanna | `planks material=jungle`, `bamboo_block` | pareti in legno tropicale e bambù |
 | Copertura / Tetto | `stairs material=bamboo` o fogliame `leaves material=jungle` | tetto vegetale / capanna tropicale |
 | Scala d'accesso | `ladder` sul tronco principale | |
-| Dettagli esotici | `cocoa_beans`, felci in vaso, liane `vines` | baccelli di cacao e vegetazione |
+| Dettagli esotici | `cocoa`, felci in vaso, liane `vine` | baccelli di cacao e vegetazione |
 | Illuminazione | `lantern hanging=true` | |
 
 ## Decisioni
-- 2026-11-13 (confermato): struttura sopraelevata, legno di giungla e bambù, terrazza panoramica.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): struttura sopraelevata, legno di giungla e bambù, terrazza panoramica.

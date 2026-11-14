@@ -13,7 +13,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Finestre | aperture ad arco con `trapdoor material=birch open=true` | imposte chiare |
 | Vasi e cactus | `flower_pot` con `cactus` | vegetazione desertica ornamentale |
 | Ingresso | piccolo portale con scalino e lanterna | |
-| Suolo circostante | `sand`, `dead_bush` | dune di sabbia |
+| Suolo circostante | `sand`, `plant plant_type=dead_bush` | dune di sabbia |
 
 ## Decisioni
-- 2026-11-13 (confermato): arenaria liscia e cesellata, terrazza a gradoni, baldacchino rosso/giallo, cactus in vaso.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): arenaria liscia e cesellata, terrazza a gradoni, baldacchino rosso/giallo, cactus in vaso.

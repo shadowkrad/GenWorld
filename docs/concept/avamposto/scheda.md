@@ -16,4 +16,4 @@ Palette: **canonica = quella dell'immagine**.
 | Palizzata perimetrale a spuntoni | `fence material=spruce` o tronchi appuntiti | perimetro difensivo del campo |
 
 ## Decisioni
-- 2026-11-13 (confermato): campo militare con tenda in lana, falò con tronchi e torretta di vedetta.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): campo militare con tenda in lana, falò con tronchi e torretta di vedetta.

@@ -17,4 +17,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Illuminazione | `lantern hanging=true` | lanterna in cima al molo |
 
 ## Decisioni
-- 2026-11-13 (confermato): struttura su palafitta interamente legata all'acqua e al pontile.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): struttura su palafitta interamente legata all'acqua e al pontile.

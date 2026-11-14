@@ -7,7 +7,7 @@ Palette: **canonica = quella dell'immagine**.
 | Regione dell'immagine | Blocco universale | Note |
 |---|---|---|
 | Basamento circolare | `cobblestone` | fondazione massiccia rialzata |
-| Corpo cilindrico della torre | `stone_bricks`, `cracked_stone_bricks` | muratura monumentale arrotondata |
+| Corpo cilindrico della torre | `stone_bricks`, `stone_bricks variant=cracked` | muratura monumentale arrotondata |
 | Tetto conico a gradoni | `stairs material=dark_oak`, colmo `slab material=dark_oak` | calotta superiore |
 | Mozzo / Albero motore | `log material=spruce axis=...` | sporge di 2 blocchi oltre la gronda |
 | 4 Pale monumentali a girante | `fence material=spruce` con vele in `wool color=white` | raggio grande 6 blocchi, staccate dal tetto |
@@ -16,4 +16,4 @@ Palette: **canonica = quella dell'immagine**.
 | Illuminazione | `lantern hanging=true` | |
 
 ## Decisioni
-- 2026-11-13 (confermato): torre circolare monumentale, pale staccate dal tetto con raggio 6.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): torre circolare monumentale, pale staccate dal tetto con raggio 6.

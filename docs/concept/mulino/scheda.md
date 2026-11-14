@@ -14,7 +14,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Granaio annesso | `planks material=spruce`, tetto `slab material=spruce` | corpo basso laterale per stoccaggio |
 | Scorte e foraggio | `hay_block axis=y`, `barrel` | balle di fieno e barili di grano |
 | Campicello di grano | `farmland moisture=7`, `wheat age=7`, `water` | piccolo appezzamento agricolo |
-| Illuminazione e sentiero | `lantern hanging=true`, `dirt_path`, `cobblestone` | |
+| Illuminazione e sentiero | `lantern hanging=true`, `grass_path`, `cobblestone` | |
 
 ## Decisioni
 - 2026-11-13 (Gemini/Claude, confermato): mozzo allungato fuori dalla gronda di 2-3 blocchi; pale a raggio 5-6 blocchi staccate dal tetto.

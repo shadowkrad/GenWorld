@@ -17,4 +17,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Camino taverna | `cobblestone` con comignolo e `campfire` | fumo visibile |
 
 ## Decisioni
-- 2026-11-13 (confermato): piano terra pietra rustica, piano superiore abete, tetto quercia scura.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): piano terra pietra rustica, piano superiore abete, tetto quercia scura.

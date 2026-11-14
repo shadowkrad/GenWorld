@@ -13,7 +13,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Scala alla terrazza | `ladder` su parete esterna | accesso rapido al tetto |
 | Finestre | feritoie strette con `trapdoor material=acacia` | per schermare il calore |
 | Recinto animali | `fence material=acacia`, `fence_gate material=acacia` | recinto per bestiame |
-| Colture e terra | `melon`, `coarse_dirt`, `short_grass` | meloni maturi e terra arida |
+| Colture e terra | `melon`, `coarse_dirt`, `plant plant_type=grass` | meloni maturi e terra arida |
 
 ## Decisioni
-- 2026-11-13 (confermato): mattoni di fango, acacia, terrazza solare con tenda e meloni.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): mattoni di fango, acacia, terrazza solare con tenda e meloni.

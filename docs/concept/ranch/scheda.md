@@ -16,7 +16,7 @@ Palette canonica = quella dell'immagine.
 | Tettoia / scuderia aperta | montanti `fence material=oak`, copertura `slab material=oak` | con lanterne sospese e forzieri |
 | Abbeveratoio | `cauldron level=3` o vasca con `water` | |
 | Illuminazione | `lantern` su pali `fence material=oak` | |
-| Terreno | `dirt_path`, `coarse_dirt` | terra battuta |
+| Terreno | `grass_path`, `coarse_dirt` | terra battuta |
 
 ## Da confermare
 

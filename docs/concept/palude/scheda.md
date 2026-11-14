@@ -8,7 +8,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 |---|---|---|
 | Trampoli di sostegno | `log material=dark_oak axis=y` o `log material=mangrove axis=y` | conficcati nel fondale melmoso |
 | Piattaforma e veranda | `planks material=dark_oak`, `slab material=dark_oak` | legno bagnato e invecchiato |
-| Pareti della capanna | `planks material=dark_oak`, `log material=dark_oak stripped=true` | con liane `vines` pendenti |
+| Pareti della capanna | `planks material=dark_oak`, `log material=dark_oak stripped=true` | con liane `vine` pendenti |
 | Tetto sbilenco / irregolare | `stairs material=dark_oak`, coperture `moss_block` e funghi | coperto di vegetazione fungina |
 | Calderone da fattucchiera | `cauldron level=3` | pozione verde ribollente |
 | Banco d'alchimia | `brewing_stand` | boccette e ingredienti |
@@ -17,4 +17,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Lanterna | `lantern hanging=true` | luce fioca e misteriosa |
 
 ## Decisioni
-- 2026-11-13 (confermato): legno scuro o mangrovia, calderone, ninfee e muschio sul tetto.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): legno scuro o mangrovia, calderone, ninfee e muschio sul tetto.

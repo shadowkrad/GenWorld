@@ -17,4 +17,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Illuminazione | `lantern hanging=true` | luce calda nel freddo |
 
 ## Decisioni
-- 2026-11-13 (confermato): tronchi orizzontali scortecciati d'abete, camino in ciottoli, neve sul tetto.
+- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): tronchi orizzontali scortecciati d'abete, camino in ciottoli, neve sul tetto.
