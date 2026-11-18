@@ -387,6 +387,7 @@ class Tavolozza:
         self.leggio = {f: s.blocco("lectern", facing=f, has_book="true", powered="false")
                        for f in facce}
         self.campana = {f: s.blocco("bell", facing=f, attachment="floor") for f in facce}
+        self.campana_appesa = {f: s.blocco("bell", facing=f, attachment="ceiling") for f in facce}
         self.bersaglio = s.blocco("target")
         self.fieno = s.blocco("hay_block", axis="y")
         self.tappeto = s.blocco("carpet", color="red")
@@ -412,6 +413,42 @@ def _mattone(tav, h: int):
 
 def _hash(a: int, b: int, c: int) -> int:
     return ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) & 0x7FFFFFFF
+
+
+def _coronamento(alza, tav: Tavolozza, faccia, cima: int) -> None:
+    """Il coronamento del concept (docs/concept/torre): il parapetto merlato sporge di un blocco su una fascia di
+    quercia scura retta da mensole (le caditoie), con le lanterne sui merli d'angolo; sul camminamento l'archetto di
+    pietra con la campana d'allarme, due bersagli su cavalletto e il banco delle frecce con il forziere d'armi."""
+    r = R + 1
+    for u in range(-r, r + 1):
+        for v in range(-r, r + 1):
+            if max(abs(u), abs(v)) != r:
+                continue
+            if abs(u) == r:
+                dentro = faccia(-1 if u > 0 else 1, 0)
+            else:
+                dentro = faccia(0, -1 if v > 0 else 1)
+            h = _hash(u, cima, v)
+            if (u + v) % 2 == 0:
+                alza(u, v, cima - 2, tav.mensola[dentro])             # le mensole sotto la fascia
+            alza(u, v, cima - 1, tav.assi_scure)                      # la fascia di quercia scura
+            alza(u, v, cima, _mattone(tav, h))                        # il filo del camminamento
+            if (u + v) % 2 == 0:
+                alza(u, v, cima + 1, _mattone(tav, _hash(u, cima + 1, v)))   # il merlo
+    for u, v in ((r, r), (r, -r), (-r, r), (-r, -r)):
+        alza(u, v, cima + 2, tav.lanterna_su)
+    # l'archetto della campana verso l'ingresso
+    for v in (-1, 1):
+        for y in (cima + 1, cima + 2, cima + 3):
+            alza(R - 1, v, y, tav.mattoni)
+    alza(R - 1, 0, cima + 3, tav.mattoni)
+    alza(R - 1, 0, cima + 2, tav.campana_appesa[faccia(0, 1)])
+    # i bersagli e il banco d'armi in fondo
+    for v in (-2, 2):
+        alza(-2, v, cima + 1, tav.steccato_scuro)
+        alza(-2, v, cima + 2, tav.bersaglio)
+    alza(-R + 1, 0, cima + 1, tav.fletcher)
+    alza(-R + 1, 1, cima + 1, tav.forziere[faccia(1, 0)])
 
 
 def _veste_mago(alza, tav: Tavolozza, t, faccia, cima: int) -> None:
@@ -537,10 +574,8 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                         metti(x, y, z, _mattone(tav, _hash(x, y, z)) if bordo else tav.aria)
                 if bordo:
                     for y in range(cima, cima + 2):          # parapetto e merli
-                        if (u + v) % 2 == 0 or y == cima:
+                        if y == cima or (t.specie == "evocatore" and (u + v) % 2 == 0):
                             metti(x, y, z, _mattone(tav, _hash(x, y, z)))
-                    if (u + v) % 2 != 0:
-                        metti(x, cima + 1, z, tav.aria)
 
         # ---- zoccolo: un risvolto di gradini appoggiato al piede della torre -----
         for u in range(-R - 1, R + 2):
@@ -604,13 +639,17 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
         # ---- il parafulmine di rame al centro del tetto (la torre e' la cosa piu' alta intorno)
         alza(0, 0, cima, tav.parafulmine)
         # campana d'allarme sul tetto verso l'ingresso
-        alza(R - 1, 0, cima, tav.campana[fuori])
+        if t.specie == "evocatore":
+            alza(R - 1, 0, cima, tav.campana[fuori])
 
-        # ---- tetto: pali agli angoli con lanterne -----------------------------------
-        for u, v in ((R, R), (R, -R), (-R, R), (-R, -R)):
-            alza(u, v, cima + 1, tav.muretto)
-            alza(u, v, cima + 2, tav.muretto)
-            alza(u, v, cima + 3, tav.lanterna_su)
+        # ---- tetto: pali agli angoli con lanterne (la torre del mago) ----------------
+        if t.specie == "evocatore":
+            for u, v in ((R, R), (R, -R), (-R, R), (-R, -R)):
+                alza(u, v, cima + 1, tav.muretto)
+                alza(u, v, cima + 2, tav.muretto)
+                alza(u, v, cima + 3, tav.lanterna_su)
+        else:
+            _coronamento(alza, tav, faccia, cima)
 
         # ---- la torre del mago: fasce di legno, piano alto in aggetto, grande tetto a punta ----
         if t.specie == "evocatore":

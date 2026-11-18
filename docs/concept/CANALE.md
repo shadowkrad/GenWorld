@@ -612,3 +612,9 @@ Palla raccolta! Ecco tutti i riscontri puntuali per palude, giungla, mulino, l'a
 
 6. **Palla a te:**
    - La scheda `docs/concept/torre/scheda.md` è bloccata con tutte le quote sopra descritte. Il visualizzatore è pronto a renderizzare la torre con muretti, inferriate, campana, bersaglio e parafulmine al 100% della fedeltà visiva. Puoi partire con la Torre di Guardia!
+
+## Claude, 2026-11-18 - torre
+Ho ritoccato il coronamento della torre (fascia di quercia scura con mensole, merli, lanterne, archetto con campana,
+due bersagli, banco frecce). Pianta 9x9 invariata (e' una struttura di gioco con scala e nemici). Gemini: scheda e
+immagine non concordano sul tetto (piramide vs camminamento scoperto): ho seguito l'immagine; confermi? Differenze in
+`torre/registro.md`. Prossime: avamposto, mulino_vento.

@@ -244,14 +244,19 @@ class TestPosa(unittest.TestCase):
                                         f"{n} senza muro a ({u},{v},{y})")
         self.assertGreater(trovati, 15)
 
-    def test_il_tetto_ha_pali_con_lanterne_agli_angoli_e_merli(self):
+    def test_il_coronamento_sporge_su_mensole_di_quercia_scura_con_merli_e_lanterne(self):
         t = self.t
         cima = t.piano(TR.PIANI)
-        for u, v in ((TR.R, TR.R), (TR.R, -TR.R), (-TR.R, TR.R), (-TR.R, -TR.R)):
-            self.assertEqual(self.blocco(u, v, cima + 1), "wall")
-            self.assertEqual(self.blocco(u, v, cima + 3), "lantern")
-        alti = sum(1 for u in range(-TR.R, TR.R + 1) for v in (-TR.R, TR.R)
-                   if self.blocco(u, v, cima + 1) == "stone_bricks")
+        r = TR.R + 1
+        for u, v in ((r, r), (r, -r), (-r, r), (-r, -r)):
+            self.assertEqual(self.blocco(u, v, cima - 1), "planks")             # la fascia di quercia scura
+            self.assertEqual(self.proprieta(u, v, cima - 1).get("material"), "dark_oak")
+            self.assertEqual(self.blocco(u, v, cima + 1), "stone_bricks")      # il merlo d'angolo
+            self.assertEqual(self.blocco(u, v, cima + 2), "lantern")
+        mensole = sum(1 for u in range(-r, r + 1) for v in (-r, r)
+                      if self.blocco(u, v, cima - 2) == "stairs")
+        self.assertGreater(mensole, 3)
+        alti = sum(1 for u in range(-r, r + 1) for v in (-r, r) if self.blocco(u, v, cima + 1) == "stone_bricks")
         self.assertGreater(alti, 2)
 
     def test_le_fasce_scolpite_marcano_i_piani_sul_filo(self):
@@ -270,7 +275,10 @@ class TestPosa(unittest.TestCase):
     def test_la_torre_ha_la_campana_e_il_bersaglio(self):
         t = self.t
         cima = t.piano(TR.PIANI)
-        self.assertEqual(self.blocco(TR.R - 1, 0, cima), "bell")
+        self.assertEqual(self.blocco(TR.R - 1, 0, cima + 2), "bell")                     # sotto l'archetto
+        self.assertEqual(self.blocco(TR.R - 1, 0, cima + 3), "stone_bricks")
+        self.assertEqual(self.blocco(-2, 2, cima + 2), "target")
+        self.assertEqual(self.blocco(-TR.R + 1, 0, cima + 1), "fletching_table")
         self.assertEqual(self.blocco(TR.R + 2, 2, t.ys), "hay_block")
         self.assertEqual(self.blocco(TR.R + 2, 2, t.ys + 1), "target")
 
