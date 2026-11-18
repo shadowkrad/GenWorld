@@ -358,33 +358,60 @@ class TestRanch(unittest.TestCase):
                         self.assertNotIn(cella, b, "un cavallo nato dentro un blocco")
 
 
+MULINO_MATERIALI = {("planks", "dark_oak"), ("log", "dark_oak"), ("stairs", "dark_oak"), ("door", "dark_oak"),
+                    ("planks", "spruce"), ("log", "spruce"), ("stairs", "spruce"), ("slab", "spruce"),
+                    ("fence", "spruce"), ("fence_gate", "spruce")}
+MULINO_ALTRI = {"cobblestone", "stone_bricks", "glass_pane", "hay_block", "chest", "barrel", "ladder", "water",
+                "farmland", "wheat", "lantern", "wool"}
+
+
 class TestMulino(unittest.TestCase):
 
-    def test_le_pale_stanno_fuori_dal_tetto(self):
-        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
-            for larghezza, profondita in ((9, 7), (7, 9)):
-                with self.subTest(porta=porta, larghezza=larghezza):
-                    ed = E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=2,
-                                    seme=3, porta=porta, tipologia="mulino")
-                    b = volume(ed)
-                    x0, z0, x1, z1 = ed.ingombro_tetto()
-                    lana = [k for k, v in b.items() if v[0] == "wool"]
-                    self.assertGreater(len(lana), 8)
-                    if larghezza >= profondita:
-                        fuori = [k[0] for k in lana]
-                        self.assertTrue(all(x < x0 or x >= x1 for x in fuori), "vele sul tetto")
-                    else:
-                        fuori = [k[2] for k in lana]
-                        self.assertTrue(all(z < z0 or z >= z1 for z in fuori), "vele sul tetto")
+    def mulino(self, porta=E.NORD, larghezza=14, profondita=12):
+        if porta in (E.EST, E.OVEST):
+            larghezza, profondita = profondita, larghezza
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=2, seme=3,
+                          porta=porta, tipologia="mulino")
 
-    def test_le_pale_sono_grandi_raggio_cinque(self):
-        ed = E.Edificio(x=4, z=4, larghezza=9, profondita=7, base=20, piani=2, seme=3, porta=E.OVEST,
-                        tipologia="mulino")
+    def test_materiali_del_concept(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            for larghezza, profondita in ((9, 9), (14, 12)):
+                with self.subTest(porta=porta, larghezza=larghezza):
+                    for nome, materiale in blocchi_usati(self.mulino(porta, larghezza, profondita)):
+                        if materiale is None:
+                            self.assertIn(nome, MULINO_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), MULINO_MATERIALI, f"{nome} {materiale}")
+
+    def test_le_pale_stanno_fuori_dal_lotto_e_sono_grandi_raggio_cinque(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.mulino(porta)
+                b = volume(ed)
+                fuori = lambda k: not (ed.x <= k[0] < ed.x1 and ed.z <= k[2] < ed.z1)
+                lana = [k for k, v in b.items() if v[0] == "wool" and k[1] < ed.base + 12]
+                self.assertGreater(len(lana), 8)
+                self.assertTrue(all(fuori(k) for k in lana), "vele dentro il lotto")
+                croce = [k for k, v in b.items() if v[0] == "fence" and fuori(k) and k[1] < ed.base + 12]
+                self.assertEqual(max(k[1] for k in croce) - min(k[1] for k in croce), 10)
+                piano_x = len({k[0] for k in croce}) == 1
+                orizz = (lambda k: k[2]) if piano_x else (lambda k: k[0])
+                self.assertEqual(max(orizz(k) for k in croce) - min(orizz(k) for k in croce), 10)
+
+    def test_granaio_e_campicello_solo_se_il_lotto_e_grande(self):
+        grande = volume(self.mulino())
+        nomi = {v[0] for v in grande.values()}
+        self.assertTrue({"hay_block", "wheat", "farmland", "water"} <= nomi)
+        piccolo = {v[0] for v in volume(self.mulino(larghezza=9, profondita=9)).values()}
+        self.assertNotIn("hay_block", piccolo)
+
+    def test_torre_di_pietra_sotto_e_quercia_scura_sopra(self):
+        ed = self.mulino()
         b = volume(ed)
-        tx0 = ed.ingombro_tetto()[0]
-        croce = [k for k, v in b.items() if v[0] == "fence" and v[1].get("material") == "oak" and k[0] < tx0]
-        self.assertEqual(max(k[1] for k in croce) - min(k[1] for k in croce), 10)     # raggio 5 in verticale
-        self.assertEqual(max(k[2] for k in croce) - min(k[2] for k in croce), 10)     # e in orizzontale
+        piano_terra = {v[0] for (x, y, z), v in b.items() if ed.base <= y < ed.base + 4 and "stone" in v[0] + "stone"}
+        self.assertIn("stone_bricks", piano_terra)
+        alto = {(v[0], v[1].get("material")) for (x, y, z), v in b.items() if y == ed.base + 5}
+        self.assertIn(("planks", "dark_oak"), alto)
 
 
 # --- il graticcio --------------------------------------------------------------------------------------

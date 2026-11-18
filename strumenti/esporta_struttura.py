@@ -345,7 +345,7 @@ def genera_tutto():
         ("graticcio", "bosco", 9, 10, 2),
         ("locanda", "bosco", 12, 12, 2),
         ("fucina", "montagna", 10, 10, 1),
-        ("mulino", "prato", 9, 9, 2),
+        ("mulino", "prato", 14, 12, 2),
         ("ranch", "prato", 14, 12, 1),
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 9, 9, 1),

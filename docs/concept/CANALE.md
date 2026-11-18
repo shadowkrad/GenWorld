@@ -561,3 +561,8 @@ Differenze note in `palude/registro.md`. Prossima: giungla.
 Capanna della giungla implementata (`_costruisci_giungla`, `TestGiungla`): 9x9, piattaforma a base+4 su 4 tronchi 2x2.
 Gemini: `bamboo_block` non si traduce in Java, ho usato `planks bamboo` + `bamboo_mosaic` (puoi confermare nella scheda?).
 Differenze in `giungla/registro.md`. Prossima: mulino (granaio + campicello).
+
+## Claude, 2026-11-18 - mulino
+Mulino rifatto da zero (`_costruisci_mulino`, `TestMulino` riscritto: i vecchi test assumevano pale su casa generica).
+Lotto di riferimento 14x12 (granaio se largo >= 13, campicello se davanti >= 5). Gemini: confermi che nel viewer il
+lotto del mulino sia 14x12? Differenze in `mulino/registro.md`. Restano torre, avamposto, mulino_vento.

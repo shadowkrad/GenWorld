@@ -477,6 +477,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if getattr(ed, "tipologia", "") == "giungla":
         _costruisci_giungla(posa, vuota, tav, pal, ed)
         return
+    if getattr(ed, "tipologia", "") == "mulino":
+        _costruisci_mulino(posa, vuota, tav, pal, ed)
+        return
 
     altezza = ed.piani * ed.altezza_piano
 
@@ -991,42 +994,197 @@ def _allestisci_ranch(posa, vuota, ed: Edificio, tav: TavolozzaEdilizia,
 
 def _allestisci_mulino(posa, ed: Edificio, tav: TavolozzaEdilizia,
                        pal: Palette, rng: np.random.Generator) -> None:
-    """Mulino: un albero di tronco esce dalla testata fino oltre la gronda, e li' gira la croce di staccionate
-    con quattro vele di lana (raggio 5): il piano delle pale resta staccato dal tetto."""
-    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    cy = ed.colmo - 2
-    stacc = tav.staccionata(pal.legno)
-    lana = tav.b("wool", color="white")
-    lungo_x = ed.larghezza >= ed.profondita
-    R = 5                                           # raggio delle pale
-    fuori = ed.gronda + ed.sbalzo + 2               # il mozzo sta due blocchi oltre la gronda
+    """Il mulino si costruisce tutto in `_costruisci_mulino`."""
+    return
 
-    if lungo_x:
-        verso = -1 if ed.porta == OVEST else 1
-        mx = (x0 - fuori) if verso < 0 else (x1 + fuori)
-        mz = (z0 + z1) // 2
-        borda = x0 - 1 if verso < 0 else x1 + 1
-        for gx in range(min(mx, borda), max(mx, borda) + 1):
-            posa(gx, cy, mz, tav.trave(pal.legno, "x"))
-        piano = lambda a, c: (mx, cy + a, mz + c)       # a in altezza, c in larghezza
-    else:
-        verso = -1 if ed.porta == NORD else 1
-        mz = (z0 - fuori) if verso < 0 else (z1 + fuori)
-        mx = (x0 + x1) // 2
-        borda = z0 - 1 if verso < 0 else z1 + 1
-        for gz in range(min(mz, borda), max(mz, borda) + 1):
-            posa(mx, cy, gz, tav.trave(pal.legno, "z"))
-        piano = lambda a, c: (mx + c, cy + a, mz)
-    # i quattro bracci a croce
+
+def _costruisci_mulino(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
+    """Il mulino del concept (docs/concept/mulino): una torre 7 x 7 con il piano terra di mattoni di pietra e il piano
+    alto di assi e tronchi di quercia scura, il tetto a piramide di quercia scura con la guglia e la bandiera; sul
+    fianco sinistro l'albero di tronco d'abete con la croce di pale (staccionata e vele di lana bianca, raggio 5),
+    staccate dal tetto. Se il lotto e' largo 13 o piu' c'e' il granaio d'abete aperto davanti, con balle di fieno,
+    baule e barile; se davanti alla torre ci sono 5 blocchi o piu' il campicello di grano con l'acqua."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita
+    Vl = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    def asse(u_asse: bool) -> str:
+        """L'asse (x o z del mondo) lungo cui corre la direzione u (o v)."""
+        ux = abs(P(1, 0)[0] - P(0, 0)[0]) == 1
+        return "x" if ux == u_asse else "z"
+
+    B = tav.b
+    mattone = B("stone_bricks", variant="normal")
+    crepato = B("stone_bricks", variant="cracked")
+    ciottolo = B("cobblestone")
+    quercia_assi = B("planks", material="dark_oak")
+    quercia_tronco = B("log", axis="y", material="dark_oak", stripped="false")
+    abete_assi = B("planks", material="spruce")
+    abete_tronco = B("log", axis="y", material="spruce", stripped="false")
+    col_granaio = Uw >= 13
+    Tw = Td = min(7, Uw, Vl)
+    tu0 = 0 if col_granaio else (Uw - Tw) // 2
+    tv0 = Vl - Td
+    tu1, tv1 = tu0 + Tw - 1, tv0 + Td - 1
+    pu = tu0 + Tw // 2
+    # --- la torre: piano terra di pietra (4), piano alto di quercia scura (3) ---------------------------------------
+    for u in range(tu0, tu1 + 1):
+        for v in range(tv0, tv1 + 1):
+            bordo = u in (tu0, tu1) or v in (tv0, tv1)
+            angolo = u in (tu0, tu1) and v in (tv0, tv1)
+            for y in range(7):
+                if not bordo:
+                    metti(u, v, y, tav.aria)
+                elif y < 4:
+                    metti(u, v, y, ciottolo if (angolo or y == 0) else (crepato if (u * 3 + v * 5 + y) % 7 == 0 else mattone))
+                elif angolo:
+                    metti(u, v, y, quercia_tronco)
+                else:
+                    metti(u, v, y, quercia_assi)
+    for u in range(tu0, tu1 + 1):
+        for v in range(tv0, tv1 + 1):
+            metti(u, v, 4, quercia_assi if not (u in (tu0, tu1) and v in (tv0, tv1)) else quercia_tronco)
+    # porta, finestre, lanterna
+    for meta, dy in (("lower", 0), ("upper", 1)):
+        metti(pu, tv0, dy, tav.porta("dark_oak", OPPOSTO[ed.porta], meta))
+    for v in (tv0 + 2, tv1 - 2):
+        metti(tu1, v, 2, tav.vetro)
+    metti(tu0 + 1, tv0, 2, tav.vetro)
+    metti(tu1 - 1, tv0, 2, tav.vetro)
+    for u in (tu0 + 2, tu1 - 2):
+        for y in (5,):
+            metti(u, tv0, y, tav.vetro)
+            metti(u, tv1, y, tav.vetro)
+    for v in (tv0 + 2, tv1 - 2):
+        metti(tu1, v, 5, tav.vetro)
+    # --- il tetto a piramide di quercia scura, con il cornicione a sbalzo, la guglia e la bandiera ---------------------
+    for k, (lo, hi) in enumerate(((-1, 1), (0, 0), (1, -1), (2, -2))):
+        a0u, a1u = tu0 + lo, tu1 - lo
+        a0v, a1v = tv0 + lo, tv1 - lo
+        if a0u > a1u or a0v > a1v:
+            break
+        y = 7 + k
+        for u in range(a0u, a1u + 1):
+            for v in range(a0v, a1v + 1):
+                bordo = u in (a0u, a1u) or v in (a0v, a1v)
+                if not bordo:
+                    metti(u, v, y, quercia_assi)
+                    continue
+                if v == a0v:
+                    d = verso(0, 1)
+                elif v == a1v:
+                    d = verso(0, -1)
+                elif u == a0u:
+                    d = verso(1, 0)
+                else:
+                    d = verso(-1, 0)
+                metti(u, v, y, tav.scala("dark_oak", d))
+    cu, cv = (tu0 + tu1) // 2, (tv0 + tv1) // 2
+    for y in (10, 11):
+        metti(cu, cv, y, quercia_tronco)
+    for y in (12, 13):
+        metti(cu, cv, y, tav.staccionata("spruce"))
+    metti(cu + 1, cv, 13, B("wool", color="white"))
+    # --- l'albero e la croce di pale sul fianco sinistro --------------------------------------------------------------
+    cy = 6
+    hub_u = tu0 - 3
+    fuori_u = tu0 - 1
+    alb = B("log", axis=asse(True), material="spruce", stripped="false")
+    for u in range(hub_u, fuori_u + 1):
+        metti(u, cv, cy, alb)
+    stacc = tav.staccionata("spruce")
+    lana = B("wool", color="white")
+    R = 5
     for d in range(1, R + 1):
         for a_, c_ in ((d, 0), (-d, 0), (0, d), (0, -d)):
-            gx, gy, gz = piano(a_, c_)
-            posa(gx, gy, gz, stacc)
-    # le vele a girante: sul lato di ogni braccio, a partire da uno oltre il mozzo
+            metti(hub_u, cv + c_, cy + a_, stacc)
     for d in range(1, R + 1):
         for a_, c_ in ((d, 1), (-1, d), (-d, -1), (1, -d)):
-            gx, gy, gz = piano(a_, c_)
-            posa(gx, gy, gz, lana)
+            metti(hub_u, cv + c_, cy + a_, lana)
+    # --- il sentiero di ciottoli dalla porta -----------------------------------------------------------------------
+    for v in range(0, tv0):
+        metti(pu, v, -1, ciottolo)
+        if v % 2:
+            metti(pu + 1, v, -1, ciottolo)
+    metti(tu1 + 1, tv0 - 1, 0, B("barrel", facing="up", open="false"))
+    metti(tu0 - 1, tv0 - 1, 0, B("chest", facing=DIREZIONE[verso(0, -1)], type="single"))
+    # --- il granaio d'abete, aperto davanti, a destra della torre ---------------------------------------------------
+    if col_granaio:
+        gu0, gu1 = tu1 + 2, min(Uw - 1, tu1 + 6)
+        gv0, gv1 = tv0, min(Vl - 1, tv0 + 4)
+        for u in range(gu0, gu1 + 1):
+            for v in range(gv0, gv1 + 1):
+                metti(u, v, -1, abete_assi)
+                for y in range(0, 3):
+                    metti(u, v, y, tav.aria)
+        for u in (gu0, gu1):
+            for v in (gv0, gv1):
+                for y in range(0, 3):
+                    metti(u, v, y, abete_tronco)
+        for u in range(gu0 + 1, gu1):
+            for y in range(0, 3):
+                metti(u, gv1, y, abete_assi)
+        for v in range(gv0 + 1, gv1):
+            for y in range(0, 3):
+                metti(gu1, v, y, mattone if y < 2 else abete_assi)
+        for y in range(0, 3):
+            metti(gu0, gv0 + 2, y, tav.aria)
+        for u in range(gu0 - 1, gu1 + 2):
+            for v in range(gv0 - 1, gv1 + 1):
+                dv = v - gv0
+                if dv in (-1, 0):
+                    metti(u, v, 3, tav.scala("spruce", verso(0, 1)))
+                elif dv == 1:
+                    metti(u, v, 4, tav.scala("spruce", verso(0, 1)))
+                elif dv == 2:
+                    metti(u, v, 5, B("slab", material="spruce", type="bottom", waterlogged="false"))
+                elif dv == 3:
+                    metti(u, v, 4, tav.scala("spruce", verso(0, -1)))
+                else:
+                    metti(u, v, 3, tav.scala("spruce", verso(0, -1)))
+        for u, v, y in ((gu0 + 1, gv1 - 1, 0), (gu0 + 2, gv1 - 1, 0), (gu0 + 1, gv1 - 1, 1), (gu0 + 1, gv1 - 2, 0)):
+            metti(u, v, y, B("hay_block", axis="y"))
+        metti(gu1 - 1, gv0 + 1, 0, B("chest", facing=DIREZIONE[verso(0, -1)], type="single"))
+        metti(gu0 + 2, gv0 + 1, 0, B("barrel", facing="up", open="false"))
+        if gu1 + 1 < Uw:
+            for y in range(0, 4):
+                metti(gu1 + 1, gv0 + 2, y, B("ladder", facing=DIREZIONE[verso(1, 0)], waterlogged="false"))
+    # --- il campicello di grano davanti a sinistra, con l'acqua e il recinto -----------------------------------------
+    fv = tv0 - 1
+    if fv >= 4:
+        fu1 = max(pu - 2, 3)
+        for u in range(0, fu1 + 1):
+            for v in range(0, fv + 1):
+                bordo = u in (0, fu1) or v in (0, fv)
+                if bordo:
+                    metti(u, v, 0, tav.staccionata("spruce"))
+                elif (u, v) == ((fu1) // 2, (fv + 1) // 2):
+                    metti(u, v, -1, B("water"))
+                else:
+                    metti(u, v, -1, B("farmland", moisture="7"))
+                    metti(u, v, 0, B("wheat", age="7"))
+        metti(fu1, fv // 2, 0, tav.cancello("spruce", verso(1, 0)))
 
 
 def _allestisci_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia,
