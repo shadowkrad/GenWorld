@@ -93,7 +93,9 @@ PALETTE["concept_baita"] = Palette(
 PALETTE["concept_deserto"] = Palette(
     ("sandstone", {"variant": "smooth"}), ("sandstone", {"variant": "cut"}), ("sandstone", {"variant": "smooth"}),
     "sandstone", ("sandstone", {}), "birch")
-PALETTE_CONCEPT = {"deserto": "concept_deserto", "baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
+PALETTE["concept_savana"] = Palette(
+    _planks("acacia"), _log("acacia"), _planks("acacia"), "acacia", ("packed_mud", {}), "acacia")
+PALETTE_CONCEPT = {"savana": "concept_savana", "deserto": "concept_deserto", "baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
                    "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina",
                    "patrizio": "concept_patrizio"}
 
@@ -451,6 +453,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
 
     if getattr(ed, "tipologia", "") == "patrizio":
         _costruisci_patrizio(posa, vuota, tav, pal, ed)
+        return
+    if getattr(ed, "tipologia", "") == "savana":
+        _costruisci_savana(posa, vuota, tav, pal, ed)
         return
 
     altezza = ed.piani * ed.altezza_piano
@@ -1367,6 +1372,126 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
     metti(cu, cv, 14, B("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
     for du, dv in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         metti(cu + du, cv + dv, 14, tav.botola("dark_oak", verso=verso(du, dv), aperta=True))
+
+
+def _costruisci_savana(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
+    """La dimora della savana del concept (docs/concept/savana): un cubo d'assi d'acacia 9 x 7 con grandi
+    cantonali di tronco, il tetto piano come terrazza (quota base + 4) col parapetto di lastre grigie, la tenda
+    arancione e gialla su quattro pali e un orto di meloni, la scala a pioli esterna sul fianco destro; davanti, a
+    sinistra, il recinto del bestiame (9 x 4 col lotto da 11) con le balle di fieno e un melone, e un sentiero libero
+    fino alla porta."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita
+    Vl = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza
+    Vb = min(Vl, 7)                                    # il corpo di casa e' profondo 7
+    ov = Vl - Vb                                       # il resto, davanti, e' il recinto
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, w: int, y: int, blocco: int) -> None:
+        """(u, w): w e' la profondita' dal fronte del CORPO DI CASA (negativa davanti, nel recinto)."""
+        gx, gz = P(u, w + ov)
+        posa(gx, base + y, gz, blocco)
+
+    B = tav.b
+    assi = B("planks", material="acacia")
+    tronco = B("log", axis="y", material="acacia", stripped="false")
+    zoccolo = B("packed_mud")
+    lastra = B("slab", material="smooth_stone", type="bottom", waterlogged="false")
+    uscita = verso(0, -1)
+    porta_u = Uw - 3                                   # la porta e' a destra del centro, il recinto a sinistra
+    # --- il vuoto e il pavimento del corpo di casa, il recinto ----------------------------------------------------
+    for u in range(Uw):
+        for w in range(Vb):
+            for y in range(0, 7):
+                metti(u, w, y, tav.aria)
+    # --- i muri: zoccolo di fango compresso, assi d'acacia, cantonali di tronco, trave sotto la terrazza ---------
+    for u in range(Uw):
+        for w in range(Vb):
+            if not (u in (0, Uw - 1) or w in (0, Vb - 1)):
+                continue
+            angolo = u in (0, Uw - 1) and w in (0, Vb - 1)
+            for y in range(4):
+                if angolo:
+                    metti(u, w, y, tronco)
+                elif y == 0:
+                    metti(u, w, y, zoccolo)
+                elif y == 3:
+                    metti(u, w, y, B("log", axis="x" if w in (0, Vb - 1) else "z", material="acacia",
+                                     stripped="false"))
+                else:
+                    metti(u, w, y, assi)
+    # --- il pavimento della terrazza e il parapetto di lastre grigie, cantonali di tronco alti due --------------
+    for u in range(Uw):
+        for w in range(Vb):
+            metti(u, w, 4, assi)
+            if u in (0, Uw - 1) or w in (0, Vb - 1):
+                if u in (0, Uw - 1) and w in (0, Vb - 1):
+                    metti(u, w, 5, tronco)
+                    metti(u, w, 6, tronco)
+                else:
+                    metti(u, w, 5, lastra)
+    # --- la scala a pioli esterna sul fianco destro, con l'imbocco aperto nel parapetto ---------------------------
+    metti(Uw - 1, 3, 5, tav.aria)
+    for y in range(0, 6):
+        metti(Uw, 3, y, B("ladder", facing=DIREZIONE[verso(1, 0)], waterlogged="false"))
+    # --- la tenda 3 x 4 nell'angolo in fondo a sinistra: quattro pali, telo a strisce arancione e gialla -----------
+    for du in range(3):
+        for dv in range(4):
+            u, w = 1 + du, 2 + dv
+            metti(u, w, 7, B("wool", color="orange" if dv % 2 == 0 else "yellow"))
+            if du in (0, 2) and dv in (0, 3):
+                for y in (5, 6):
+                    metti(u, w, y, tav.staccionata("acacia"))
+    # --- l'orto di meloni sulla terrazza, a destra: terra irrigata, un po' d'acqua, due meloni ------------------
+    for u in range(5, 8):
+        for w in range(2, 5):
+            metti(u, w, 4, B("water") if (u, w) == (6, 3) else B("farmland", moisture="7"))
+    metti(5, 2, 5, B("melon"))
+    metti(7, 4, 5, B("melon"))
+    # --- porta, finestre con le persiane, lanterna ------------------------------------------------------------------
+    for meta, dy in (("lower", 0), ("upper", 1)):
+        metti(porta_u, 0, dy, tav.porta("acacia", OPPOSTO[ed.porta], meta))
+    metti(porta_u, -1, 2, B("lantern", hanging="true"))
+    for w in (2, 4):
+        for y in (1, 2):
+            metti(0, w, y, tav.vetro)
+            metti(-1, w, y, tav.botola("acacia", verso=verso(-1, 0), aperta=True))
+    for y in (1, 2):
+        metti(2, Vb - 1, y, tav.vetro)
+        metti(Uw - 3, Vb - 1, y, tav.vetro)
+    # --- il recinto del bestiame davanti a sinistra (se il lotto e' profondo abbastanza) --------------------------------
+    if ov >= 3:
+        for u in range(5):
+            for w in range(-ov, 0):
+                metti(u, w, -1, B("coarse_dirt"))
+                bordo = u in (0, 4) or w in (-ov, -1)
+                if bordo:
+                    if (u, w) == (4, -2):
+                        metti(u, w, 0, tav.cancello("acacia", verso(1, 0)))
+                    else:
+                        metti(u, w, 0, tav.staccionata("acacia"))
+        metti(1, -ov + 1, 0, B("hay_block", axis="y"))
+        metti(2, -ov + 1, 0, B("hay_block", axis="y"))
+        metti(3, -2, 0, B("melon"))
+    # un barile e un baule accanto alla porta, a destra del sentiero
+    metti(Uw - 1, -1, 0, B("barrel", facing="up", open="false"))
+    metti(porta_u - 1, -1, 0, B("barrel", facing="up", open="false"))
 
 
 def _terrazza_deserto(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:

@@ -336,7 +336,7 @@ def genera_tutto():
         ("pescatore", "prato", 9, 9, 1),
         ("giungla", "giungla", 9, 9, 1),
         ("palude", "palude", 9, 9, 1),
-        ("savana", "savana", 9, 9, 1),
+        ("savana", "savana", 9, 11, 1),
     ]
 
     for tipo, stile, l, p, piani in tipologie:

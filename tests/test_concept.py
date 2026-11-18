@@ -921,3 +921,71 @@ class TestDeserto(unittest.TestCase):
         self.assertGreaterEqual(nomi.count("flower_pot"), 4)
         self.assertGreaterEqual(len([1 for v in b.values() if v[0] == "trapdoor"]), 8)
         self.assertEqual(len([1 for k, v in b.items() if v[0] == "door" and k[1] == ed.base]), 1)
+
+
+# --- la dimora della savana ----------------------------------------------------------------------------
+SAVANA_MATERIALI = {("planks", "acacia"), ("log", "acacia"), ("fence", "acacia"), ("fence_gate", "acacia"),
+                    ("door", "acacia"), ("trapdoor", "acacia"), ("slab", "smooth_stone")}
+SAVANA_ALTRI = {"packed_mud", "wool", "glass_pane", "ladder", "farmland", "water", "melon", "hay_block",
+                "coarse_dirt", "barrel", "lantern"}
+
+
+class TestSavana(unittest.TestCase):
+
+    def casa(self, stile="savana", porta=E.NORD, larghezza=9, profondita=11):
+        if porta in (E.EST, E.OVEST):
+            larghezza, profondita = profondita, larghezza
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile=stile, porta=porta, tipologia="savana")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, SAVANA_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), SAVANA_MATERIALI, f"{nome} {materiale}")
+
+    def test_cubo_d_assi_con_cantonali_di_tronco_zoccolo_di_fango_e_terrazza(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                piani_assi = [k for k, v in b.items() if k[1] == ed.base + 4 and v[0] in ("planks", "farmland", "water")]
+                self.assertEqual(len(piani_assi), 9 * 7)                       # la terrazza copre il corpo 9 x 7
+                fango = [k for k, v in b.items() if v[0] == "packed_mud" and k[1] == ed.base]
+                self.assertGreaterEqual(len(fango), 20)                         # lo zoccolo del muro
+                cantonali = [k for k, v in b.items() if v[0] == "log" and v[1]["axis"] == "y" and k[1] == ed.base + 1]
+                self.assertEqual(len(cantonali), 4)
+                alti = [k for k, v in b.items() if v[0] == "log" and k[1] == ed.base + 6]
+                self.assertEqual(len(alti), 4)                                  # i cantonali salgono sopra la terrazza
+
+    def test_scala_a_pioli_dal_suolo_alla_terrazza(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                pioli = sorted(k[1] - ed.base for k, v in b.items() if v[0] == "ladder")
+                self.assertEqual(pioli, [0, 1, 2, 3, 4, 5])
+
+    def test_tenda_arancione_e_gialla_orto_di_meloni_e_recinto(self):
+        ed = self.casa()
+        b = volume(ed)
+        lane = {v[1]["color"] for k, v in b.items() if v[0] == "wool" and k[1] == ed.base + 7}
+        self.assertEqual(lane, {"orange", "yellow"})
+        self.assertEqual(len([1 for k, v in b.items() if v[0] == "wool" and k[1] == ed.base + 7]), 12)
+        self.assertEqual(len([1 for k, v in b.items() if v[0] == "farmland"]), 8)
+        meloni = [k for k, v in b.items() if v[0] == "melon"]
+        self.assertEqual(len(meloni), 3)                                        # due sul tetto e uno nel recinto
+        self.assertEqual(len([1 for v in b.values() if v[0] == "hay_block"]), 2)
+        self.assertEqual(len([1 for v in b.values() if v[0] == "fence_gate"]), 1)
+
+    def test_senza_lotto_profondo_non_c_e_recinto(self):
+        ed = self.casa(profondita=9)
+        nomi = [v[0] for v in volume(ed).values()]
+        self.assertNotIn("fence_gate", nomi)
+        self.assertNotIn("hay_block", nomi)
