@@ -474,6 +474,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if getattr(ed, "tipologia", "") == "palude":
         _costruisci_palude(out, y0, ox, oz, posa, vuota, tav, pal, ed)
         return
+    if getattr(ed, "tipologia", "") == "giungla":
+        _costruisci_giungla(posa, vuota, tav, pal, ed)
+        return
 
     altezza = ed.piani * ed.altezza_piano
 
@@ -1168,10 +1171,131 @@ def _allestisci_savana(posa, ed: Edificio, tav: TavolozzaEdilizia,
 
 def _allestisci_giungla(posa, ed: Edificio, tav: TavolozzaEdilizia,
                         pal: Palette, rng: np.random.Generator) -> None:
-    """Giungla: parapetto in bambù e rampicanti."""
+    """La capanna della giungla si costruisce tutta in `_costruisci_giungla`."""
+    return
+
+
+def _costruisci_giungla(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
+    """La capanna della giungla del concept (docs/concept/giungla): una capanna di bambu e assi di giungla su una
+    piattaforma a quota base + 4, retta da quattro grossi tronchi 2 x 2 (i due di dietro salgono come alberi con la
+    chioma), con la veranda di tavole e la ringhiera di bambu con le lanterne, la scala a pioli lungo un montante, il
+    tetto di fogliame con la gronda di bambu, rampicanti e felci in vaso. Lotto 9 x 9."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 - 1, ed.base, z0, tav.staccionata("bamboo"))
-    posa(x0 - 1, ed.base, z0 + 1, tav.staccionata("bamboo"))
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita
+    Vl = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    def chioma(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    B = tav.b
+    tronco = B("log", axis="y", material="jungle", stripped="false")
+    assi = B("planks", material="jungle")
+    bambu = B("planks", material="bamboo")
+    mosaico = B("bamboo_mosaic")
+    ringhiera = tav.staccionata("bamboo")
+    foglia = B("leaves", material="jungle", distance="1", persistent="true")
+    D = 4                                                         # quota della piattaforma
+    # --- la chioma dei due alberi di dietro (prima, cosi la capanna la sovrascrive) ----------------------------
+    for cu in (1, Uw - 2):
+        cv = Vl - 2
+        for dy, r in ((8, 3), (9, 3), (10, 2), (11, 1)):
+            for du in range(-r, r + 1):
+                for dv in range(-r, r + 1):
+                    if abs(du) + abs(dv) <= r + 1 and -1 <= cu + du <= Uw and 0 <= cv + dv <= Vl:
+                        chioma(cu + du, cv + dv, dy, foglia)
+    # --- i quattro tronchi 2 x 2: davanti alla quota della piattaforma, dietro alti come alberi -----------------
+    for cu in (0, Uw - 2):
+        for cv, alto in ((1, D), (Vl - 3, 11)):
+            for du in range(2):
+                for dv in range(2):
+                    for y in range(0, alto + 1):
+                        metti(cu + du, cv + dv, y, tronco)
+    # --- la piattaforma e la ringhiera di bambu con il varco per la scala --------------------------------------------
+    for u in range(Uw):
+        for v in range(1, Vl):
+            metti(u, v, D, assi)
+    scala_u = 3
+    for u in range(Uw):
+        for v in range(1, Vl):
+            if (u in (0, Uw - 1) or v in (1, Vl - 1)) and not (v == 1 and u == scala_u):
+                if not (u in (0, Uw - 1) and v >= Vl - 3):        # dove passano i tronchi di dietro non c'e ringhiera
+                    metti(u, v, D + 1, ringhiera)
+    for u in (0, Uw - 1):
+        metti(u, 1, D + 2, B("lantern", hanging="false"))
+    # --- la scala a pioli lungo un montante -----------------------------------------------------------------------
+    for y in range(0, D):
+        metti(scala_u, 1, y, tronco)                              # il montante a cui si appoggia
+    for y in range(0, D + 2):
+        metti(scala_u, 0, y, B("ladder", facing=DIREZIONE[verso(0, -1)], waterlogged="false"))
+    # --- la capanna: pareti di bambu e assi di giungla, 7 x 5, sopra la piattaforma ---------------------------------
+    hu0, hu1 = 1, Uw - 2
+    hv0, hv1 = 3, Vl - 2
+    for u in range(hu0, hu1 + 1):
+        for v in range(hv0, hv1 + 1):
+            interno = hu0 < u < hu1 and hv0 < v < hv1
+            for y in range(D + 1, D + 4):
+                if interno:
+                    metti(u, v, y, tav.aria)
+                    continue
+                angolo = u in (hu0, hu1) and v in (hv0, hv1)
+                metti(u, v, y, tronco if angolo else (mosaico if y == D + 3 else bambu if y == D + 2 else assi))
+    pu = (hu0 + hu1) // 2
+    for meta, dy in (("lower", 1), ("upper", 2)):
+        metti(pu, hv0, D + dy, tav.porta("jungle", OPPOSTO[ed.porta], meta))
+    for u in (hu0 + 1, hu1 - 1):
+        for y in (D + 2, D + 3):
+            metti(u, hv0, y, tav.vetro)
+    for y in (D + 2, D + 3):
+        metti(hu1, hv0 + 2, y, tav.vetro)
+    metti(hu0 + 2, hv0 - 1, D + 4, B("lantern", hanging="true"))
+    # --- il tetto: gronda di lastre di bambu a sbalzo, fogliame a gradoni, colmo di mosaico -------------------------
+    for u in range(0, Uw):
+        for v in range(2, Vl):
+            if v in (2, Vl - 1) or u in (0, Uw - 1):
+                metti(u, v, D + 4, B("slab", material="bamboo", type="bottom", waterlogged="false"))
+    for u in range(hu0, hu1 + 1):
+        for v in range(hv0, hv1 + 1):
+            metti(u, v, D + 4, bambu)
+            metti(u, v, D + 5, foglia)
+    for u in range(hu0 + 1, hu1):
+        for v in range(hv0 + 1, hv1):
+            metti(u, v, D + 6, foglia)
+    for u in range(hu0 + 1, hu1):
+        metti(u, (hv0 + hv1) // 2, D + 7, mosaico)
+    # --- rampicanti sui tronchi di davanti, felci in vaso, baule e banco sulla veranda ------------------------------
+    for cu, lato in ((0, "east"), (Uw - 2, "west")):
+        u = cu + (2 if lato == "east" else -1)
+        for y in (1, 2, 3):
+            kw = {"north": "false", "south": "false", "east": "false", "west": "false", "up": "false"}
+            kw["west" if lato == "east" else "east"] = "true"
+            metti(u, 1, y, B("vine", **kw))
+    metti(hu1 - 1, hv0 - 1, D + 1, B("chest", facing=DIREZIONE[verso(0, -1)], type="single"))
+    metti(hu1 - 2, hv0 - 1, D + 1, B("barrel", facing="up", open="false"))
+    metti(hu0, hv0 - 1, D + 1, B("flower_pot", plant="fern"))
+    metti(hu0 + 1, hv0 - 1, D + 1, B("flower_pot", plant="fern"))
+    metti(hu1, hv0 - 1, D + 1, B("crafting_table"))
 
 
 def _allestisci_palude(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, rng: np.random.Generator) -> None:

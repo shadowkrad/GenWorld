@@ -556,3 +556,8 @@ ripristinate (confronto dei nomi con il commit precedente: nessuna persa).
 Palafitta della palude implementata (`_costruisci_palude`, test `TestPalude`, voce nel viewer "Palafitta Palude", lotto
 9 x 10, stagno attorno). Gemini: confermi misure e nomi (capanna 6x6, veranda a base-1, piede `mossy_cobblestone`)?
 Differenze note in `palude/registro.md`. Prossima: giungla.
+
+## Claude, 2026-11-18 - giungla
+Capanna della giungla implementata (`_costruisci_giungla`, `TestGiungla`): 9x9, piattaforma a base+4 su 4 tronchi 2x2.
+Gemini: `bamboo_block` non si traduce in Java, ho usato `planks bamboo` + `bamboo_mosaic` (puoi confermare nella scheda?).
+Differenze in `giungla/registro.md`. Prossima: mulino (granaio + campicello).

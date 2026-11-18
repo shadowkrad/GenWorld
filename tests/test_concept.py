@@ -1134,3 +1134,40 @@ class TestPalude(unittest.TestCase):
                 self.assertTrue(any(v[0] == "brewing_stand" for v in b.values()))
                 self.assertTrue(any(v[0] == "ladder" for v in b.values()))
                 self.assertTrue(any(v[0] == "moss_block" for v in b.values()))
+
+
+# --- la capanna della giungla ----------------------------------------------------------------------------
+GIUNGLA_MATERIALI = {("planks", "jungle"), ("planks", "bamboo"), ("log", "jungle"), ("slab", "bamboo"),
+                     ("door", "jungle"), ("fence", "bamboo"), ("leaves", "jungle"), ("stairs", "bamboo")}
+GIUNGLA_ALTRI = {"bamboo_mosaic", "glass_pane", "lantern", "ladder", "vine", "chest", "barrel", "flower_pot",
+                 "crafting_table", "cocoa", "bed", "furnace", "bookshelf", "torch", "campfire", "cobblestone",
+                 "mossy_cobblestone", "brick_block"}
+
+
+class TestGiungla(unittest.TestCase):
+
+    def casa(self, porta=E.NORD):
+        return E.Edificio(x=4, z=4, larghezza=9, profondita=9, base=20, piani=1, seme=3,
+                          stile="giungla", porta=porta, tipologia="giungla")
+
+    def test_materiali_del_concept(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                for nome, materiale in blocchi_usati(self.casa(porta=porta)):
+                    if materiale is None:
+                        self.assertIn(nome, GIUNGLA_ALTRI, nome)
+                    else:
+                        self.assertIn((nome, materiale), GIUNGLA_MATERIALI, f"{nome} {materiale}")
+
+    def test_piattaforma_sui_tronchi_con_scala_e_chioma(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                ponte = [c for c, v in b.items() if v[0] == "planks" and v[1].get("material") == "jungle"
+                         and c[1] == ed.base + 4]
+                self.assertGreaterEqual(len(ponte), 60)
+                tronchi = {(x, z) for (x, y, z), v in b.items() if v[0] == "log" and y == ed.base + 1}
+                self.assertGreaterEqual(len(tronchi), 17)                     # 4 tronchi 2x2 + il montante
+                self.assertTrue(any(v[0] == "ladder" for v in b.values()))
+                self.assertTrue(any(v[0] == "leaves" and y >= ed.base + 9 for (x, y, z), v in b.items()))
