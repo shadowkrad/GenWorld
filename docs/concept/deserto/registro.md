@@ -30,4 +30,5 @@ Test in `tests/test_concept.py` (palette per ogni stile e porta, terrazza, parap
    non ancora (dipende dal terreno del luogo, non dalla casa).
 4. **Parapetto**: nel concept le sporgenze sono pochi blocchi sagomati; qui una scala si' e una lastra no su tutto il giro.
 5. **Tappeto**: nel concept e' un riquadro a strisce rosse e gialle sotto il baldacchino; qui a scacchi.
+6. **Spalla della scaletta esterna**: nel concept la rampa a giorno e' affiancata da una spalla/corrimano protettivo in arenaria, mentre nel codice i gradini sono aperti verso l'esterno.
 
