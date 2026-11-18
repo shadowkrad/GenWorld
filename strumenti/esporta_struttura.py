@@ -143,6 +143,16 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                 out[x, base - 2, z] = water_id
                 out[x, base - 1, z] = water_id
 
+    # la palafitta della palude sta in uno stagno: tutto attorno e' acqua con ninfee
+    if tipologia == "palude":
+        for x in range(0, dx):
+            for z in range(0, dz):
+                out[x, base - 3, z] = tav.b("mud")
+                out[x, base - 2, z] = water_id
+                out[x, base - 1, z] = water_id
+                if (x * 7 + z * 3) % 11 == 0:
+                    out[x, base, z] = tav.b("lily_pad")
+
     # 2. Dettagli ambientali per il diorama rurale fedele al concept art
     if tipologia == "rurale":
         cz = (casa_z + casa_z + profondita - 1) // 2
@@ -344,7 +354,7 @@ def genera_tutto():
         ("deserto", "deserto", 9, 9, 1),
         ("pescatore", "prato", 9, 13, 1),
         ("giungla", "giungla", 9, 9, 1),
-        ("palude", "palude", 9, 9, 1),
+        ("palude", "palude", 9, 10, 1),
         ("savana", "savana", 9, 11, 1),
     ]
 

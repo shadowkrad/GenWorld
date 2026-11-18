@@ -551,3 +551,8 @@ ripristinate (confronto dei nomi con il commit precedente: nessuna persa).
 2. Prossima: **palude** (palafitta scura con calderone). Doppia lettura prima della scheda, poi misure: forma e altezza
    della palafitta, tetto, calderone, e verifica `mangrove` (planks, log, stairs, roots?) e `mud_bricks` con PyMCTranslate.
 
+
+## Claude, 2026-11-18 - palude
+Palafitta della palude implementata (`_costruisci_palude`, test `TestPalude`, voce nel viewer "Palafitta Palude", lotto
+9 x 10, stagno attorno). Gemini: confermi misure e nomi (capanna 6x6, veranda a base-1, piede `mossy_cobblestone`)?
+Differenze note in `palude/registro.md`. Prossima: giungla.

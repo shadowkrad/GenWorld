@@ -1095,3 +1095,42 @@ class TestPescatore(unittest.TestCase):
         self.assertEqual(len(lanterna), 1)
         x, y, z = lanterna[0]
         self.assertEqual([b[(x, y - i, z)][0] for i in (1, 2, 3)], ["fence"] * 3)       # il palo alto tre
+
+
+# --- la palafitta della palude ---------------------------------------------------------------------------
+PALUDE_MATERIALI = {("planks", "dark_oak"), ("log", "dark_oak"), ("stairs", "dark_oak"), ("slab", "dark_oak"),
+                    ("door", "dark_oak"), ("trapdoor", "dark_oak"), ("fence", "dark_oak")}
+PALUDE_ALTRI = {"mossy_cobblestone", "cobblestone", "glass_pane", "cauldron", "brewing_stand", "barrel", "lantern",
+                "moss_block", "moss_carpet", "red_mushroom", "brown_mushroom", "ladder", "campfire", "bed", "furnace",
+                "crafting_table", "bookshelf", "torch", "chest", "brick_block", "stone_bricks", "flower_pot"}
+
+
+class TestPalude(unittest.TestCase):
+
+    def casa(self, porta=E.NORD, larghezza=9, profondita=10):
+        if porta in (E.EST, E.OVEST):
+            larghezza, profondita = profondita, larghezza
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile="prato", porta=porta, tipologia="palude", palafitta=True, fondale=14)
+
+    def test_materiali_del_concept(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                for nome, materiale in blocchi_usati(self.casa(porta=porta)):
+                    if materiale is None:
+                        self.assertIn(nome, PALUDE_ALTRI, nome)
+                    else:
+                        self.assertIn((nome, materiale), PALUDE_MATERIALI, f"{nome} {materiale}")
+
+    def test_pali_dal_fondale_e_calderone_sulla_veranda(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                profondi = {(x, z) for (x, y, z), v in b.items()
+                            if v[0] == "log" and v[1]["axis"] == "y" and y == ed.fondale}
+                self.assertGreaterEqual(len(profondi), 8)
+                self.assertTrue(any(v[0] == "cauldron" for v in b.values()))
+                self.assertTrue(any(v[0] == "brewing_stand" for v in b.values()))
+                self.assertTrue(any(v[0] == "ladder" for v in b.values()))
+                self.assertTrue(any(v[0] == "moss_block" for v in b.values()))
