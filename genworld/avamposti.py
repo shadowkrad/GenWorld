@@ -526,7 +526,20 @@ class Tavolozza:
         self.letto_piedi = s.blocco("bed", color="brown", facing="north", part="foot", occupied="false")
         self.calderone = s.blocco("cauldron", cauldron_liquid="water", level="2")
         self.bersaglio = s.blocco("target")
+        self.forziere_est = s.blocco("chest", facing="east", connection="none", material="wood")
         self.ceppo = s.blocco("log", axis="y", material="oak", stripped="true")
+        # il concept (docs/concept/avamposto): tenda a strisce bianche e marroni, panche attorno al fuoco, torretta di
+        # vedetta a traliccio d'abete con scala, palizzata di staccionate, banco di lavoro con forno e ceste
+        self.tenda_lana_marrone = s.blocco("wool", color="brown")
+        self.palo_abete = s.blocco("log", axis="y", material="spruce", stripped="false")
+        self.stacc_abete = s.blocco("fence", material="spruce", north="false", south="false", east="false",
+                                    west="false", waterlogged="false")
+        self.assi_abete = s.blocco("planks", material="spruce")
+        self.lastra_abete = s.blocco("slab", material="spruce", type="bottom", waterlogged="false")
+        self.scala_a_pioli = s.blocco("ladder", facing="south", waterlogged="false")
+        self.banco_lavoro = s.blocco("crafting_table")
+        self.forno = s.blocco("furnace", facing="east", lit="false")
+        self.lastra_pietra = s.blocco("slab", material="stone", type="bottom", waterlogged="false")
 
 
 # Il campo, in coordinate (dx, dz) dal fuoco. Tutto dentro il cerchio di terreno
@@ -575,6 +588,57 @@ TENDA_CAMPO = (
     (-2, 2, 0, "tenda_lana"),
     (-2, 3, 0, "tenda_lana"),
 )
+# Le panche di tronco attorno al fuoco (il lato della tenda resta libero)
+PANCHE_CAMPO = (
+    (-1, -2, 0, "panca_x"), (0, -2, 0, "panca_x"),
+    (-1, 2, 0, "panca_x"), (0, 2, 0, "panca_x"), (1, 2, 0, "panca_x"),
+    (2, -1, 0, "panca_z"), (2, 0, 0, "panca_z"), (2, 1, 0, "panca_z"),
+)
+# La torretta di vedetta a traliccio in fondo a destra: quattro montanti d'abete, travi a croce, piattaforma a quota 3
+# con la ringhiera, la scala a pioli lungo un montante e il tettuccio di lastre d'abete a quota 7.
+_TORRETTA = []
+for _x in (4, 6):
+    for _z in (-7, -5):
+        for _y in range(0, 7):
+            _TORRETTA.append((_x, _z, _y, "palo_abete"))
+for _x in (4, 5, 6):
+    for _z in (-7, -6, -5):
+        if (_x, _z) not in ((4, -7), (6, -7), (4, -5), (6, -5), (5, -5)):
+            _TORRETTA.append((_x, _z, 1, "stacc_abete"))             # le travi a croce a quota 1
+        if (_x, _z) not in ((4, -7), (6, -7), (4, -5), (6, -5)):
+            _TORRETTA.append((_x, _z, 3, "assi_abete"))            # la piattaforma (i montanti la attraversano)
+for _x in (4, 5, 6):
+    for _z in (-7, -6, -5):
+        if (_x in (4, 6) or _z in (-7, -5)) and (_x, _z) not in ((4, -7), (6, -7), (4, -5), (6, -5)):
+            _TORRETTA.append((_x, _z, 4, "stacc_abete"))           # la ringhiera
+for _y in range(0, 3):
+    _TORRETTA.append((5, -5, _y, "palo_abete"))                    # il montante a cui si appoggia la scala
+for _y in range(0, 4):
+    _TORRETTA.append((5, -4, _y, "scala_a_pioli"))                 # la scala, appoggiata alla trave del lato
+for _x in (3, 4, 5, 6, 7):
+    for _z in (-7, -6, -5, -4):
+        _TORRETTA.append((_x, _z, 7, "lastra_abete"))              # il tettuccio
+TORRETTA_CAMPO = tuple(_TORRETTA)
+# L'angolo di lavoro in fondo a sinistra: banco, forno, ceste e barili
+ATTREZZI_CAMPO = (
+    (-6, -6, 0, "banco_lavoro"), (-5, -6, 0, "forno"), (-4, -6, 0, "barile"),
+    (-6, -5, 0, "forziere_est"), (-6, -4, 0, "forziere_est"), (-6, -4, 1, "forziere_est"),
+)
+# La palizzata di staccionate d'abete, a tratti, con due livelli sfalsati (cavalli di Frisia)
+_PAL = []
+for _x in range(-7, -2):
+    _PAL.append((_x, 7, 0, "stacc_abete"))
+    if _x % 2 == 0:
+        _PAL.append((_x, 7, 1, "stacc_abete"))
+for _z in range(-1, 4):
+    _PAL.append((7, _z, 0, "stacc_abete"))
+    if _z % 2 == 0:
+        _PAL.append((7, _z, 1, "stacc_abete"))
+for _x in range(0, 6):
+    _PAL.append((_x, 7, 0, "stacc_abete"))
+    if _x % 2 == 1:
+        _PAL.append((_x, 7, 1, "stacc_abete"))
+PALIZZATA_CAMPO = tuple(c for c in _PAL if (c[0], c[1]) not in PALETTI_CAMPO)
 # Allestimenti da campo: calderone da cottura, bersaglio d'addestramento e ceppo da legna
 DECORI_CAMPO = (
     (1, -2, 0, "calderone"),
@@ -642,7 +706,13 @@ def _carica_campo(out: np.ndarray, tav: Tavolozza, av: Avamposto, ox: int,
                 out[lx, base, lz] = tav.staccionata
             for tx, tz, dy, attr in TENDA_CAMPO:
                 if (dx, dz) == (tx, tz) and 0 <= base + dy < H:
+                    if attr == "tenda_lana" and (tz + dy) % 2 == 1:
+                        attr = "tenda_lana_marrone"            # le strisce bianche e marroni dello spiovente
                     out[lx, base + dy, lz] = getattr(tav, attr)
+            for tx, tz, dy, attr in PANCHE_CAMPO + TORRETTA_CAMPO + ATTREZZI_CAMPO + PALIZZATA_CAMPO:
+                if (dx, dz) == (tx, tz) and 0 <= base + dy < H:
+                    out[lx, base + dy, lz] = getattr(tav, "panca_x" if attr == "panca_x" else
+                                                     "panca_z" if attr == "panca_z" else attr)
             for dx_d, dz_d, dy_d, attr in DECORI_CAMPO:
                 if (dx, dz) == (dx_d, dz_d) and 0 <= base + dy_d < H:
                     out[lx, base + dy_d, lz] = getattr(tav, attr)

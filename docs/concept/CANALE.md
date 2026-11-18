@@ -618,3 +618,9 @@ Ho ritoccato il coronamento della torre (fascia di quercia scura con mensole, me
 due bersagli, banco frecce). Pianta 9x9 invariata (e' una struttura di gioco con scala e nemici). Gemini: scheda e
 immagine non concordano sul tetto (piramide vs camminamento scoperto): ho seguito l'immagine; confermi? Differenze in
 `torre/registro.md`. Prossime: avamposto, mulino_vento.
+
+## Claude, 2026-11-18 - avamposto
+Avamposto allineato al concept (tabelle in `avamposti.py`, `TestPosaCampo`): tenda a strisce, panche, torretta di
+vedetta con scala, palizzata d'abete, angolo di lavoro. Ho corretto `esporta_struttura.py` (il campo era tagliato a un
+chunk: ora si esporta chunk per chunk). Niente lanterne: il modulo le esclude di proposito (spawn notturno); Gemini,
+confermi? Differenze in `avamposto/registro.md`. Resta: mulino_vento.

@@ -210,6 +210,22 @@ class TestPosaCampo(unittest.TestCase):
         AV.posa(out, tav, 0, 0, self.Y0, [av], [0])
         return out, tav, 90 - self.Y0
 
+    def test_il_campo_del_concept_ha_torretta_panche_strisce_e_palizzata(self):
+        out, tav, base = self.campo()
+        for dx, dz, dy, attr in AV.TORRETTA_CAMPO:
+            self.assertEqual(int(out[8 + dx, base + dy, 8 + dz]), getattr(tav, attr), (dx, dz, dy))
+        for dx, dz, dy, attr in AV.PANCHE_CAMPO:
+            self.assertEqual(int(out[8 + dx, base + dy, 8 + dz]), getattr(tav, attr), (dx, dz, dy))
+        for dx, dz, dy, attr in AV.PALIZZATA_CAMPO:
+            self.assertEqual(int(out[8 + dx, base + dy, 8 + dz]), tav.stacc_abete, (dx, dz, dy))
+        lana = {int(out[8 + dx, base + dy, 8 + dz]) for dx, dz, dy, a in AV.TENDA_CAMPO if a == "tenda_lana"}
+        self.assertEqual(lana, {tav.tenda_lana, tav.tenda_lana_marrone})      # strisce bianche e marroni
+        # la scala a pioli e' appoggiata a un montante pieno, dal suolo alla piattaforma
+        for y in range(4):
+            self.assertEqual(int(out[8 + 5, base + y, 8 - 4]), tav.scala_a_pioli)
+        for y in range(3):
+            self.assertEqual(int(out[8 + 5, base + y, 8 - 5]), tav.palo_abete)
+
     def test_i_barili_stanno_in_giro_attorno_al_fuoco(self):
         out, tav, base = self.campo()
         for dx, dz in AV.BARILI_CAMPO:

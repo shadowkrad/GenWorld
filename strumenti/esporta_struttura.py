@@ -224,7 +224,14 @@ def esporta_avamposto(seme: int = 42) -> dict:
             out[x, base_y, z] = grass_id
 
     av = AV.Avamposto(x=12, z=12, y=base_y, tipo="campo")
-    AV._carica_campo(out, tav=tav_av, av=av, ox=0, oz=0, y0=0)
+    # `_carica_campo` lavora su UN chunk 16 x 16: il campo (15 x 15, centrato in 12) ne tocca quattro, chunk per chunk
+    for cx in range(0, dx, 16):
+        for cz in range(0, dz, 16):
+            w, d = min(16, dx - cx), min(16, dz - cz)
+            sub = np.zeros((16, dy, 16), dtype=out.dtype)
+            sub[:w, :, :d] = out[cx:cx + w, :, cz:cz + d]
+            AV._carica_campo(sub, tav=tav_av, av=av, ox=cx, oz=cz, y0=0)
+            out[cx:cx + w, :, cz:cz + d] = sub[:w, :, :d]
 
     return _griglia_a_json(out, tav, nome="Avamposto / Bivacco", dx=dx, dy=dy, dz=dz)
 
