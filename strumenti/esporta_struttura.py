@@ -254,9 +254,11 @@ def _griglia_a_json(out: np.ndarray, tav: TavolozzaVoxel, nome: str, dx: int, dy
                 v["props"] = info["props"]
             voxels.append(v)
 
-            # Controllo blocchi costruttivi che toccano il bordo dell'array (esclusa quota suolo)
+            # Controllo blocchi costruttivi che toccano il bordo dell'array (esclusa quota suolo e sfondo/vegetazione)
             if y >= 4 and (x == 0 or x == dx - 1 or z == 0 or z == dz - 1 or y == dy - 1):
-                bordo_toccato = True
+                nome_blocco = info["name"]
+                if not (nome_blocco.endswith("_leaves") or nome_blocco in ("leaves", "leaves2", "plant", "water", "dirt", "grass_block", "seagrass")):
+                    bordo_toccato = True
 
     if bordo_toccato:
         print(f"  [AVVISO BORDO] '{nome}' tocca il bordo dell'array ({dx}x{dy}x{dz}): possibile troncamento visivo!")

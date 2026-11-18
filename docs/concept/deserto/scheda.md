@@ -22,7 +22,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
   - Montanti: 4 paletti di staccionata chiara `fence material=birch` alti 2 blocchi (da quota `base + 5` a `base + 6`).
   - Copertura: tendalino a strisce alternate in lana rossa e gialla `wool color=red` e `wool color=yellow`.
 - **Arredi e Dettagli Esterni:**
-  - Vasi in terracotta `flower_pot` contenenti `cactus` posizionati agli angoli della terrazza e a lato dell'ingresso.
+  - Vasi in terracotta con cactus `flower_pot plant=cactus` (tradotto in Java come `minecraft:potted_cactus`) posizionati agli angoli della terrazza e a lato dell'ingresso.
   - Finestre con scuri aperti in `trapdoor material=birch open=true`.
   - Terreno circostante in sabbia `sand` con arbusti secchi `plant plant_type=dead_bush`.
 
@@ -36,7 +36,7 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Montanti baldacchino | `fence material=birch` | `minecraft:birch_fence` | 4 montanti alti 2 blocchi |
 | Tendalino parasole | `wool color=red`, `wool color=yellow` | `minecraft:red_wool`, `minecraft:yellow_wool` | telo a strisce 3x4 |
 | Porta e scuri finestre | `door material=birch`, `trapdoor material=birch` | `minecraft:birch_door`, `minecraft:birch_trapdoor` | infissi in legno chiaro |
-| Vasi e cactus | `flower_pot` con `cactus` | `minecraft:flower_pot`, `minecraft:cactus` | decorazioni desertiche |
+| Vasi con cactus | `flower_pot plant=cactus` | `minecraft:potted_cactus` | decorazioni desertiche (vaso con cactus) |
 | Lanterna d'ingresso | `lantern hanging=true` | `minecraft:lantern` | sopra o a lato della porta |
 
 ## Decisioni
