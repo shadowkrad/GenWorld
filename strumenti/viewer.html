@@ -475,6 +475,26 @@
             "moss_carpet": 0x5a7a2e,
             "lily_pad": 0x2f7a2a,
             "mud": 0x3c3a3b,
+            "packed_mud": 0x8d553b,
+            "mud_bricks": 0x895237,
+            "mud_brick": 0x895237,
+            "terracotta": 0x985e44,
+            "white_terracotta": 0xd1b1a1,
+            "orange_terracotta": 0xa1531e,
+            "magenta_terracotta": 0x95576c,
+            "light_blue_terracotta": 0x706c8a,
+            "yellow_terracotta": 0xba8523,
+            "lime_terracotta": 0x677535,
+            "pink_terracotta": 0xa04d4e,
+            "gray_terracotta": 0x392a24,
+            "light_gray_terracotta": 0x876b62,
+            "cyan_terracotta": 0x575b5b,
+            "purple_terracotta": 0x764556,
+            "blue_terracotta": 0x4a3b5b,
+            "brown_terracotta": 0x4d3223,
+            "green_terracotta": 0x4c522a,
+            "red_terracotta": 0x8f3d2f,
+            "black_terracotta": 0x251610,
             "red_mushroom": 0xc8352d,
             "brown_mushroom": 0x8a6a4a,
             "brewing_stand": 0x8f8f7a,
@@ -483,6 +503,7 @@
             "stone_bricks": 0x7b7b7b,
             "cracked_stone_bricks": 0x696969,
             "mossy_stone_bricks": 0x5f6e57,
+            "chiseled_stone_bricks": 0x747474,
             "deepslate_tiles": 0x36363c,
             "deepslate_tile": 0x36363c,
             "deepslate_bricks": 0x2b2b30,
@@ -493,7 +514,12 @@
             "brick_block": 0x9e4337,
             "sandstone": 0xd8cb9d,
             "smooth_sandstone": 0xdfd4a8,
+            "cut_sandstone": 0xd2c38f,
+            "chiseled_sandstone": 0xcbb983,
             "red_sandstone": 0xb75820,
+            "cut_red_sandstone": 0xb3541d,
+            "chiseled_red_sandstone": 0xad4f19,
+            "smooth_red_sandstone": 0xba5a22,
             "smooth_stone": 0x9fa1a4,
             "smooth_stone_slab": 0x9fa1a4,
             "bars": 0x8a9296,
@@ -502,7 +528,12 @@
             "polished_andesite": 0x848486,
             "granite": 0x956756,
             "diorite": 0xbfbfbf,
+            "gravel": 0x837f7f,
+            "sand": 0xd9cb9e,
+            "red_sand": 0xbe6721,
+            "podzol": 0x593d29,
             "cornflower": 0x466ae8,
+            "bamboo_mosaic": 0xc2a853,
             
             // Legni (assi)
             "oak_planks": 0xa2824e,
@@ -523,19 +554,43 @@
             "dark_oak_log": 0x342413,
             "acacia_log": 0x686058,
             "jungle_log": 0x554419,
+            "mangrove_log": 0x522421,
+            "cherry_log": 0x391e25,
+
+            // Tronchi scortecciati (stripped)
+            "stripped_oak_log": 0xbca072,
+            "stripped_spruce_log": 0x745a36,
+            "stripped_birch_log": 0xc6b883,
+            "stripped_jungle_log": 0xa87e5b,
+            "stripped_acacia_log": 0xab572e,
+            "stripped_dark_oak_log": 0x44301a,
+            "stripped_mangrove_log": 0x783631,
+            "stripped_cherry_log": 0xe8b3ab,
+            "stripped_bamboo_block": 0xb59b48,
             
             // Trasparenze / Vetro
             "glass": 0xa8d5e5,
             "glass_pane": 0xa8d5e5,
             "water": 0x2a59a8,
 
-            // Elementi arredo e decoro
+            // Elementi arredo, tessuti e decoro (16 colori vaniglia)
             "white_wool": 0xe9ecec,
-            "red_wool": 0x9e2b27,
+            "orange_wool": 0xeb6a13,
+            "magenta_wool": 0xb83893,
+            "light_blue_wool": 0x3aa0d8,
             "yellow_wool": 0xf4b31a,
             "lime_wool": 0x6fb826,
+            "pink_wool": 0xed8dac,
+            "gray_wool": 0x3e4447,
+            "light_gray_wool": 0x8e8e86,
+            "cyan_wool": 0x158991,
+            "purple_wool": 0x792aac,
             "blue_wool": 0x35399d,
-            "orange_wool": 0xeb6a13,
+            "brown_wool": 0x724728,
+            "green_wool": 0x546d1b,
+            "red_wool": 0x9e2b27,
+            "black_wool": 0x141519,
+
             "hay_block": 0xa68c17,
             "campfire": 0xd65d18,
             "target": 0xdedede,
@@ -545,6 +600,21 @@
             "furnace": 0x6d6d6d,
             "chest": 0x8f6828,
             "crafting_table": 0x7a5230,
+            "cartography_table": 0x5c4a35,
+            "fletching_table": 0xc5b67b,
+            "smithing_table": 0x363942,
+            "grindstone": 0x8a8a8e,
+            "flower_pot": 0x8b4326,
+            "potted_cactus": 0x527d26,
+            "cactus": 0x588227,
+            "candle": 0xded2b0,
+            "lightning_rod": 0xbf6747,
+            "melon": 0x70922d,
+            "pumpkin": 0xc87719,
+            "snow": 0xf0f5f5,
+            "snow_block": 0xf0f5f5,
+            "ice": 0x90b9fa,
+            "vine": 0x345c1a,
             "bookshelf": 0x684e32,
             "bed": 0xb52424,
             "barrel": 0x7c5e37,
@@ -730,6 +800,42 @@
                     } else if (tipo === "sandstone_smooth") {
                         f = 0.96 + h * 0.08;
                         if (x === 0 || x === 15 || y === 0 || y === 15) f *= 0.88;
+                    } else if (tipo === "sandstone_cut") {
+                        f = 0.95 + h * 0.08;
+                        if (x === 1 || x === 14 || y === 1 || y === 14) f *= 0.72;
+                    } else if (tipo === "sandstone_chiseled") {
+                        f = 0.95 + h * 0.08;
+                        const isCarved = (x >= 3 && x <= 12 && (y === 3 || y === 12)) || (y >= 3 && y <= 12 && (x === 3 || x === 12)) || (x >= 6 && x <= 9 && y >= 6 && y <= 9);
+                        if (isCarved) f *= 0.7;
+                    } else if (tipo === "stone_bricks_cracked") {
+                        if (y % 8 === 0 || (y < 8 && x === 0) || (y >= 8 && x === 8)) f *= 0.68;
+                        else if ((x === y && y >= 3 && y <= 11) || (x + y === 18 && y >= 5 && y <= 13)) f *= 0.52;
+                        else f = 0.92 + h * 0.12;
+                    } else if (tipo === "bamboo_mosaic") {
+                        const isCross = ((Math.floor(x / 4) + Math.floor(y / 4)) % 2 === 0);
+                        f = 0.9 + h * 0.1;
+                        if (isCross ? (y % 2 === 0) : (x % 2 === 0)) f *= 0.8;
+                        if (x % 4 === 0 || y % 4 === 0) f *= 0.7;
+                    } else if (tipo === "mud_bricks") {
+                        const isMortar = (y % 4 === 0) || (y < 4 && x === 0) || (y >= 4 && y < 8 && x === 8) || (y >= 8 && y < 12 && x === 0) || (y >= 12 && x === 8);
+                        if (isMortar) {
+                            ctx.fillStyle = shadeColor(0x563220, 0.82 + h * 0.15);
+                            ctx.fillRect(x, y, 1, 1);
+                            continue;
+                        } else {
+                            f = 0.9 + h * 0.18;
+                        }
+                    } else if (tipo === "packed_mud" || tipo === "terracotta") {
+                        f = 0.94 + h * 0.12;
+                        if (h > 0.82) f *= 1.08;
+                        else if (h < 0.18) f *= 0.92;
+                    } else if (tipo === "melon") {
+                        const isDarkStripe = (x % 4 === 0 || x % 4 === 1);
+                        f = (isDarkStripe ? 0.78 : 1.12) + h * 0.08;
+                    } else if (tipo === "snow") {
+                        f = 0.97 + h * 0.06;
+                    } else if (tipo === "carpet") {
+                        f = 0.92 + ((x % 2 === y % 2) ? 0.06 : -0.06) + h * 0.06;
                     } else if (tipo === "bars") {
                         const isBar = (x === 3 || x === 4 || x === 11 || x === 12 || y === 3 || y === 4 || y === 11 || y === 12 || x === 0 || x === 15 || y === 0 || y === 15);
                         if (isBar) {
@@ -844,10 +950,11 @@
             }
             if (n === "log") {
                 const axis = (v.props && v.props.axis) ? v.props.axis : "y";
-                const key = `log_${axis}_${col}`;
+                const isStripped = (v.props && v.props.stripped === "true");
+                const key = `log_${axis}_${col}_${isStripped ? 's' : 'r'}`;
                 if (MATERIAL_CACHE[key]) return MATERIAL_CACHE[key];
-                const side = getSingleMat("log_side", col);
-                const top = getSingleMat("log_top", col);
+                const side = getSingleMat(isStripped ? "planks" : "log_side", col);
+                const top = getSingleMat(isStripped ? "planks" : "log_top", col);
                 let arr;
                 if (axis === "x") arr = [top, top, side, side, side, side];
                 else if (axis === "z") arr = [side, side, side, side, top, top];
@@ -864,18 +971,30 @@
             if (n === "calcite") return getSingleMat("calcite", col);
             if (n === "sandstone") {
                 if (vprop === "smooth") return getSingleMat("sandstone_smooth", col);
+                if (vprop === "cut") return getSingleMat("sandstone_cut", col);
+                if (vprop === "chiseled") return getSingleMat("sandstone_chiseled", col);
                 return getSingleMat("stone", col);
             }
+            if (n === "bamboo_mosaic") return getSingleMat("bamboo_mosaic", col);
+            if (n === "mud_bricks" || mprop === "mud_brick") return getSingleMat("mud_bricks", col);
+            if (n === "packed_mud") return getSingleMat("packed_mud", col);
+            if (n === "terracotta" || n === "stained_terracotta") return getSingleMat("terracotta", col);
+            if (n === "melon") return getSingleMat("melon", col);
+            if (n === "snow" || n === "snow_block") return getSingleMat("snow", col);
+            if (n === "carpet") return getSingleMat("carpet", col);
             if (n === "cobblestone" || n === "mossy_cobblestone" || mprop.includes("cobble")) return getSingleMat("cobblestone", col);
             if (n === "brick_block" || n === "bricks" || mprop === "brick" || mprop === "bricks" || mprop === "brick_block") return getSingleMat("brick_block", col);
-            if (n.includes("brick") || mprop.includes("brick")) return getSingleMat("stone_bricks", col);
+            if (n.includes("brick") || mprop.includes("brick")) {
+                if (vprop === "cracked") return getSingleMat("stone_bricks_cracked", col);
+                return getSingleMat("stone_bricks", col);
+            }
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate" || n === "ladder") return getSingleMat("planks", col);
             if (n === "farmland") return getSingleMat("farmland", col);
-            if (n === "dirt" || n === "dirt_path" || n === "coarse_dirt" || n === "grass_path") return getSingleMat("dirt", col);
-            if (n.includes("leaves")) return getSingleMat("leaves", col);
+            if (n === "dirt" || n === "dirt_path" || n === "coarse_dirt" || n === "grass_path" || n === "podzol") return getSingleMat("dirt", col);
+            if (n.includes("leaves") || n === "vine") return getSingleMat("leaves", col);
             if (n === "hay_block") return getSingleMat("hay", col);
-            if (n.includes("wool")) return getSingleMat("wool", col);
-            if (n === "stone" || n === "andesite" || n === "polished_andesite" || mprop === "smooth_stone") return getSingleMat("stone", col);
+            if (n.includes("wool") || n === "wall_banner") return getSingleMat("wool", col);
+            if (n === "stone" || n === "andesite" || n === "polished_andesite" || mprop === "smooth_stone" || n === "gravel" || n === "sand") return getSingleMat("stone", col);
 
             return getSingleMat("wool", col, isTransp, isTransp ? 0.5 : 1.0);
         }
@@ -885,11 +1004,16 @@
             const mat = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
             const vprop = (v.props && v.props.variant) ? v.props.variant.toLowerCase() : "";
             const color = (v.props && v.props.color) ? v.props.color.toLowerCase() : "";
+            const stripped = (v.props && v.props.stripped) ? v.props.stripped.toLowerCase() : "false";
 
-            if (n === "wool" || n.includes("wool")) {
+            if (n === "wool" || n.includes("wool") || n === "carpet" || n === "wall_banner") {
                 if (color && COLORI_BLOCCHI[color + "_wool"]) return COLORI_BLOCCHI[color + "_wool"];
                 if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
                 return COLORI_BLOCCHI["white_wool"];
+            }
+            if (n === "terracotta" || n === "stained_terracotta") {
+                if (color && COLORI_BLOCCHI[color + "_terracotta"]) return COLORI_BLOCCHI[color + "_terracotta"];
+                return COLORI_BLOCCHI["terracotta"];
             }
             if (n === "bars") {
                 if (mat === "iron" || !mat) return COLORI_BLOCCHI["iron_bars"] || 0x8a9296;
@@ -899,12 +1023,29 @@
             }
             if (n === "sandstone") {
                 if (vprop === "smooth") return COLORI_BLOCCHI["smooth_sandstone"] || 0xdfd4a8;
+                if (vprop === "cut") return COLORI_BLOCCHI["cut_sandstone"] || 0xd2c38f;
+                if (vprop === "chiseled") return COLORI_BLOCCHI["chiseled_sandstone"] || 0xcbb983;
                 return COLORI_BLOCCHI["sandstone"];
+            }
+            if (n === "stone_bricks") {
+                if (vprop === "cracked") return COLORI_BLOCCHI["cracked_stone_bricks"] || 0x696969;
+                if (vprop === "mossy") return COLORI_BLOCCHI["mossy_stone_bricks"] || 0x5f6e57;
+                if (vprop === "chiseled") return COLORI_BLOCCHI["chiseled_stone_bricks"] || 0x747474;
+                return COLORI_BLOCCHI["stone_bricks"];
+            }
+            if (n === "wall") {
+                if (mat === "stone_brick" || mat === "stone_bricks") return COLORI_BLOCCHI["stone_bricks"];
+                if (mat && COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];
+                return COLORI_BLOCCHI["stone_bricks"];
             }
             if (n === "plant") {
                 const pt = (v.props && (v.props.plant_type || v.props.species)) ? (v.props.plant_type || v.props.species).toLowerCase() : "";
                 if (pt && COLORI_BLOCCHI[pt]) return COLORI_BLOCCHI[pt];
+                if (pt === "dead_bush") return 0x8f7547;
                 return COLORI_BLOCCHI["poppy"];
+            }
+            if (n === "grass_path") {
+                return COLORI_BLOCCHI["dirt_path"] || 0x937143;
             }
 
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate" || n === "door" || n === "trapdoor") {
@@ -913,11 +1054,18 @@
                     if (COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];
                     if (mat.endsWith("s") && COLORI_BLOCCHI[mat.slice(0, -1)]) return COLORI_BLOCCHI[mat.slice(0, -1)];
                     if (!mat.endsWith("s") && COLORI_BLOCCHI[mat + "s"]) return COLORI_BLOCCHI[mat + "s"];
+                    if (mat === "stone_brick") return COLORI_BLOCCHI["stone_bricks"];
+                    if (mat === "mud_brick") return COLORI_BLOCCHI["mud_bricks"];
+                    if (mat === "deepslate_tile") return COLORI_BLOCCHI["deepslate_tiles"];
+                    if (mat === "smooth_stone") return COLORI_BLOCCHI["smooth_stone"];
                 }
                 return COLORI_BLOCCHI["oak_planks"];
             }
             if (n === "log") {
-                if (mat && COLORI_BLOCCHI[mat + "_log"]) return COLORI_BLOCCHI[mat + "_log"];
+                if (mat) {
+                    if (stripped === "true" && COLORI_BLOCCHI[`stripped_${mat}_log`]) return COLORI_BLOCCHI[`stripped_${mat}_log`];
+                    if (COLORI_BLOCCHI[mat + "_log"]) return COLORI_BLOCCHI[mat + "_log"];
+                }
                 return COLORI_BLOCCHI["oak_log"];
             }
             if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
@@ -1098,7 +1246,70 @@
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.3, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
-                } else if (n === "fence" || n === "fence_gate" || n.includes("wall")) {
+                } else if (n === "carpet" || n === "moss_carpet") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 1.0), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.04, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "snow") {
+                    const layers = parseInt(v.props && v.props.layers ? v.props.layers : "2", 10);
+                    const sh = Math.max(0.125, Math.min(1.0, layers / 8));
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, sh, 1.0), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + sh / 2, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "wall" || (n.includes("wall") && n !== "wall_banner")) {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.0, 0.55), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "wall_banner") {
+                    const facing = (v.props && v.props.facing) ? v.props.facing : "south";
+                    const isNS = (facing === "north" || facing === "south");
+                    const bMesh = new THREE.Mesh(isNS ? new THREE.BoxGeometry(0.8, 1.4, 0.06) : new THREE.BoxGeometry(0.06, 1.4, 0.8), mat);
+                    const offX = facing === "west" ? 0.44 : (facing === "east" ? -0.44 : 0);
+                    const offZ = facing === "north" ? 0.44 : (facing === "south" ? -0.44 : 0);
+                    bMesh.position.set(v.x - ox + 0.5 + offX, v.y + 0.4, v.z - oz + 0.5 + offZ);
+                    registraVoxelMesh(bMesh, v, vIdx);
+                } else if (n === "flower_pot") {
+                    const potGroup = new THREE.Group();
+                    const potMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), mat);
+                    potMesh.position.y = 0.21;
+                    potGroup.add(potMesh);
+                    if (v.props && (v.props.plant === "cactus" || v.props.plant === "dead_bush" || v.props.plant_type)) {
+                        const isCactus = (v.props.plant === "cactus");
+                        const pMat = getSingleMat(isCactus ? "stone" : "leaves", isCactus ? 0x527d26 : 0x8f7547);
+                        const plantMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.24), pMat);
+                        plantMesh.position.y = 0.48;
+                        potGroup.add(plantMesh);
+                    }
+                    potGroup.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(potGroup, v, vIdx);
+                } else if (n === "candle") {
+                    const candleGroup = new THREE.Group();
+                    const cBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, 0.14), mat);
+                    cBody.position.y = 0.175;
+                    candleGroup.add(cBody);
+                    const cFlame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.06), new THREE.MeshBasicMaterial({ color: 0xffbb00 }));
+                    cFlame.position.y = 0.38;
+                    candleGroup.add(cFlame);
+                    candleGroup.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(candleGroup, v, vIdx);
+                } else if (n === "lightning_rod") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.95, 0.16), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.475, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "vine") {
+                    let vx = 0.96, vz = 0.96, vox = 0, voz = 0;
+                    if (v.props && v.props.west === "true") { vx = 0.06; vox = -0.47; }
+                    else if (v.props && v.props.east === "true") { vx = 0.06; vox = 0.47; }
+                    else if (v.props && v.props.north === "true") { vz = 0.06; voz = -0.47; }
+                    else if (v.props && v.props.south === "true") { vz = 0.06; voz = 0.47; }
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(vx, 0.96, vz), mat);
+                    mesh.position.set(v.x - ox + 0.5 + vox, v.y + 0.5, v.z - oz + 0.5 + voz);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "lily_pad") {
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.85), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + 0.02, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "fence" || n === "fence_gate") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
@@ -1147,26 +1358,40 @@
             "pietra": [
                 { id: "cobblestone", label: "Pietrisco (Cobblestone)" },
                 { id: "mossy_cobblestone", label: "Pietrisco Muschioso" },
-                { id: "stone", label: "Pietra Liscia (Stone)" },
-                { id: "stone_bricks", label: "Mattoni di Pietra" },
+                { id: "stone", label: "Pietra Naturale (Stone)" },
+                { id: "smooth_stone", label: "Pietra Levigata (Smooth Stone)" },
+                { id: "stone_bricks", label: "Mattoni di Pietra (Stone Bricks)" },
                 { id: "mossy_stone_bricks", label: "Mattoni Muschiosi" },
                 { id: "cracked_stone_bricks", label: "Mattoni Crepati" },
                 { id: "deepslate_tiles", label: "Ardesia a Piastrelle (Deepslate Tiles)" },
                 { id: "deepslate_bricks", label: "Mattoni d'Ardesia (Deepslate Bricks)" },
                 { id: "calcite", label: "Calcite Chiara" },
+                { id: "sandstone", label: "Arenaria Naturale (Sandstone)" },
                 { id: "smooth_sandstone", label: "Arenaria Levigata / Intonaco" },
                 { id: "cut_sandstone", label: "Arenaria Intagliata" },
-                { id: "bricks", label: "Mattoni Rossi (Bricks)" }
+                { id: "chiseled_sandstone", label: "Arenaria Cesellata" },
+                { id: "bricks", label: "Mattoni Rossi (Bricks)" },
+                { id: "packed_mud", label: "Fango Compresso (Packed Mud)" },
+                { id: "mud_bricks", label: "Mattoni di Fango (Mud Bricks)" },
+                { id: "terracotta", label: "Terracotta Naturale" },
+                { id: "orange_terracotta", label: "Terracotta Arancione (Patrizio)" },
+                { id: "gravel", label: "Ghiaia (Gravel)" },
+                { id: "andesite", label: "Andesite" },
+                { id: "diorite", label: "Diorite" },
+                { id: "granite", label: "Granito" }
             ],
             "legno": [
                 { id: "planks", label: "Assi di Legno (Planks)" },
                 { id: "log", label: "Tronco Naturale (Log)" },
+                { id: "bamboo_mosaic", label: "Mosaico di Bambù" },
                 { id: "fence", label: "Staccionata (Fence)" },
-                { id: "fence_gate", label: "Cancelletto (Fence Gate)" }
+                { id: "fence_gate", label: "Cancelletto (Fence Gate)" },
+                { id: "ladder", label: "Scala a Pioli (Ladder)" }
             ],
             "tetti": [
                 { id: "stairs", label: "Scala a Gradini (Stairs)" },
-                { id: "slab", label: "Lastra Mezza Altezza (Slab)" }
+                { id: "slab", label: "Lastra Mezza Altezza (Slab)" },
+                { id: "wall", label: "Muretto di Cinta (Wall)" }
             ],
             "aperture": [
                 { id: "door", label: "Porta (Door)" },
@@ -1178,27 +1403,46 @@
             "arredi": [
                 { id: "lantern", label: "Lanterna Sospesa" },
                 { id: "torch", label: "Torcia" },
+                { id: "candle", label: "Candela (Candle)" },
                 { id: "chain", label: "Catena di Ferro" },
                 { id: "campfire", label: "Fuoco da Campo (Campfire)" },
                 { id: "bed", label: "Letto" },
+                { id: "carpet", label: "Tappeto Calpestabile (Carpet)" },
+                { id: "flower_pot", label: "Vaso di Terracotta (Cactus)" },
                 { id: "crafting_table", label: "Banco da Lavoro" },
+                { id: "cartography_table", label: "Tavolo Cartografia" },
+                { id: "fletching_table", label: "Tavolo Impennatore" },
+                { id: "smithing_table", label: "Banco del Fabbro" },
+                { id: "grindstone", label: "Mola di Pietra" },
+                { id: "cauldron", label: "Calderone / Tinozza" },
+                { id: "bell", label: "Campana di Bronzo" },
                 { id: "furnace", label: "Fornace" },
+                { id: "blast_furnace", label: "Altoforno" },
                 { id: "chest", label: "Baule" },
                 { id: "barrel", label: "Barile" },
                 { id: "bookshelf", label: "Libreria" },
+                { id: "lectern", label: "Leggio" },
+                { id: "target", label: "Bersaglio da Tiro" },
                 { id: "wool", label: "Lana / Tendalino (Wool)" },
+                { id: "wall_banner", label: "Stendardo a Parete (Banner)" },
+                { id: "lightning_rod", label: "Parafulmine in Rame" },
                 { id: "hay_block", label: "Balla di Fieno" }
             ],
             "natura": [
                 { id: "grass_block", label: "Blocco d'Erba" },
                 { id: "dirt", label: "Terra" },
                 { id: "dirt_path", label: "Sentiero Battuto (Dirt Path)" },
+                { id: "podzol", label: "Podzol (Suolo Montano)" },
+                { id: "sand", label: "Sabbia Naturale" },
+                { id: "snow", label: "Strato di Neve (Snow)" },
                 { id: "farmland", label: "Terra Zappata (Farmland)" },
                 { id: "wheat", label: "Grano" },
                 { id: "carrots", label: "Carote" },
+                { id: "melon", label: "Melone / Anguria" },
                 { id: "water", label: "Acqua" },
                 { id: "oak_leaves", label: "Foglie di Quercia" },
-                { id: "short_grass", label: "Erba Alta / Bassa" },
+                { id: "vine", label: "Liane Rampicanti (Vine)" },
+                { id: "short_grass", label: "Erba Bassa" },
                 { id: "poppy", label: "Papavero Rosso" },
                 { id: "dandelion", label: "Dente di Leone Giallo" }
             ]
