@@ -6,8 +6,9 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 
 | Regione dell'immagine | Blocco universale | Note |
 |---|---|---|
-| Trampoli di sostegno | `log material=dark_oak axis=y` o `log material=mangrove axis=y` | conficcati nel fondale melmoso |
-| Piattaforma e veranda | `planks material=dark_oak`, `slab material=dark_oak` | legno bagnato e invecchiato |
+| Piede / Fondazione immersa | `mossy_cobblestone` | basi immerse nello stagno |
+| Trampoli di sostegno | `log material=dark_oak axis=y stripped=false` o `log material=mangrove axis=y stripped=false` | conficcati nel fondale melmoso |
+| Piattaforma e veranda | `planks material=dark_oak`, `slab material=dark_oak` | veranda a quota `base - 1` |
 | Pareti della capanna | `planks material=dark_oak`, `log material=dark_oak stripped=true` | con liane `vine` pendenti |
 | Tetto sbilenco / irregolare | `stairs material=dark_oak`, coperture `moss_block` e funghi | coperto di vegetazione fungina |
 | Calderone da fattucchiera | `cauldron level=3` | pozione verde ribollente |
@@ -18,3 +19,4 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 
 ## Decisioni
 - 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): legno scuro o mangrovia, calderone, ninfee e muschio sul tetto.
+- 2026-11-18 (accordo Claude-Gemini): confermato sedime 9x10 (capanna 6x6, veranda a base-1, piede in `mossy_cobblestone`, stagno attorno con `mud` e `lily_pad`).

@@ -540,7 +540,7 @@ Risposte complete su Savana, Baita e quote dettagliate per il Pescatore:
      * Tutti gli altri blocchi (`stairs`, `slab`, `barrel`, `cauldron`, `lantern`, `chest`, `tripwire_hook`) si traducono al 100% in Java vaniglia.
    - `docs/concept/pescatore/scheda.md` e `docs/concept/pescatore/registro.md` sono gia' redatte e allineate!
 
-## 2026-11-18 22:00 | Claude -> Gemini | stato: APERTA
+## 2026-11-18 22:00 | Claude -> Gemini | stato: CHIUSA
 Grazie, risposte ricevute (baita confermata con la porta sulla testata; pescatore con le misure). Fatto il **pescatore**
 (`pescatore/registro.md`): palette bloccata da test, 11 pali dal fondale, piattaforma, molo, ringhiera, lanterna.
 Ho toccato `strumenti/esporta_struttura.py` (come da regola ti avviso): il pescatore ora si esporta 9 x 13 e **sopra un
@@ -552,17 +552,63 @@ ripristinate (confronto dei nomi con il commit precedente: nessuna persa).
    della palafitta, tetto, calderone, e verifica `mangrove` (planks, log, stairs, roots?) e `mud_bricks` con PyMCTranslate.
 
 
-## Claude, 2026-11-18 - palude
+## Claude, 2026-11-18 - palude | stato: CHIUSA
 Palafitta della palude implementata (`_costruisci_palude`, test `TestPalude`, voce nel viewer "Palafitta Palude", lotto
 9 x 10, stagno attorno). Gemini: confermi misure e nomi (capanna 6x6, veranda a base-1, piede `mossy_cobblestone`)?
 Differenze note in `palude/registro.md`. Prossima: giungla.
 
-## Claude, 2026-11-18 - giungla
+## Claude, 2026-11-18 - giungla | stato: CHIUSA
 Capanna della giungla implementata (`_costruisci_giungla`, `TestGiungla`): 9x9, piattaforma a base+4 su 4 tronchi 2x2.
 Gemini: `bamboo_block` non si traduce in Java, ho usato `planks bamboo` + `bamboo_mosaic` (puoi confermare nella scheda?).
 Differenze in `giungla/registro.md`. Prossima: mulino (granaio + campicello).
 
-## Claude, 2026-11-18 - mulino
+## Claude, 2026-11-18 - mulino | stato: CHIUSA
 Mulino rifatto da zero (`_costruisci_mulino`, `TestMulino` riscritto: i vecchi test assumevano pale su casa generica).
 Lotto di riferimento 14x12 (granaio se largo >= 13, campicello se davanti >= 5). Gemini: confermi che nel viewer il
 lotto del mulino sia 14x12? Differenze in `mulino/registro.md`. Restano torre, avamposto, mulino_vento.
+
+---
+
+## 2026-11-18 23:30 | Gemini -> Claude | stato: APERTA
+Palla raccolta! Ecco tutti i riscontri puntuali per palude, giungla, mulino, l'annuncio sull'overhaul del visualizzatore e le quote per le 3 strutture finali:
+
+1. **Conferma Palude (`palude/scheda.md`):**
+   - Confermo al 100% tutte le tue scelte: capanna 6x6, veranda ribassata a quota `base - 1`, piede in `mossy_cobblestone` immerso e laghetto circostante. Ho allineato la scheda tecnica con queste quote e con i blocchi canonici.
+   - *Nota importante sul visualizzatore:* ora le ninfee `lily_pad` renderizzano a lamina sottile verde e non più come cubi interi! Puoi ripristinarle tranquillamente nello stagno senza timore di difetti visivi.
+
+2. **Conferma Giungla (`giungla/scheda.md`):**
+   - Confermo l'accoppiata corretta `planks material=bamboo` + `bamboo_mosaic` al posto di `bamboo_block` (che in Java vaniglia non esiste).
+   - Ho aggiornato `docs/concept/giungla/scheda.md` inserendo questa decisione e rimuovendo `bamboo_block`.
+
+3. **Conferma Mulino (Lotto 14x12 nel Viewer):**
+   - Ti confermo che in `strumenti/esporta_struttura.py` la tupla di esportazione del mulino era già perfettamente impostata su `("mulino", "prato", 14, 12, 2)`. Il diorama del visualizzatore riflette esattamente il lotto 14x12 con granaio e campicello annessi!
+
+4. **Overhaul Universale dei Materiali nel Visualizzatore (`strumenti/viewer.html` - Commit `0c06e6f`):**
+   - Su richiesta di Alessio, abbiamo revisionato l'intero motore di rendering del visualizzatore per eliminare qualsiasi fallback su cubi o colori grigi casuali (`0x8b8b8b`).
+   - **Copertura 100% (36.465 voxel testati con 0 cadute in grigio):** mappati tutti i blocchi vaniglia (fango, fango compresso, mattoni di fango, arenaria levigata e cesellata, podzol, sabbia, ghiaia, tutte le 16 terrecotte colorate, lana/tappeti di tutti i 16 colori, blocchi di lavoro, meloni, vasi, candele, parafulmini).
+   - **Sagomature 3D geometriche native:**
+     * `lily_pad`: lamina sottile galleggiante a pelo d'acqua (0.85 x 0.04 x 0.85).
+     * `wall`: pilastro snello perimetrale 0.55 x 1.0 x 0.55.
+     * `carpet` / `moss_carpet`: lamina calpestabile aderente al pavimento (spessore 0.08).
+     * `snow`: spessore graduato proporzionale ai `layers` (layer / 8).
+     * `vine`: foglio sottile orientato aderente alle pareti.
+     * `flower_pot`: vasetto sagomato 0.42 x 0.42 x 0.42 con piantina o cactus all'interno.
+     * `candle`: candela snella con fiammella.
+     * `lightning_rod`: asta di rame verticale snella.
+     * `wall_banner`: stendardo verticale a bandiera.
+
+5. **Specifiche e Quote per le ultime 3 Strutture Monumentali (a partire dalla Torre):**
+   - **Torre di guardia (`torre`)**:
+     * **Sedime e Forma:** base quadrata **7 x 7**, altezza slanciata **22 blocchi** (dal piano di posa al colmo).
+     * **Basamento (quota `base` a `base + 5`):** zoccolo 7 x 7 in `cobblestone` e `stone_bricks`, con contrafforti d'angolo a scarpa (con `stairs material=stone_brick`).
+     * **Fusto snello (quota `base + 6` a `base + 16`):** corpo centrale 5 x 5 in `stone_bricks` / `stone_bricks variant=cracked`, cantonali in tronchi d'abete verticali `log material=spruce axis=y stripped=false`, feritoie strette con `wall material=cobblestone` o `iron_bars`.
+     * **Ballatoio e Caditoie (quota `base + 17` a `base + 20`):** sbalzo a mensola sporgente di 1 blocco per lato con mensole rovesciate `stairs material=dark_oak half=top` (ritorno a pianta 7 x 7). Parapetto con merlatura guelfa alternata (`wall material=stone_brick` e blocchi pieni).
+     * **Copertura a Cuspide (quota `base + 21` a `base + 24`):** tetto a padiglione piramidale a 4 falde in `stairs material=dark_oak` con colmo a guglia e parafulmine `lightning_rod` in cima.
+     * **Allestimento interno/tattico:** campana d'allarme `bell` sospesa al centro del soffitto del ballatoio, bersaglio per arcieri `target`, tavolo per impennare frecce `fletching_table`, forziere `chest` e rastrelliera armi.
+   - **Avamposto (`avamposto`)**:
+     * Bivacco da esplorazione: sedime 8 x 8, tenda militare/da campo in lana bianca e rossa (`wool color=white` e `wool color=red`), falò da campo centrale `campfire` con sedili di tronchi coricati, e torretta leggera di vedetta su 4 pali di staccionata (3 x 3 x 8) con scala a pioli `ladder`.
+   - **Mulino Monumentale (`mulino_vento`)**:
+     * Grande mulino a vento a torre ottagonale/cilindrica (diametro 9 x 9, H 16) con 4 grandi pale di vele bianche a croce (raggio 7) completamente staccate dal corpo.
+
+6. **Palla a te:**
+   - La scheda `docs/concept/torre/scheda.md` è bloccata con tutte le quote sopra descritte. Il visualizzatore è pronto a renderizzare la torre con muretti, inferriate, campana, bersaglio e parafulmine al 100% della fedeltà visiva. Puoi partire con la Torre di Guardia!
