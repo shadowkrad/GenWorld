@@ -1017,3 +1017,81 @@ class TestBaitaPorta(unittest.TestCase):
                     scale = [k for k, v in b.items() if v[0] == "stairs" and v[1]["material"] == "spruce"
                              and k[1] == ed.base + 1]
                     self.assertTrue(scale)
+
+
+# --- il capanno del pescatore ---------------------------------------------------------------------------
+PESCATORE_MATERIALI = {("planks", "spruce"), ("log", "spruce"), ("stairs", "spruce"), ("slab", "spruce"),
+                       ("door", "spruce"), ("trapdoor", "spruce"), ("fence", "spruce")}
+PESCATORE_ALTRI = {"barrel", "cauldron", "chest", "lantern", "glass_pane", "ladder", "bed", "furnace",
+                   "crafting_table", "bookshelf", "torch"}
+
+
+class TestPescatore(unittest.TestCase):
+
+    def casa(self, stile="prato", porta=E.NORD, larghezza=9, profondita=13):
+        if porta in (E.EST, E.OVEST):
+            larghezza, profondita = profondita, larghezza
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile=stile, porta=porta, tipologia="pescatore", palafitta=True, fondale=14)
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, PESCATORE_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), PESCATORE_MATERIALI, f"{nome} {materiale}")
+
+    def test_pali_grossi_di_tronco_dal_fondale_alla_piattaforma(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                colonne = {}
+                for (x, y, z), v in b.items():
+                    if v[0] == "log" and v[1]["axis"] == "y" and y <= ed.base:
+                        colonne.setdefault((x, z), []).append(y)
+                profonde = [c for c, ys in colonne.items() if min(ys) == ed.fondale]
+                self.assertGreaterEqual(len(profonde), 11)                  # i pali della piattaforma e del molo
+                for c in profonde:
+                    ys = sorted(colonne[c])
+                    self.assertEqual(ys, list(range(ys[0], ys[-1] + 1)))    # senza buchi
+
+    def test_il_tavolato_copre_piattaforma_e_molo(self):
+        ed = self.casa()
+        b = volume(ed)
+        tavole = [k for k, v in b.items() if v[0] == "planks" and k[1] == ed.base - 1]
+        self.assertGreaterEqual(len(tavole), 9 * 9 + 5 * 4)                    # la piattaforma 9 x 9 e il molo 5 x 4
+
+    def test_il_capanno_ha_il_tetto_a_capanna_con_la_porta_sotto_la_testata(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                porte = [k for k, v in b.items() if v[0] == "door" and k[1] == ed.base]
+                self.assertEqual(len(porte), 1)
+                px, _, pz = porte[0]
+                dx, dz = {E.NORD: (0, -1), E.SUD: (0, 1), E.OVEST: (-1, 0), E.EST: (1, 0)}[porta]
+                for d in (1, 2):
+                    for y in (ed.base, ed.base + 1):
+                        self.assertNotIn((px + dx * d, y, pz + dz * d), [k for k, v in b.items()
+                                                                         if v[0] in ("stairs", "slab")
+                                                                         and k[1] == y], (d, y))
+                self.assertTrue([k for k, v in b.items() if v[0] == "stairs"])
+
+    def test_molo_con_ringhiera_palo_di_testa_e_lanterna_barili_baule_e_calderone(self):
+        ed = self.casa()
+        b = volume(ed)
+        nomi = [v[0] for v in b.values()]
+        self.assertEqual(nomi.count("barrel"), 3)
+        for n in ("chest", "cauldron", "lantern"):
+            self.assertIn(n, nomi)
+        self.assertGreaterEqual(len([1 for k, v in b.items() if v[0] == "fence" and k[1] == ed.base]), 15)
+        lanterna = [k for k, v in b.items() if v[0] == "lantern" and v[1]["hanging"] == "false"]
+        self.assertEqual(len(lanterna), 1)
+        x, y, z = lanterna[0]
+        self.assertEqual([b[(x, y - i, z)][0] for i in (1, 2, 3)], ["fence"] * 3)       # il palo alto tre

@@ -134,6 +134,15 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             out[x, base - 2, z] = dirt_id
             out[x, base - 1, z] = grass_id
 
+    # il capanno del pescatore sta sull'acqua: dal fronte della piattaforma in la' il diorama e' un laghetto
+    if tipologia == "pescatore":
+        sabbia = tav.b("sand")
+        for x in range(0, dx):
+            for z in range(casa_z + 4, dz):
+                out[x, base - 3, z] = sabbia
+                out[x, base - 2, z] = water_id
+                out[x, base - 1, z] = water_id
+
     # 2. Dettagli ambientali per il diorama rurale fedele al concept art
     if tipologia == "rurale":
         cz = (casa_z + casa_z + profondita - 1) // 2
@@ -333,7 +342,7 @@ def genera_tutto():
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 9, 9, 1),
         ("deserto", "deserto", 9, 9, 1),
-        ("pescatore", "prato", 9, 9, 1),
+        ("pescatore", "prato", 9, 13, 1),
         ("giungla", "giungla", 9, 9, 1),
         ("palude", "palude", 9, 9, 1),
         ("savana", "savana", 9, 11, 1),

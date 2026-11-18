@@ -95,7 +95,10 @@ PALETTE["concept_deserto"] = Palette(
     "sandstone", ("sandstone", {}), "birch")
 PALETTE["concept_savana"] = Palette(
     _planks("acacia"), _log("acacia"), _planks("acacia"), "acacia", ("packed_mud", {}), "acacia")
-PALETTE_CONCEPT = {"savana": "concept_savana", "deserto": "concept_deserto", "baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
+PALETTE["concept_pescatore"] = Palette(
+    _planks("spruce"), _log("spruce"), _planks("spruce"), "spruce", _planks("spruce"), "spruce")
+PALETTE_CONCEPT = {"pescatore": "concept_pescatore", "pescatore_capanno": "concept_pescatore",
+                   "savana": "concept_savana", "deserto": "concept_deserto", "baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
                    "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina",
                    "patrizio": "concept_patrizio"}
 
@@ -253,7 +256,7 @@ class Edificio:
         solco sul colmo, che si nota da lontano.
         """
         luce = min(self.larghezza, self.profondita)
-        if getattr(self, "tipologia", "") == "baita":
+        if getattr(self, "tipologia", "") in ("baita", "pescatore_capanno"):
             # la baita ha la porta sulla testata: il colmo corre perpendicolare alla facciata e le due falde
             # scendono sui fianchi, quindi la campata e' la larghezza del fronte
             luce = self.larghezza if self.porta in (NORD, SUD) else self.profondita
@@ -462,6 +465,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if getattr(ed, "tipologia", "") == "savana":
         _costruisci_savana(posa, vuota, tav, pal, ed)
         return
+    if getattr(ed, "tipologia", "") == "pescatore":
+        _costruisci_pescatore(out, y0, ox, oz, posa, vuota, tav, pal, ed)
+        return
 
     altezza = ed.piani * ed.altezza_piano
 
@@ -478,10 +484,11 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     is_concept_fucina = getattr(ed, "tipologia", "") == "fucina"
     is_concept_baita = getattr(ed, "tipologia", "") == "baita"
     is_concept_deserto = getattr(ed, "tipologia", "") == "deserto"
+    is_capanno = getattr(ed, "tipologia", "") == "pescatore_capanno"
     is_pietra_sotto = is_concept_bottega or is_concept_graticcio or is_concept_locanda   # piano terra in muratura
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
-    if is_concept_graticcio or is_concept_locanda or is_concept_baita:
+    if is_concept_graticcio or is_concept_locanda or is_concept_baita or is_capanno:
         passo_montante = 4               # moduli larghi 3 fra i montanti
     legno_travi = "dark_oak" if is_concept_locanda else pal.legno         # le travi a contrasto
     corrente_x = tav.trave(legno_travi, "x")
@@ -584,7 +591,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             if is_concept_graticcio and not _vano_graticcio(gx - orig_x, piano, passo_montante, xb - xa):
                 continue
-            if (is_concept_locanda or is_concept_baita) and (gx - orig_x) % passo_montante != 2:
+            if (is_concept_locanda or is_concept_baita or is_capanno) and (gx - orig_x) % passo_montante != 2:
                 continue
             for gz in (za, zb):
                 if (gx, gz) == (px, pz):
@@ -600,7 +607,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 if (is_concept_bottega or is_concept_locanda) and piano >= 1:
                     _fioriera(posa, tav, pal, gx, gy, gz, 0, -1 if gz == za else 1)
                 # Persiane / scuri in legno aperti ai lati
-                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda"):
+                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda", "pescatore_capanno"):
                     if gx - 1 >= xa:
                         posa(gx - 1, gy, gz + (-1 if gz == za else 1), tav.botola(pal.legno, verso=NORD if gz == za else SUD))
                     if gx + 1 <= xb:
@@ -610,7 +617,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 continue
             if is_concept_graticcio and not _vano_graticcio(gz - orig_z, piano, passo_montante, zb - za):
                 continue
-            if (is_concept_locanda or is_concept_baita) and (gz - orig_z) % passo_montante != 2:
+            if (is_concept_locanda or is_concept_baita or is_capanno) and (gz - orig_z) % passo_montante != 2:
                 continue
             for gx in (xa, xb):
                 if (gx, gz) == (px, pz):
@@ -624,7 +631,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                 if (is_concept_bottega or is_concept_locanda) and piano >= 1:
                     _fioriera(posa, tav, pal, gx, gy, gz, -1 if gx == xa else 1, 0)
                 # Persiane / scuri in legno aperti ai lati
-                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda"):
+                if getattr(ed, "tipologia", "") in ("rurale", "graticcio", "baita", "locanda", "pescatore_capanno"):
                     if gz - 1 >= za:
                         posa(gx + (-1 if gx == xa else 1), gy, gz - 1, tav.botola(pal.legno, verso=OVEST if gx == xa else EST))
                     if gz + 1 <= zb:
@@ -654,7 +661,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # --- tetto a due falde ------------------------------------------------
     cima = ed.base + altezza
     lungo_x = ed.larghezza >= ed.profondita
-    if is_concept_baita:
+    if is_concept_baita or is_capanno:
         lungo_x = ed.porta in (OVEST, EST)     # la porta sta sotto la testata del tetto, non sotto una falda
     g = ed.gronda_tetto
     passi = ed.falde
@@ -694,7 +701,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
                     elif is_concept_locanda:
                         posa(gx, gy, gz, tav.b("planks", material="dark_oak"))
-                    elif is_concept_baita:
+                    elif is_concept_baita or is_capanno:
                         posa(gx, gy, gz, tav.b("slab", material="spruce", type="top", waterlogged="false"))
                     elif is_concept_fucina:
                         posa(gx, gy, gz, tav.b("deepslate_tiles"))
@@ -747,7 +754,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # avvolto sui 4 lati da botole in legno aperte
     if ed.larghezza >= 6 and ed.profondita >= 6 and not is_concept_rurale and not is_concept_bottega \
             and not is_concept_ranch and not is_concept_graticcio and not is_concept_fucina \
-            and not is_concept_baita:
+            and not is_concept_baita and not is_capanno:
         fx = x0 + 1 if ed.porta != OVEST else x1 - 1
         fz = z0 + 1 if ed.porta != NORD else z1 - 1
         gola = cima + passi + 1
@@ -772,7 +779,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                        mattoni=is_concept_graticcio or is_concept_fucina, forgia=is_concept_fucina)
 
     # --- dettagli --------------------------------------------------------
-    if ed.tipologia not in ("rurale", "graticcio", "locanda", "fucina"):
+    if ed.tipologia not in ("rurale", "graticcio", "locanda", "fucina", "pescatore_capanno"):
         if rng.random() < 0.6:
             in_x = 1 if ed.porta == OVEST else (-1 if ed.porta == EST else 0)
             in_z = 1 if ed.porta == NORD else (-1 if ed.porta == SUD else 0)
@@ -1159,20 +1166,101 @@ def _allestisci_palude(posa, ed: Edificio, tav: TavolozzaEdilizia,
     posa(x0 + 2, ed.base, z1 - 1, tav.b("cauldron", level="3"))
 
 
-def _allestisci_pescatore(posa, ed: Edificio, tav: TavolozzaEdilizia,
-                          pal: Palette, rng: np.random.Generator) -> None:
-    """Pescatore: pontile con barili di pesce e palo per le reti."""
+def _costruisci_pescatore(out, y0: int, ox: int, oz: int, posa, vuota, tav: TavolozzaEdilizia, pal: Palette,
+                          ed: Edificio) -> None:
+    """Il capanno del pescatore del concept (docs/concept/pescatore): un capanno di assi d'abete 7 x 7 con il tetto a
+    capanna (la porta sotto la testata) su una piattaforma di tavole retta da grossi pali di tronco, con davanti una
+    striscia di piattaforma con barili, baule e calderone e un molo di 3 passi di larghezza che porta alla riva, con la
+    ringhiera di staccionata e la lanterna sul palo di testa. Il lotto e' 9 di fronte e 13 di profondita'; il capanno e'
+    in fondo (sull'acqua), il molo davanti (verso la riva)."""
+    import dataclasses
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    cx = (x0 + x1) // 2
-    cz = (z0 + z1) // 2
-    if ed.porta == NORD:
-        posa(cx, ed.base, z0 - 1, tav.blocco[(ed.stile, "pavimento")])
-        posa(cx, ed.base, z0 - 2, tav.blocco[(ed.stile, "pavimento")])
-        posa(cx - 1, ed.base, z0 - 2, tav.b("barrel", facing="up"))
-    elif ed.porta == SUD:
-        posa(cx, ed.base, z1 + 1, tav.blocco[(ed.stile, "pavimento")])
-        posa(cx, ed.base, z1 + 2, tav.blocco[(ed.stile, "pavimento")])
-        posa(cx - 1, ed.base, z1 + 2, tav.b("barrel", facing="up"))
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita
+    Vl = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza
+    Vh = min(Vl - 6, 7) if Vl >= 13 else max(Vl - 5, 5)           # profondita' del capanno
+    v_capanno = Vl - Vh                                          # dove comincia il capanno, dal fronte
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    B = tav.b
+    assi = B("planks", material="spruce")
+    palo = B("log", axis="y", material="spruce", stripped="false")
+    ringhiera = tav.staccionata("spruce")
+    fondale = ed.fondale if 0 < ed.fondale < base - 1 else base - 5
+    # la piattaforma del capanno e della striscia davanti (9 x (Vh + 2)) e il molo (5 x 4 + il resto)
+    v_piatt = v_capanno - 2                                      # la striscia davanti al capanno
+    dock = range(v_piatt)                                        # i passi del molo, dalla riva alla piattaforma
+    u_molo = (Uw // 2 - 2, Uw // 2 + 2)                          # il molo: 5 largo, 3 camminabili
+    for u in range(Uw):
+        for v in range(v_piatt, Vl):
+            metti(u, v, -1, assi)
+    for u in range(u_molo[0], u_molo[1] + 1):
+        for v in dock:
+            metti(u, v, -1, assi)
+    # i grossi pali di tronco, dal fondale fin sopra il tavolato: agli angoli, a meta' dei lati e ai capi del molo
+    pali = [(0, v_piatt), (Uw - 1, v_piatt), (0, Vl - 1), (Uw - 1, Vl - 1), (0, (v_piatt + Vl) // 2),
+            (Uw - 1, (v_piatt + Vl) // 2), (Uw // 2, Vl - 1), (u_molo[0], 0), (u_molo[1], 0),
+            (u_molo[0], v_piatt - 1), (u_molo[1], v_piatt - 1)]
+    for u, v in pali:
+        gx, gz = P(u, v)
+        for gy in range(fondale, base + 1):
+            posa(gx, gy, gz, palo)
+    # la ringhiera: sul bordo della piattaforma davanti e sui lati (non dove c'e' il capanno), e ai lati del molo
+    for u in range(Uw):
+        for v in range(v_piatt, v_capanno):
+            if (u in (0, Uw - 1) or v == v_piatt) and (u, v) not in pali and not (
+                    v == v_piatt and u_molo[0] < u < u_molo[1]):
+                metti(u, v, 0, ringhiera)
+    for v in range(v_capanno, Vl):
+        for u in (0, Uw - 1):
+            if (u, v) not in pali:
+                metti(u, v, 0, ringhiera)
+    for v in dock:
+        for u in (u_molo[0], u_molo[1]):
+            if (u, v) not in pali:
+                metti(u, v, 0, ringhiera)
+    # il palo di testa del molo, alto tre, con la lanterna in cima
+    for y in range(0, 3):
+        metti(u_molo[0], 0, y, ringhiera)
+    metti(u_molo[0], 0, 3, B("lantern", hanging="false"))
+    # sulla striscia davanti: barili (due in piedi e uno coricato), il baule e il calderone con l'acqua
+    metti(Uw - 2, v_capanno - 1, 0, B("barrel", facing="up", open="false"))
+    metti(Uw - 3, v_capanno - 1, 0, B("barrel", facing="up", open="false"))
+    metti(Uw - 2, v_capanno - 2, 0, B("barrel", facing=DIREZIONE[verso(0, -1)], open="false"))
+    metti(1, v_capanno - 1, 0, B("chest", facing=DIREZIONE[verso(0, -1)], type="single"))
+    metti(1, v_capanno - 2, 0, B("cauldron", level="3"))
+    # il capanno: un edificio a se' (7 x Vh), con la sua palette e la porta verso il molo
+    ux0, ux1 = 1, Uw - 2
+    gx0, gz0 = P(ux0, v_capanno)
+    gx1, gz1 = P(ux1, Vl - 1)
+    capanno = dataclasses.replace(ed, x=min(gx0, gx1), z=min(gz0, gz1), larghezza=abs(gx1 - gx0) + 1,
+                                  profondita=abs(gz1 - gz0) + 1, tipologia="pescatore_capanno", piani=1,
+                                  palafitta=False)
+    costruisci(out, y0, ox, oz, capanno, tav)
+
+
+def _allestisci_pescatore(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette, rng: np.random.Generator) -> None:
+    """Il capanno del pescatore si costruisce tutto in `_costruisci_pescatore`."""
+    return
 
 
 def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
