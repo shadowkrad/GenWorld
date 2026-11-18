@@ -470,6 +470,7 @@
             "short_grass": 0x4e852a,
             "oak_leaves": 0x386b20,
             "leaves": 0x386b20,
+            "ladder": 0xa27b43,
             "moss_block": 0x5a7a2e,
             "moss_carpet": 0x5a7a2e,
             "lily_pad": 0x2f7a2a,
@@ -1075,6 +1076,15 @@
                 } else if (n === "chain") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
+                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "ladder") {
+                    const fl = (v.props && v.props.facing) ? v.props.facing : "north";
+                    const sx = (fl === "east" || fl === "west") ? 0.12 : 0.8;
+                    const sz = (fl === "east" || fl === "west") ? 0.8 : 0.12;
+                    const dx = fl === "east" ? -0.44 : (fl === "west" ? 0.44 : 0);
+                    const dz = fl === "south" ? -0.44 : (fl === "north" ? 0.44 : 0);
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, 1, sz), mat);
+                    mesh.position.set(v.x - ox + 0.5 + dx, v.y + 0.5, v.z - oz + 0.5 + dz);
                     registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "lantern") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.35), mat);
