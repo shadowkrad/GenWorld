@@ -241,6 +241,7 @@ def _griglia_a_json(out: np.ndarray, tav: TavolozzaVoxel, nome: str, dx: int, dy
     voxels = []
     # Raccogli coordinate con blocchi non d'aria
     nz_x, nz_y, nz_z = np.nonzero(out)
+    bordo_toccato = False
     for x, y, z in zip(nz_x, nz_y, nz_z):
         bid = int(out[x, y, z])
         if bid > 0 and bid in tav.blocchi:
@@ -252,6 +253,13 @@ def _griglia_a_json(out: np.ndarray, tav: TavolozzaVoxel, nome: str, dx: int, dy
             if "props" in info:
                 v["props"] = info["props"]
             voxels.append(v)
+
+            # Controllo blocchi costruttivi che toccano il bordo dell'array (esclusa quota suolo)
+            if y >= 4 and (x == 0 or x == dx - 1 or z == 0 or z == dz - 1 or y == dy - 1):
+                bordo_toccato = True
+
+    if bordo_toccato:
+        print(f"  [AVVISO BORDO] '{nome}' tocca il bordo dell'array ({dx}x{dy}x{dz}): possibile troncamento visivo!")
 
     return {
         "nome": nome,
