@@ -90,7 +90,10 @@ PALETTE["concept_patrizio"] = Palette(
     ("stone_bricks", {"variant": "normal"}), "dark_oak")
 PALETTE["concept_baita"] = Palette(
     _planks("spruce"), _log("spruce"), _planks("spruce"), "spruce", ("cobblestone", {}), "spruce")
-PALETTE_CONCEPT = {"baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
+PALETTE["concept_deserto"] = Palette(
+    ("sandstone", {"variant": "smooth"}), ("sandstone", {"variant": "cut"}), ("sandstone", {"variant": "smooth"}),
+    "sandstone", ("sandstone", {}), "birch")
+PALETTE_CONCEPT = {"deserto": "concept_deserto", "baita": "concept_baita", "rurale": "concept_rurale", "bottega": "concept_bottega", "ranch": "concept_ranch",
                    "graticcio": "concept_graticcio", "locanda": "concept_locanda", "fucina": "concept_fucina",
                    "patrizio": "concept_patrizio"}
 
@@ -464,6 +467,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     is_concept_locanda = getattr(ed, "tipologia", "") == "locanda"
     is_concept_fucina = getattr(ed, "tipologia", "") == "fucina"
     is_concept_baita = getattr(ed, "tipologia", "") == "baita"
+    is_concept_deserto = getattr(ed, "tipologia", "") == "deserto"
     is_pietra_sotto = is_concept_bottega or is_concept_graticcio or is_concept_locanda   # piano terra in muratura
     muro_pt = tav.blocco.get((stile, "muro_pt"), m)
     passo_montante = 3 if min(ed.larghezza, ed.profondita) >= 8 else 4
@@ -498,6 +502,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                                                else "normal"))
                     elif angolo:
                         posa(gx, gy, gz, telaio)
+                    elif ultimo and is_concept_deserto:
+                        posa(gx, gy, gz, tav.b("sandstone", variant="cut"))       # la fascia sotto la terrazza
                     elif ultimo:
                         # il corrente corre nel verso del muro su cui sta
                         posa(gx, gy, gz,
@@ -514,8 +520,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                             posa(gx, gy, gz, tav.b("stone_bricks", variant="cracked"))
                         else:
                             posa(gx, gy, gz, muro_pt)
-                    elif ((gz in (za, zb) and (gx - orig_x) % passo_montante == 0)
-                          or (gx in (xa, xb) and (gz - orig_z) % passo_montante == 0)):
+                    elif not is_concept_deserto and ((gz in (za, zb) and (gx - orig_x) % passo_montante == 0)
+                                                     or (gx in (xa, xb) and (gz - orig_z) % passo_montante == 0)):
                         posa(gx, gy, gz, telaio)      # montante
                     elif is_concept_graticcio and k < ed.altezza_piano - 1 and _croce_graticcio(
                             gx, gz, k, xa, xb, za, zb, passo_montante) is not None:
@@ -558,8 +564,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     for piano in range(ed.piani):
         gy = ed.base + piano * ed.altezza_piano + 1
         vetro = inferriata if (is_concept_bottega and piano == 0) else tav.vetro
-        if is_concept_fucina:
-            continue                                         # tettoia aperta: niente finestre
+        if is_concept_fucina or is_concept_deserto:
+            continue                                         # niente finestre generiche (la fucina e' aperta)
         e = sb if piano >= 1 else 0
         xa, xb, za, zb = x0 - e, x1 + e, z0 - e, z1 + e
         orig_x, orig_z = (xa, za) if is_concept_graticcio else (x0, z0)
@@ -629,6 +635,11 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             posa(gx, ed.base + 2, gz, tav.scala("stone_brick", verso, meta="top"))
     elif not is_concept_locanda:
         posa(px, ed.base + 2, pz, telaio)      # architrave
+
+    if is_concept_deserto:
+        _terrazza_deserto(posa, vuota, tav, pal, ed)
+        _arreda(posa, ed, tav, pal, rng)
+        return
 
     # --- tetto a due falde ------------------------------------------------
     cima = ed.base + altezza
@@ -1356,6 +1367,102 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
     metti(cu, cv, 14, B("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
     for du, dv in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         metti(cu + du, cv + dv, 14, tav.botola("dark_oak", verso=verso(du, dv), aperta=True))
+
+
+def _terrazza_deserto(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio) -> None:
+    """La dimora del deserto del concept: cubo d'arenaria liscia con il tetto piano praticabile come terrazza (quota
+    base + 4), il parapetto a gradoni con quattro cantonali e le torce, la scaletta esterna sul fianco destro, il
+    baldacchino rosso e giallo su quattro pali di betulla con il tappeto sotto, i vasi di cactus, il portale con la
+    tettoia di legno e la lanterna, le persiane aperte alle finestre."""
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base = ed.base
+    front = {NORD: "n", SUD: "s", OVEST: "w", EST: "e"}[ed.porta]
+    Uw = ed.larghezza if ed.porta in (NORD, SUD) else ed.profondita        # il fronte
+    Vd = ed.profondita if ed.porta in (NORD, SUD) else ed.larghezza        # la profondita'
+
+    def P(u: int, v: int) -> tuple[int, int]:
+        if front == "n":
+            return x0 + u, z0 + v
+        if front == "s":
+            return x1 - u, z1 - v
+        if front == "w":
+            return x0 + v, z1 - u
+        return x1 - v, z0 + u
+
+    def verso(du: int, dv: int) -> int:
+        ax, az = P(0, 0)
+        bx, bz = P(du, dv)
+        dx, dz = bx - ax, bz - az
+        return (EST if dx > 0 else OVEST) if dx else (SUD if dz > 0 else NORD)
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = P(u, v)
+        posa(gx, base + y, gz, blocco)
+
+    B = tav.b
+    liscia = B("sandstone", variant="smooth")
+    taglio = B("sandstone", variant="cut")
+    lastra = B("slab", material="sandstone", type="bottom", waterlogged="false")
+    uscita, dentro = verso(0, -1), verso(0, 1)
+    # il pavimento della terrazza, sul solaio
+    for u in range(Uw):
+        for v in range(Vd):
+            metti(u, v, 4, liscia)
+    # il parapetto a gradoni: scale e lastre a turno, un cantonale con la torcia a ogni angolo
+    scala_stretta = (Uw - 1, 5)                                  # dove la scaletta esterna sbarca sulla terrazza
+    for u in range(Uw):
+        for v in range(Vd):
+            if not (u in (0, Uw - 1) or v in (0, Vd - 1)):
+                continue
+            if u in (0, Uw - 1) and v in (0, Vd - 1):
+                metti(u, v, 5, taglio)
+                metti(u, v, 6, B("torch", facing="up"))
+            elif (u + v) % 2 == 0:
+                verso_in = verso(0, 1) if v == 0 else (verso(0, -1) if v == Vd - 1 else (verso(1, 0) if u == 0
+                                                                                           else verso(-1, 0)))
+                metti(u, v, 5, tav.scala("sandstone", verso_in))
+            else:
+                metti(u, v, 5, lastra)
+    metti(scala_stretta[0], scala_stretta[1], 5, tav.aria)        # l'imbocco della scaletta
+    # la scaletta esterna a giorno sul fianco destro: cinque gradini pieni, dal suolo alla terrazza
+    for k in range(5):
+        for y in range(k):
+            metti(Uw, 1 + k, y, liscia)
+        metti(Uw, 1 + k, k, tav.scala("sandstone", dentro))
+    # il baldacchino 3 x 4 in un angolo della terrazza: quattro pali, tappeto sotto, tendalino a strisce sopra
+    ru0, rv0 = 1, Vd - 5
+    for du in range(3):
+        for dv in range(4):
+            u, v = ru0 + du, rv0 + dv
+            metti(u, v, 7, B("wool", color="red" if dv % 2 == 0 else "yellow"))
+            if (du in (0, 2)) and (dv in (0, 3)):
+                for y in (5, 6):
+                    metti(u, v, y, tav.staccionata("birch"))
+            else:
+                metti(u, v, 5, B("carpet", color="red" if (du + dv) % 2 == 0 else "yellow"))
+    # vasi di cactus sulla terrazza
+    for u, v in ((Uw - 2, 1), (Uw - 3, 3), (Uw - 2, 3)):
+        metti(u, v, 5, B("flower_pot", plant="cactus"))
+    # il portale: tettoia di lastre di legno chiaro su due pali, con la lanterna, e un vaso a lato
+    porta_u = (Uw - 1) // 2
+    for du in (-1, 0, 1):
+        for d in (1, 2):
+            metti(porta_u + du, -d, 3, B("slab", material="birch", type="top", waterlogged="false"))
+    for du in (-1, 1):
+        for y in (0, 1, 2):
+            metti(porta_u + du, -2, y, tav.staccionata("birch"))
+    metti(porta_u + 1, -1, 2, B("lantern", hanging="true"))
+    metti(porta_u + 3, -1, 0, B("flower_pot", plant="cactus"))
+    # finestre: vetro nel muro e persiana aperta fuori, due sul fronte e due sul fianco sinistro
+    for u in (1, Uw - 2):
+        for y in (1, 2):
+            metti(u, 0, y, tav.vetro)
+            metti(u, -1, y, tav.botola("birch", verso=uscita, aperta=True))
+    for v in (3, 6):
+        if v < Vd - 1:
+            for y in (1, 2):
+                metti(0, v, y, tav.vetro)
+                metti(-1, v, y, tav.botola("birch", verso=verso(-1, 0), aperta=True))
 
 
 def _facciata(ed: Edificio) -> tuple[int, int, int, int, int, int]:

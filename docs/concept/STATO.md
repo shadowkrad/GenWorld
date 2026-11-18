@@ -17,7 +17,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | palude | si | si (2026-11-13) | embrionale: scheda e concept pronti (palafitta scura con calderone) | **Claude**: implementazione da scheda |
 | giungla | si | si (2026-11-13) | embrionale: scheda e concept pronti (bungalow sopraelevato in bambu) | **Claude**: implementazione da scheda |
 | savana | si | si (2026-11-13) | embrionale: scheda e concept pronti (fango, acacia e terrazza solare) | **Claude**: implementazione da scheda |
-| deserto | si | si (2026-11-13) | embrionale: scheda e concept pronti (arenaria liscia, gradoni e tendalino) | **Claude**: implementazione da scheda |
+| deserto | si | si (2026-11-13) | parziale: cubo d'arenaria con terrazza, parapetto a gradoni, scaletta esterna, baldacchino a strisce, vasi di cactus, portale con tettoia, persiane, bloccati da test; mancano rilievi sulle pareti e pergola inclinata (vedi `deserto/registro.md`) | **Alessio/Gemini**: guardare il visualizzatore; **Claude**: poi savana |
 | patrizio | si | si (riscritta 2026-11-14) | parziale: costruzione dedicata fatta (loggiato a 4 campate, piano nobile con 4 balconcini, merli, tetto a padiglione con sommita' di terracotta, 2 abbaini di pietra, comignolo), bloccata da test; fontana dentro il lotto (13 x 20) fatta; mancano alberelli, aiuole e lanterne a parete (vedi `patrizio/registro.md`) | **Alessio**: guardare il visualizzatore (voce "Palazzo Patrizio") e dire cosa non va; **Gemini**: nomi diorite/terracotta nella scheda |
 
 ### Strutture Speciali e Monumentali

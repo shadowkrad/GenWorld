@@ -853,3 +853,71 @@ class TestBaita(unittest.TestCase):
                 self.assertEqual(min(y for _, y, _ in scale), ed.base + 1)      # la gronda: a un blocco da terra
                 x0, z0, x1, z1 = E.ingombro(ed, margine=0)
                 self.assertEqual((x0, z0), (ed.x - 3, ed.z - 3))
+
+
+# --- la dimora del deserto -----------------------------------------------------------------------------
+DESERTO_MATERIALI = {("stairs", "sandstone"), ("slab", "sandstone"), ("slab", "birch"), ("fence", "birch"),
+                     ("door", "birch"), ("trapdoor", "birch")}
+DESERTO_ALTRI = {"sandstone", "wool", "carpet", "flower_pot", "torch", "glass_pane", "lantern", "ladder", "bed",
+                 "furnace", "crafting_table", "chest", "bookshelf", "barrel"}
+
+
+class TestDeserto(unittest.TestCase):
+
+    def casa(self, stile="deserto", porta=E.NORD, larghezza=9, profondita=10):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile=stile, porta=porta, tipologia="deserto")
+
+    def test_la_palette_e_quella_del_concept(self):
+        for stile in E.PALETTE:
+            if stile.startswith("concept_"):
+                continue
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                with self.subTest(stile=stile, porta=porta):
+                    for nome, materiale in blocchi_usati(self.casa(stile=stile, porta=porta)):
+                        if materiale is None:
+                            self.assertIn(nome, DESERTO_ALTRI, nome)
+                        else:
+                            self.assertIn((nome, materiale), DESERTO_MATERIALI, f"{nome} {materiale}")
+
+    def test_cubo_d_arenaria_con_terrazza_praticabile_e_parapetto_a_gradoni(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                area = ed.larghezza * ed.profondita
+                pavimento = [k for k, v in b.items() if k[1] == ed.base + 4 and v[0] == "sandstone"]
+                self.assertEqual(len(pavimento), area)                       # la terrazza copre tutta la pianta
+                self.assertFalse([k for k, v in b.items() if v[0] == "stairs" and v[1]["material"] == "deepslate_tile"])
+                parapetto = [k for k, v in b.items() if k[1] == ed.base + 5 and v[0] in ("stairs", "slab")]
+                self.assertGreater(len(parapetto), 20)
+                torce = [k for k, v in b.items() if v[0] == "torch" and k[1] == ed.base + 6]
+                self.assertEqual(len(torce), 4)                              # una a ogni cantonale della terrazza
+
+    def test_la_scaletta_esterna_sale_dal_suolo_alla_terrazza_in_cinque_gradini(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                gradini = sorted(k[1] - ed.base for k, v in b.items() if v[0] == "stairs" and k[1] <= ed.base + 4
+                                 and v[1]["material"] == "sandstone" and v[1]["half"] == "bottom"
+                                 and not (ed.x <= k[0] < ed.x1 and ed.z <= k[2] < ed.z1))
+                self.assertEqual(gradini, [0, 1, 2, 3, 4])
+
+    def test_il_baldacchino_ha_quattro_pali_e_il_tendalino_a_strisce_rosse_e_gialle(self):
+        ed = self.casa()
+        b = volume(ed)
+        lane = {(v[1]["color"]) for k, v in b.items() if v[0] == "wool" and k[1] == ed.base + 7}
+        self.assertEqual(lane, {"red", "yellow"})
+        self.assertEqual(len([1 for k, v in b.items() if v[0] == "wool" and k[1] == ed.base + 7]), 12)    # 3 x 4
+        pali = [k for k, v in b.items() if v[0] == "fence" and k[1] in (ed.base + 5, ed.base + 6)]
+        self.assertEqual(len(pali), 8)                                                # 4 pali alti 2
+
+    def test_portale_con_tettoia_e_lanterna_vasi_di_cactus_e_persiane(self):
+        ed = self.casa()
+        b = volume(ed)
+        nomi = [v[0] for v in b.values()]
+        self.assertIn("lantern", nomi)
+        self.assertGreaterEqual(nomi.count("flower_pot"), 4)
+        self.assertGreaterEqual(len([1 for v in b.values() if v[0] == "trapdoor"]), 8)
+        self.assertEqual(len([1 for k, v in b.items() if v[0] == "door" and k[1] == ed.base]), 1)
