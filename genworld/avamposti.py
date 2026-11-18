@@ -609,8 +609,8 @@ for _x in (4, 5, 6):
             _TORRETTA.append((_x, _z, 3, "assi_abete"))            # la piattaforma (i montanti la attraversano)
 for _x in (4, 5, 6):
     for _z in (-7, -6, -5):
-        if (_x in (4, 6) or _z in (-7, -5)) and (_x, _z) not in ((4, -7), (6, -7), (4, -5), (6, -5)):
-            _TORRETTA.append((_x, _z, 4, "stacc_abete"))           # la ringhiera
+        if (_x in (4, 6) or _z in (-7, -5)) and (_x, _z) not in ((4, -7), (6, -7), (4, -5), (6, -5), (5, -5)):
+            _TORRETTA.append((_x, _z, 4, "stacc_abete"))           # la ringhiera (con il varco sopra la scala)
 for _y in range(0, 3):
     _TORRETTA.append((5, -5, _y, "palo_abete"))                    # il montante a cui si appoggia la scala
 for _y in range(0, 4):

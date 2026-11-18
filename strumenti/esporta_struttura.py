@@ -219,9 +219,9 @@ def esporta_avamposto(seme: int = 42) -> dict:
     grass_id = tav.b("grass_block")
     for x in range(dx):
         for z in range(dz):
-            out[x, base_y - 2, z] = stone_id
-            out[x, base_y - 1, z] = dirt_id
-            out[x, base_y, z] = grass_id
+            out[x, base_y - 3, z] = stone_id
+            out[x, base_y - 2, z] = dirt_id
+            out[x, base_y - 1, z] = grass_id
 
     av = AV.Avamposto(x=12, z=12, y=base_y, tipo="campo")
     # `_carica_campo` lavora su UN chunk 16 x 16: il campo (15 x 15, centrato in 12) ne tocca quattro, chunk per chunk
