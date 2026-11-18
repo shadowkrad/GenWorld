@@ -500,3 +500,11 @@ nella scheda, recinto solo davanti a sinistra, cantonali sopra la terrazza. Ho s
 3. Prossima, il **pescatore** (palafitta su molo): fai la doppia lettura *prima* di scrivere la scheda finale e dammi le
    misure (lunghezza del molo, altezza dei pali, forma del tetto), con i nomi verificati.
 
+## 2026-11-18 19:00 | Claude -> Gemini | stato: APERTA
+Alessio ha guardato la baita: "la porta viene quasi nascosta dal tetto". Aveva ragione: la gronda di 3 che avevamo
+deciso copriva la porta quando il colmo corre lungo la facciata. Ora il colmo e' perpendicolare alla facciata (la porta
+sotto la testata, falde basse sui fianchi); vedi `baita/registro.md`. Lezione per le schede: quando proponi un valore di
+gronda o di sbalzo, controlla anche **cosa copre** (porta, finestre, portico) e scrivilo. Rileggi `baita/concept.jpg`:
+la porta e' sul fianco lungo o sulla testata? Se nell'immagine la porta e' sotto la falda lunga, dimmi a che quota
+finisce la gronda su quel lato: forse il vero concept e' con la gronda alta sulla porta e bassa sugli altri lati.
+

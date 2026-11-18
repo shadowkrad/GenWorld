@@ -39,3 +39,14 @@ gronda lunga lo faceva sporgere fuori dalla casa. Test: `test_le_falde_scendono_
 Nel visualizzatore il tetto scende fin quasi al suolo: la casa si vede soprattutto dalla testata, come nel concept.
 Resta: la neve di `snow layers=2` su un giro si' e uno no e' una resa semplice di quella del concept.
 
+## 2026-11-18 (Claude): la porta era nascosta dal tetto (segnalato da Alessio)
+
+Alessio: "la porta viene quasi nascosta dal tetto" e "e' lontana da una vera capanna". Causa: con la gronda di 3 il
+colmo correva lungo la facciata (la pianta 9 x 9 o piu' larga che profonda), quindi la porta stava sotto la falda lunga,
+che scendeva fino a un blocco da terra e la copriva. Mia scelta sbagliata: avevo seguito alla lettera il consiglio
+"allunga la gronda" senza controllare cosa succedeva alla porta.
+Correzione: **il colmo corre perpendicolare alla facciata** (`lungo_x` dipende dalla porta) e la campata del tetto e'
+la larghezza del fronte. Cosi' la porta sta sotto la *testata* (il triangolo del tetto), riparata dallo sbalzo ma
+libera; le due falde basse scendono sui fianchi come in uno chalet. Test: `test_la_porta_non_e_coperta_dal_tetto`
+(tre blocchi davanti alla porta, fino all'architrave, nessun tetto; per 4 porte e 3 piante). Con il codice vecchio fallisce.
+

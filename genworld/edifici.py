@@ -252,7 +252,12 @@ class Edificio:
         uno sfalsamento di un blocco che non si nota, al contrario del
         solco sul colmo, che si nota da lontano.
         """
-        celle = min(self.larghezza, self.profondita) + 2 * self.sbalzo + 2 * self.gronda_tetto
+        luce = min(self.larghezza, self.profondita)
+        if getattr(self, "tipologia", "") == "baita":
+            # la baita ha la porta sulla testata: il colmo corre perpendicolare alla facciata e le due falde
+            # scendono sui fianchi, quindi la campata e' la larghezza del fronte
+            luce = self.larghezza if self.porta in (NORD, SUD) else self.profondita
+        celle = luce + 2 * self.sbalzo + 2 * self.gronda_tetto
         if celle % 2 == 0:
             celle -= 1
         return celle // 2 + 1
@@ -649,6 +654,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # --- tetto a due falde ------------------------------------------------
     cima = ed.base + altezza
     lungo_x = ed.larghezza >= ed.profondita
+    if is_concept_baita:
+        lungo_x = ed.porta in (OVEST, EST)     # la porta sta sotto la testata del tetto, non sotto una falda
     g = ed.gronda_tetto
     passi = ed.falde
 

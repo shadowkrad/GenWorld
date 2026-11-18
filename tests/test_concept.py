@@ -989,3 +989,31 @@ class TestSavana(unittest.TestCase):
         nomi = [v[0] for v in volume(ed).values()]
         self.assertNotIn("fence_gate", nomi)
         self.assertNotIn("hay_block", nomi)
+
+
+class TestBaitaPorta(unittest.TestCase):
+
+    def casa(self, porta=E.NORD, larghezza=9, profondita=10):
+        return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=1, seme=3,
+                          stile="montagna", porta=porta, tipologia="baita")
+
+    def test_la_porta_non_e_coperta_dal_tetto(self):
+        """La porta sta sotto la testata (il colmo e' perpendicolare alla facciata): davanti alla porta, per tre blocchi
+        e fino all'architrave, non c'e' tetto (era nascosta dalla falda quando il colmo correva lungo la facciata)."""
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            for larghezza, profondita in ((9, 9), (9, 10), (10, 9)):
+                with self.subTest(porta=porta, larghezza=larghezza, profondita=profondita):
+                    ed = self.casa(porta=porta, larghezza=larghezza, profondita=profondita)
+                    b = volume(ed)
+                    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+                    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+                    dx, dz = {E.NORD: (0, -1), E.SUD: (0, 1), E.OVEST: (-1, 0), E.EST: (1, 0)}[porta]
+                    px, pz = {E.NORD: (cx, z0), E.SUD: (cx, z1), E.OVEST: (x0, cz), E.EST: (x1, cz)}[porta]
+                    for d in (1, 2, 3):
+                        for y in range(ed.base, ed.base + 3):
+                            blocco = b.get((px + dx * d, y, pz + dz * d))
+                            self.assertTrue(blocco is None or blocco[0] in ("lantern", "fence"), (d, y, blocco))
+                    # e il colmo corre perpendicolare alla facciata: lo spiovente scende sui fianchi
+                    scale = [k for k, v in b.items() if v[0] == "stairs" and v[1]["material"] == "spruce"
+                             and k[1] == ed.base + 1]
+                    self.assertTrue(scale)
