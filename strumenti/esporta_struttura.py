@@ -96,13 +96,13 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     if tipologia == "rurale":
         casa_x = 4
         casa_z = 2
-        dx = larghezza + 6
-        dz = profondita + 8
+        dx = larghezza + 12
+        dz = profondita + 12
     else:
-        casa_x = 3
-        casa_z = 3
-        dx = larghezza + 7
-        dz = profondita + 7
+        casa_x = 7                      # margine per la gronda (fino a 3 blocchi), lo sbalzo, i balconi, il pozzo, il recinto
+        casa_z = 7
+        dx = larghezza + 14
+        dz = profondita + 14
     base = 4
     
     ed = E.Edificio(

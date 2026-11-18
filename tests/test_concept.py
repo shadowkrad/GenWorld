@@ -841,3 +841,15 @@ class TestBaita(unittest.TestCase):
                 self.assertIn("lantern", nomi)
                 lastre = [k for k, v in b.items() if v[0] == "slab" and k[1] == ed.base + 3]
                 self.assertEqual(len(lastre), 6)
+
+    def test_le_falde_scendono_fin_quasi_a_terra(self):
+        for porta in (E.NORD, E.EST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                self.assertEqual(ed.gronda_tetto, 3)
+                b = volume(ed)
+                scale = [k for k, v in b.items() if v[0] == "stairs" and v[1]["material"] == "spruce"
+                         and k[1] > ed.base]
+                self.assertEqual(min(y for _, y, _ in scale), ed.base + 1)      # la gronda: a un blocco da terra
+                x0, z0, x1, z1 = E.ingombro(ed, margine=0)
+                self.assertEqual((x0, z0), (ed.x - 3, ed.z - 3))

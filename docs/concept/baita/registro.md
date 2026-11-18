@@ -22,12 +22,20 @@ Palette `concept_baita` (nessuna sostituzione per bioma), costruzione sul `casa(
 Test in `tests/test_concept.py` (palette per ogni stile e porta, tronchi, zoccolo, neve, camino, portico).
 
 ### Cosa NON coincide ancora
-1. **Falda alpina**: nel concept il tetto scende molto in basso sui fianchi; nel codice e' il solito a 45 gradi con
-   la gronda di 1. Servirebbe un tetto piu' ripido (due blocchi in altezza per uno in larghezza) e piu' esteso.
+1. (fatto) Falda alpina: vedi sotto.
 2. **Neve**: sul terreno attorno e sul tetto a lastre piene; qui solo strisce di `snow layers=2` su un giro si' e uno no.
    Nota: uno strato di neve sopra una scala non e' appoggiato come in gioco normale: puo' sparire al primo
    aggiornamento di blocco vicino. Da provare in gioco.
 3. **Legnaia**: nel concept sta sotto una tettoia con lastre di neve, sul lato destro; qui accanto alla porta.
 4. **Camino**: nel concept e' una canna di ciottoli larga 1 con cappello di neve, molto alta oltre il colmo; qui e' piu' basso.
 5. **Panchina, pala, pozze ghiacciate, alberi innevati** attorno: non fanno parte della casa; non ancora.
+
+## 2026-11-18 (Claude): falda alpina (numeri di Gemini)
+
+Gemini: mantenere i 45 gradi e allungare la gronda cosi' che la falda finisca a `base + 1` / `base + 2`. Fatto con
+`Edificio.gronda_tetto` (3 per la baita): le scale d'abete scendono fino a un blocco da terra con una sporgenza di 3
+oltre i muri. Il timpano (il muro triangolare delle testate) ora sta solo sopra i muri e dentro di essi, altrimenti la
+gronda lunga lo faceva sporgere fuori dalla casa. Test: `test_le_falde_scendono_fin_quasi_a_terra`.
+Nel visualizzatore il tetto scende fin quasi al suolo: la casa si vede soprattutto dalla testata, come nel concept.
+Resta: la neve di `snow layers=2` su un giro si' e uno no e' una resa semplice di quella del concept.
 

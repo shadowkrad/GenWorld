@@ -221,6 +221,12 @@ class Edificio:
     usa_template_concept: bool = False  # se True, posa il template esatto .nbt da templates/concept/ se disponibile
 
     @property
+    def gronda_tetto(self) -> int:
+        """Di quanto il tetto sporge oltre i muri. La baita del concept ha le falde che scendono fin quasi a terra
+        (la gronda arriva a un blocco dal suolo): tre blocchi di sporgenza con la pendenza di 45 gradi."""
+        return max(self.gronda, 3) if getattr(self, "tipologia", "") == "baita" else self.gronda
+
+    @property
     def sbalzo(self) -> int:
         """Di quanto i piani alti sporgono dal piano terra, per lato: la bottega del concept ha il primo
         piano che aggetta su mensole. Allarga anche il tetto, che poggia sul piano alto."""
@@ -241,7 +247,7 @@ class Edificio:
         uno sfalsamento di un blocco che non si nota, al contrario del
         solco sul colmo, che si nota da lontano.
         """
-        celle = min(self.larghezza, self.profondita) + 2 * self.sbalzo + 2 * self.gronda
+        celle = min(self.larghezza, self.profondita) + 2 * self.sbalzo + 2 * self.gronda_tetto
         if celle % 2 == 0:
             celle -= 1
         return celle // 2 + 1
@@ -257,7 +263,7 @@ class Edificio:
         dall'alto - ed e' quello che va tenuto libero quando se ne mette
         un'altra accanto.
         """
-        g = self.gronda + self.sbalzo
+        g = self.gronda_tetto + self.sbalzo
         return (self.x - g, self.z - g, self.x1 + g, self.z1 + g)
 
 
@@ -627,7 +633,7 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     # --- tetto a due falde ------------------------------------------------
     cima = ed.base + altezza
     lungo_x = ed.larghezza >= ed.profondita
-    g = ed.gronda
+    g = ed.gronda_tetto
     passi = ed.falde
 
     # estremi della falda, in coordinate di gronda
@@ -683,6 +689,8 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
             for a in (a0 + g, a1 - g):
                 for q in range(q0 + 1, q1):
                     gx, gz = (a, q) if lungo_x else (q, a)
+                    if g > 1 and (gy < cima or not ((z0 if lungo_x else x0) - sb_t <= q <= (z1 if lungo_x else x1) + sb_t)):
+                        continue     # una gronda lunga scende sotto la cima dei muri: il timpano sta solo sopra, dentro i muri
                     # finestrella 1x1 nel timpano per la casetta rurale come nel concept
                     if getattr(ed, "tipologia", "") == "rurale" and k == passi - 2 and q == (q0 + q1) // 2:
                         posa(gx, gy, gz, tav.vetro)
@@ -1928,5 +1936,5 @@ def punto_lavoro(ed: Edificio) -> tuple[float, float, float]:
 
 def ingombro(ed: Edificio, margine: int = 2) -> tuple[int, int, int, int]:
     """Riquadro (x0, z0, x1, z1) che l'edificio puo' toccare, gronda inclusa."""
-    m = margine + ed.gronda
+    m = margine + ed.gronda_tetto
     return (ed.x - m, ed.z - m, ed.x1 + m, ed.z1 + m)
