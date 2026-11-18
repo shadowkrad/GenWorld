@@ -150,8 +150,6 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                 out[x, base - 3, z] = tav.b("mud")
                 out[x, base - 2, z] = water_id
                 out[x, base - 1, z] = water_id
-                if (x * 7 + z * 3) % 11 == 0:
-                    out[x, base, z] = tav.b("lily_pad")
 
     # 2. Dettagli ambientali per il diorama rurale fedele al concept art
     if tipologia == "rurale":
