@@ -671,15 +671,14 @@ def disegna_mulino(s: Sito) -> Disegno:
         d.b(x - 3, yb + 1, z + 3, x + 3, yb + 1, z + 3, "recinto")
     d.p(x, y + 14, z, "tronco")                                             # la punta del tetto
     d.b(x - 1, y + 3, z + 3, x + 1, y + 3, z + 4, "lastra_ds")              # la tettoia sopra la porta
-    d.p(x - 1, y + 1, z + 4, "recinto")
-    d.p(x + 1, y + 1, z + 4, "recinto")
-    d.p(x - 1, y + 2, z + 4, "recinto")
-    d.p(x + 1, y + 2, z + 4, "recinto")
+    for dy in (0, 1, 2):                                                     # i pali della tettoia: dal suolo
+        d.p(x - 1, y + dy, z + 4, "recinto")
+        d.p(x + 1, y + dy, z + 4, "recinto")
     d.b(x - 1, y + 1, z + 3, x + 1, y + 1, z + 3, "scala_pietra:north")    # i gradini d'ingresso
-    for dx, dz, dy in ((4, 2, 1), (4, 3, 1), (5, 2, 1), (4, 2, 2), (5, 3, 1)):
+    for dx, dz, dy in ((4, 2, 0), (4, 3, 0), (5, 2, 0), (4, 2, 1), (5, 3, 0)):      # a terra, fuori dalla base
         d.p(x + dx, y + dy, z + dz, "fieno")                                  # i covoni
-    d.p(x - 4, y + 1, z + 3, "barile")
-    d.p(x - 4, y + 1, z + 4, "barile")
+    d.p(x - 4, y, z + 3, "barile")
+    d.p(x - 4, y, z + 4, "barile")
     d.b(x + 2, y, z + 5, x + 6, y, z + 5, "rotaia:ew")                       # la rotaia del carretto
     # le pale, sul lato nord: un albero di tronco esce dalla parete oltre il tetto, e li' gira la croce di
     # staccionata con 4 vele a girante, tutte staccate dallo spiovente (il tetto arriva a z - 3)

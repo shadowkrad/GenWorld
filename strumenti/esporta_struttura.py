@@ -308,9 +308,8 @@ def esporta_mulino_vento() -> dict:
     grass_id = tav.b("grass_block")
     for x in range(dx):
         for z in range(dz):
-            out[x, 0, z] = stone_id
-            out[x, 1, z] = dirt_id
-            out[x, 2, z] = grass_id
+            out[x, 0, z] = dirt_id
+            out[x, 1, z] = grass_id
 
     s = SI.Sito(tipo="mulino", x=10, z=10, y=2)
     dis = SI.disegna_mulino(s)
