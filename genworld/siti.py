@@ -38,6 +38,7 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "assi_ab": ("planks", {"material": "spruce"}),
         "assi_ds": ("planks", {"material": "dark_oak"}),
         "tronco": ("log", {"axis": "y", "material": "oak", "stripped": "false"}),
+        "albero_z": ("log", {"axis": "z", "material": "spruce", "stripped": "false"}),
         "tronco_ds": ("log", {"axis": "y", "material": "dark_oak", "stripped": "false"}),
         "tronco_ab": ("log", {"axis": "y", "material": "spruce", "stripped": "false"}),
         "lastra_ds": ("slab", {"material": "dark_oak", "type": "bottom"}),
@@ -653,13 +654,13 @@ def disegna_mulino(s: Sito) -> Disegno:
     x, z, y = s.x, s.z, s.y
     _spazio(d, s, 6, 18, 4)
     d.b(x - 3, y, z - 3, x + 3, y, z + 3, "ciottoli")
-    d.b(x - 2, y + 1, z - 2, x + 2, y + 9, z + 2, "mattoni")
-    d.b(x - 1, y + 1, z - 1, x + 1, y + 9, z + 1, "aria")
-    d.b(x - 3, y + 10, z - 3, x + 3, y + 10, z + 3, "assi_ds")             # il tetto a gradoni
-    d.b(x - 2, y + 11, z - 2, x + 2, y + 11, z + 2, "assi_ds")
-    d.b(x - 1, y + 12, z - 1, x + 1, y + 12, z + 1, "assi_ds")
-    d.p(x, y + 13, z, "lastra_ds")
-    d.b(x - 1, y + 1, z + 1, x - 1, y + 9, z + 1, "pioli:north")
+    d.b(x - 2, y + 1, z - 2, x + 2, y + 11, z + 2, "mattoni")
+    d.b(x - 1, y + 1, z - 1, x + 1, y + 11, z + 1, "aria")
+    d.b(x - 3, y + 12, z - 3, x + 3, y + 12, z + 3, "assi_ds")             # il tetto a gradoni, sopra il muro
+    d.b(x - 2, y + 13, z - 2, x + 2, y + 13, z + 2, "assi_ds")
+    d.b(x - 1, y + 14, z - 1, x + 1, y + 14, z + 1, "assi_ds")
+    d.p(x, y + 15, z, "lastra_ds")
+    d.b(x - 1, y + 1, z + 1, x - 1, y + 11, z + 1, "pioli:north")
     d.b(x, y + 1, z + 2, x, y + 2, z + 2, "aria")                          # la porta, a sud
     d.b(x - 1, y + 5, z - 2, x + 1, y + 6, z - 2, "vetro")
     # il concept (docs/concept/mulino_vento): due balconate d'ispezione di lastre di quercia scura con la ringhiera,
@@ -669,12 +670,12 @@ def disegna_mulino(s: Sito) -> Disegno:
         d.b(x - 3, yb + 1, z - 3, x - 3, yb + 1, z + 3, "recinto")
         d.b(x + 3, yb + 1, z - 3, x + 3, yb + 1, z + 3, "recinto")
         d.b(x - 3, yb + 1, z + 3, x + 3, yb + 1, z + 3, "recinto")
-    d.p(x, y + 14, z, "tronco")                                             # la punta del tetto
+    d.p(x, y + 16, z, "tronco")                                             # la punta del tetto
     d.b(x - 1, y + 3, z + 3, x + 1, y + 3, z + 4, "lastra_ds")              # la tettoia sopra la porta
     for dy in (0, 1, 2):                                                     # i pali della tettoia: dal suolo
         d.p(x - 1, y + dy, z + 4, "recinto")
         d.p(x + 1, y + dy, z + 4, "recinto")
-    d.b(x - 1, y + 1, z + 3, x + 1, y + 1, z + 3, "scala_pietra:north")    # i gradini d'ingresso
+    d.p(x, y, z + 4, "scala_pietra:north")                                  # il gradino dal suolo alla base
     for dx, dz, dy in ((4, 2, 0), (4, 3, 0), (5, 2, 0), (4, 2, 1), (5, 3, 0)):      # a terra, fuori dalla base
         d.p(x + dx, y + dy, z + dz, "fieno")                                  # i covoni
     d.p(x - 4, y, z + 3, "barile")
@@ -684,8 +685,7 @@ def disegna_mulino(s: Sito) -> Disegno:
     # staccionata con 4 vele a girante, tutte staccate dallo spiovente (il tetto arriva a z - 3)
     cy = y + 8
     zp = z - 5                                                                  # il piano delle pale
-    d.b(x, cy, z - 4, x, cy, zp + 1, "recinto")                                 # l'albero dalla parete al mozzo
-    d.p(x, cy, zp, "tronco")                                                    # mozzo centrale
+    d.b(x, cy, z - 3, x, cy, zp, "albero_z")                                    # l'albero: un tronco dalla parete al mozzo
     d.b(x - 6, cy, zp, x + 6, cy, zp, "recinto")                                # croce bilanciata, raggio 6
     d.b(x, cy - 6, zp, x, cy + 6, zp, "recinto")
     # 4 vele a girante asimmetrica per l'effetto di rotazione aerodinamica
