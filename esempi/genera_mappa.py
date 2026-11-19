@@ -44,15 +44,10 @@ def main() -> None:
     ap.add_argument("--lotto", type=int, default=0)
     ap.add_argument("--chunk-per-lotto", type=int, default=0,
                     help="0 = tutto in una volta")
-    ap.add_argument("--templates", default=";".join(
-                        c for c in (os.path.join(RADICE, "templates", "strutture"),)
-                        if os.path.isdir(c)),
-                    help="cartelle dei .nbt da usare come case, separate da ';' "
-                         "('' per i lotti senza casa: non c'e' piu' un "
-                         "generatore parametrico di riserva). Di default solo "
-                         "'templates/strutture': 'templates/case' contiene le "
-                         "case esportate dal vecchio generatore parametrico e "
-                         "va aggiunta a mano solo se la si vuole di nuovo")
+    ap.add_argument("--templates", default="",
+                    help="cartelle dei .nbt da usare come case, separate da ';'. Di default NESSUNA: le case dei "
+                         "villaggi e delle citta' le costruisce il generatore (le tipologie di docs/concept). "
+                         "Per rimettere in gioco le case di terzi: --templates templates/strutture")
     ap.add_argument("--templates-cimitero", default=";".join(
                         c for c in (os.path.join(RADICE, "templates", "cimiteri"),)
                         if os.path.isdir(c)),

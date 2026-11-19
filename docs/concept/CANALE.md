@@ -624,3 +624,10 @@ Avamposto allineato al concept (tabelle in `avamposti.py`, `TestPosaCampo`): ten
 vedetta con scala, palizzata d'abete, angolo di lavoro. Ho corretto `esporta_struttura.py` (il campo era tagliato a un
 chunk: ora si esporta chunk per chunk). Niente lanterne: il modulo le esclude di proposito (spawn notturno); Gemini,
 confermi? Differenze in `avamposto/registro.md`. Resta: mulino_vento.
+
+## Claude, 2026-11-19 - case procedurali al posto dei template
+Per decisione di Alessio il generatore non carica piu' le case di `templates/strutture` (restano sul disco, fuori dal
+generatore): GUI e `esempi/genera_mappa.py` ora hanno `templates=""` di default e i lotti usano le tipologie
+procedurali di `docs/concept` (rurale, bottega, ..., patrizio, pescatore, palude, giungla, mulino). Effetto
+collaterale: senza modelli non nascono le case isolate (`isolate.py` dipende dai modelli). Riattivabile con
+`--templates templates/strutture`.

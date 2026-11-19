@@ -752,22 +752,12 @@ class Finestra(QWidget):
 
     def opzioni(self) -> Opzioni:
         nome = os.path.splitext(os.path.basename(self.percorso.text()))[0] or "mondo"
-        # Le case da template: la GUI non ha (ancora) un campo per sceglierle,
-        # quindi si usa di default solo `templates/strutture` (le case vere,
-        # scaricate/disegnate a mano). `templates/case` resta nel repository
-        # solo come punto di partenza per chi vuole farsene di proprie (vedi
-        # `templates/case/README.md`): sono case esportate dal VECCHIO
-        # generatore parametrico via `esempi/esporta_template.py`, quindi
-        # includerle di default vuol dire rimettere in circolo esattamente
-        # le case "generate dal sistema" che l'utente ha chiesto di togliere.
-        # Non esiste piu' un generatore parametrico di riserva (vedi
-        # `template.scegli` e `motore.scrivi`): senza questa riga
-        # `op.templates` resterebbe "" e i lotti resterebbero senza casa, non
-        # con una casa disegnata dal codice.
-        cartelle_template = [
-            os.path.join(RADICE, "templates", "strutture"),
-        ]
-        cartella_template = ";".join(c for c in cartelle_template if os.path.isdir(c))
+        # Le case dei villaggi e delle citta' le costruisce il generatore stesso (le tipologie di docs/concept):
+        # non si caricano piu' i template di terzi di `templates/strutture`, che restano sul disco ma fuori dal
+        # generatore. Per rimetterli in gioco basta mettere qui la cartella (o usare `--templates` da riga di
+        # comando). Senza case da template non nascono nemmeno le case isolate (`isolate.py`), che dipendono
+        # dai modelli.
+        cartella_template = ""
         # Stessa idea per il cimitero: se `templates/cimiteri/` esiste (basta
         # buttarci un file .nbt, vedi `avamposti.carica_cimiteri`), si usa in
         # automatico. Vuota se la cartella non c'e': il cimitero torna al
