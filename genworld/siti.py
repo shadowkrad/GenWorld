@@ -662,6 +662,25 @@ def disegna_mulino(s: Sito) -> Disegno:
     d.b(x - 1, y + 1, z + 1, x - 1, y + 9, z + 1, "pioli:north")
     d.b(x, y + 1, z + 2, x, y + 2, z + 2, "aria")                          # la porta, a sud
     d.b(x - 1, y + 5, z - 2, x + 1, y + 6, z - 2, "vetro")
+    # il concept (docs/concept/mulino_vento): due balconate d'ispezione di lastre di quercia scura con la ringhiera,
+    # l'apice del tetto, l'ingresso con la tettoia e i gradini, i covoni, i barili e il carretto sulla rotaia
+    for yb in (y + 5, y + 9):
+        d.b(x - 3, yb, z - 3, x + 3, yb, z + 3, "lastra_ds")
+        d.b(x - 3, yb + 1, z - 3, x - 3, yb + 1, z + 3, "recinto")
+        d.b(x + 3, yb + 1, z - 3, x + 3, yb + 1, z + 3, "recinto")
+        d.b(x - 3, yb + 1, z + 3, x + 3, yb + 1, z + 3, "recinto")
+    d.p(x, y + 14, z, "tronco")                                             # la punta del tetto
+    d.b(x - 1, y + 3, z + 3, x + 1, y + 3, z + 4, "lastra_ds")              # la tettoia sopra la porta
+    d.p(x - 1, y + 1, z + 4, "recinto")
+    d.p(x + 1, y + 1, z + 4, "recinto")
+    d.p(x - 1, y + 2, z + 4, "recinto")
+    d.p(x + 1, y + 2, z + 4, "recinto")
+    d.b(x - 1, y + 1, z + 3, x + 1, y + 1, z + 3, "scala_pietra:north")    # i gradini d'ingresso
+    for dx, dz, dy in ((4, 2, 1), (4, 3, 1), (5, 2, 1), (4, 2, 2), (5, 3, 1)):
+        d.p(x + dx, y + dy, z + dz, "fieno")                                  # i covoni
+    d.p(x - 4, y + 1, z + 3, "barile")
+    d.p(x - 4, y + 1, z + 4, "barile")
+    d.b(x + 2, y, z + 5, x + 6, y, z + 5, "rotaia:ew")                       # la rotaia del carretto
     # le pale, sul lato nord: un albero di tronco esce dalla parete oltre il tetto, e li' gira la croce di
     # staccionata con 4 vele a girante, tutte staccate dallo spiovente (il tetto arriva a z - 3)
     cy = y + 8
@@ -675,6 +694,11 @@ def disegna_mulino(s: Sito) -> Disegno:
     d.b(x + 1, cy - 1, zp - 1, x + 6, cy - 1, zp - 1, "lana")                   # pala destra (vela sotto)
     d.b(x - 1, cy - 6, zp - 1, x - 1, cy - 1, zp - 1, "lana")                   # pala bassa (vela a sinistra)
     d.b(x - 6, cy + 1, zp - 1, x - 1, cy + 1, zp - 1, "lana")                  # pala sinistra (vela sopra)
+    # il traliccio delle vele: una seconda fila di staccionata accanto al braccio, sullo stesso piano
+    d.b(x + 1, cy + 1, zp, x + 1, cy + 6, zp, "recinto")
+    d.b(x + 1, cy - 2, zp, x + 6, cy - 2, zp, "recinto")
+    d.b(x - 1, cy - 6, zp, x - 1, cy - 1, zp, "recinto")
+    d.b(x - 6, cy + 2, zp, x - 1, cy + 2, zp, "recinto")
     # dentro: sacchi di grano e il forziere del mugnaio
     d.p(x - 1, y + 1, z - 1, "fieno")
     d.p(x + 1, y + 1, z - 1, "barile")

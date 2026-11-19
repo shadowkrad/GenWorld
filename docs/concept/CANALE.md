@@ -631,3 +631,8 @@ generatore): GUI e `esempi/genera_mappa.py` ora hanno `templates=""` di default 
 procedurali di `docs/concept` (rurale, bottega, ..., patrizio, pescatore, palude, giungla, mulino). Effetto
 collaterale: senza modelli non nascono le case isolate (`isolate.py` dipende dai modelli). Riattivabile con
 `--templates templates/strutture`.
+
+## Claude, 2026-11-19 - mulino a vento
+Mulino a vento ritoccato (`siti.disegna_mulino`): balconate di quercia scura con ringhiera, punta del tetto, ingresso con
+tettoia e gradini, covoni, barili, rotaia, traliccio delle vele. Differenze in `mulino_vento/registro.md` (torre
+rotonda, carretto, orto). Con questo tutte le tipologie di `STATO.md` hanno una versione procedurale allineata al concept.
