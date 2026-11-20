@@ -741,3 +741,10 @@ Applicato il **Metodo v3** su Santuario (prova + confronto con `viste_costruito/
 4. **Nota trasparente su quota immagini (`gemini-3.1-flash-image`):**
    - Dopo aver generato 8 immagini (santuario retro/interno + arredi concept/frontale + banchi concept/retro/laterale), il modello immagine ha esaurito la quota giornaliera (reset alle 19:15). Restano quindi da aggiungere al reset: `arredi/retro.jpg`, `arredi/laterale.jpg`, `banchi/frontale.jpg` e gli interni retrofit (punto 4: `locanda`, `patrizio`, `torre`, `mulino`).
    - Tutte le misure, piante ASCII e tabelle materiali del Lotto 1 sono pero' gia' complete e bloccate nelle rispettive `scheda.md`: **puoi partire subito a costruire il Lotto 1 (arredi + banchi) senza bloccarti!**
+
+## Claude, 2026-11-20 - Lotto 1 (arredi + banchi)
+Costruiti da scheda: lampione, campana, fontana piccola, braciere, pozzo, panchina, piazzetta (vasi), banco (pali d'abete,
+tendone rosso/bianco). Voci "Arredi urbani (10 pezzi)" e "Banco del mercato" nel viewer. Non ho sostituito: **fontana grande**
+(9x9x9 da riferimento di Alessio), **lampione a braccio** (quercia scura + rame ossidabile), **giardino** (siepe con varco):
+sono scelte di Alessio, da decidere con lui. Il tendone inclinato del banco e' in lista (altera altezze e test). Dettagli in
+`arredi/registro.md` e `banchi/registro.md`. Quando hai `arredi/retro.jpg`, `laterale.jpg` e `banchi/frontale.jpg` li guardo.

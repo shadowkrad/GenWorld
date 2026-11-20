@@ -43,8 +43,8 @@ class TestDisegni(unittest.TestCase):
         return {n for n, _ in m.tavolozza}
 
     def test_gli_arredi_fissi_si_costruiscono_e_si_traducono(self):
-        for fabbrica, dim in ((A.lampione, (1, 4, 1)), (A.campana, (3, 3, 1)),
-                              (A.fontana, (9, 9, 9)), (A.fontana_piccola, (5, 3, 5)), (A.pozzo, (3, 4, 3)),
+        for fabbrica, dim in ((A.lampione, (1, 5, 1)), (A.campana, (3, 4, 1)),
+                              (A.fontana, (9, 9, 9)), (A.fontana_piccola, (3, 3, 3)), (A.pozzo, (3, 4, 3)),
                               (A.panchina, (3, 1, 1))):
             m = self.modello(fabbrica())
             self.assertEqual(m.celle.shape, dim)
@@ -53,8 +53,10 @@ class TestDisegni(unittest.TestCase):
     def test_il_lampione_ha_la_lanterna_in_cima(self):
         m = self.modello(A.lampione())
         self.assertIn("lantern", self.nomi(m))
-        n, _ = m.tavolozza[int(m.celle[0, 3, 0])]
+        n, _ = m.tavolozza[int(m.celle[0, 4, 0])]
         self.assertEqual(n, "lantern")
+        base, _ = m.tavolozza[int(m.celle[0, 0, 0])]
+        self.assertEqual(base, "stone_bricks")                    # lo zoccolo di mattoni del concept
 
     def test_i_lampioni_di_rame_si_traducono_in_tutte_le_ossidazioni(self):
         visti = set()
@@ -129,16 +131,23 @@ class TestDisegni(unittest.TestCase):
         m = self.modello(A.piazzetta(9, 9, 0, np.random.default_rng(1)))
         self.assertIn("candle", self.nomi(m))
 
-    def test_il_braciere_ha_un_fuoco_acceso_su_un_basamento(self):
+    def test_il_braciere_ha_un_fuoco_acceso_in_una_gabbia_su_un_basamento(self):
         m = self.modello(A.braciere())
-        self.assertEqual(m.celle.shape, (1, 2, 1))
-        self.assertEqual(m.tavolozza[int(m.celle[0, 0, 0])][0], "stone_bricks")
-        n, p = m.tavolozza[int(m.celle[0, 1, 0])]
+        self.assertEqual(m.celle.shape, (3, 3, 3))
+        self.assertEqual(m.tavolozza[int(m.celle[1, 0, 1])][0], "cobblestone")
+        n, p = m.tavolozza[int(m.celle[1, 1, 1])]
         self.assertEqual(n, "campfire")
         self.assertEqual(dict(p).get("lit"), "true")
+        self.assertEqual(m.tavolozza[int(m.celle[0, 1, 0])][0], "bars")     # la gabbia agli angoli
 
     def test_la_campana_c_e(self):
         self.assertIn("bell", self.nomi(self.modello(A.campana())))
+
+    def test_la_campana_ha_pilastri_di_mattoni_architrave_e_lastra_sul_colmo(self):
+        m = self.modello(A.campana())
+        self.assertEqual(m.tavolozza[int(m.celle[0, 0, 0])][0], "stone_bricks")
+        self.assertEqual(m.tavolozza[int(m.celle[1, 1, 0])][0], "bell")
+        self.assertEqual(m.tavolozza[int(m.celle[1, 3, 0])][0], "slab")
 
     def test_la_fontana_ha_acqua_chiusa_da_un_anello(self):
         d = A.fontana_piccola()

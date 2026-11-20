@@ -346,6 +346,49 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int) -> dict:
     return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
 
 
+def esporta_arredi() -> dict:
+    """I dieci arredi urbani del concept (docs/concept/arredi) su un diorama di piazza, in due righe."""
+    from genworld import arredi as A
+    from genworld import template as TM
+    tav = TavolozzaVoxel()
+    ver = TM.traduttore()
+    rng = np.random.default_rng(1)
+    pezzi = [A.lampione(), A.lampione_a_braccio("+x"), A.campana(), A.fontana_piccola(), A.braciere(),
+             A.fontana(), A.pozzo(), A.panchina(), A.piazzetta(5, 5, 0, rng), A.giardino(5, 5, 0, rng)]
+    dx, dy, dz = 46, 14, 28
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    out[:, 0, :] = tav.b("stone")
+    out[:, 1, :] = tav.b("dirt")
+    out[:, 2, :] = tav.b("grass_block")
+    ox = [2, 10, 16, 24, 32, 2, 14, 26, 32, 40]
+    oz = [4, 4, 4, 4, 4, 16, 16, 18, 18, 18]
+    for d, x0, z0 in zip(pezzi, ox, oz):
+        m = d.modello(ver)
+        ids = {}
+        for i, (nome, prop) in enumerate(m.tavolozza):
+            ids[i] = tav._registra(nome, **{k: str(v) for k, v in dict(prop).items()})
+        for (x, y, z), v in np.ndenumerate(m.celle):
+            if v >= 0 and 0 <= x0 + x < dx and 0 <= 3 + y < dy and 0 <= z0 + z < dz:
+                out[x0 + x, 3 + y, z0 + z] = ids[int(v)]
+    return _griglia_a_json(out, tav, nome="Arredi urbani (10 pezzi)", dx=dx, dy=dy, dz=dz)
+
+
+def esporta_banco() -> dict:
+    """Il banco del mercato (docs/concept/banchi) su un diorama di lastricato."""
+    tav = TavolozzaVoxel()
+    dx, dy, dz = 20, 12, 18
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    out[:, 0, :] = tav.b("stone")
+    out[:, 1, :] = tav.b("dirt")
+    out[:, 2, :] = tav.b("grass_block")
+    b = E.Banco(x=7, z=7, base=3, verso=E.NORD, merce="frutta", seme=3)
+    sub = np.zeros((16, dy, 16), dtype=out.dtype)
+    sub[:, :, :] = out[:16, :, :16]
+    E.costruisci_banco(sub, 0, 0, 0, b, tav)
+    out[:16, :, :16] = sub
+    return _griglia_a_json(out, tav, nome="Banco del mercato", dx=dx, dy=dy, dz=dz)
+
+
 def genera_tutto():
     """Genera un catalogo completo di strutture salvate in strumenti/strutture.json."""
     catalogo = {}
@@ -375,6 +418,10 @@ def genera_tutto():
 
     print("Esportazione mulino monumentale a vento...")
     catalogo["mulino_vento"] = esporta_mulino_vento()
+
+    print("Esportazione arredi e banco...")
+    catalogo["arredi"] = esporta_arredi()
+    catalogo["banchi"] = esporta_banco()
 
     print("Esportazione santuario...")
     catalogo["santuario"] = esporta_sito("santuario", "Santuario dei Pellegrini", 24, 20, 24)

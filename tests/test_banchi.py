@@ -89,10 +89,10 @@ class TestChiosco(unittest.TestCase):
         b = E.Banco(x=2, z=3, base=70, verso=E.OVEST)
         self.assertEqual((b.x1 - b.x, b.z1 - b.z), (3, 5))
 
-    def test_il_tendone_ha_piu_colori_e_copre_tutto(self):
+    def test_il_tendone_e_a_scacchi_rosso_e_bianco_e_copre_tutto(self):
         class T(FintaTavolozza):
             def b(self, nome, **prop):
-                return {"wool_" + prop.get("color", ""): 0}.get("x", 100 + hash((nome, tuple(sorted(prop.items())))) % 50) if nome != "wool" else 200 + ["red", "yellow", "blue"].index(prop["color"])
+                return {"wool_" + prop.get("color", ""): 0}.get("x", 100 + hash((nome, tuple(sorted(prop.items())))) % 50) if nome != "wool" else 200 + ["red", "white"].index(prop["color"])
         out = terreno(np.full((16, 16), 70))
         for verso in (E.NORD, E.EST):
             out[:] = terreno(np.full((16, 16), 70))
@@ -100,7 +100,7 @@ class TestChiosco(unittest.TestCase):
             E.costruisci_banco(out, 0, 0, 0, b, T())
             tetto = out[b.x:b.x1, 73, b.z:b.z1]
             self.assertTrue((tetto >= 200).all())
-            self.assertEqual(len(set(tetto.ravel().tolist())), 3)
+            self.assertEqual(len(set(tetto.ravel().tolist())), 2)          # a scacchi rosso e bianco
 
 
 class TestBaseDefinitiva(unittest.TestCase):

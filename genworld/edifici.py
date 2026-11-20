@@ -2509,8 +2509,9 @@ MERCE = {
                 ("composter", {"level": "0"})),
 }
 # i tendoni sono a scacchi di tre colori, come nei mercati dei villaggi
-TENDA = {"frutta": ("red", "yellow", "blue"), "carne": ("red", "white", "brown"),
-         "pesce": ("light_blue", "white", "blue"), "verdura": ("green", "yellow", "lime")}
+# Il tendone del concept (docs/concept/banchi): a scacchi bianco e un colore, uno per merce.
+TENDA = {"frutta": ("red", "white"), "carne": ("red", "white"),
+         "pesce": ("blue", "white"), "verdura": ("yellow", "white")}
 
 
 def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
@@ -2532,7 +2533,7 @@ def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
         lx, lz, ly = gx - ox, gz - oz, gy - y0
         return 0 <= lx < 16 and 0 <= lz < 16 and 0 <= ly < H and out[lx, ly, lz] == tav.aria
 
-    palo = tav.b("log", axis="y", material="oak", stripped="false")
+    palo = tav.b("log", axis="y", material="spruce", stripped="false")
     colori = TENDA.get(b.merce, TENDA["frutta"])
     y = b.base
     lungo_x = b.verso in (NORD, SUD)
