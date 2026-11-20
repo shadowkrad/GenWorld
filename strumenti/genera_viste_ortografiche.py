@@ -189,6 +189,97 @@ def genera_proiezione(voxels: list[dict[str, Any]],
     return img
 
 
+TERRENO = {"grass_block", "dirt", "stone", "water", "coarse_dirt", "podzol", "mud", "sand", "gravel", "grass_path",
+           "dirt_path", "plant", "short_grass", "tall_grass", "poppy", "dandelion"}
+
+
+def _costruito(voxels: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """I voxel della costruzione, senza il terreno del diorama."""
+    return [v for v in voxels if v["name"] not in TERRENO]
+
+
+def _disegna_griglia(img: Image.Image, draw: ImageDraw.ImageDraw, n_x: int, n_y: int, dim: int, marg: int) -> None:
+    for i in range(n_x + 1):
+        draw.line([(marg + i * dim, marg), (marg + i * dim, marg + n_y * dim)], fill=(60, 70, 85), width=1)
+    for j in range(n_y + 1):
+        draw.line([(marg, marg + j * dim), (marg + n_x * dim, marg + j * dim)], fill=(60, 70, 85), width=1)
+
+
+def genera_pianta(voxels: list[dict[str, Any]], y: int, titolo: str, dim_blocco: int = 24, margine: int = 40,
+                  riquadro: tuple | None = None) -> Image.Image:
+    """Pianta a quota `y`: un quadrato per cella con il blocco che sta esattamente a quella quota (gli interni si
+    vedono perche' si taglia il solido: i muri sono pieni, il resto e' vuoto). X verso destra, Z verso il basso."""
+    cost = _costruito(voxels)
+    x0, x1, z0, z1 = riquadro or (min(v["x"] for v in cost), max(v["x"] for v in cost),
+                                  min(v["z"] for v in cost), max(v["z"] for v in cost))
+    nx, nz = x1 - x0 + 1, z1 - z0 + 1
+    img = Image.new("RGB", (nx * dim_blocco + margine * 2, nz * dim_blocco + margine * 2), (24, 27, 34))
+    draw = ImageDraw.Draw(img)
+    cella = {(v["x"], v["z"]): v for v in voxels if v["y"] == y}
+    for (cx, cz), v in cella.items():
+        if x0 <= cx <= x1 and z0 <= cz <= z1:
+            px = margine + (cx - x0) * dim_blocco
+            py = margine + (cz - z0) * dim_blocco
+            draw.rectangle([px, py, px + dim_blocco, py + dim_blocco], fill=risolvi_colore_blocco(v))
+    _disegna_griglia(img, draw, nx, nz, dim_blocco, margine)
+    for i in range(nx):
+        draw.text((margine + i * dim_blocco + 4, margine + nz * dim_blocco + 8), str(x0 + i), fill=(180, 195, 215))
+    for j in range(nz):
+        draw.text((margine - 28, margine + j * dim_blocco + 6), str(z0 + j), fill=(180, 195, 215))
+    draw.text((margine, 12), f"{titolo} - PIANTA a quota Y{y} [X ->, Z giu']", fill=(74, 222, 128))
+    return img
+
+
+def genera_sezione(voxels: list[dict[str, Any]], asse: str, valore: int, titolo: str, dim_blocco: int = 24,
+                   margine: int = 40) -> Image.Image:
+    """Sezione: si prende il piano `asse = valore` e si disegnano solo i blocchi che stanno su quel piano (la
+    faccia di taglio), cosi' si vede l'interno. `asse` e' 'x' o 'z'; l'orizzontale e' l'altro asse."""
+    orizz = "z" if asse == "x" else "x"
+    cost = _costruito(voxels)
+    h0, h1 = min(v[orizz] for v in cost), max(v[orizz] for v in cost)
+    y0, y1 = min(v["y"] for v in voxels), max(v["y"] for v in cost)
+    nh, ny = h1 - h0 + 1, y1 - y0 + 1
+    img = Image.new("RGB", (nh * dim_blocco + margine * 2, ny * dim_blocco + margine * 2), (24, 27, 34))
+    draw = ImageDraw.Draw(img)
+    for v in voxels:
+        if v[asse] != valore or not (h0 <= v[orizz] <= h1) or v["y"] > y1:
+            continue
+        px = margine + (v[orizz] - h0) * dim_blocco
+        py = margine + (y1 - v["y"]) * dim_blocco
+        draw.rectangle([px, py, px + dim_blocco, py + dim_blocco], fill=risolvi_colore_blocco(v))
+    _disegna_griglia(img, draw, nh, ny, dim_blocco, margine)
+    for i in range(nh):
+        draw.text((margine + i * dim_blocco + 4, margine + ny * dim_blocco + 8), str(h0 + i), fill=(180, 195, 215))
+    for j in range(ny):
+        draw.text((margine - 28, margine + (y1 - (y0 + j)) * dim_blocco + 6), f"Y{y0 + j:02d}", fill=(180, 195, 215))
+    draw.text((margine, 12), f"{titolo} - SEZIONE {asse}={valore} [{orizz} ->]", fill=(74, 222, 128))
+    return img
+
+
+def genera_interni(tipo: str, dati_struttura: dict[str, Any], passo: int = 4) -> list[str]:
+    """Piante a piu' quote (dal primo livello costruito, ogni `passo` blocchi) e le due sezioni passanti per il centro
+    della costruzione: servono per comporre gli interni e per confrontarli con quelli del concept."""
+    voxels = dati_struttura.get("voxels", [])
+    cost = _costruito(voxels)
+    if not cost:
+        return []
+    cartella = os.path.join(RADICE, "docs", "concept", tipo, "viste_costruito")
+    os.makedirs(cartella, exist_ok=True)
+    scritti = []
+    ymin, ymax = min(v["y"] for v in cost), max(v["y"] for v in cost)
+    for n, y in enumerate(range(ymin + 1, ymax + 1, passo)):
+        path = os.path.join(cartella, f"pianta_{n}_Y{y}.jpg")
+        genera_pianta(voxels, y, tipo.upper()).save(path, "JPEG", quality=90)
+        scritti.append(path)
+    cx = (min(v["x"] for v in cost) + max(v["x"] for v in cost)) // 2
+    cz = (min(v["z"] for v in cost) + max(v["z"] for v in cost)) // 2
+    for asse, val in (("x", cx), ("z", cz)):
+        path = os.path.join(cartella, f"sezione_{asse}{val}.jpg")
+        genera_sezione(voxels, asse, val, tipo.upper()).save(path, "JPEG", quality=90)
+        scritti.append(path)
+    return scritti
+
+
 def genera_viste_per_struttura(tipo: str, dati_struttura: dict[str, Any]):
     voxels = dati_struttura.get("voxels", [])
     if not voxels:
@@ -217,12 +308,21 @@ def main():
     parser = argparse.ArgumentParser(description="Genera viste ortografiche con griglia 1 blocco.")
     parser.add_argument("--tipo", "-t", default=None, help="Tipo specifico (es. patrizio, fucina, baita, deserto)")
     parser.add_argument("--tutti", action="store_true", help="Genera per tutte le strutture")
+    parser.add_argument("--interni", action="store_true",
+                        help="Genera invece le piante a piu' quote e le sezioni (docs/concept/<tipo>/viste_costruito/)")
     args = parser.parse_args()
 
     json_path = os.path.join(RADICE, "strumenti", "strutture.json")
     with open(json_path, "r", encoding="utf-8") as f:
         catalogo = json.load(f)
 
+    if args.interni:
+        tipi = [args.tipo] if args.tipo else list(catalogo.keys())
+        for t in tipi:
+            if t in catalogo:
+                for f in genera_interni(t, catalogo[t]):
+                    print(f"[{t}] {f}")
+        return
     if args.tipo:
         if args.tipo in catalogo:
             genera_viste_per_struttura(args.tipo, catalogo[args.tipo])

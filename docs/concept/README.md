@@ -60,3 +60,19 @@ tipologia si fa cosi':
 5. **Niente di non costruibile nell'immagine ufficiale**: personaggi, animali e alberi di sfondo sono ok come
    atmosfera, ma gli elementi dell'edificio devono essere tutti blocchi interi, scale, lastre, pareti, botole, ecc.
 
+## Metodo v3: interni e piu' viste (proposto da Alessio il 2026-11-20)
+
+Un'immagine isometrica sola non dice cosa c'e' dentro ne' come sono fatti i lati nascosti. Da ora ogni concept nuovo
+(e, a mano a mano, quelli esistenti piu' importanti) ha una **tavola di viste**:
+1. `concept.jpg`: l'isometrica (invariata, e' il contratto).
+2. **Viste di concept** di Gemini, stessa struttura e stesso stile, dallo stesso modello: `frontale.jpg` (facciata),
+   `retro.jpg`, `laterale.jpg`, e **`interno.jpg`** (vista a sezione/tetto tolto, o una stanza) per le costruzioni con
+   interni. Le viste ortografiche di *concept* non vanno confuse con quelle del *costruito*.
+3. **Pianta e sezione schematica** (anche a mano, con misure) in `scheda.md`: dove stanno porta, scale, mobili,
+   quanti piani, altezza dei locali.
+4. Dal lato del costruito, `python strumenti/genera_viste_ortografiche.py --interni [--tipo X]` scrive in
+   `<tipo>/viste_costruito/` le piante a piu' quote (da Y del primo piano, ogni 4 blocchi) e le due sezioni passanti per
+   il centro: stesse inquadrature del concept, cosi' si confrontano numeri e non impressioni.
+5. La doppia lettura (punto 2 del metodo v2) include l'interno: chi legge l'immagine scrive cosa c'e' in ogni stanza.
+
+
