@@ -417,6 +417,24 @@
                 <button id="btn-slice-reset">Tutto Intero</button>
                 <button id="btn-slice-roof">Solo Tetto</button>
             </div>
+            <label for="cut-x" style="margin-top:8px">Taglio laterale: nascondi X fino a:</label>
+            <div class="slider-row">
+                <input type="range" id="cut-x" min="0" max="40" value="0">
+                <span id="cut-x-val" class="val-badge">0</span>
+            </div>
+            <label for="cut-z">Taglio frontale: nascondi Z fino a:</label>
+            <div class="slider-row">
+                <input type="range" id="cut-z" min="0" max="40" value="0">
+                <span id="cut-z-val" class="val-badge">0</span>
+            </div>
+            <div class="btn-group">
+                <button id="btn-cut-reset">Azzera tagli</button>
+                <button id="btn-cut-inv-x">Inverti X</button>
+                <button id="btn-cut-inv-z">Inverti Z</button>
+            </div>
+            <div class="btn-group">
+                <button id="btn-cut-interni">Spaccato (vedi interni)</button>
+            </div>
         </div>
 
         <div class="section">
@@ -1097,6 +1115,11 @@
             for (let v of voxels) { if (v.y > maxY) maxY = v.y; }
             const slider = document.getElementById("slice-y");
             slider.max = maxY + 2;
+            ["cut-x", "cut-z"].forEach((id, i) => {
+                const c = document.getElementById(id);
+                c.max = dims[i === 0 ? 0 : 2];
+                if (!mantieniSlice) { c.value = 0; document.getElementById(id + "-val").innerText = "0"; }
+            });
             if (!mantieniSlice) {
                 slider.value = maxY + 2;
                 document.getElementById("slice-val").innerText = slider.value;
@@ -1118,9 +1141,14 @@
             const counts = {};
 
             const maxSlice = parseInt(slider.value, 10);
+            const invX = window.tagliInv && window.tagliInv.x, invZ = window.tagliInv && window.tagliInv.z;
+            const tagliaX = parseInt(document.getElementById("cut-x").value, 10) || 0;
+            const tagliaZ = parseInt(document.getElementById("cut-z").value, 10) || 0;
 
             voxels.forEach((v, vIdx) => {
                 if (v.y > maxSlice) return;
+                if (invX ? (tagliaX > 0 && v.x > tagliaX) : v.x < tagliaX) return;
+                if (invZ ? (tagliaZ > 0 && v.z > tagliaZ) : v.z < tagliaZ) return;
 
                 const col = risolviColore(v);
                 const n = v.name;
@@ -1794,6 +1822,47 @@
 
             document.getElementById("btn-slice-reset").addEventListener("click", () => {
                 renderStruttura(document.getElementById("sel-struttura").value, false);
+            });
+
+            ["cut-x", "cut-z"].forEach(id => {
+                document.getElementById(id).addEventListener("input", e => {
+                    document.getElementById(id + "-val").innerText = e.target.value;
+                    renderStruttura(document.getElementById("sel-struttura").value, true);
+                });
+            });
+            window.tagliInv = { x: false, z: false };
+            ["x", "z"].forEach(a => {
+                document.getElementById("btn-cut-inv-" + a).addEventListener("click", e => {
+                    window.tagliInv[a] = !window.tagliInv[a];
+                    e.target.classList.toggle("active", window.tagliInv[a]);
+                    renderStruttura(document.getElementById("sel-struttura").value, true);
+                });
+            });
+            document.getElementById("btn-cut-reset").addEventListener("click", () => {
+                window.tagliInv = { x: false, z: false };
+                ["x", "z"].forEach(a => document.getElementById("btn-cut-inv-" + a).classList.remove("active"));
+                ["cut-x", "cut-z"].forEach(id => {
+                    document.getElementById(id).value = 0;
+                    document.getElementById(id + "-val").innerText = "0";
+                });
+                renderStruttura(document.getElementById("sel-struttura").value, true);
+            });
+            // spaccato: taglia a meta' della costruzione (non del diorama) sul lato frontale e laterale
+            document.getElementById("btn-cut-interni").addEventListener("click", () => {
+                if (!strutturaCorrente) return;
+                const costr = strutturaCorrente.voxels.filter(v => !["grass_block", "dirt", "stone", "water", "coarse_dirt", "podzol", "mud", "grass_path"].includes(v.name));
+                if (!costr.length) return;
+                const xs = costr.map(v => v.x), zs = costr.map(v => v.z);
+                const cx = Math.floor((Math.min(...xs) + Math.max(...xs)) / 2);
+                const cz = Math.floor((Math.min(...zs) + Math.max(...zs)) / 2);
+                document.getElementById("cut-x").value = 0;
+                document.getElementById("cut-x-val").innerText = "0";
+                document.getElementById("cut-z").value = cz;
+                document.getElementById("cut-z-val").innerText = cz;
+                window.tagliInv = { x: false, z: true };
+                document.getElementById("btn-cut-inv-x").classList.remove("active");
+                document.getElementById("btn-cut-inv-z").classList.add("active");
+                renderStruttura(document.getElementById("sel-struttura").value, true);
             });
 
             document.getElementById("btn-slice-roof").addEventListener("click", () => {
