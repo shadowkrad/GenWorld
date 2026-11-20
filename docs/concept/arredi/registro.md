@@ -18,3 +18,8 @@ sostituisce anche `spruce_*`. Voce "Arredi urbani (10 pezzi)" nel viewer (`espor
 ## Non coincide ancora
 - la piazzetta del concept e' un lastricato 5x5 con vasi; la nostra e' un pozzo con due panchine (riempitivo di lotto).
 - panchina senza braccioli di botole (ingombro 3x1x1); lampione senza il pavimento lastricato attorno.
+
+## Decisioni (Alessio/Gemini, 2026-11-20 16:35)
+- **Fontana grande** 9x9x9 (riferimento di Alessio): canonica e intoccabile; il concept 5x5 resta come modulo secondario se serve.
+- **Lampione a braccio** (quercia scura + rame) e **giardino** (siepe con varco): varianti volute, confermate.
+- Quindi restano come sono; nessuna sostituzione.

@@ -28,7 +28,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | avamposto | si | si (2026-11-13) | parziale: tenda a strisce, panche, torretta di vedetta con scala, palizzata, angolo di lavoro, bloccati da test (vedi `avamposto/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi mulino_vento |
 | mulino_vento | si | si (2026-11-13) | parziale: balconate, tetto con punta, ingresso con tettoia, covoni, rotaia, pale raggio 6 con traliccio, bloccato da test (vedi `mulino_vento/registro.md`) | **Alessio**: guardare il visualizzatore |
 | santuario | si | si (2026-11-20) | parziale: cappella 7x7 con tetto d'ardesia, campanile e croce, sagrato con fontanella e lampioni, baule nella posizione dei libri, bloccata da test (vedi `santuario/registro.md`) | **Alessio**: guardare il visualizzatore |
-| arredi urbani | si | si (2026-11-20) | parziale: lampione, campana, fontana piccola, braciere, pozzo, panchina, piazzetta rifatti da scheda; fontana grande, lampione a braccio e giardino da decidere (vedi `arredi/registro.md`) | **Alessio**: decidere le tre voci; guardare il viewer |
+| arredi urbani | si | si (2026-11-20) | fatto: lampione, campana, fontana piccola, braciere, pozzo, panchina, piazzetta da scheda; fontana grande, lampione a braccio e giardino confermati come sono (vedi `arredi/registro.md`) | **Alessio**: guardare il viewer |
 | banchi mercato | si | si (2026-11-20) | parziale: pali d'abete, tendone rosso/bianco; manca il tendone inclinato (vedi `banchi/registro.md`) | **Claude**: tendone inclinato |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
