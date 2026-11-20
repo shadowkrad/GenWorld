@@ -327,6 +327,19 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int) -> dict:
                     b_info = SI.BLOCCHI.get(nome, ("stone", {}))
                     bid = tav._registra(b_info[0], **b_info[1])
                     out[x, y, z] = bid
+        elif prim[0] == "E":
+            _, ecx, ecy, ecz, rx, ry, rz, nome, _v = prim
+            if nome == "aria":
+                bid = 0
+            else:
+                b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                bid = tav._registra(b_info[0], **b_info[1])
+            for x in range(int(ecx - rx), int(ecx + rx) + 1):
+                for y in range(int(ecy - ry), int(ecy + ry) + 1):
+                    for z in range(int(ecz - rz), int(ecz + rz) + 1):
+                        if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz and                                 ((x - ecx) / rx) ** 2 + ((y - ecy) / ry) ** 2 + ((z - ecz) / rz) ** 2 <= 1.0:
+                            if not _v or out[x, y, z] == 0:
+                                out[x, y, z] = bid
         elif prim[0] == "B":
             _, x0, y0, z0, x1, y1, z1, nome, _v = prim
             if nome == "aria":
@@ -422,6 +435,9 @@ def genera_tutto():
     print("Esportazione arredi e banco...")
     catalogo["arredi"] = esporta_arredi()
     catalogo["banchi"] = esporta_banco()
+
+    print("Esportazione casa sull'albero (prova di concept)...")
+    catalogo["casa_albero"] = esporta_sito("casa_albero", "Casa sull'Albero (prova)", 24, 24, 24)
 
     print("Esportazione santuario...")
     catalogo["santuario"] = esporta_sito("santuario", "Santuario dei Pellegrini", 24, 20, 24)

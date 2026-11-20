@@ -487,6 +487,62 @@ def disegna_santuario(s: Sito) -> Disegno:
     return d
 
 
+def disegna_casa_albero(s: Sito) -> Disegno:
+    """PROVA di concept scritta da Claude (docs/concept/casa_albero): una casa sull'albero. Una grande quercia con il tronco
+    3 x 3 che sale fino alla piattaforma (y + 6), una capanna 5 x 5 di assi con i fianchi di tronchi e il tetto a
+    padiglione, il tronco che continua dentro come pilastro e regge la chioma, la ringhiera di staccionata, la scala a
+    pioli lungo il tronco e una lanterna alla porta. La porta guarda a sud (+z).
+    """
+    d = Disegno()
+    x, z, y = s.x, s.z, s.y
+    _spazio(d, s, 6, 18)
+    # la chioma: un ellissoide di foglie attorno alla cima, scavato dal tetto della capanna
+    d.ell(x, y + 14, z, 6, 4, 6, "siepe")
+    # il tronco 3 x 3 fino alla piattaforma, poi 1 x 1 fino alla chioma
+    d.b(x - 1, y, z - 1, x + 1, y + 6, z + 1, "tronco")
+    d.b(x, y + 7, z, x, y + 15, z, "tronco")
+    # radici: quattro ciocchi di tronco a livello del suolo
+    for dx, dz in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+        d.p(x + dx, y, z + dz, "tronco")
+    # la piattaforma di assi d'abete 7 x 7 a quota y + 6 (con il foro della scala), il tronco la attraversa
+    d.b(x - 3, y + 6, z - 3, x + 3, y + 6, z + 3, "assi_ab")
+    d.b(x - 1, y + 6, z - 1, x + 1, y + 6, z + 1, "tronco")
+    d.p(x, y + 6, z + 2, "aria")
+    # la scala a pioli lungo il lato sud del tronco, dal suolo alla piattaforma
+    d.b(x, y + 1, z + 2, x, y + 6, z + 2, "pioli:north")
+    # la capanna 5 x 5: fianchi di tronchi agli angoli, pareti d'assi, finestre e porta a sud
+    d.b(x - 2, y + 7, z - 2, x + 2, y + 9, z + 2, "assi")
+    d.b(x - 1, y + 7, z - 1, x + 1, y + 9, z + 1, "aria")
+    for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+        d.b(x + dx, y + 7, z + dz, x + dx, y + 9, z + dz, "tronco")
+    d.b(x, y + 7, z, x, y + 9, z, "tronco")                                  # il pilastro: il tronco dentro la stanza
+    d.b(x - 2, y + 8, z, x - 2, y + 8, z, "vetro")
+    d.b(x + 2, y + 8, z, x + 2, y + 8, z, "vetro")
+    d.b(x, y + 8, z - 2, x, y + 8, z - 2, "vetro")
+    d.b(x, y + 7, z + 2, x, y + 8, z + 2, "aria")                            # la porta, a sud
+    d.p(x, y + 9, z + 3, "lanterna_app")
+    d.p(x, y + 9, z + 2, "assi")
+    # il tetto a padiglione: due anelli di gradini d'abete e una lastra in cima
+    for k, r in ((10, 3), (11, 2)):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if max(abs(dx), abs(dz)) != r:
+                    continue
+                f = "south" if dz == -r else "north" if dz == r else "east" if dx == -r else "west"
+                d.p(x + dx, y + k, z + dz, f"scala_ab:{f}")
+    d.b(x - 1, y + 11, z - 1, x + 1, y + 11, z + 1, "assi_ab")
+    d.p(x, y + 12, z, "lastra_ab")
+    # la ringhiera di staccionata sul bordo della piattaforma, con il varco della scala davanti
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            if max(abs(dx), abs(dz)) == 3 and not (dx == 0 and dz == 3):
+                d.p(x + dx, y + 7, z + dz, "recinto_ab")
+    # una balla di fieno e un barile a terra, vicino alla scala
+    d.p(x - 2, y, z + 3, "fieno")
+    d.p(x + 2, y, z + 3, "barile")
+    return d
+
+
 # --- 7. Grotta di cristalli ---------------------------------------------------
 
 def disegna_grotta(s: Sito) -> Disegno:
@@ -929,6 +985,8 @@ TIPI: dict[str, dict] = {
                   "nota": "mulino a vento, con le pale rivolte a nord"},
     "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
+    "casa_albero": {"mezzo": 6, "celle_per": 0, "maschera": None, "disegno": disegna_casa_albero,
+                    "nota": "prova di concept: una casa sull'albero (non si pianifica ancora)"},
     "museo":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_museo,
                   "nota": "una sala con teche e uno scrigno; il curatore compra i reperti"},
 }
