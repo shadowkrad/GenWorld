@@ -58,11 +58,16 @@ class TestPianifica(unittest.TestCase):
         for t in ("sommersa", "labirinto", "arena", "santuario", "segnale", "pesca", "museo"):
             self.assertIn(t, tipi, t)
 
-    def test_il_santuario_e_spento_di_default(self):
-        cls, h = mondo()
-        citta = [Citta(z=450, x=500, raggio=40, piazza=(450, 500), murata=True)]
-        s = SI.pianifica(cls, h, MARE, None, citta, seed=1)
-        self.assertNotIn("santuario", {x.tipo for x in s})
+    def test_il_santuario_e_una_cappella_chiusa_col_baule_dove_lo_cerca_il_libro(self):
+        x = SI.Sito("santuario", 100, 100, 70, 1, "S")
+        d = SI.disegna(x)
+        self.assertEqual([(a, b, c, t) for a, b, c, t in d.forzieri], [(100, 71, 99, "santuario")])
+        nomi = {p[7] for p in d.prim if p[0] == "B"}
+        for n in ("ciottoli_m", "tegole", "scala_tegole:east", "campana_app", "leggio:south", "porta_ds:south:lower"):
+            self.assertIn(n, nomi, n)
+        # le pareti sono chiuse: dietro e sui fianchi non c'e' un varco (a parte le finestre)
+        muro_fondo = [p for p in d.prim if p[0] == "B" and p[7] in ("mattoni", "mattoni_m") and p[3] == 97]
+        self.assertGreater(len(muro_fondo), 15)
 
     def test_deterministico(self):
         a, _, _ = siti(3)

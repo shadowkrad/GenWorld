@@ -27,7 +27,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | torre | si | si (2026-11-13) | parziale: coronamento a sbalzo di quercia scura con merli, campana, bersagli e banco frecce, bloccato da test; pianta 9x9 da rivedere (vedi `torre/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi avamposto |
 | avamposto | si | si (2026-11-13) | parziale: tenda a strisce, panche, torretta di vedetta con scala, palizzata, angolo di lavoro, bloccati da test (vedi `avamposto/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi mulino_vento |
 | mulino_vento | si | si (2026-11-13) | parziale: balconate, tetto con punta, ingresso con tettoia, covoni, rotaia, pale raggio 6 con traliccio, bloccato da test (vedi `mulino_vento/registro.md`) | **Alessio**: guardare il visualizzatore |
-| santuario | in attesa | scheda vuota | spento (`siti.TIPI_SPENTI`): il vecchio padiglione aperto non aveva senso | **Gemini**: concept e scheda (vedi CANALE 2026-11-20) |
+| santuario | si | si (2026-11-20) | parziale: cappella 7x7 con tetto d'ardesia, campanile e croce, sagrato con fontanella e lampioni, baule nella posizione dei libri, bloccata da test (vedi `santuario/registro.md`) | **Alessio**: guardare il visualizzatore |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
 

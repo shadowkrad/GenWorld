@@ -34,6 +34,13 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "mattoni_c": ("stone_bricks", {"variant": "cracked"}),
         "mattoni_m": ("stone_bricks", {"variant": "mossy"}),
         "mattoni_s": ("stone_bricks", {"variant": "chiseled"}),
+        "ciottoli_m": ("mossy_cobblestone", {}),
+        "tegole": ("deepslate_tiles", {}),
+        "lastra_tegole": ("slab", {"material": "deepslate_tile", "type": "bottom"}),
+        "lastra_pietra": ("slab", {"material": "stone_brick", "type": "bottom"}),
+        "vetro_giallo": ("stained_glass_pane", {"color": "yellow", "north": "false", "south": "false",
+                                                "east": "false", "west": "false"}),
+        "campana_app": ("bell", {"facing": "north", "attachment": "ceiling"}),
         "assi": ("planks", {"material": "oak"}),
         "assi_ab": ("planks", {"material": "spruce"}),
         "assi_ds": ("planks", {"material": "dark_oak"}),
@@ -100,6 +107,11 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "rotaia:ew": ("rail", {"shape": "east_west"}),
     }
     for f in FACCE:
+        t[f"scala_tegole:{f}"] = ("stairs", {"material": "deepslate_tile", "facing": f,
+                                             "half": "bottom", "shape": "straight"})
+        for m in ("lower", "upper"):
+            t[f"porta_ds:{f}:{m}"] = ("door", {"material": "dark_oak", "facing": f, "half": m, "hinge": "left",
+                                               "open": "false", "powered": "false"})
         t[f"scala_ds:{f}"] = ("stairs", {"material": "dark_oak", "facing": f,
                                          "half": "bottom", "shape": "straight"})
         t[f"scala_pietra:{f}"] = ("stairs", {"material": "stone_brick", "facing": f,
@@ -385,23 +397,85 @@ def disegna_arena(s: Sito) -> Disegno:
 # --- 6. Santuario -------------------------------------------------------------
 
 def disegna_santuario(s: Sito) -> Disegno:
+    """Il santuario dei pellegrini del concept (docs/concept/santuario): una cappella chiusa di mattoni di pietra 7 x 7
+    col piede di ciottoli muschiosi, il tetto a capanna d'ardesia (bordato di pietra chiara sui timpani) col campanile
+    a vela sopra la facciata, la campana e la croce; davanti il sagrato recintato con il sentiero, due panche, la
+    fontanella, due lampioni a braccio e le candele; dentro la navata col tappeto rosso, l'altare col leggio e il baule
+    dei pellegrini in (x, y + 1, z - 1) (`libri_pellegrini` lo cerca li'). La facciata guarda a sud (+z)."""
     d = Disegno()
     x, z, y = s.x, s.z, s.y
-    _spazio(d, s, 4, 7)
-    d.b(x - 4, y - 1, z - 4, x + 4, y - 1, z + 4, "mattoni_m")
-    d.b(x - 3, y, z - 3, x + 3, y, z + 3, "mattoni")
-    for dx, dz in ((-3, -3), (3, -3), (-3, 3), (3, 3)):
-        d.b(x + dx, y + 1, z + dz, x + dx, y + 4, z + dz, "mattoni_s")
-    d.b(x - 3, y + 5, z - 3, x + 3, y + 5, z + 3, "mattoni")
-    d.b(x - 2, y + 6, z - 2, x + 2, y + 6, z + 2, "lastra")
-    d.b(x - 3, y + 1, z - 3, x + 3, y + 1, z - 3, "mattoni")                 # muro di fondo
-    d.b(x - 3, y + 2, z - 3, x + 3, y + 4, z - 3, "mattoni_m")
+    _spazio(d, s, 6, 16)
+    # il pavimento sta a quota y (l'altare e il baule a y + 1), i muri da y + 1; il piede e' di ciottoli muschiosi
+    d.b(x - 3, y, z - 3, x + 3, y, z + 3, "ciottoli_m")
+    d.b(x - 2, y, z - 2, x + 2, y, z + 2, "assi_ab")
+    for dy in range(1, 6):
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                if max(abs(dx), abs(dz)) != 3:
+                    continue
+                if dy <= 1:
+                    blocco = "ciottoli_m"
+                else:
+                    blocco = "mattoni_m" if (dx * 3 + dz * 5 + dy) % 4 == 0 else "mattoni"
+                d.p(x + dx, y + dy, z + dz, blocco)
+    d.b(x - 2, y + 1, z - 2, x + 2, y + 5, z + 2, "aria")
+    # il portale con l'arco sporgente, la porta, i gradini e le finestre
+    for dx in (-1, 1):
+        d.b(x + dx, y + 1, z + 4, x + dx, y + 3, z + 4, "mattoni")
+    d.p(x, y + 3, z + 4, "scala_pietra:south")
+    d.p(x, y + 3, z + 3, "mattoni")
+    d.p(x, y + 1, z + 3, "porta_ds:south:lower")
+    d.p(x, y + 2, z + 3, "porta_ds:south:upper")
+    d.p(x, y, z + 4, "scala_pietra:north")                                       # il gradino dal sagrato
+    for dz in (-2, 0, 2):
+        for dx in (-3, 3):
+            d.b(x + dx, y + 2, z + dz, x + dx, y + 3, z + dz, "vetro_giallo")
+    for dx in (-2, 2):
+        d.b(x + dx, y + 2, z + 3, x + dx, y + 3, z + 3, "vetro_giallo")
+    # il tetto a capanna d'ardesia a 45 gradi: la cresta corre da nord a sud, i timpani (z = +-4) hanno il bordo chiaro
+    for dz in range(-4, 5):
+        bordo = abs(dz) == 4
+        for k, dy in ((4, 5), (3, 6), (2, 7), (1, 8)):
+            for sg in (-1, 1):
+                f = "west" if sg < 0 else "east"
+                d.p(x + sg * k, y + dy, z + dz, f"scala_pietra:{'east' if sg < 0 else 'west'}" if bordo
+                    else f"scala_tegole:{'east' if sg < 0 else 'west'}")
+        d.p(x, y + 8, z + dz, "mattoni" if bordo else "tegole")
+        if not bordo:
+            d.b(x - 2, y + 6, z + dz, x + 2, y + 6, z + dz, "mattoni" if abs(dz) == 3 else "tegole")
+            d.b(x - 1, y + 7, z + dz, x + 1, y + 7, z + dz, "mattoni" if abs(dz) == 3 else "tegole")
+    d.p(x, y + 6, z + 3, "vetro_giallo")                                          # la finestrella del timpano
+    # il campanile a vela sopra la facciata, con la campana e la croce
+    for dx in (-1, 1):
+        d.b(x + dx, y + 9, z + 3, x + dx, y + 11, z + 3, "mattoni")
+    d.b(x - 1, y + 12, z + 3, x + 1, y + 12, z + 3, "mattoni")
+    d.p(x, y + 11, z + 3, "campana_app")
+    d.b(x, y + 13, z + 3, x, y + 15, z + 3, "muretto")
+    d.p(x - 1, y + 14, z + 3, "muretto")
+    d.p(x + 1, y + 14, z + 3, "muretto")
+    # dentro: la navata col tappeto, l'altare col leggio e le candele, il baule dei pellegrini, una lanterna
+    d.b(x, y + 1, z, x, y + 1, z + 2, "tappeto")
     d.p(x, y + 1, z - 2, "leggio:south")
     d.p(x - 1, y + 1, z - 2, "candela")
     d.p(x + 1, y + 1, z - 2, "candela")
-    d.b(x - 1, y, z - 1, x + 1, y, z + 1, "tappeto")
     d.forziere(x, y + 1, z - 1, "santuario", "south")
-    d.p(x, y + 4, z, "lanterna_app")
+    d.p(x, y + 5, z, "lanterna_app")
+    # il sagrato: il sentiero e il selciato a quota del prato, il muretto con il varco, le panche, la fontanella,
+    # i due lampioni a braccio e le candele alla soglia
+    d.b(x - 4, y - 1, z + 4, x + 4, y - 1, z + 6, "ciottoli")
+    d.b(x - 5, y, z + 6, x - 1, y + 1, z + 6, "muretto")
+    d.b(x + 1, y, z + 6, x + 5, y + 1, z + 6, "muretto")
+    d.b(x - 5, y, z + 4, x - 5, y + 1, z + 5, "muretto")
+    d.b(x + 5, y, z + 4, x + 5, y + 1, z + 5, "muretto")
+    d.p(x - 3, y, z + 4, "scala_ab:south")
+    d.p(x + 3, y, z + 4, "scala_ab:south")
+    d.p(x + 3, y, z + 5, "calderone")
+    for sg in (-1, 1):
+        d.b(x + sg * 4, y, z + 5, x + sg * 4, y + 3, z + 5, "recinto_ab")        # il lampione a braccio
+        d.p(x + sg * 3, y + 3, z + 5, "recinto_ab")
+        d.p(x + sg * 3, y + 2, z + 5, "lanterna_app")
+    d.p(x - 2, y, z + 5, "candela")
+    d.p(x + 2, y, z + 5, "candela")
     return d
 
 
@@ -832,7 +906,7 @@ TIPI: dict[str, dict] = {
     "arena":     {"mezzo": 14, "celle_per": 500_000,
                   "maschera": _m_piatto((M.MONTAGNA, M.FORESTA, M.PRATERIA), 14, 6, 12),
                   "disegno": disegna_arena, "nota": "un devastatore a guardia di un tesoro"},
-    "santuario": {"mezzo": 5, "celle_per": 200_000,
+    "santuario": {"mezzo": 6, "celle_per": 200_000,
                   "maschera": _m_piatto((M.PIANURA, M.PRATERIA, M.FORESTA, M.DESERTO), 4, 2),
                   "disegno": disegna_santuario, "nota": "un altare con un forziere di pellegrini"},
     "grotta":    {"mezzo": 16, "celle_per": 480_000, "maschera": _m_grotta, "disegno": disegna_grotta,
@@ -854,7 +928,7 @@ TIPI: dict[str, dict] = {
 
 # Tipi di sito che non si pianificano piu' (il disegno resta nel codice): il santuario dei pellegrini era un
 # padiglione di pietra aperto in mezzo al prato, senza senso, e con lui la catena di libri dei pellegrini.
-TIPI_SPENTI = frozenset({"santuario"})
+TIPI_SPENTI: frozenset = frozenset()
 
 
 def pianifica(cls: np.ndarray, h: np.ndarray, livello_mare: int = 62,

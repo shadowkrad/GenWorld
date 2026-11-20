@@ -297,9 +297,13 @@ def _griglia_a_json(out: np.ndarray, tav: TavolozzaVoxel, nome: str, dx: int, dy
 
 def esporta_mulino_vento() -> dict:
     """Costruisce il mulino a vento da sito e lo serializza."""
+    return esporta_sito("mulino", "Mulino a Vento con Pale", 20, 22, 20)
+
+
+def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int) -> dict:
+    """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza."""
     from genworld import siti as SI
     tav = TavolozzaVoxel()
-    dx, dy, dz = 20, 22, 20
     out = np.zeros((dx, dy, dz), dtype=np.int32)
     
     # Basamento terreno
@@ -311,8 +315,8 @@ def esporta_mulino_vento() -> dict:
             out[x, 0, z] = dirt_id
             out[x, 1, z] = grass_id
 
-    s = SI.Sito(tipo="mulino", x=10, z=10, y=2)
-    dis = SI.disegna_mulino(s)
+    s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=2, nome=nome)
+    dis = SI.TIPI[tipo]["disegno"](s)
     for prim in dis.prim:
         if prim[0] == "P":
             _, x, y, z, nome, _v = prim
@@ -339,7 +343,7 @@ def esporta_mulino_vento() -> dict:
                         for z in range(min(z0, z1), max(z0, z1) + 1):
                             if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
                                 out[x, y, z] = bid
-    return _griglia_a_json(out, tav, nome="Mulino a Vento con Pale", dx=dx, dy=dy, dz=dz)
+    return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
 
 
 def genera_tutto():
@@ -371,6 +375,9 @@ def genera_tutto():
 
     print("Esportazione mulino monumentale a vento...")
     catalogo["mulino_vento"] = esporta_mulino_vento()
+
+    print("Esportazione santuario...")
+    catalogo["santuario"] = esporta_sito("santuario", "Santuario dei Pellegrini", 24, 20, 24)
 
     print("Esportazione torre...")
     catalogo["torre"] = esporta_torre()
