@@ -98,9 +98,11 @@ class TestChiosco(unittest.TestCase):
             out[:] = terreno(np.full((16, 16), 70))
             b = E.Banco(x=3, z=3, base=70, verso=verso, merce="frutta")
             E.costruisci_banco(out, 0, 0, 0, b, T())
-            tetto = out[b.x:b.x1, 73, b.z:b.z1]
-            self.assertTrue((tetto >= 200).all())
-            self.assertEqual(len(set(tetto.ravel().tolist())), 2)          # a scacchi rosso e bianco
+            # il tendone scende dal retro (y + 4) verso il cliente (y + 3): ogni colonna ha la sua lana
+            lana = np.maximum(out[b.x:b.x1, 73, b.z:b.z1], out[b.x:b.x1, 74, b.z:b.z1])
+            self.assertTrue((lana >= 200).all())
+            self.assertEqual(len(set(lana.ravel().tolist())), 2)          # a scacchi rosso e bianco
+            self.assertGreater(int((out[b.x:b.x1, 74, b.z:b.z1] >= 200).sum()), 4)   # una fila e' piu' alta
 
 
 class TestBaseDefinitiva(unittest.TestCase):

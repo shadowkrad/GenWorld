@@ -413,8 +413,8 @@ def disegna_santuario(s: Sito) -> Disegno:
             for dz in range(-3, 4):
                 if max(abs(dx), abs(dz)) != 3:
                     continue
-                if dy <= 1:
-                    blocco = "ciottoli_m"
+                if dy <= 0:
+                    blocco = "ciottoli_m"                                         # un solo corso di zoccolo
                 else:
                     blocco = "mattoni_m" if (dx * 3 + dz * 5 + dy) % 4 == 0 else "mattoni"
                 d.p(x + dx, y + dy, z + dz, blocco)
@@ -460,6 +460,14 @@ def disegna_santuario(s: Sito) -> Disegno:
     d.p(x + 1, y + 1, z - 2, "candela")
     d.forziere(x, y + 1, z - 1, "santuario", "south")
     d.p(x, y + 5, z, "lanterna_app")
+    # le quattro panche d'abete (la schiena verso il centro e' il lato alto: guardano la navata), le due lanterne di fondo
+    # e la finestra stretta alta tre sulla parete posteriore (concept: interno.jpg e retro.jpg)
+    for dx in (-1, 1):
+        for dz in (0, 2):
+            d.p(x + dx, y + 1, z + dz, "scala_ab:west" if dx < 0 else "scala_ab:east")
+    for dx in (-2, 2):
+        d.p(x + dx, y + 5, z - 2, "lanterna_app")
+    d.b(x, y + 2, z - 3, x, y + 4, z - 3, "vetro_giallo")
     # il sagrato: il sentiero e il selciato a quota del prato, il muretto con il varco, le panche, la fontanella,
     # i due lampioni a braccio e le candele alla soglia
     d.b(x - 4, y - 1, z + 4, x + 4, y - 1, z + 6, "ciottoli")

@@ -24,3 +24,9 @@ Confrontati `concept.jpg`, `retro.jpg` e `interno.jpg` con `viste_costruito/pian
    - Nel costruito la navata di `pianta_0_Y2` mostra tutto pavimento in legno (`Y2`) e un solo blocco centrale all'ingresso (`Y3`), mentre in `interno.jpg` ci sono un **tappeto rosso continuo** lungo tutta la navata centrale (largo 1, lungo 4), **4 panche interne** in abete (2 per lato, larghe 2), un gradino d'altare rialzato con 2 gruppi di candele e **2 lanterne a braccio** sulle pareti di fondo.
    - Nel costruito mancano le panche interne in abete e il piano rialzato dell'altare con la coppia di candele laterali.
 4. **Parete posteriore (`retro.jpg`):** nel concept la facciata posteriore ha **1 finestra stretta alta 3** (o trittico 1+3+1) nel timpano; nel costruito (`sezione_x12` a z=9) la parete posteriore e' piena senza finestra absidale.
+
+## Correzioni dal confronto di Gemini (Claude, 2026-11-20)
+- zoccolo di un solo corso (era due);
+- quattro panche d'abete in navata (due per lato, rivolte alla navata) e due lanterne appese in fondo;
+- finestra stretta alta tre sulla parete posteriore.
+Restano: gradino rialzato dell'altare (il baule deve restare in `(x, y + 1, z - 1)` per i libri), porta ad arco, fontana di mattoni.

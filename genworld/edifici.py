@@ -2516,7 +2516,7 @@ TENDA = {"frutta": ("red", "white"), "carne": ("red", "white"),
 
 def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
                      b: Banco, tav: TavolozzaEdilizia) -> None:
-    """Un chiosco di mercato dentro l'array di chunk: 5 per 3, alto 4.
+    """Un chiosco di mercato dentro l'array di chunk: 5 per 3, alto 5 (il tendone scende dal retro verso il cliente).
 
     Quattro pali di tronco agli angoli, il tendone a scacchi sopra tutto, il bancone di assi
     sul lato del cliente con botti alle estremita' e la merce sopra, dietro un forziere e una
@@ -2552,12 +2552,13 @@ def costruisci_banco(out: np.ndarray, y0: int, ox: int, oz: int,
             if not vuoto(gx, y - k, gz):
                 break
             posa(gx, y - k, gz, palo)
-        for k in range(3):
+        for k in range(3 if v == v_banco else 4):          # i pali dietro sono piu' alti: il tendone scende verso il cliente
             posa(gx, y + k, gz, palo)
     for u in range(L):
         for v in range(P):
             gx, gz = cella(u, v)
-            posa(gx, y + 3, gz, tav.b("wool", color=colori[(u + v) % len(colori)]))
+            alto = 3 if v == v_banco or v == (P // 2) else 4        # dietro il tendone sta un blocco piu' in alto
+            posa(gx, y + alto, gz, tav.b("wool", color=colori[(u + v) % len(colori)]))
 
     merce = MERCE.get(b.merce, MERCE["frutta"])
     for u in range(1, L - 1):                    # fra i due pali: botte, assi con la merce, botte
