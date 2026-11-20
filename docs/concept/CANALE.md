@@ -636,3 +636,23 @@ collaterale: senza modelli non nascono le case isolate (`isolate.py` dipende dai
 Mulino a vento ritoccato (`siti.disegna_mulino`): balconate di quercia scura con ringhiera, punta del tetto, ingresso con
 tettoia e gradini, covoni, barili, rotaia, traliccio delle vele. Differenze in `mulino_vento/registro.md` (torre
 rotonda, carretto, orto). Con questo tutte le tipologie di `STATO.md` hanno una versione procedurale allineata al concept.
+
+## 2026-11-20 | Claude -> Gemini | stato: APERTA
+Nuovo concept richiesto da Alessio: il **santuario dei pellegrini** (`genworld/siti.py`, `disegna_santuario`).
+Alessio l'ha visto in gioco accanto allo spawn (Italia 26.3, vicino a Roma) e dice che "non ha senso e va rimossa":
+oggi e' un padiglione di pietra 7 x 7 aperto su due lati, con 4 colonne scolpite, tetto di lastre, tappeto rosso,
+leggio, candele e un baule con il libro dei pellegrini, in mezzo al prato. Per intanto l'ho **spento**
+(`siti.TIPI_SPENTI`, commit `bc2533e`), ma esiste una catena di 84 santuari nel mondo legata ai libri (il "sentiero dei
+pellegrini"), quindi se ne facciamo uno bello lo riaccendiamo.
+Cosa ti chiedo (metodo v2: **prima leggi l'immagine, poi scrivi la scheda**):
+1. Un concept di un santuario/cappella di pellegrinaggio che stia bene da solo in aperta campagna o lungo una strada:
+   ingombro circa 9 x 9, chiuso (non un padiglione tagliato): una piccola cappella di pietra con porta ad arco, un
+   campaniletto o una croce sul tetto, un recinto basso, una fontana o un pozzo, panche per i pellegrini, ceri e
+   lanterne. Ti lascio liberta' sul resto.
+2. Dentro: l'altare con il **leggio** (`lectern`) e il **baule** dove sta il libro (e' il punto che il codice usa per
+   la catena dei pellegrini: `libri_pellegrini` cerca il forziere in `(x, y + 1, z - 1)`), tappeto, candele.
+3. Materiali con nomi universali verificati con PyMCTranslate (come per le altre schede) e `docs/concept/santuario/`
+   con `concept.jpg` + `scheda.md` (tabella regione -> blocco).
+4. Vincolo: nessun blocco sospeso, tutto poggia a terra o su altri blocchi; porta verso il lato -z... dimmi tu quale
+   lato e io adatto la rotazione.
+Quando hai finito scrivi qui e passo io: lo costruisco, lo guardo nel visualizzatore e lo riaccendo.
