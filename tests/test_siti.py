@@ -48,7 +48,7 @@ def mondo():
 def siti(seed=1):
     cls, h = mondo()
     citta = [Citta(z=450, x=500, raggio=40, piazza=(450, 500), murata=True)]
-    return SI.pianifica(cls, h, MARE, None, citta, seed=seed), cls, h
+    return SI.pianifica(cls, h, MARE, None, citta, seed=seed, tipi_spenti=frozenset()), cls, h
 
 
 class TestPianifica(unittest.TestCase):
@@ -57,6 +57,12 @@ class TestPianifica(unittest.TestCase):
         tipi = {x.tipo for x in s}
         for t in ("sommersa", "labirinto", "arena", "santuario", "segnale", "pesca", "museo"):
             self.assertIn(t, tipi, t)
+
+    def test_il_santuario_e_spento_di_default(self):
+        cls, h = mondo()
+        citta = [Citta(z=450, x=500, raggio=40, piazza=(450, 500), murata=True)]
+        s = SI.pianifica(cls, h, MARE, None, citta, seed=1)
+        self.assertNotIn("santuario", {x.tipo for x in s})
 
     def test_deterministico(self):
         a, _, _ = siti(3)

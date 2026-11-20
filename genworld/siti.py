@@ -852,12 +852,18 @@ TIPI: dict[str, dict] = {
 }
 
 
+# Tipi di sito che non si pianificano piu' (il disegno resta nel codice): il santuario dei pellegrini era un
+# padiglione di pietra aperto in mezzo al prato, senza senso, e con lui la catena di libri dei pellegrini.
+TIPI_SPENTI = frozenset({"santuario"})
+
+
 def pianifica(cls: np.ndarray, h: np.ndarray, livello_mare: int = 62,
               evita: np.ndarray | None = None, citta: list | None = None,
-              densita: float = 1.0, seed: int = 0) -> list[Sito]:
+              densita: float = 1.0, seed: int = 0, tipi_spenti: frozenset | None = None) -> list[Sito]:
     H, W = cls.shape
     if densita <= 0:
         return []
+    spenti = TIPI_SPENTI if tipi_spenti is None else tipi_spenti
     c = Contesto(cls=cls, h=h, mare=livello_mare, evita=evita, citta=citta or [])
     rng = np.random.default_rng(seed + 7070)
     fuori: list[Sito] = []
@@ -866,7 +872,7 @@ def pianifica(cls: np.ndarray, h: np.ndarray, livello_mare: int = 62,
     occ = evita.copy() if evita is not None else np.zeros((H, W), bool)
     for tipo, spec in TIPI.items():
         r = spec["mezzo"]
-        if spec["maschera"] is None:
+        if spec["maschera"] is None or tipo in spenti:
             continue
         quanti = int(max(1 if H * W >= 250_000 else 0, round(H * W / spec["celle_per"] * densita)))
         if quanti <= 0:
