@@ -40,3 +40,5 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 
 `python strumenti/esporta_struttura.py` poi `python strumenti/avvia_viewer.py`. Le texture del visualizzatore sono
 procedurali: il confronto con l'immagine e' affidabile sui **nomi dei blocchi** (legenda a destra), non sul colore.
+
+Giro completo di cio' che manca: vedi `PROPOSTE.md`.
