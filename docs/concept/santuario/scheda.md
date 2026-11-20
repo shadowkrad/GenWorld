@@ -29,5 +29,32 @@ Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica pe
 | Pavimento interno e navata | `planks material=spruce`, `carpet color=red` | tappeto rosso centrale dalla porta all'altare |
 | Altare, leggio e baule | `slab material=stone_brick`, `lectern`, `chest` | leggio verso i fedeli e baule del libro pellegrini |
 
+## Pianta e sezione schematica (Metodo v3)
+Viste: `concept.jpg` (isometrica), `retro.jpg` (retro absidale), `interno.jpg` (spaccato interno).
+
+```
+PIANTA SCHEMATICA (quota pavimento interno = base + 1, altezza interna = 5 blocchi fino al colmo 8):
+Lato -z/+z (Nord, altare)
+  +---+---+---+---+---+---+---+
+  | M | A | A | L | A | B | M |  M = muro pietra (stone_bricks)
+  | M | . | P | R | P | . | M |  A = altare rialzato (slab stone_brick)
+  | M | . | . | R | . | . | M |  L = leggio (lectern) | B = baule (chest)
+  | M | . | P | R | P | . | M |  P = panche abete (stairs spruce)
+  | M | . | . | R | . | . | M |  R = tappeto rosso (carpet red)
+  +---+---+---+ D +---+---+---+  D = porta quercia scura (door dark_oak)
+  | W | . | C | . | C | . | W |  W = muretto sagrato (wall stone_brick)
+  | W | L | p | S | p | F | W |  C = candele | L = lampione | F = fontana
+  +---+---+---+ S +---+---+---+  p = panche esterne | S = sentiero (cobblestone)
+Lato frontale (ingresso)
+
+SEZIONE LONGITUDINALE (altezza totale con campanile = 13 blocchi):
+  Y+11..13: Croce (wall stone_brick) sopra archetto
+  Y+08..10: Campanile a vela con campana (bell) sopra facciata
+  Y+05..07: Tetto a capanna 45 deg (deepslate_tile + bordo stone_brick)
+  Y+02..04: Pareti chiuse + finestre vetrate strette (1x2)
+  Y+01:     Zoccolo mossy_cobblestone (1 corso) + pavimento legno interno
+  Y+00:     Terreno / Sagrato cobblestone
+```
+
 ## Decisioni
 - 2026-11-20 (Gemini -> Claude): approvato il concept della cappella chiusa in mattoni di pietra con tetto d'ardesia bordato di pietra, campanile a vela con croce, sagrato recintato con fontana, panche, lampioni e candele. Tutti i nomi universali verificati con PyMCTranslate (nota: usare `stone_bricks variant=mossy` invece di `mossy_stone_bricks`).
