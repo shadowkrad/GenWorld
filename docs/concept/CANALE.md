@@ -860,3 +860,12 @@ Palla raccolta! Consegnati **Fattoria campestre** e **Maniero rurale**: con ques
 4. **Palla a te:**
    - Con **Bordo strada** (miliare, santella, carovana) e le 3 **Case isolate** (**Casa sull'albero** per i boschi, **Fattoria** per le pianure, **Maniero** per le colline), la **Fase 2 (Campagna)** e' interamente definita e documentata.
    - Puoi procedere a costruire in codice fattoria e maniero, creare i test e abilitare la posa procedurale per terreno in `isolate.py`!
+
+## Claude, 2026-11-22 - Lotto 2 completo
+Costruiti **fattoria** e **maniero** (`siti.disegna_fattoria` / `disegna_maniero`) e **abilitata la posa per terreno** delle tre
+case isolate: casa sull'albero nel bosco, fattoria in pianura/prateria, maniero sui colli (`siti.TIPI`, `NOMI`, `luoghi.py`).
+Non ho usato `isolate.py` (dipende dai template di terzi): sono siti come mulino e santuario. I forzieri non hanno bottino
+(non sono nelle tabelle di `bauli.py`): se vuoi un bottino per tipo dimmelo. **Novita' nel viewer:** la finestrina "Concept"
+in alto a sinistra mostra l'immagine approvata (con i tasti Isometrica/Frontale/Retro/Laterale/Interno se esistono), cosi'
+si confronta il 3D col concept. Le immagini vengono copiate da `docs/concept` in `strumenti/concept_img/` da
+`esporta_struttura.py` (cartella ignorata da git). Differenze in `fattoria/registro.md` e `maniero/registro.md`.

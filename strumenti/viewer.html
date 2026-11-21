@@ -19,6 +19,24 @@
             position: relative;
             background: radial-gradient(circle at center, #232730 0%, #0e1014 100%);
         }
+        #concept-box {
+            position: absolute; left: 12px; top: 12px; z-index: 20; width: 300px;
+            background: rgba(24, 26, 32, 0.94); border: 1px solid #2a2e39; border-radius: 8px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.5); overflow: hidden; font-size: 0.72rem;
+        }
+        #concept-box.grande { width: 620px; }
+        #concept-box.nascosto #concept-corpo { display: none; }
+        #concept-testa { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #20232c;
+            cursor: default; }
+        #concept-testa b { color: #4ade80; flex: 1; }
+        #concept-testa button { background: #334155; color: #e0e0e0; border: 0; border-radius: 4px;
+            padding: 2px 7px; cursor: pointer; font-size: 0.72rem; }
+        #concept-viste { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px 0; }
+        #concept-viste button { background: #2a2e39; color: #cbd5e1; border: 0; border-radius: 4px;
+            padding: 2px 8px; cursor: pointer; font-size: 0.7rem; }
+        #concept-viste button.attiva { background: #16a34a; color: #fff; }
+        #concept-img { display: block; width: 100%; padding: 6px 8px 8px; }
+        #concept-vuoto { padding: 10px; color: #94a3b8; }
         #canvas3d {
             width: 100%;
             height: 100%;
@@ -271,6 +289,16 @@
 
     <div id="viewport">
         <canvas id="canvas3d"></canvas>
+        <div id="concept-box">
+            <div id="concept-testa"><b>Concept</b>
+                <button id="concept-grande" title="Ingrandisci / riduci">&#x2922;</button>
+                <button id="concept-chiudi" title="Mostra / nascondi">&#x2212;</button></div>
+            <div id="concept-corpo">
+                <div id="concept-viste"></div>
+                <img id="concept-img" alt="concept" style="display:none">
+                <div id="concept-vuoto" style="display:none">Nessun concept per questa struttura.</div>
+            </div>
+        </div>
         <div id="editor-banner">🛠️ STUDIO VOXEL ATTIVO | Click Sx: Posa | Click Dx / Shift: Rimuovi | Alt: Pipetta</div>
         <div id="hud-controls">
             🖱️ <b>Click sx</b>: Ruota | <b>Click dx</b>: Trascina | <b>Rotella</b>: Zoom
@@ -307,6 +335,8 @@
                     <option value="mulino_vento">Mulino a Vento con Pale Rotanti</option>
                     <option value="santuario">Santuario dei Pellegrini</option>
                     <option value="casa_albero">Casa sull'Albero</option>
+                    <option value="fattoria">Fattoria campestre</option>
+                    <option value="maniero">Maniero rurale fortificato</option>
                     <option value="arredi">Arredi urbani (10 pezzi)</option>
                     <option value="banchi">Banco del mercato</option>
                     <option value="bordostrada">Bordo strada (miliare, santella, carovana)</option>
@@ -1095,8 +1125,45 @@
             return 0x8b8b8b;
         }
 
+        // --- la finestrina del concept: l'immagine approvata accanto al 3D, con le viste disponibili ---------------
+        const VISTE_CONCEPT = [["concept", "Isometrica"], ["frontale", "Frontale"], ["retro", "Retro"],
+                               ["laterale", "Laterale"], ["interno", "Interno"]];
+        let conceptChiave = null, conceptVista = "concept";
+        function mostraConcept(chiave, vista) {
+            const img = document.getElementById("concept-img");
+            const vuoto = document.getElementById("concept-vuoto");
+            const viste = document.getElementById("concept-viste");
+            if (chiave !== conceptChiave) {
+                conceptChiave = chiave;
+                viste.innerHTML = "";
+                VISTE_CONCEPT.forEach(([f, et]) => {
+                    const b = document.createElement("button");
+                    b.textContent = et; b.dataset.vista = f; b.style.display = "none";
+                    b.addEventListener("click", () => mostraConcept(chiave, f));
+                    viste.appendChild(b);
+                    const prova = new Image();
+                    prova.onload = () => { b.style.display = ""; };       // si vede solo se il file esiste
+                    prova.src = "concept_img/" + chiave + "/" + f + ".jpg";
+                });
+            }
+            conceptVista = vista || "concept";
+            img.style.display = "none"; vuoto.style.display = "none";
+            img.onload = () => { img.style.display = "block"; };
+            img.onerror = () => { vuoto.style.display = "block"; };
+            img.src = "concept_img/" + chiave + "/" + conceptVista + ".jpg";
+            [...viste.children].forEach(b => b.classList.toggle("attiva", b.dataset.vista === conceptVista));
+        }
+        document.getElementById("concept-grande").addEventListener("click", () =>
+            document.getElementById("concept-box").classList.toggle("grande"));
+        document.getElementById("concept-chiudi").addEventListener("click", e => {
+            const box = document.getElementById("concept-box");
+            box.classList.toggle("nascosto");
+            e.target.innerHTML = box.classList.contains("nascosto") ? "+" : "&#x2212;";
+        });
+
         function renderStruttura(chiave, mantieniSlice = false) {
             if (!catalogoDati || !catalogoDati[chiave]) return;
+            mostraConcept(chiave, chiave === conceptChiave ? conceptVista : "concept");
             strutturaChiaveCorrente = chiave;
             strutturaCorrente = catalogoDati[chiave];
 

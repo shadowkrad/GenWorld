@@ -463,11 +463,25 @@ def genera_tutto():
     print("Esportazione casa sull'albero (prova di concept)...")
     catalogo["casa_albero"] = esporta_sito("casa_albero", "Casa sull'Albero", 24, 24, 24)
 
+    print("Esportazione fattoria e maniero...")
+    catalogo["fattoria"] = esporta_sito("fattoria", "Fattoria campestre", 24, 18, 24)
+    catalogo["maniero"] = esporta_sito("maniero", "Maniero rurale fortificato", 22, 22, 22)
+
     print("Esportazione santuario...")
     catalogo["santuario"] = esporta_sito("santuario", "Santuario dei Pellegrini", 24, 20, 24)
 
     print("Esportazione torre...")
     catalogo["torre"] = esporta_torre()
+
+    # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
+    import shutil
+    dest_img = os.path.join(RADICE, "strumenti", "concept_img")
+    for chiave in catalogo:
+        for vista in ("concept", "frontale", "retro", "laterale", "interno"):
+            sorgente = os.path.join(RADICE, "docs", "concept", chiave, vista + ".jpg")
+            if os.path.isfile(sorgente):
+                os.makedirs(os.path.join(dest_img, chiave), exist_ok=True)
+                shutil.copyfile(sorgente, os.path.join(dest_img, chiave, vista + ".jpg"))
 
     dest_json = os.path.join(RADICE, "strumenti", "strutture.json")
     with open(dest_json, "w", encoding="utf-8") as f:

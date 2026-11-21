@@ -30,7 +30,9 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | santuario | si | si (2026-11-20) | parziale: cappella 7x7 con tetto d'ardesia, campanile e croce, sagrato con fontanella e lampioni, baule nella posizione dei libri, bloccata da test (vedi `santuario/registro.md`) | **Alessio**: guardare il visualizzatore |
 | arredi urbani | si | si (2026-11-20) | fatto: lampione, campana, fontana piccola, braciere, pozzo, panchina, piazzetta da scheda; fontana grande, lampione a braccio e giardino confermati come sono (vedi `arredi/registro.md`) | **Alessio**: guardare il viewer |
 | bordostrada | si | si (2026-11-21) | parziale: miliare, santella e carovana da concept, bloccate da test (vedi `bordostrada/registro.md`) | **Alessio**: guardare il visualizzatore |
-| casa_albero | si | si (2026-11-21) | parziale: costruita da concept, solo nel viewer (non ancora pianificata nel mondo) (vedi `casa_albero/registro.md`) | **Claude**: pianificarla con fattoria e maniero |
+| casa_albero | si | si (2026-11-21) | parziale: costruita da concept, pianificata nel bosco (siti.TIPI) (vedi `casa_albero/registro.md`) | **Alessio**: guardare il viewer |
+| fattoria | si | si (2026-11-22) | parziale: casa 9x7, fienile, paddock, orto; pianificata in pianura (vedi `fattoria/registro.md`) | **Alessio**: guardare il viewer con la finestrina del concept |
+| maniero | si | si (2026-11-22) | parziale: corpo 9x9, torretta merlata, corte; pianificato sui colli (vedi `maniero/registro.md`) | **Alessio**: guardare il viewer con la finestrina del concept |
 | banchi mercato | si | si (2026-11-20) | parziale: pali d'abete, tendone rosso/bianco; manca il tendone inclinato (vedi `banchi/registro.md`) | **Claude**: tendone inclinato |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)

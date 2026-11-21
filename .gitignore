@@ -80,3 +80,6 @@ input/dati_terra/
 input/terra_dem.npz
 input/terra*_dem.npz
 input/terra16k_dem.npz
+
+# copie delle immagini di concept per il viewer: le rifa strumenti/esporta_struttura.py da docs/concept
+strumenti/concept_img/

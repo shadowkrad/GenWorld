@@ -35,6 +35,12 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "mattoni_m": ("stone_bricks", {"variant": "mossy"}),
         "mattoni_s": ("stone_bricks", {"variant": "chiseled"}),
         "ciottoli_m": ("mossy_cobblestone", {}),
+        "terreno_arato": ("farmland", {"moisture": "7"}),
+        "grano": ("wheat", {"age": "7"}),
+        "mattoni_rossi": ("brick_block", {}),
+        "tronco_sc": ("log", {"axis": "y", "material": "oak", "stripped": "true"}),
+        "cancello": ("fence_gate", {"material": "oak", "facing": "south", "in_wall": "false", "open": "false",
+                                    "powered": "false"}),
         "vetro_sottile": ("glass_pane", {"north": "false", "south": "false", "east": "false", "west": "false"}),
         "vaso_papavero": ("flower_pot", {"plant": "poppy"}),
         "tronco_x": ("log", {"axis": "x", "material": "oak", "stripped": "false"}),
@@ -118,6 +124,13 @@ def _tavola() -> dict[str, tuple[str, dict]]:
                                             "open": "false", "powered": "false"})
         for pt in ("head", "foot"):
             t[f"letto:{f}:{pt}"] = ("bed", {"color": "red", "facing": f, "part": pt, "occupied": "false"})
+            t[f"letto_b:{f}:{pt}"] = ("bed", {"color": "white", "facing": f, "part": pt, "occupied": "false"})
+        t[f"botola_ds:{f}"] = ("trapdoor", {"material": "dark_oak", "facing": f, "half": "bottom", "open": "true",
+                                           "powered": "false"})
+        t[f"fornace:{f}"] = ("furnace", {"facing": f, "lit": "false"})
+        for m in ("lower", "upper"):
+            t[f"porta_ds_r:{f}:{m}"] = ("door", {"material": "dark_oak", "facing": f, "half": m, "hinge": "right",
+                                                "open": "false", "powered": "false"})
         t[f"scala_tegole:{f}"] = ("stairs", {"material": "deepslate_tile", "facing": f,
                                              "half": "bottom", "shape": "straight"})
         for m in ("lower", "upper"):
@@ -566,6 +579,191 @@ def disegna_casa_albero(s: Sito) -> Disegno:
     return d
 
 
+def disegna_fattoria(s: Sito) -> Disegno:
+    """La fattoria campestre del concept (docs/concept/fattoria): una casa 9 x 7 a due piani (zoccolo di pietra, piano
+    alto di quercia scortecciata, tetto a due falde ripide d'abete con il comignolo di ciottoli), a sinistra il fienile
+    aperto 6 x 7 su montanti con le balle di fieno e le botti, davanti al fienile il paddock 6 x 6 con il cancello e
+    l'abbeveratoio, davanti alla casa l'orto di grano 5 x 4 con il canale d'acqua. La porta guarda a sud (+z)."""
+    d = Disegno()
+    x, z, y = s.x, s.z, s.y
+    _spazio(d, s, 8, 14)
+    bx = x + 3                                           # il centro della casa: x - 1 .. x + 7, z - 6 .. z
+    x0, x1, z0, z1 = bx - 4, bx + 4, z - 6, z
+    d.b(x0, y - 1, z0, x1, y - 1, z1, "assi_ab")        # il pavimento a filo del prato
+    for dx in range(-4, 5):
+        for dz in range(-6, 1):
+            bordo = dx in (-4, 4) or dz in (-6, 0)
+            if not bordo:
+                continue
+            angolo = dx in (-4, 4) and dz in (-6, 0)
+            for dy in range(0, 4):                       # il piano terra: pietra
+                d.p(bx + dx, y + dy, z + dz, "mattoni" if (dx * 3 + dz * 5 + dy) % 4 == 0 else "ciottoli")
+            for dy in range(5, 8):                       # il piano alto: quercia scortecciata e assi
+                d.p(bx + dx, y + dy, z + dz, "tronco_sc" if angolo else "assi")
+    d.b(x0, y + 4, z0, x1, y + 4, z1, "assi")            # il solaio
+    d.p(bx - 3, y + 4, z - 5, "aria")                    # il foro della scala
+    d.b(bx - 3, y, z - 5, bx - 3, y + 5, z - 5, "pioli:east")
+    d.p(bx, y, z, "porta_ab:south:lower")                # la porta, a sud
+    d.p(bx, y + 1, z, "porta_ab:south:upper")
+    d.p(bx + 1, y, z, "aria")
+    for dx in (-2, 2):                                   # le finestre
+        d.p(bx + dx, y + 1, z, "vetro_sottile")
+        d.p(bx + dx, y + 6, z, "vetro_sottile")
+    for dz in (-4, -2):
+        d.p(bx - 4, y + 6, z + dz, "vetro_sottile")
+        d.p(bx + 4, y + 6, z + dz, "vetro_sottile")
+    d.p(bx - 1, y, z + 1, "vaso_papavero")               # i vasi accanto alla porta
+    d.p(bx + 1, y, z + 1, "vaso_papavero")
+    # il tetto a due falde ripide d'abete: la cresta corre da nord a sud
+    for dz in range(-6, 1):
+        for k, dy in ((5, 7), (4, 8), (3, 9), (2, 10), (1, 11)):
+            for sg in (-1, 1):
+                d.p(bx + sg * k, y + dy, z + dz, f"scala_ab:{'east' if sg < 0 else 'west'}")
+        d.p(bx, y + 11, z + dz, "assi_ab")
+    for dz in (-6, 0):                                   # i timpani
+        for k, top in ((3, 8), (2, 9), (1, 10), (0, 10)):
+            for sg in (-1, 1) if k else (1,):
+                d.b(bx + sg * k, y + 8, z + dz, bx + sg * k, y + top, z + dz, "assi")
+    # il comignolo: una canna di ciottoli sul fianco, fino sopra il tetto
+    d.b(bx + 5, y, z - 3, bx + 5, y + 12, z - 3, "ciottoli")
+    # dentro: banco da lavoro, fornace, tavolo, due letti bianchi e un baule al piano alto
+    d.p(bx - 3, y, z - 2, "banco")
+    d.p(bx - 3, y, z - 3, "fornace:east")
+    d.p(bx + 2, y, z - 1, "barile")
+    d.p(bx + 2, y, z - 2, "barile")
+    d.p(bx - 3, y + 5, z - 3, "letto_b:south:foot")
+    d.p(bx - 3, y + 5, z - 2, "letto_b:south:head")
+    d.p(bx + 2, y + 5, z - 3, "letto_b:south:foot")
+    d.p(bx + 2, y + 5, z - 2, "letto_b:south:head")
+    d.p(bx + 3, y + 5, z - 1, "forziere:west")
+    d.p(bx, y + 3, z - 3, "lanterna_app")
+    # il fienile a sinistra: montanti d'abete, tettoia di lastre, balle di fieno, botti e un baule
+    fx0, fx1 = x - 7, x - 2
+    for px, pz in ((fx0, z - 6), (fx1, z - 6), (fx0, z), (fx1, z), (fx0, z - 3), (fx1, z - 3)):
+        d.b(px, y, pz, px, y + 3, pz, "recinto_ab")
+    d.b(fx0, y + 4, z - 6, fx1, y + 4, z, "lastra_ab")
+    d.b(fx0 + 1, y, z - 6, fx1 - 1, y + 3, z - 6, "assi_ab")                  # il fondo
+    for dx, dz, dy in ((-6, -5, 0), (-5, -5, 0), (-4, -5, 0), (-6, -4, 0), (-5, -4, 0), (-6, -5, 1), (-5, -5, 1),
+                       (-6, -3, 0)):
+        d.p(x + dx, y + dy, z + dz, "fieno")
+    d.p(x - 3, y, z - 5, "barile")
+    d.p(x - 3, y, z - 4, "barile")
+    d.p(x - 3, y, z - 2, "forziere:east")
+    # il paddock 6 x 6 davanti al fienile: staccionata di quercia, cancello, abbeveratoio
+    for px in range(fx0, fx1 + 1):
+        d.p(px, y, z + 6, "recinto")
+    for pz in range(z + 1, z + 7):
+        d.p(fx0, y, pz, "recinto")
+        d.p(fx1, y, pz, "recinto")
+    d.p(x - 5, y, z + 6, "cancello")
+    d.p(x - 6, y, z + 5, "calderone")
+    # l'orto 5 x 4 davanti alla casa: filari di grano maturo e il canale d'acqua in mezzo
+    for px in range(x + 2, x + 7):
+        for pz in range(z + 3, z + 7):
+            if px == x + 4:
+                d.p(px, y - 1, pz, "acqua")
+            else:
+                d.p(px, y - 1, pz, "terreno_arato")
+                d.p(px, y, pz, "grano")
+    return d
+
+
+def disegna_maniero(s: Sito) -> Disegno:
+    """Il maniero rurale fortificato del concept (docs/concept/maniero): un corpo 9 x 9 a due piani (piano terra di pietra
+    con le feritoie, piano nobile di pietra con le travi e le persiane di quercia scura, balconata sopra il portone),
+    il tetto a padiglione d'ardesia, la torretta merlata 3 x 3 sull'angolo posteriore destro, il comignolo di mattoni
+    rossi, e davanti la corte lastricata con il muretto e i vasi. Il portone doppio guarda a sud (+z)."""
+    d = Disegno()
+    x, z, y = s.x, s.z, s.y
+    _spazio(d, s, 7, 17)
+    x0, x1, z0, z1 = x - 4, x + 4, z - 6, z + 2
+    cz = z - 2                                            # il centro del corpo
+    d.b(x0, y - 1, z0, x1, y - 1, z1, "ciottoli")
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            if max(abs(dx), abs(dz)) != 4:
+                continue
+            angolo = abs(dx) == 4 and abs(dz) == 4
+            for dy in range(0, 4):                        # il piano terra: pietra pesante
+                d.p(x + dx, y + dy, cz + dz, "mattoni" if (dx * 3 + dz * 5 + dy) % 4 == 0 else "ciottoli")
+            d.p(x + dx, y + 4, cz + dz, "assi_ds")        # la fascia di quercia fra i piani
+            for dy in range(5, 9):                        # il piano nobile: pietra e travi di quercia scura
+                trave = angolo or (abs(dx) == 4 and dz % 2 == 0) or (abs(dz) == 4 and dx % 2 == 0)
+                d.p(x + dx, y + dy, cz + dz, "tronco_ds" if trave and dy in (5, 6) else
+                    "tronco_ds" if angolo else "mattoni")
+    d.b(x0, y + 4, z0, x1, y + 4, z1, "assi_ds")          # il solaio
+    d.p(x - 3, y + 4, z + 1, "aria")
+    d.b(x - 3, y, z + 1, x - 3, y + 4, z + 1, "pioli:east")
+    # il portone doppio ad arco, le feritoie, le finestre con le persiane
+    d.p(x, y, z + 2, "porta_ds:south:lower")
+    d.p(x, y + 1, z + 2, "porta_ds:south:upper")
+    d.p(x + 1, y, z + 2, "porta_ds_r:south:lower")
+    d.p(x + 1, y + 1, z + 2, "porta_ds_r:south:upper")
+    d.b(x - 1, y + 2, z + 2, x + 2, y + 2, z + 2, "mattoni_s")
+    for dx in (-3, 3):
+        d.p(x + dx, y + 2, z + 2, "sbarre")
+    for dz in (-4, -1):
+        d.p(x - 4, y + 2, z + dz, "sbarre")
+        d.p(x + 4, y + 2, z + dz, "sbarre")
+    for dx in (-3, 3):                                    # le finestre del piano nobile, con le persiane
+        d.p(x + dx, y + 6, z + 2, "vetro_sottile")
+        d.p(x + dx - 1, y + 6, z + 2, "botola_ds:south")
+        d.p(x + dx + 1, y + 6, z + 2, "botola_ds:south")
+    d.p(x, y + 5, z + 2, "aria")                          # l'uscita sulla balconata
+    d.p(x, y + 6, z + 2, "aria")
+    d.b(x - 1, y + 4, z + 3, x + 1, y + 4, z + 3, "lastra_pietra")                # la balconata a sbalzo
+    d.b(x - 1, y + 5, z + 3, x + 1, y + 5, z + 3, "muretto")
+    # il tetto a padiglione d'ardesia
+    for r, dy in ((5, 9), (4, 10), (3, 11), (2, 12), (1, 13)):
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if max(abs(dx), abs(dz)) != r:
+                    continue
+                f = "south" if dz == -r else "north" if dz == r else "east" if dx == -r else "west"
+                d.p(x + dx, y + dy, cz + dz, f"scala_tegole:{f}")
+    d.p(x, y + 13, cz, "tegole")
+    # il comignolo di mattoni rossi
+    d.b(x - 3, y + 9, cz - 3, x - 3, y + 14, cz - 3, "mattoni_rossi")
+    # la torretta d'angolo 3 x 3, merlata, sopra il tetto
+    tx, tz = x + 3, z - 5
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            for dy in range(0, 13):
+                if (dx, dz) == (0, 0):
+                    d.p(tx, y + dy, tz, "aria")
+                else:
+                    d.p(tx + dx, y + dy, tz + dz, "mattoni" if (dx + dz + dy) % 5 else "ciottoli")
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            if (dx, dz) != (0, 0) and (abs(dx) + abs(dz)) in (1, 2):
+                d.p(tx + dx, y + 13, tz + dz, "mattoni" if abs(dx) + abs(dz) == 2 else "muretto")
+    d.p(tx, y + 13, tz, "recinto")
+    d.p(tx, y + 14, tz, "recinto")
+    # dentro: cantina con barili e forzieri, grande sala col tappeto, il leggio, le librerie e il letto padronale
+    for dz in (-5, -4):
+        d.p(x - 3, y, z + dz, "barile")
+    d.p(x - 2, y, z - 5, "forziere:south")
+    d.p(x - 2, y, z - 4, "forziere:south")
+    d.b(x, y + 5, z - 3, x, y + 5, z + 1, "tappeto")
+    d.p(x - 3, y + 5, z - 5, "leggio:south")
+    d.b(x - 3, y + 5, z - 4, x - 3, y + 6, z - 3, "libreria")
+    d.p(x + 1, y + 5, z - 5, "letto:south:foot")
+    d.p(x + 1, y + 5, z - 4, "letto:south:head")
+    d.p(x, y + 8, cz, "lanterna_app")
+    # la corte d'onore: selciato, muretto con il varco, vasi di papaveri, un palo con una balla di fieno
+    d.b(x - 4, y - 1, z + 3, x + 4, y - 1, z + 6, "ciottoli")
+    d.b(x - 4, y, z + 6, x - 1, y, z + 6, "muretto")
+    d.b(x + 1, y, z + 6, x + 4, y, z + 6, "muretto")
+    d.b(x - 4, y, z + 3, x - 4, y, z + 5, "muretto")
+    d.b(x + 4, y, z + 3, x + 4, y, z + 5, "muretto")
+    for dx in (-3, 3):
+        d.p(x + dx, y, z + 4, "vaso_papavero")
+    d.p(x - 2, y, z + 3, "vaso_papavero")
+    d.p(x + 3, y, z + 5, "recinto")
+    d.p(x + 2, y, z + 5, "fieno")
+    return d
+
+
 # --- 7. Grotta di cristalli ---------------------------------------------------
 
 def disegna_grotta(s: Sito) -> Disegno:
@@ -978,6 +1176,12 @@ NOMI = {
     "museo": ("Museo {}", ("delle Meraviglie", "del Viandante")),
     "stazione": ("Stazione {}", ("Centrale",)),
     "mulino": ("Mulino {}", ("del Vento", "della Piana", "di Spighe", "del Mugnaio", "Alto")),
+    "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
+                                              "di Foglia Verde")),
+    "fattoria": ("Fattoria {}", ("del Grano", "Campo Dorato", "dei Tre Fienili", "della Piana", "del Ruscello",
+                                  "di Aia Vecchia")),
+    "maniero": ("Maniero {}", ("del Colle", "di Pietraforte", "dei Venti", "di Torrealta", "del Vecchio Signore",
+                                "di Rocca Chiara")),
 }
 
 TIPI: dict[str, dict] = {
@@ -1008,8 +1212,12 @@ TIPI: dict[str, dict] = {
                   "nota": "mulino a vento, con le pale rivolte a nord"},
     "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
-    "casa_albero": {"mezzo": 6, "celle_per": 0, "maschera": None, "disegno": disegna_casa_albero,
-                    "nota": "prova di concept: una casa sull'albero (non si pianifica ancora)"},
+    "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),
+                    "disegno": disegna_casa_albero, "nota": "casa sull'albero nel bosco"},
+    "fattoria":  {"mezzo": 8, "celle_per": 420_000, "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 8, 2),
+                  "disegno": disegna_fattoria, "nota": "fattoria con fienile, paddock e orto"},
+    "maniero":   {"mezzo": 7, "celle_per": 520_000, "maschera": _m_piatto((M.PRATERIA, M.MONTAGNA), 7, 3, 12),
+                  "disegno": disegna_maniero, "nota": "maniero rurale fortificato sul colle"},
     "museo":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_museo,
                   "nota": "una sala con teche e uno scrigno; il curatore compra i reperti"},
 }

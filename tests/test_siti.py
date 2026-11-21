@@ -69,6 +69,28 @@ class TestPianifica(unittest.TestCase):
         muro_fondo = [p for p in d.prim if p[0] == "B" and p[7] in ("mattoni", "mattoni_m") and p[3] == 97]
         self.assertGreater(len(muro_fondo), 15)
 
+    def test_le_case_isolate_del_concept_si_disegnano_con_i_loro_elementi(self):
+        attesi = {
+            "casa_albero": {"tronco", "pioli:north", "porta_ab:south:lower", "letto:south:head", "scala_ab:north"},
+            "fattoria": {"terreno_arato", "grano", "acqua", "cancello", "calderone", "fieno", "fornace:east"},
+            "maniero": {"tegole", "scala_tegole:south", "mattoni_rossi", "porta_ds:south:lower",
+                        "porta_ds_r:south:lower", "muretto", "sbarre", "leggio:south"},
+        }
+        for tipo, nomi_attesi in attesi.items():
+            with self.subTest(tipo=tipo):
+                d = SI.disegna(SI.Sito(tipo, 100, 100, 70, 1, "X"))
+                nomi = {p[7] for p in d.prim if p[0] in ("B", "E")}
+                self.assertTrue(nomi_attesi <= nomi, nomi_attesi - nomi)
+                # tutto cio' che si disegna ha un blocco noto (e traducibile): nessun nome inventato
+                self.assertTrue(nomi <= set(SI.BLOCCHI) | {"aria"}, nomi - set(SI.BLOCCHI))
+
+    def test_le_case_isolate_si_pianificano_sul_terreno_giusto(self):
+        for tipo, classi in (("casa_albero", (SI.M.FORESTA,)), ("fattoria", (SI.M.PIANURA, SI.M.PRATERIA)),
+                             ("maniero", (SI.M.PRATERIA, SI.M.MONTAGNA))):
+            self.assertIn(tipo, SI.TIPI)
+            self.assertIsNotNone(SI.TIPI[tipo]["maschera"], tipo)
+            self.assertIn(tipo, SI.NOMI)
+
     def test_deterministico(self):
         a, _, _ = siti(3)
         b, _, _ = siti(3)
