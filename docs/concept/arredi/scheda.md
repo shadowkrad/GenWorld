@@ -1,7 +1,6 @@
 # Scheda: arredi urbani (Lotto 1 — Fase 1)
 
-Immagini: `concept.jpg` (isometrica d'insieme dei 10 pezzi), `frontale.jpg` (prospetti frontali quotati).
-*(Nota: `retro.jpg` e `laterale.jpg` verranno aggiunti al reset della quota immagini, ma tutti i pezzi sono simmetrici o completamente specificati dalle piante seguenti).*
+Immagini: `concept.jpg` (isometrica d'insieme dei 10 pezzi), `frontale.jpg` (prospetti frontali quotati), `retro.jpg` (prospetti posteriori ortografici), `laterale.jpg` (profili laterali ortografici). Tavola completa al 100%!
 
 Palette: **canonica da immagine** (`stone_bricks`, `cobblestone`, `spruce`, `lantern`, `bell`, `water`, `campfire`). Tutti i nomi universali verificati con PyMCTranslate (Java 1.20.4).
 

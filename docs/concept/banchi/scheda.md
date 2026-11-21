@@ -1,7 +1,6 @@
 # Scheda: banchi del mercato (Lotto 1 — Fase 1)
 
-Immagini: `concept.jpg` (isometrica), `retro.jpg` (prospetto posteriore), `laterale.jpg` (profilo laterale).
-*(Nota: `frontale.jpg` verra' aggiunto al reset della quota immagini; il prospetto frontale e' completamente specificato dalla pianta e sezione sottostanti).*
+Immagini: `concept.jpg` (isometrica), `frontale.jpg` (prospetto frontale ortografico), `retro.jpg` (prospetto posteriore), `laterale.jpg` (profilo laterale). Tavola completa al 100%!
 
 Ingombro: **5 x 3 x 4** (banco principale **3 x 3 x 4** + merci laterali **2 x 3** opzionali su lotto 5 x 4).
 Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica per bioma (varianti colore tendone possibili: `red`/`white`, `blue`/`white`, `yellow`/`white`).
