@@ -35,6 +35,10 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "mattoni_m": ("stone_bricks", {"variant": "mossy"}),
         "mattoni_s": ("stone_bricks", {"variant": "chiseled"}),
         "ciottoli_m": ("mossy_cobblestone", {}),
+        "vetro_sottile": ("glass_pane", {"north": "false", "south": "false", "east": "false", "west": "false"}),
+        "vaso_papavero": ("flower_pot", {"plant": "poppy"}),
+        "tronco_x": ("log", {"axis": "x", "material": "oak", "stripped": "false"}),
+        "tronco_z": ("log", {"axis": "z", "material": "oak", "stripped": "false"}),
         "tegole": ("deepslate_tiles", {}),
         "lastra_tegole": ("slab", {"material": "deepslate_tile", "type": "bottom"}),
         "lastra_pietra": ("slab", {"material": "stone_brick", "type": "bottom"}),
@@ -107,6 +111,13 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "rotaia:ew": ("rail", {"shape": "east_west"}),
     }
     for f in FACCE:
+        t[f"scala_alta:{f}"] = ("stairs", {"material": "oak", "facing": f, "half": "top", "shape": "straight"})
+        t[f"porta_ab:{f}:lower"] = ("door", {"material": "spruce", "facing": f, "half": "lower", "hinge": "left",
+                                            "open": "false", "powered": "false"})
+        t[f"porta_ab:{f}:upper"] = ("door", {"material": "spruce", "facing": f, "half": "upper", "hinge": "left",
+                                            "open": "false", "powered": "false"})
+        for pt in ("head", "foot"):
+            t[f"letto:{f}:{pt}"] = ("bed", {"color": "red", "facing": f, "part": pt, "occupied": "false"})
         t[f"scala_tegole:{f}"] = ("stairs", {"material": "deepslate_tile", "facing": f,
                                              "half": "bottom", "shape": "straight"})
         for m in ("lower", "upper"):
@@ -488,41 +499,50 @@ def disegna_santuario(s: Sito) -> Disegno:
 
 
 def disegna_casa_albero(s: Sito) -> Disegno:
-    """PROVA di concept scritta da Claude (docs/concept/casa_albero): una casa sull'albero. Una grande quercia con il tronco
-    3 x 3 che sale fino alla piattaforma (y + 6), una capanna 5 x 5 di assi con i fianchi di tronchi e il tetto a
-    padiglione, il tronco che continua dentro come pilastro e regge la chioma, la ringhiera di staccionata, la scala a
-    pioli lungo il tronco e una lanterna alla porta. La porta guarda a sud (+z).
-    """
+    """La casa sull'albero del concept (docs/concept/casa_albero): una grande quercia con il tronco 3 x 3 e le radici a
+    contrafforte, la piattaforma d'abete 7 x 7 a quota y + 6 retta da puntoni a mensola, la capanna 5 x 5 d'assi di
+    quercia con i cantonali di tronco, la porta d'abete a sud (+z) con la lanterna, tre finestre, il pilastro di
+    tronco nel mezzo, il tetto a padiglione d'abete incastonato nella chioma, la ringhiera, la scala a pioli lungo il
+    tronco, e dentro un letto rosso, un banco da lavoro e un baule; a terra le balle di fieno e le provviste."""
     d = Disegno()
     x, z, y = s.x, s.z, s.y
     _spazio(d, s, 6, 18)
-    # la chioma: un ellissoide di foglie attorno alla cima, scavato dal tetto della capanna
+    # la chioma: un ellissoide di foglie attorno alla cima, poi scavato dal tetto della capanna
     d.ell(x, y + 14, z, 6, 4, 6, "siepe")
     # il tronco 3 x 3 fino alla piattaforma, poi 1 x 1 fino alla chioma
     d.b(x - 1, y, z - 1, x + 1, y + 6, z + 1, "tronco")
     d.b(x, y + 7, z, x, y + 15, z, "tronco")
-    # radici: quattro ciocchi di tronco a livello del suolo
+    # le radici a contrafforte: un ciocco di tronco a terra sui quattro lati
     for dx, dz in ((-2, 0), (2, 0), (0, -2), (0, 2)):
         d.p(x + dx, y, z + dz, "tronco")
     # la piattaforma di assi d'abete 7 x 7 a quota y + 6 (con il foro della scala), il tronco la attraversa
     d.b(x - 3, y + 6, z - 3, x + 3, y + 6, z + 3, "assi_ab")
     d.b(x - 1, y + 6, z - 1, x + 1, y + 6, z + 1, "tronco")
     d.p(x, y + 6, z + 2, "aria")
+    # i puntoni a mensola sotto la piattaforma: gradini di quercia rovesciati, dal tronco verso il bordo
+    for f, dx, dz in (("west", 2, 0), ("east", -2, 0), ("north", 0, 2), ("south", 0, -2)):
+        d.p(x + dx, y + 5, z + dz, f"scala_alta:{f}")
+        d.p(x + dx * 3 // 2, y + 5, z + dz * 3 // 2, "tronco_z" if dx == 0 else "tronco_x")
     # la scala a pioli lungo il lato sud del tronco, dal suolo alla piattaforma
     d.b(x, y + 1, z + 2, x, y + 6, z + 2, "pioli:north")
-    # la capanna 5 x 5: fianchi di tronchi agli angoli, pareti d'assi, finestre e porta a sud
+    # la capanna 5 x 5: cantonali di tronco, pareti d'assi di quercia, finestre, porta a sud
     d.b(x - 2, y + 7, z - 2, x + 2, y + 9, z + 2, "assi")
     d.b(x - 1, y + 7, z - 1, x + 1, y + 9, z + 1, "aria")
     for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
         d.b(x + dx, y + 7, z + dz, x + dx, y + 9, z + dz, "tronco")
     d.b(x, y + 7, z, x, y + 9, z, "tronco")                                  # il pilastro: il tronco dentro la stanza
-    d.b(x - 2, y + 8, z, x - 2, y + 8, z, "vetro")
-    d.b(x + 2, y + 8, z, x + 2, y + 8, z, "vetro")
-    d.b(x, y + 8, z - 2, x, y + 8, z - 2, "vetro")
-    d.b(x, y + 7, z + 2, x, y + 8, z + 2, "aria")                            # la porta, a sud
+    for dx, dz in ((-2, 0), (2, 0), (0, -2)):
+        d.p(x + dx, y + 8, z + dz, "vetro_sottile")
+    d.p(x, y + 7, z + 2, "porta_ab:south:lower")                              # la porta d'abete, a sud
+    d.p(x, y + 8, z + 2, "porta_ab:south:upper")
     d.p(x, y + 9, z + 3, "lanterna_app")
     d.p(x, y + 9, z + 2, "assi")
-    # il tetto a padiglione: due anelli di gradini d'abete e una lastra in cima
+    # dentro: il letto rosso a ovest, il banco da lavoro e il baule a est
+    d.p(x - 1, y + 7, z - 1, "letto:south:head")
+    d.p(x - 1, y + 7, z, "letto:south:foot")
+    d.p(x + 1, y + 7, z - 1, "banco")
+    d.p(x + 1, y + 7, z, "forziere:west")
+    # il tetto a padiglione d'abete incastonato nella chioma: due anelli di gradini e una lastra in cima
     for k, r in ((10, 3), (11, 2)):
         for dx in range(-r, r + 1):
             for dz in range(-r, r + 1):
@@ -537,9 +557,12 @@ def disegna_casa_albero(s: Sito) -> Disegno:
         for dz in range(-3, 4):
             if max(abs(dx), abs(dz)) == 3 and not (dx == 0 and dz == 3):
                 d.p(x + dx, y + 7, z + dz, "recinto_ab")
-    # una balla di fieno e un barile a terra, vicino alla scala
-    d.p(x - 2, y, z + 3, "fieno")
-    d.p(x + 2, y, z + 3, "barile")
+    # a terra: tre balle di fieno, un baule e dei barili tra le radici
+    for dx, dz, dy in ((-4, 2, 0), (-4, 3, 0), (-3, 3, 0), (-4, 2, 1)):
+        d.p(x + dx, y + dy, z + dz, "fieno")
+    d.p(x + 3, y, z + 3, "forziere:north")
+    d.p(x + 4, y, z + 2, "barile")
+    d.p(x + 4, y, z + 3, "barile")
     return d
 
 

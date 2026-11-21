@@ -27,11 +27,14 @@ MARGINE_PAESE = 10
 
 
 def miliare() -> Disegno:
-    """Un pilastrino 1 x 3 x 1: base, mattone scolpito, lastra."""
-    d = Disegno("miliare", 1, 3, 1)
-    d.metti(0, 0, 0, "stone_bricks")
-    d.metti(0, 1, 0, "chiseled_stone_bricks")
-    d.metti(0, 2, 0, "stone_brick_slab", type="bottom", waterlogged="false")
+    """La pietra miliare del concept (docs/concept/bordostrada): un pilastrino 1 x 4 x 1, il piede di mattoni muschiosi,
+    due corsi di mattoni di pietra e in cima una lanterna accesa (il cartello di quercia del concept non sta in
+    una cella sola: vedi `registro.md`)."""
+    d = Disegno("miliare", 1, 4, 1)
+    d.metti(0, 0, 0, "mossy_stone_bricks")
+    d.metti(0, 1, 0, "stone_bricks")
+    d.metti(0, 2, 0, "stone_bricks")
+    d.metti(0, 3, 0, "lantern", hanging="false", waterlogged="false")
     return d
 
 
@@ -47,14 +50,16 @@ def _frame(verso: str):
 
 
 def santella(verso: str = "+z") -> Disegno:
-    """Un'edicola 3 x 4 x 3, aperta verso `verso` (la strada): zoccolo, tre lati
-    di pietra, tetto di lastre, un altare con la candela e una lanterna appesa."""
-    d = Disegno(f"santella{verso}", 3, 4, 3)
+    """La santella votiva del concept: un'edicola 3 x 5 x 3, aperta verso `verso` (la strada). Una fila di gradini di
+    ciottoli davanti, lo zoccolo di ciottoli muschiosi, tre lati di mattoni di pietra con la nicchia davanti
+    (due candele accese) e un vaso di papaveri sul fianco, il tetto a due livelli di gradini di pietra con la lastra
+    d'abete in cima e una lanterna appesa davanti."""
+    d = Disegno(f"santella{verso}", 3, 5, 3)
     cella = _frame(verso)
     for u in range(3):
         for v in range(3):
             x, z = cella(u, v)
-            d.metti(x, 0, z, "stone_bricks")
+            d.metti(x, 0, z, "cobblestone" if u == 2 else "mossy_cobblestone")
             d.metti(x, 3, z, "stone_brick_slab", type="bottom", waterlogged="false")
     for v in range(3):                                   # il fondo
         for y in (1, 2):
@@ -64,10 +69,16 @@ def santella(verso: str = "+z") -> Disegno:
             for y in (1, 2):
                 d.metti(*_xyz(cella(u, v), y), "stone_bricks")
     x, z = cella(1, 1)
-    d.metti(x, 1, z, "chiseled_stone_bricks")            # l'altare
-    d.metti(x, 2, z, "candle", candles="3", lit="true", waterlogged="false")
+    d.metti(x, 1, z, "chiseled_stone_bricks")            # l'altare scolpito
+    d.metti(x, 2, z, "candle", candles="2", lit="true", waterlogged="false")
     x, z = cella(2, 1)
     d.metti(x, 2, z, "lantern", hanging="true", waterlogged="false")
+    for v in (0, 2):                                     # i vasi di papaveri sui gradini dei lati
+        x, z = cella(2, v)
+        d.metti(x, 1, z, "potted_poppy")
+    for u in range(3):                                   # il tetto: un secondo livello di lastre e il colmo d'abete
+        x, z = cella(u, 1)
+        d.metti(x, 4, z, "spruce_slab", type="bottom", waterlogged="false")
     return d
 
 
@@ -95,11 +106,12 @@ def dimensioni_carovana(verso: str) -> tuple[int, int]:
 
 
 def carovana(verso: str = "+x") -> Disegno:
-    """Il campo di un mercante: un carro (pianale, sponde, balle di fieno, botte,
-    ruote di staccionata) e davanti un fuoco con due ceppi. 7 x 3 x 4. `verso`
-    e' dove guarda il fuoco (la strada)."""
+    """La carovana del concept: il campo di un mercante con un carro coperto (pianale d'abete, ruote di botole di quercia,
+    carico di baule, fieno e botte, tendone a botte di lana bianca e gialla con la lanterna sotto) e davanti un
+    fuoco con due ceppi. 7 x 5 x 4. `verso` e' dove guarda il fuoco (la strada)."""
     dx, dz = dimensioni_carovana(verso)
-    d = Disegno(f"carovana{verso}", dx, 3, dz)
+    d = Disegno(f"carovana{verso}", dx, 5, dz)
+    lato = "north" if verso in ("+x", "-x") else "east"          # il piano delle ruote corre lungo il carro
 
     def metti(u, v, y, nome, **prop):
         x, z = _cella_carovana(verso, u, v)
@@ -107,16 +119,28 @@ def carovana(verso: str = "+x") -> Disegno:
 
     for u in range(4):                                   # il pianale 4 x 2
         for v in (1, 2):
-            metti(u, v, 0, "oak_planks")
-    for u in (0, 3):                                     # le sponde ai due capi
+            metti(u, v, 0, "spruce_planks")
+    for u in (0, 3):                                     # i montanti del tendone ai quattro capi
         for v in (1, 2):
             metti(u, v, 1, "oak_fence", waterlogged="false")
-    metti(1, 1, 1, "hay_block", axis="y")
+            metti(u, v, 2, "oak_fence", waterlogged="false")
+    metti(1, 1, 1, "chest", facing="south", type="single", waterlogged="false")
     metti(1, 2, 1, "hay_block", axis="y")
-    metti(2, 2, 1, "barrel", facing="up", open="false")
-    for u in (1, 2):                                     # le ruote
+    metti(2, 2, 1, "hay_block", axis="y")
+    metti(2, 1, 1, "barrel", facing="up", open="false")
+    for u in (1, 2):                                     # le ruote: botole di quercia in piedi sui due lati
         for v in (0, 3):
-            metti(u, v, 0, "dark_oak_fence", waterlogged="false")
+            metti(u, v, 0, "oak_trapdoor", facing=lato, half="bottom", open="true", powered="false",
+                  waterlogged="false")
+            metti(u, v, 1, "oak_trapdoor", facing=lato, half="top", open="true", powered="false",
+                  waterlogged="false")
+    for u in range(4):                                   # il tendone a botte: ai lati scende, in mezzo e' alto
+        colore = "white" if u % 2 == 0 else "yellow"
+        for v in (1, 2):
+            metti(u, v, 3, f"{colore}_wool")
+        for v in (0, 3):
+            metti(u, v, 2, f"{colore}_wool")
+    metti(2, 1, 2, "lantern", hanging="true", waterlogged="false")      # la lanterna sotto il tendone
     metti(5, 1, 0, "campfire", facing="north", lit="true", signal_fire="false", waterlogged="false")
     metti(5, 0, 0, "stripped_oak_log", axis="y")         # i ceppi
     metti(5, 2, 0, "stripped_oak_log", axis="y")

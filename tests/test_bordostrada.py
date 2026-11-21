@@ -24,13 +24,14 @@ def nome_a(m, x, y, z):
 class TestDisegni(unittest.TestCase):
     def test_il_miliare(self):
         m = BS.miliare().modello(VER)
-        self.assertEqual(m.celle.shape, (1, 3, 1))
+        self.assertEqual(m.celle.shape, (1, 4, 1))
         self.assertTrue((m.celle >= 0).all())
+        self.assertEqual(nome_a(m, 0, 3, 0), "lantern")                # la lanterna in cima, come nel concept
 
     def test_la_santella_e_aperta_verso_la_strada(self):
         for verso, (fx, fz) in BS.DIREZIONI.items():
             m = BS.santella(verso).modello(VER)
-            self.assertEqual(m.celle.shape, (3, 4, 3))
+            self.assertEqual(m.celle.shape, (3, 5, 3))
             cx, cz = 1 + fx, 1 + fz                       # la cella di facciata
             self.assertEqual(int(m.celle[cx, 1, cz]), -1, verso)          # aperta
             self.assertEqual(nome_a(m, cx, 2, cz), "lantern", verso)       # la lanterna appesa
@@ -38,16 +39,17 @@ class TestDisegni(unittest.TestCase):
             self.assertEqual(nome_a(m, bx, 1, bz), "stone_bricks")
             self.assertEqual(nome_a(m, 1, 2, 1), "candle")                 # la candela sull'altare
             self.assertEqual(nome_a(m, 1, 1, 1), "stone_bricks")          # l'altare scolpito
-            # il tetto copre tutto
+            # il tetto copre tutto, col colmo d'abete in mezzo
             self.assertTrue((m.celle[:, 3, :] >= 0).all())
+            self.assertEqual(nome_a(m, 1, 4, 1), "slab")
 
     def test_la_carovana_ha_fuoco_carro_e_dimensioni_girate(self):
         for verso in BS.DIREZIONI:
             m = BS.carovana(verso).modello(VER)
             dx, dz = BS.dimensioni_carovana(verso)
-            self.assertEqual(m.celle.shape, (dx, 3, dz))
+            self.assertEqual(m.celle.shape, (dx, 5, dz))
             nomi = {n for n, _ in m.tavolozza}
-            self.assertTrue({"campfire", "planks", "hay_block", "barrel"} <= nomi, verso)
+            self.assertTrue({"campfire", "planks", "hay_block", "barrel", "chest", "wool", "trapdoor"} <= nomi, verso)
             # il fuoco sta dalla parte della strada
             fx, fz = BS.DIREZIONI[verso]
             f = [(x, z) for x in range(dx) for z in range(dz)

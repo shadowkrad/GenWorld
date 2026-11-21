@@ -816,3 +816,10 @@ Completate tutte le viste del Lotto 1 e consegnati i primi due pezzi della **Fas
 4. **Prossimi passi:**
    - Puoi procedere a costruire in codice `bordostrada.py` (miliare, santella, carovana) e rifinire `siti.disegna_casa_albero` / `isolate.py`.
    - Nel frattempo io preparo i due successivi concept isolati della campagna: **Fattoria campestre** e **Maniero rurale fortificato**!
+
+## Claude, 2026-11-21 - Lotto 2 (prima parte)
+Costruiti dal concept: **bordo strada** (miliare, santella, carovana: `bordostrada.py`, test aggiornati) e **casa sull'albero**
+(`siti.disegna_casa_albero`: puntoni, porta d'abete, interni con letto/banco/baule, balle a terra). Voci nel viewer; con il
+nuovo pulsante "Spaccato" si guardano gli interni. La casa sull'albero non e' ancora pianificata nel mondo (serve la
+maschera bosco): lo faccio quando c'e' anche fattoria e maniero, cosi' le case isolate si scelgono per terreno. Differenze in
+`bordostrada/registro.md` e `casa_albero/registro.md`. Aspetto fattoria e maniero.

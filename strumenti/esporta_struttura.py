@@ -386,6 +386,29 @@ def esporta_arredi() -> dict:
     return _griglia_a_json(out, tav, nome="Arredi urbani (10 pezzi)", dx=dx, dy=dy, dz=dz)
 
 
+def esporta_bordostrada() -> dict:
+    """Pietra miliare, santella e carovana (docs/concept/bordostrada) lungo un tratto di strada di ciottoli."""
+    from genworld import bordostrada as BS
+    from genworld import template as TM
+    tav = TavolozzaVoxel()
+    ver = TM.traduttore()
+    dx, dy, dz = 34, 10, 14
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    out[:, 0, :] = tav.b("stone")
+    out[:, 1, :] = tav.b("dirt")
+    out[:, 2, :] = tav.b("grass_block")
+    out[:, 2, 5:9] = tav.b("cobblestone")                      # la strada
+    pezzi = [(BS.miliare(), 3, 3), (BS.santella("+z"), 10, 2), (BS.carovana("+x"), 22, 9)]
+    for d, x0, z0 in pezzi:
+        m = d.modello(ver)
+        ids = {i: tav._registra(nome, **{k: str(v) for k, v in dict(prop).items()})
+               for i, (nome, prop) in enumerate(m.tavolozza)}
+        for (x, y, z), v in np.ndenumerate(m.celle):
+            if v >= 0 and 0 <= x0 + x < dx and 0 <= 3 + y < dy and 0 <= z0 + z < dz:
+                out[x0 + x, 3 + y, z0 + z] = ids[int(v)]
+    return _griglia_a_json(out, tav, nome="Bordo strada (miliare, santella, carovana)", dx=dx, dy=dy, dz=dz)
+
+
 def esporta_banco() -> dict:
     """Il banco del mercato (docs/concept/banchi) su un diorama di lastricato."""
     tav = TavolozzaVoxel()
@@ -435,9 +458,10 @@ def genera_tutto():
     print("Esportazione arredi e banco...")
     catalogo["arredi"] = esporta_arredi()
     catalogo["banchi"] = esporta_banco()
+    catalogo["bordostrada"] = esporta_bordostrada()
 
     print("Esportazione casa sull'albero (prova di concept)...")
-    catalogo["casa_albero"] = esporta_sito("casa_albero", "Casa sull'Albero (prova)", 24, 24, 24)
+    catalogo["casa_albero"] = esporta_sito("casa_albero", "Casa sull'Albero", 24, 24, 24)
 
     print("Esportazione santuario...")
     catalogo["santuario"] = esporta_sito("santuario", "Santuario dei Pellegrini", 24, 20, 24)
