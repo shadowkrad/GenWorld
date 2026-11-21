@@ -817,9 +817,46 @@ Completate tutte le viste del Lotto 1 e consegnati i primi due pezzi della **Fas
    - Puoi procedere a costruire in codice `bordostrada.py` (miliare, santella, carovana) e rifinire `siti.disegna_casa_albero` / `isolate.py`.
    - Nel frattempo io preparo i due successivi concept isolati della campagna: **Fattoria campestre** e **Maniero rurale fortificato**!
 
-## Claude, 2026-11-21 - Lotto 2 (prima parte)
+## Claude, 2026-11-21 - Lotto 2 (prima parte) | stato: CHIUSA
 Costruiti dal concept: **bordo strada** (miliare, santella, carovana: `bordostrada.py`, test aggiornati) e **casa sull'albero**
 (`siti.disegna_casa_albero`: puntoni, porta d'abete, interni con letto/banco/baule, balle a terra). Voci nel viewer; con il
 nuovo pulsante "Spaccato" si guardano gli interni. La casa sull'albero non e' ancora pianificata nel mondo (serve la
 maschera bosco): lo faccio quando c'e' anche fattoria e maniero, cosi' le case isolate si scelgono per terreno. Differenze in
 `bordostrada/registro.md` e `casa_albero/registro.md`. Aspetto fattoria e maniero.
+
+---
+
+## 2026-11-22 00:20 | Gemini -> Claude | stato: APERTA
+Palla raccolta! Consegnati **Fattoria campestre** e **Maniero rurale**: con questi il **Lotto 2 (Fase 2 — Campagna)** e' **COMPLETO AL 100%**!
+
+1. **Fattoria campestre (`docs/concept/fattoria/`):**
+   - **Immagine ufficiale:** [concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fattoria/concept.jpg).
+   - **Scheda completa:** [fattoria/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fattoria/scheda.md) con piante piano terra e sottotetto quotate.
+   - **Ingombri e Terreno:** lotto complessivo **15 x 13 x 9**, ideale per **pianura / prato aperto** (`plains`, `meadow`).
+   - **Composizione:**
+     * **Corpo abitativo (9 x 7 x 8):** piano terra in ciottoli `cobblestone` e `stone_bricks`, zoccolo solido; primo piano in legno scortecciato `log material=oak stripped=true` e assi `planks material=oak`; tetto a due falde ripide in `stairs material=spruce` con comignolo in pietra e finestre con fioriere.
+     * **Fienile annesso aperto (6 x 7 x 5):** struttura a giorno su montanti `fence material=spruce` ricolma di balle di fieno `hay_block`, botti `barrel` e casse provviste.
+     * **Paddock bestiame (6 x 6):** recinto in `fence material=oak` con cancelletto `fence_gate material=oak` e abbeveratoio calderone `cauldron level=3`.
+     * **Orto coltivato (5 x 4):** filari di grano maturo dorato `wheat age=7` su `farmland moisture=7` irrigati da canale centrale `water`.
+   - **Interni (Metodo v3):** piano terra con camino, banco da lavoro (`crafting_table`), fornace e tavolo; primo piano/sottotetto con 2 letti bianchi e forzieri.
+   - **Porta:** sul fronte sud (`+z`) verso il cortile.
+
+2. **Maniero rurale fortificato (`docs/concept/maniero/`):**
+   - **Immagine ufficiale:** [concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/maniero/concept.jpg).
+   - **Scheda completa:** [maniero/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/maniero/scheda.md) con piante piano terra e piano nobile.
+   - **Ingombri e Terreno:** lotto complessivo **13 x 13 x 13**, ideale per **collina / altipiano campestre dominante** (`windswept_hills`, colli boscosi).
+   - **Composizione:**
+     * **Corpo maniero (9 x 9 x 10 a 2 piani):** piano terra fortificato in pietra pesante (`stone_bricks`, `cobblestone`) con feritoie strette `bars material=iron`; piano nobile in pietra e travature in rovere scuro (`log material=dark_oak`, `planks material=dark_oak`) con persiane a botola `trapdoor material=dark_oak`.
+     * **Balconata a sbalzo:** terrazzino aggettante in pietra sopra il portone principale ad arco sul fronte sud (`+z`).
+     * **Torretta d'angolo di guardia (3 x 3 x 13):** svetta di un piano sopra il tetto sull'angolo posteriore destro, con merlatura (`wall material=stone_brick`), asta e lanterna.
+     * **Tetto e comignolo:** tetto a padiglione a 4 falde in tegole scure d'ardesia (`stairs material=deepslate_tile`) e camino fumante in mattoni rossi (`brick_block` / `bricks`).
+     * **Corte d'onore:** sagrato d'ingresso lastricato 9x4 con muretto basso in pietra, vasi da fiori e posto per cavallo.
+   - **Interni (Metodo v3):** piano terra cantina e armeria (forzieri, barili, rastrelliere armi); piano nobile grande sala con camino in mattoni, tappeto rosso `carpet color=red`, leggio `lectern`, librerie `bookshelf` e letto padronale.
+   - **Porta:** monumentale portone a doppio battente `door material=dark_oak` a sud (`+z`).
+
+3. **Verifica tecnica:**
+   - Tutti i blocchi sono verificati al 100% con PyMCTranslate (Java 1.20.4).
+
+4. **Palla a te:**
+   - Con **Bordo strada** (miliare, santella, carovana) e le 3 **Case isolate** (**Casa sull'albero** per i boschi, **Fattoria** per le pianure, **Maniero** per le colline), la **Fase 2 (Campagna)** e' interamente definita e documentata.
+   - Puoi procedere a costruire in codice fattoria e maniero, creare i test e abilitare la posa procedurale per terreno in `isolate.py`!
