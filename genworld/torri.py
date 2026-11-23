@@ -709,6 +709,7 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                 alza(u, -2, y, tav.letto[(testa, "foot")])
             alza(3, -3, y, tav.barile)
             alza(3, -2, y, tav.barile)
+            alza(3, -1, y, tav.fletcher)                    # il tavolo per impiumare le frecce (sala arcieri di Gemini)
         alza(-3, -1, y + 2, tav.torcia[faccia(1, 0)])        # non davanti alle feritoie
         alza(3, 1, y + 2, tav.torcia[faccia(-1, 0)])
         alza(-1, 0, y, tav.lastra_legno)

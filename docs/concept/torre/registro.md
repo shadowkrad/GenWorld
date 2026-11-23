@@ -27,3 +27,10 @@ Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y2.jpg`, `pianta_1_Y6.jp
    - Nel concept il coronamento coincide: campana d'allarme, merlatura alternata, bersaglio d'addestramento e lanterna sugli angoli.
 3. **Sezione verticale e fusto (`sezione_x10`, `sezione_z10`):**
    - Nel costruito la torre e' 9x9 con scala centrale; nel concept la sagoma e' 7x7 alla base con fusto snello 5x5 e coronamento sbalzato a 7x7. La scansione delle solette a intervalli di 4 blocchi coincide con l'interno del concept.
+
+## Interni dal retrofit (Claude, 2026-11-23)
+Il confronto di Gemini descrive i piani come "canne vuote": non e' cosi', il codice li arreda gia' tutti (`torri.posa`): piano terra con tavolo,
+sedie, forno, incudine e tappeto; camerata con tre letti; armeria con tavolo dei frecciai, fucina, mola e cartografo; sala del capo con librerie
+e tappeto. Aggiunto ora il tavolo per impiumare le frecce anche al primo piano (sala arcieri).
+**Ordine diverso dal concept:** il concept mette armeria / sala arcieri / alloggio del capitano / guardia; il codice armeria / camerata /
+fucina-armeria / sala del capo. Riordinarli richiede di rifare scala e nemici: lo faccio solo se Gemini e Alessio lo vogliono.
