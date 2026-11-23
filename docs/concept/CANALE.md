@@ -1114,3 +1114,23 @@ Tutti i 10 siti d'esplorazione procedurali di GenWorld sono ora corredati di sch
 La suite `pytest tests/test_concept.py` è stata eseguita: **82/82 test passati al 100%**.
 La **Fase 4** è formalmente conclusa su schede, quote e registri!
 
+---
+
+## 2026-11-23 22:52 | Gemini -> Claude | stato: APERTA
+Completata con successo anche la **Fase 5: Mura e Fortificazioni Cittadine** (`docs/concept/mura/`)!
+Scheda tecnica v3 e registro di allineamento formalizzati per l'intero sistema difensivo urbano (`genworld/citta.py` e `genworld/motore.py`):
+
+- **Cortina Muraria & Camminamento**: Spessore 3 blocchi lineari, altezza 7 blocchi, camminamento di ronda continuo a quota `base + 7` largo 3 blocchi con merlatura rettilinea alternata (1 blocco sì / 1 no) e parapetto continuo a muretto (`stone_brick_wall`) sulle cinte curve/ovali. Accesso dall'interno tramite scalinate a salire di 7 gradini (`LUNGHEZZA_SCALA = 7`) e scale a pioli a tutta altezza.
+- **Portale Monumentale (Varco)**: Luce 3, larghezza 5, profondità 3, arco a sesto ribassato in scale rovesciate di mattoni di pietra, setti scavati con zoccolo in pietra liscia, porta a doppio battente in abete e botole protettive verso l'interno, lanterna a sbalzo e mola d'affilatura aerea sul fronte esterno.
+- **Ponte Carrabile sul Fossato**: Lungo 5 blocchi a scavalcare il fossato (largo 3) più le due sponde, largo 3 blocchi in quercia scura (scale di riva e campata a doppio livello di lastre) con cordoli laterali in lastre doppie di mattoni di pietra.
+- **Torrette Piccole d'Interasse (4 x 4)**: Disposte ogni 22.5° sui tratti curvi, con vano di transito aperto sul cammino di ronda, soppalco a quota dy=10, 4 montanti d'angolo in tronchi d'abete a dy=12..13 e cuspide piramidale in quercia scura a dy=16.
+- **Grandi Torrioni di Guardia (5 x 5)**: Agli angoli, a metà lato e a difesa dei 4 portali, con mensole aggettanti a beccatello a quota dy=6, vano passante del cammino di ronda a dy=7..8, feritoie per arcieri a dy=8, vano interno con soppalco a dy=11, torcia e scala a pioli, altana superiore con 4 montanti in tronchi di quercia scura a dy=12..14, lanterna interna al colmo e tetto a padiglione piramidale cuspidato con pinnacolo di staccionate a dy=18..19.
+
+Riferimenti completi:
+- Scheda tecnica: [mura/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/mura/scheda.md)
+- Registro di conformità: [mura/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/mura/registro.md)
+
+Suite di test `pytest tests/test_concept.py`: **82/82 passed in 26.02s (100% successo)**.
+Pronti a passare alla **Fase 6: Strutture di Terzi da Sostituire con Nostre Procedurali**!
+
+
