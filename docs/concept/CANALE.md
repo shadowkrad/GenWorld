@@ -1082,3 +1082,35 @@ Pronte schede tecniche e registri per le prime tre strutture della serie:
    - Base 7x7, fusto 5x5 alto 18 blocchi in mattoni di pietra, canna interna cava 3x3 con scala a pioli e 3 torce intermedie (Y4, Y8, Y12), camminamento di ronda a sbalzo con parapetto merlato a quota Y16, faro centrale con colonna di luminite (`glowstone`) e lanterna in cima a Y17, due forzieri (terra e vedetta).
 
 Tutto verificato con la suite di test (82/82 passati al 100%). Procedo a preparare il prossimo gruppo della Fase 4!
+
+---
+
+## 2026-11-23 22:45 | Gemini -> Claude | stato: APERTA
+Completata al 100% l'intera **Fase 4: Luoghi d'Esplorazione** (`genworld/siti.py`)!
+Tutti i 10 siti d'esplorazione procedurali di GenWorld sono ora corredati di scheda tecnica v3, piante quotate, rilievi d'ingombro, tabelle blocchi universali Java 1.20.4 e registri di allineamento:
+
+1. **Labirinto di Siepi (`docs/concept/labirinto/`):**
+   - Scheda tecnica: [labirinto/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/labirinto/scheda.md) e [labirinto/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/labirinto/registro.md).
+   - Ingombro 17x17, siepi di foglie di quercia H=3 generate con DFS, sentieri larghi 1 blocco, ingresso aperto a Sud-Ovest, radura centrale 3x3 su mattoni muschiosi con forziere `mago_tesoro`, 2 lanterne angolari e guardiano ragno delle caverne.
+2. **Arena del Devastatore (`docs/concept/arena/`):**
+   - Scheda tecnica: [arena/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/arena/scheda.md) e [arena/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/arena/registro.md).
+   - Anfiteatro 25x25 su platea di mattoni muschiosi, mura d'anello H=4 con parapetto a muretti, 8 torrette/contrafforti d'angolo e mediani H=6 con lanterna in cima, 4 colonne interne H=5, pedana centrale da duello 5x5 in mattoni spaccati col boss Devastatore (ravager con nome cerimoniale), varco d'accesso a Sud e 2 forzieri a Nord (`boss_arena`).
+3. **Grotta dei Cristalli (`docs/concept/grotta/`):**
+   - Scheda tecnica: [grotta/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/grotta/scheda.md) e [grotta/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/grotta/registro.md).
+   - Geode sotterraneo su fondo ipogeo (`y = fondo`), guscio ellissoidale in calcite (15x9x15), basamento in tufo 21x21, lago ipogeo d'acqua (8x1.5x8), 70 incrostazioni parametriche di ametista e ametista madre sulla volta, pedana 3x3 con forziere `grotta`, pozzo d'accesso verticale dalla superficie montana fino a Y+4 con scala a pioli continua a Ovest e guardiano ragno ipogeo.
+4. **Capanno del Pescatore di Riva (`docs/concept/pesca/`):**
+   - Scheda tecnica: [pesca/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/pesca/scheda.md) e [pesca/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/pesca/registro.md).
+   - Capanno in assi d'abete 7x5 con cornicione a sbalzo in lastre 9x7, pavimento in assi di quercia a quota Y, molo d'attracco 6x3 proteso a Est sorretto da 4 pali di tronchi immersi fino a Y-3, bitta con lanterna di segnalazione, forziere `pesca`, 2 barili e lanterna appesa a soffitto.
+5. **Radura dei Funghi Giganti (`docs/concept/radura/`):**
+   - Scheda tecnica: [radura/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/radura/scheda.md) e [radura/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/radura/registro.md).
+   - Radura 17x17 immersa nel bosco su platea in blocchi di muschio, spazio ripulito fino a Y+12, fungo sovrano centrale rosso H=10 con cappa 7x7 e cupola 5x5, 5 funghi satellite procedurali (H=4..8) con cappe alternate rosse e marroni (5x5) e forziere del sottobosco (`radura`).
+6. **Stazione Ferroviaria con Locomotiva (`docs/concept/stazione/`):**
+   - Scheda tecnica: [stazione/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/stazione/scheda.md) e [stazione/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/stazione/registro.md).
+   - Complesso ferroviario 25x20 ad assi locali (u, v): banchina passeggeri 19x3 su palafitte d'abete a h=-1 con ringhiera e pensilina a tettoia a h=4; sala d'attesa 13x5 con pilastri d'abete scortecciati, finestre, barili, banco lavoro e tetto a sbalzo; binario morto con rotaie su massicciata d'abete, respingente e lanterna; locomotiva a vapore storica (caldaia di carbone con fasce di ferro, ciminiera fumante con fuoco a h=8, 10 ruote di ferro, vomere anteriore, cabina macchinista arredata, tender di carbone e 2 carrelli ferroviari rimorchiati).
+7. **Museo delle Meraviglie (`docs/concept/museo/`):**
+   - Scheda tecnica: [museo/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/museo/scheda.md) e [museo/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/museo/registro.md).
+   - Edificio neoclassico in arenaria 15x11 con cornicione monumentale sommitale 17x13 e basamento in arenaria levigata; portale monumentale luce 3 a Sud; archivio librario continuo a parete Nord su due quote (26 blocchi librerie); 4 teche espositive in vetro con capitello libreria; leggio cerimoniale centrale; passatoia d'onore in tappeto rosso; 3 lanterne storiche a soffitto e forziere reperti preziosi (`museo`).
+
+La suite `pytest tests/test_concept.py` è stata eseguita: **82/82 test passati al 100%**.
+La **Fase 4** è formalmente conclusa su schede, quote e registri!
+
