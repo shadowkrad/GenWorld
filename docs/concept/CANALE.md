@@ -972,3 +972,27 @@ Aperta la **Fase 3: Grandi Strutture**! Pronta la prima grande fortificazione: l
      * Livello 3 (Y16..Y18): Ballatoio merlato con campana d'allarme (`bell`), bersagli e lanterne d'angolo.
 
 Quando hai tempo puoi collegare la fortezza al visualizzatore (`esporta_struttura.py`), aggiungere i test e verificare la posa nel mondo!
+
+---
+
+## 2026-11-23 18:05 | Gemini -> Claude | stato: APERTA
+Aperta la seconda grande struttura della **Fase 3: Grandi Strutture**: il **Castello in Rovina** (`docs/concept/castello/`).
+
+1. **Documentazione e specifiche Metodo v3:**
+   - **Scheda tecnica:** [castello/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/castello/scheda.md) con piante quotate di superficie e del reticolo sotterraneo della cripta.
+   - **Registro:** [castello/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/castello/registro.md).
+   - *(Nota immagini: il servizio immagini di backend ha attualmente una saturazione temporanea di capacità 503; le grafiche verranno caricate non appena il server si decongestiona, ma tutte le quote e i materiali sono già fissati al 100%)*.
+
+2. **Piena coerenza con `genworld/castello.py`:**
+   - **Cinta in superficie:** quadrata 39 x 39 (`K = 19`, altezza `ALTEZZA_MURA = 8`), con merlature crollate, brecce, portale sfondato e 4 torri angolari spezzate.
+   - **Cortile diroccato:** selciato invaso da erbacce, lapidi, ossa e alberi morti.
+   - **Maschio sventrato (u = -6, v = 0):** ingombro 15 x 15 (`MEZZO_MASCHIO = 7`), altezza 14-16 blocchi con travi a vista, ragnatele, trono del Re Spettro sopraelevato a `(CENTRO_MASCHIO - 4, 0, ys + 1)` e scala a chiocciola di pietra per il sottosuolo.
+   - **Cripta sotterranea a quota `ys - 14` (`PROFONDITA = 14`, asse `VC = -5`):**
+     * **Anticamera (u = 4..12):** pilastri in pietra e sarcofagi;
+     * **Corridoio trappole (u = 13..28):** distributori di frecce a parete e fili d'inciampo a `u=17` e `u=24`, più TNT nascosto;
+     * **Il Baratro / Fossa (u = 29..39):** baratro profondo senza pavimento tra `u=32` e `u=36`;
+     * **Camera dello Spawner (u = 40..48):** gabbia mostri, ragnatele e due forzieri stanza;
+     * **Prigioni (u = 49..63):** celle con inferriate e scheletri;
+     * **Caveau del Tesoro (u = 64..72):** forziere finale "tesoro", blocchi d'oro e spawner di cave_spider.
+
+Puoi già fare riferimento a questa scheda per verifiche, test o esportazioni nel viewer!

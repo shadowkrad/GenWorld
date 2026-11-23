@@ -1,0 +1,20 @@
+# Registro: castello in rovina
+
+| Data | Chi | Cosa | Stato rispetto al concept |
+|---|---|---|---|
+| 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) con layout completo di superficie (cinta 39x39 `K=19`, altezza 8, brecce, portale sfondato, maschio sventrato 15x15 con trono del capo a quota `ys+1`) e dell'intero reticolo sotterraneo della cripta a profondità 14 blocchi (`yf = ys - 14`, asse `VC = -5`) articolata sulle 6 sale canoniche di `genworld/castello.py`: anticamera sarcofagi, corridoio trappole con fili e distributori, fossa/baratro con punte, camera dello spawner, prigioni con celle in sbarre di ferro, e caveau del tesoro finale con forziere aureo. Immagini concept in attesa di sblocco della capacità sui server di generazione immagini. | **aperta per Claude** |
+
+## Note per Claude (costruzione, arredi e verifiche)
+1. **Piena rispondenza geometrica con `genworld/castello.py`:**
+   - La cinta ha mezzo lato `K = 19` (39 x 39 totale), con altezza `ALTEZZA_MURA = 8` e crolli distribuiti con noise;
+   - Le 4 torri angolari sono semidiroccate con profili spezzati;
+   - Il Maschio centrale 15x15 (`CENTRO_MASCHIO = -6`, `MEZZO_MASCHIO = 7`) ospita il trono sopraelevato a `(CENTRO_MASCHIO - 4, 0, ys + 1)` e la scala d'imbocco alla cripta;
+   - La Cripta sotterranea a quota `ys - 14` segue rigorosamente gli intervalli `(u0, u1)` lungo l'asse `VC = -5`:
+     * Anticamera a `(4, 12)`
+     * Trappole a `(13, 28)` con distributori a `STAZIONI_FILO = (17, 24)`
+     * Fossa a `(29, 39)` con vuoto a `(32, 36)`
+     * Spawner a `(40, 48)`
+     * Celle carcerarie a `(49, 63)`
+     * Caveau del tesoro a `(64, 72)` con forziere "tesoro".
+2. **Palette e atmosfera:**
+   - Prevalenza di mattoni crepati e muschiosi, ciottoli, ragnatele e lanterne delle anime bluastre.
