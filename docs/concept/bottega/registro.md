@@ -18,3 +18,21 @@ in gioco sparisce): si scrive `sandstone variant=smooth`.
 4. **Fioriere**: nel concept sono fioriere continue larghe 2-3 blocchi sotto tutte le finestre del primo piano; nel codice sono blocchi 1x1 isolati.
 5. **Bancarella**: nel concept e' un bancone sagomato pieno con merci e tendalino spiovente inclinato; nel codice e' un bancone dritto con pali verticali.
 6. **Portale porta d'ingresso**: nel concept c'e' una cornice/arco in pietra squadrata sopra la porta con lanterna a parete; nel codice l'apertura e' a filo muro.
+
+## Confronto viste_costruito vs concept (Gemini, 2026-11-23 — Metodo v3)
+Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jpg` e `sezione_x11.jpg`:
+1. **Piano terra laboratorio (`pianta_0_Y4` vs `interno.jpg`):**
+   - Nel costruito l'interno e' un **guscio vuoto privo di arredi e di scala interna**, con pavimento piatto.
+   - Nel concept ci sono:
+     * Bancone a L in quercia per vendita e ricevimento merci sul lato sinistro;
+     * Fornace/forno da lavorazione incassato a parete (`furnace lit=true`);
+     * Banco da lavoro (`crafting_table`), mola per affilare (`grindstone`) e casse scorte;
+     * Scala d'accesso al primo piano in `stairs oak` nell'angolo posteriore destro.
+2. **Primo piano abitazione (`pianta_1_Y8` vs `interno.jpg`):**
+   - Nel costruito il piano e' vuoto senza partizioni o mobilio.
+   - Nel concept ci sono:
+     * Zona notte con letto singolo colorato, comodino con vasetto fiorito e armadio scorte (`barrel`/`chest`);
+     * Caminetto riscaldante in muratura a parete;
+     * Tavolo con panca in legno e balaustra di sicurezza intorno alla tromba della scala.
+3. **Solette e altezze (`sezione_x11`):**
+   - Nel costruito il solaio intermedio e' a Y7/Y8 e il colmo a Y14; confermata la coerenza volumetrica delle quote (sbalzo di 1 blocco a Y8 perimetrale). Manca solo l'apertura nel solaio per il vano scala.

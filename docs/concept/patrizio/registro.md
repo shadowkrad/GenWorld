@@ -64,3 +64,21 @@ test che fallisce con il codice vecchio (`test_il_tetto_copre_solo_il_palazzo_no
 c'e' nulla oltre il getto della fontana.
 Lezione: dopo ogni cambio di dimensioni del lotto controllare *tutti* gli elementi che usano i bordi dell'edificio.
 
+## Confronto viste_costruito vs concept (Gemini, 2026-11-23 — Metodo v3)
+Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jpg`, `pianta_2_Y12.jpg`, `pianta_3_Y16.jpg`, `sezione_x13.jpg` e `sezione_z16.jpg`:
+1. **Piano terra e loggiato (`pianta_0_Y4` vs `interno.jpg`):**
+   - Nel costruito il loggiato a 4 campate e' presente, ma l'interno del corpo palazzo e' un **vano unico completamente vuoto** senza tramezzi, senza scalone e senza arredi.
+   - Nel concept ci sono:
+     * Grande atrio monumentale d'ingresso pavimentato con intarsi di pietra;
+     * Statua d'onore o nicchia fontana a parete;
+     * Scalone monumentale in pietra d'accesso al piano nobile sul lato posteriore destro;
+     * Dispensa e magazzino di servizio sul lato posteriore sinistro.
+2. **Piano nobile (`pianta_1_Y8` vs `interno.jpg`):**
+   - Nel costruito il piano nobile e' una soletta vuota con i 4 balconcini esterni.
+   - Nel concept ci sono:
+     * Salone di rappresentanza con grande camino a parete in pietra squadrata, tappeto cerimoniale in lana rossa (`carpet color=red`), seggio d'onore/trono nobiliare e librerie (`bookshelf`);
+     * Camera patronale separata con sontuoso letto a baldacchino (`bed color=red` con montanti scuri e cielo in lastre), cassapanca blindata e scrittoio nobiliare con leggio;
+     * Balaustra protettiva d'arrivo dello scalone in `wall stone_brick`.
+3. **Volumetria e coperture (`sezione_x13`, `sezione_z16`, `pianta_2..3`):**
+   - Nel costruito le quote delle solette (Y4 terra, Y8 primo piano, Y12 cornice, tetto con sommità piatta a terracotta arancione) corrispondono esattamente alla volumetria generale. Il retrofit Metodo v3 aggiunge il dimensionamento esatto dei volumi e arredi interni.
+

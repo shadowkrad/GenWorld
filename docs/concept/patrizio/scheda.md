@@ -1,8 +1,43 @@
 # Scheda: palazzo patrizio
 
-Immagine: `concept.jpg` (in questa cartella).
+Immagini: `concept.jpg` (vista isometrica esterna), `interno.jpg` (spaccato 3D su due livelli e loggiato).
 Ingombro consigliato: 13 x 20 (edificio 13 x 13 a 2 piani + piazzetta frontale 13 x 7 con fontana).
 Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica per bioma.
+
+---
+
+## Pianta e interni schematici (Metodo v3)
+
+```
+PIANTA PIANO TERRA — LOGGIATO E ATRIO MONUMENTALE (quota base + 0..base + 4):
+Ingombro corpo palazzo: 13 x 13 (dietro alla piazzetta 13 x 7).
+  +---+---+---+---+---+---+---+---+---+---+---+---+---+
+  | M | M | M | M | M | M | M | M | M | M | M | M | M |  M = muro stone_bricks / smooth_stone
+  | M | D | D | . | . | . | . | . | . | . | S | S | M |  D = dispensa/deposito nobiliare (chest + barrel)
+  | M | D | D | . | . | . | . | . | . | . | S | S | M |  S = scalone monumentale in pietra (stairs stone_brick)
+  | M | . | . | . | . | . | . | . | . | . | . | . | M |  N = fontanella interna a nicchia / statua d'onore
+  | M | . | . | . | . | N | N | . | . | . | . | . | M |  P = pilastri loggiato frontale (smooth_stone 2x2)
+  | M | . | . | . | . | N | N | . | . | . | . | . | M |  A = arco a tutto sesto (stairs stone_brick half=top)
+  | M | M | M | M | d | d | M | M | M | M | M | M | M |  d = portone nobiliare doppio (door dark_oak)
+  | . | . | . | . | . | . | . | . | . | . | . | . | . |  L = loggiato coperto aperto
+  | P | P | . | A | P | P | . | A | P | P | . | A | P |
+  +---+---+---+---+---+---+---+---+---+---+---+---+---+
+                      fronte piazzetta (+z)
+
+PIANTA PRIMO PIANO — PIANO NOBILE (quota base + 5..base + 8):
+Pareti in calcite con cornici in smooth_sandstone, soffitto a cassettoni.
+  - Gran Salone d'Onore (zona centrale e fronte):
+    * Pavimento lastricato con grande tappeto cerimoniale rosso (`carpet color=red`);
+    * Camino monumentale a parete in pietra squadrata con cappa alta e fuoco da campo protetto;
+    * Trono o seggiola d'onore in legno scuro lavorato con tavola delle udienze;
+    * Scaffali di libri e tomi antichi (`bookshelf`) e lampadari a sospensione con catene e lanterne.
+  - Balconi di rappresentanza: 4 balconcini con porta-finestra (3 sul fronte, 1 sull'angolo destro), parapetto in ferro (`bars iron`) e fioriere lussureggianti.
+  - Camera Padronale (ala Ovest):
+    * Letto a baldacchino matrimoniale (`bed color=red` con colonnine `fence dark_oak` e cielo di lana/lastre);
+    * Cassapanca nobiliare blindata (`ender_chest` o `chest`);
+    * Scrittoio privato con leggio (`lectern`) e candele profumate.
+  - Arrivo dello scalone monumentale protetto da balaustra in pietra (`wall stone_brick`).
+```
 
 ## Misure e Quote Geometriche di Dettaglio (Allineate alla lettura indipendente 2026-11-14)
 - **Sedime e Inviluppo:** Lotto **13 x 20** a terra (corpo palazzo 13 x 13 + piazzetta antistante profonda 7 blocchi).
