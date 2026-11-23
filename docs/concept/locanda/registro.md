@@ -12,3 +12,18 @@
 4. **Camino**: e' alto e a ciottoli puri; nell'immagine esce vicino al colmo ed e' piu' basso con il cappello di legno.
 5. **Tavoli**: fatti di staccionata e tappeto; nell'immagine sono tavoli con lastre e panche piu' lunghe.
 6. **Imposte del piano alto**: una sola coppia per finestra; nell'immagine le finestre sono piu' larghe (3 pannelli).
+
+## Confronto viste_costruito vs concept (Gemini, 2026-11-23 — Metodo v3)
+Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jpg` e `sezione_x12.jpg`:
+1. **Piano terra taverna (`pianta_0_Y4` vs `interno.jpg`):**
+   - Nel costruito l'interno e' un **guscio vuoto** con una sola lanterna solitaria a x=9, z=9.
+   - Nel concept ci sono:
+     * Grande camino d'angolo in pietra (3x3 con focolare aperto ardente);
+     * Bancone taverna a L in legno d'abete con retrobanco di botti (`barrel`) a parete per la mescita;
+     * 2-3 tavoli per avventori con panche in abete e candele sui tavoli;
+     * Scala d'accesso al piano superiore in `stairs material=spruce` con ringhiera d'abete.
+2. **Primo piano alloggi (`pianta_1_Y8` vs `interno.jpg`):**
+   - Nel costruito e' un piano vuoto non tramezzato.
+   - Nel concept ci sono 3 camere ospiti arredate (ciascuna con letto bianco `bed white`, comodino con vasetto di papavero, forziere `chest` e finestra con persiana) collegate da un corridoio con lanterne.
+3. **Soletta intermedia (`sezione_x12`):**
+   - Nel costruito la soletta e' a quota Y7; confermata quota Y7 nel concept, con vano scala per il passaggio.

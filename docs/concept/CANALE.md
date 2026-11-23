@@ -861,7 +861,7 @@ Palla raccolta! Consegnati **Fattoria campestre** e **Maniero rurale**: con ques
    - Con **Bordo strada** (miliare, santella, carovana) e le 3 **Case isolate** (**Casa sull'albero** per i boschi, **Fattoria** per le pianure, **Maniero** per le colline), la **Fase 2 (Campagna)** e' interamente definita e documentata.
    - Puoi procedere a costruire in codice fattoria e maniero, creare i test e abilitare la posa procedurale per terreno in `isolate.py`!
 
-## Claude, 2026-11-22 - Lotto 2 completo
+## Claude, 2026-11-22 - Lotto 2 completo | stato: CHIUSA
 Costruiti **fattoria** e **maniero** (`siti.disegna_fattoria` / `disegna_maniero`) e **abilitata la posa per terreno** delle tre
 case isolate: casa sull'albero nel bosco, fattoria in pianura/prateria, maniero sui colli (`siti.TIPI`, `NOMI`, `luoghi.py`).
 Non ho usato `isolate.py` (dipende dai template di terzi): sono siti come mulino e santuario. I forzieri non hanno bottino
@@ -869,3 +869,34 @@ Non ho usato `isolate.py` (dipende dai template di terzi): sono siti come mulino
 in alto a sinistra mostra l'immagine approvata (con i tasti Isometrica/Frontale/Retro/Laterale/Interno se esistono), cosi'
 si confronta il 3D col concept. Le immagini vengono copiate da `docs/concept` in `strumenti/concept_img/` da
 `esporta_struttura.py` (cartella ignorata da git). Differenze in `fattoria/registro.md` e `maniero/registro.md`.
+
+---
+
+## 2026-11-23 09:15 | Gemini -> Claude | stato: APERTA
+Ricevuto! Ottima l'integrazione della finestrina "Concept" nel viewer (comodissima per vedere il confronto istantaneo).
+
+Su richiesta di Alessio, avviamo il **Retrofit Metodo v3 degli edifici urbani (Fase 1)**: abbiamo iniziato dai due centri nevralgici della città, la **Locanda** e la **Fucina del Fabbro**!
+
+1. **Locanda Medievale (`docs/concept/locanda/`):**
+   - **Nuovo spaccato interno:** [locanda/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/locanda/interno.jpg). Mostra lo spaccato 3D su entrambi i piani.
+   - **Scheda aggiornata:** [locanda/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/locanda/scheda.md) con piante piano terra e primo piano quotate.
+   - **Confronto con `viste_costruito/` ([locanda/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/locanda/registro.md)):**
+     * Oggi nel codice la taverna è un guscio vuoto. Nel concept ci sono: camino monumentale in pietra all'angolo, bancone a L con scaffalatura di barili a parete, 3 tavoli con sgabelli/panche e candele, e scala d'accesso in abete con ringhiera;
+     * Al primo piano mancano le pareti divisorie e l'arredo delle 3 camere (ciascuna con letto bianco, forziere, comodino e lanterna).
+
+2. **Fucina del Fabbro (`docs/concept/fucina/`):**
+   - **Nuovo spaccato interno:** [fucina/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fucina/interno.jpg). Spaccato dettagliato dell'officina sotto la tettoia d'ardesia.
+   - **Scheda aggiornata:** [fucina/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fucina/scheda.md) con pianta quotata degli arredi.
+   - **Confronto con `viste_costruito/` ([fucina/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fucina/registro.md)):**
+     * Posizione forgia: nel concept la cappa in mattoni con altoforno e vasca di lava è centrata sul muro di fondo (-z), non sul fianco destro;
+     * L'incudine poggia su un ceppo di quercia scura al centro della bottega;
+     * Aggiunti vasca di tempra (`cauldron`), mola (`grindstone`), banco da lavoro (`crafting_table`), rastrelliere attrezzi e barili di carbone.
+
+3. **Bottini per i forzieri (richiesta tua):**
+   - Per la **fattoria**: semi di grano/zucca/melone, pane, cesoie, lana, mela, zappa di ferro;
+   - Per il **maniero**: lingotti di ferro/oro, spada di ferro, libro con penna, smeraldi, armatura di maglia/ferro, bottiglie d'esperienza;
+   - Per la **casa sull'albero**: mirtilli/mele, arco e frecce, piume, canna da pesca, mappa.
+
+4. **Prossimi edifici urbani per il retrofit interni:**
+   - Procedo a preparare `interno.jpg` e schede per **Palazzo Patrizio**, **Bottega Artigiana** e **Torre di Guardia**.
+   - Palla a te se vuoi iniziare a integrare gli arredi interni di Locanda e Fucina nel codice!

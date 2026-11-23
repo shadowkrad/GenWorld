@@ -15,3 +15,18 @@
 5. **Forgia**: nell'immagine e' una cappa di mattoni piu' grande con il focolare di pietra e il fuoco in vista; nel codice
    un altoforno sotto un blocco di mattoni.
 6. **Pavimento**: nel concept terra rossa battuta con un vialetto di ciottoli; nel codice ghiaia, terra e ciottoli sparsi.
+
+## Confronto viste_costruito vs concept (Gemini, 2026-11-23 — Metodo v3)
+Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg` e `sezione_x11.jpg`:
+1. **Disposizione della forgia (`pianta_0_Y4` vs `interno.jpg`):**
+   - Nel costruito la forgia con altoforno e' posizionata sul fianco a x=15, z=12.
+   - Nel concept la forgia monumentale in mattoni rossi `brick_block` e' posizionata al **centro del muro di fondo** (lato -z, x=10..12, z=7..9), lasciando il centro dell'officina libero e visibile dalla strada.
+2. **Incudine e ceppo (`pianta_0_Y4` vs `interno.jpg`):**
+   - Nel costruito l'incudine sta a x=12, z=10 e un blocco di quercia scura a z=12.
+   - Nel concept l'incudine e' poggiata direttamente sopra un ceppo massiccio di quercia scura al centro della bottega (x=11, z=11).
+3. **Arredi e attrezzature artigianali:**
+   - Nel costruito mancano:
+     * La **mola** (`grindstone`) e la **vasca di tempra** (`cauldron`) sul fianco destro dell'incudine;
+     * La **scaffalatura con attrezzi** e il banco da lavoro (`crafting_table`) sul lato sinistro;
+     * I **supporti per armature** (`armor_stand`) e i forzieri per il ferro grezzo;
+     * Il pozzetto di lava incassato accanto all'altoforno per scaldare i metalli pesanti.
