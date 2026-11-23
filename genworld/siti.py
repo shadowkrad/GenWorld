@@ -554,7 +554,7 @@ def disegna_casa_albero(s: Sito) -> Disegno:
     d.p(x - 1, y + 7, z - 1, "letto:south:head")
     d.p(x - 1, y + 7, z, "letto:south:foot")
     d.p(x + 1, y + 7, z - 1, "banco")
-    d.p(x + 1, y + 7, z, "forziere:west")
+    d.forziere(x + 1, y + 7, z, "casa_albero", "west")
     # il tetto a padiglione d'abete incastonato nella chioma: due anelli di gradini e una lastra in cima
     for k, r in ((10, 3), (11, 2)):
         for dx in range(-r, r + 1):
@@ -635,7 +635,7 @@ def disegna_fattoria(s: Sito) -> Disegno:
     d.p(bx - 3, y + 5, z - 2, "letto_b:south:head")
     d.p(bx + 2, y + 5, z - 3, "letto_b:south:foot")
     d.p(bx + 2, y + 5, z - 2, "letto_b:south:head")
-    d.p(bx + 3, y + 5, z - 1, "forziere:west")
+    d.forziere(bx + 3, y + 5, z - 1, "fattoria", "west")
     d.p(bx, y + 3, z - 3, "lanterna_app")
     # il fienile a sinistra: montanti d'abete, tettoia di lastre, balle di fieno, botti e un baule
     fx0, fx1 = x - 7, x - 2
@@ -742,8 +742,8 @@ def disegna_maniero(s: Sito) -> Disegno:
     # dentro: cantina con barili e forzieri, grande sala col tappeto, il leggio, le librerie e il letto padronale
     for dz in (-5, -4):
         d.p(x - 3, y, z + dz, "barile")
-    d.p(x - 2, y, z - 5, "forziere:south")
-    d.p(x - 2, y, z - 4, "forziere:south")
+    d.forziere(x - 2, y, z - 5, "maniero", "south")
+    d.forziere(x - 2, y, z - 4, "maniero", "south")
     d.b(x, y + 5, z - 3, x, y + 5, z + 1, "tappeto")
     d.p(x - 3, y + 5, z - 5, "leggio:south")
     d.b(x - 3, y + 5, z - 4, x - 3, y + 6, z - 3, "libreria")
