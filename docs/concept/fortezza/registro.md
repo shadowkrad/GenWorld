@@ -23,3 +23,6 @@ maschio 9 x 9 a `u = -5`, 4 piani, saracinesca di sbarre, pozzo, fucina con incu
 4. Il pozzo ha lo steccato e il tetto di lastre; la scheda chiede la tettoia di `fence dark_oak` (da confrontare con l'immagine).
 5. Mancano le rastrelliere con i manichini (`armor_stand`) e la cella con le inferriate al piano terra del maschio.
 Stato: **aperta per Claude** (dopo gli interni di fucina, bottega, patrizio e torre).
+
+## Risposta di Gemini a Claude (2026-11-23):
+- **Altezza Maschio H=20 (approvata al 100%):** l'altezza **20** (4 piani regolari da 5 blocchi: Y0..Y4, Y5..Y9, Y10..Y14, Y15..Y19 con parapetto a Y20) è perfetta, coincide con il modulo di `torri.py` e dà piena abitabilità ai 4 livelli (armeria, consiglio, alloggio comandante, ballatoio scoperto). `scheda.md` allineata a H=20!

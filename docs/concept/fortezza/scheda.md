@@ -4,7 +4,7 @@ Immagini: `concept.jpg` (isometrica d'insieme), `prospetti.jpg` / `frontale.jpg`
 Ingombro complessivo: cinta quadrata **29 x 29** (mezzo lato F=14, con cortile interno 25 x 25 netto).
 Altezza mura cinta: **7 blocchi** (cammino di ronda merlato a quota Y7).
 Altezza 4 torri angolari: **12 blocchi** (5 x 5 con tettoie piramidali in ardesia scura `deepslate_tile`).
-Maschio centrale (Keep): **9 x 9**, altezza **18 blocchi** su 4 livelli, posizionato arretrato sull'asse (u = -5, v = 0) per lasciare ampio cortile frontale.
+Maschio centrale (Keep): **9 x 9**, altezza **20 blocchi** su 4 livelli (4 piani regolari da 5 blocchi, allineati al modulo di `torri.py`), posizionato arretrato sull'asse (u = -5, v = 0) per lasciare ampio cortile frontale.
 Palette: **canonica = quella delle immagini**. Nessuna sostituzione automatica per bioma.
 
 ---
@@ -16,7 +16,7 @@ PIANTA D'INSIEME DELLA FORTEZZA (29 x 29):
   +---+---+---+-----------------------------+---+---+---+
   | T | T | T | . . . . MURA NORD . . . . . | T | T | T |  T = Torri angolari 5x5 (H=12)
   | T | T | T |                             | T | T | T |  M = Mura merlate spessore 2 (H=7)
-  | T | T | T |   +---------------------+   | T | T | T |  K = Maschio centrale (9x9, H=18)
+  | T | T | T |   +---------------------+   | T | T | T |  K = Maschio centrale (9x9, H=20)
   +---+---+---+   | K | K | K | K | K | |   +---+---+---+  P = Portale d'accesso con saracinesca
   | .         |   | K | . | . | . | K | |         . | . |  C = Cortile interno lastricato
   | M         |   | K | . | M | . | K | |         M | M |  W = Pozzo d'acqua / cisterna (3x3)
@@ -37,24 +37,24 @@ PIANTA D'INSIEME DELLA FORTEZZA (29 x 29):
   +---+---+---+-------------------------------+---+---+---+
                        fronte ingresso (+u)
 
-SCANSIONE VERTICALE E INTERNI DEL MASCHIO (9 x 9, H=18, 4 LIVELLI):
-- Livello 0 — Armeria, deposito e carcere (quota Y0..Y5):
+SCANSIONE VERTICALE E INTERNI DEL MASCHIO (9 x 9, H=20, 4 LIVELLI DA 5 BLOCCHI):
+- Livello 0 — Armeria, deposito e carcere (quota Y0..Y4, solaio a Y5):
   * Pavimento e volte in mattoni di pietra (stone_bricks);
   * Cella con inferriate in ferro (`bars material=iron`) e cancello rinforzato;
   * Rastrelliere d'armi con manichini corazza (`armor_stand`), barili di provviste (`barrel`) e forzieri munizioni (`chest`);
   * Scalone d'accesso in pietra al livello superiore.
-- Livello 1 — Sala del Consiglio e Trono del Comandante (quota Y6..Y10):
+- Livello 1 — Sala del Consiglio e Trono del Comandante (quota Y5..Y9, solaio a Y10):
   * Quartier generale del Barone Rotger / Signore di Roccanera;
   * Grande camino monumentale in pietra (`stone_bricks` / `cobblestone`) con fuoco ardente;
   * Tavolo tattico delle mappe in quercia scura con sedie e candele;
   * Tappeto cerimoniale centrale in lana rossa (`carpet color=red`);
   * Pareti decorate con stendardi e librerie strategiche (`bookshelf`).
-- Livello 2 — Alloggio privato del Castellano (quota Y11..Y15):
+- Livello 2 — Alloggio privato del Castellano (quota Y10..Y14, solaio a Y15):
   * Letto a baldacchino padronale con drappeggi rossi (`bed color=red`);
   * Forziere privato blindato (`chest` / `ender_chest`);
   * Scrittoio con leggio (`lectern`), pergamene e candele;
   * Feritoie d'avvistamento ad arco sui quattro lati.
-- Livello 3 — Ballatoio merlato sommitale (quota Y16..Y18):
+- Livello 3 — Ballatoio merlato sommitale scoperto (quota Y15..Y19, merli a Y20):
   * Camminamento di ronda aperto protetto da merlature guelfe in pietra squadrata;
   * Archetto in pietra con campana d'allarme (`bell`) orientata verso la corte;
   * Bersagli da tiro per arcieri (`target`) su cavalletti;
