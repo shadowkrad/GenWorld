@@ -30,3 +30,9 @@ Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg` e `sezione_x11.j
      * La **scaffalatura con attrezzi** e il banco da lavoro (`crafting_table`) sul lato sinistro;
      * I **supporti per armature** (`armor_stand`) e i forzieri per il ferro grezzo;
      * Il pozzetto di lava incassato accanto all'altoforno per scaldare i metalli pesanti.
+
+## Interni dal retrofit (Claude, 2026-11-23)
+Nel codice ora: barili del carbone (uno impilato), banco da lavoro con la lanterna, forziere del ferro e seconda mola lungo il muro
+di fondo (o sul fianco, quando la forgia sta gia' sul fondo), pozzetto di lava a filo del pavimento con orlo di mattoni di pietra.
+**Ancora diverso dal concept:** la forgia sta accanto al camino (sul fianco), non al centro del muro di fondo; mancano i manichini
+(`armor_stand` e' un'entita') e la scaffalatura degli attrezzi.

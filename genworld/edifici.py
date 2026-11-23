@@ -1196,6 +1196,85 @@ def _allestisci_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia,
     # una lanterna appesa alla trave di mezzo del lato opposto al retro, sul lato della porta
     px, pz, dx, dz, lx, lz = _facciata(ed)
     posa(px + 2 * lx, alto, pz + 2 * lz, tav.b("lantern", hanging="true"))
+    _arredi_fucina(posa, ed, tav)
+
+
+def _arredi_fucina(posa, ed: Edificio, tav: TavolozzaEdilizia) -> None:
+    """Gli arredi del retrofit di Gemini (docs/concept/fucina/interno.jpg) lungo il muro di fondo, lontano dalla
+    forgia accanto al camino: i barili del carbone, il banco da lavoro con la lanterna, due forzieri del ferro, una
+    seconda mola e il pozzetto di lava incassato nel pavimento con l'orlo di mattoni di pietra."""
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base = ed.base
+    B = tav.b
+    dentro = _FACCIA_DA_VETTORE[(-dx, -dz)]
+    verso_porta = _FACCIA_DA_VETTORE[(dx, dz)]
+
+    def cella(u: int, v: int) -> tuple[int, int]:
+        return px + lx * u - dx * v, pz + lz * u - dz * v
+
+    def libera(gx: int, gz: int) -> bool:
+        return x0 + 1 <= gx <= x1 - 1 and z0 + 1 <= gz <= z1 - 1
+
+    vmax = 0
+    while libera(*cella(0, vmax + 1)):
+        vmax += 1
+    umin = umax = 0
+    while libera(*cella(umin - 1, 1)):
+        umin -= 1
+    while libera(*cella(umax + 1, 1)):
+        umax += 1
+    if vmax < 5 or umax - umin < 6:
+        return
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = cella(u, v)
+        if libera(gx, gz):
+            posa(gx, base + y, gz, blocco)
+
+    # la forgia sta contro un muro di testata (quello con il camino): se e' il muro di fondo, gli arredi vanno sul
+    # fianco opposto al lato dove la forgia si allunga; altrimenti vanno sul fondo
+    lungo_x = ed.larghezza >= ed.profondita
+    forgia_sul_fondo = (ed.porta in (EST, OVEST)) == lungo_x
+    lato_forgia = -1 if ed.porta == SUD else 1 if lungo_x else (-1 if ed.porta == OVEST else 1)
+    if forgia_sul_fondo:
+        # prova il fianco u = umin o u = umax, quello lontano da dove si allunga la forgia
+        gx_a, gz_a = cella(umin, 1)
+        gx_b, gz_b = cella(umax, 1)
+        asse = gz_a if lungo_x else gx_a
+        asse_b = gz_b if lungo_x else gx_b
+        scelta = umin if (asse - asse_b) * lato_forgia < 0 else umax
+        segno = 1 if scelta == umin else -1
+
+        def punto(t: int, d: int) -> tuple[int, int]:
+            return scelta + segno * d, vmax - 1 - t
+        lunghezza = vmax - 3
+    else:
+        def punto(t: int, d: int) -> tuple[int, int]:
+            return umin + 2 + t, vmax - d
+        lunghezza = umax - umin - 3
+
+    def m(t: int, d: int, y: int, blocco: int) -> None:
+        metti(*punto(t, d), y, blocco)
+
+    if lunghezza < 4:
+        return
+    m(0, 0, 0, B("barrel", facing="up", open="false"))
+    m(0, 0, 1, B("barrel", facing="up", open="false"))
+    m(1, 0, 0, B("barrel", facing="up", open="false"))
+    m(2, 0, 0, B("crafting_table"))
+    m(2, 0, 1, B("lantern", hanging="false"))
+    m(3, 0, 0, B("chest", facing=verso_porta, type="single", waterlogged="false"))
+    m(3, 1, 0, B("grindstone", face="floor", facing=dentro))
+    # il pozzetto di lava: incassato nel pavimento, con un orlo basso di pietra
+    pt, pd = 2, 2
+    gx, gz = cella(*punto(pt, pd))
+    if libera(gx, gz):
+        posa(gx, base - 1, gz, B("lava", level="0"))
+    for dt, dd in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        gx, gz = cella(*punto(pt + dt, pd + dd))
+        if libera(gx, gz):
+            posa(gx, base - 1, gz, B("stone_bricks", variant="normal"))     # l'orlo, a filo del pavimento
 
 
 def _muri_fucina(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: Edificio,

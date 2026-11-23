@@ -610,7 +610,8 @@ class TestLocanda(unittest.TestCase):
 FUCINA_MATERIALI = {("log", "dark_oak"), ("stairs", "deepslate_tile"), ("stairs", "deepslate_brick"),
                     ("stairs", "brick")}
 FUCINA_ALTRI = {"stone_bricks", "cobblestone", "coarse_dirt", "gravel", "deepslate_tiles", "brick_block",
-                "campfire", "blast_furnace", "anvil", "grindstone", "cauldron", "barrel", "chest", "lantern"}
+                "campfire", "blast_furnace", "anvil", "grindstone", "cauldron", "barrel", "chest", "lantern",
+                "crafting_table", "lava"}
 
 
 class TestFucina(unittest.TestCase):
@@ -664,6 +665,21 @@ class TestFucina(unittest.TestCase):
                 for n in ("cauldron", "grindstone", "barrel", "chest", "lantern"):
                     self.assertIn(n, [v[0] for v in b.values()])
 
+    def test_arredi_di_gemini_banco_barili_lava_con_orlo(self):
+        for porta in (E.NORD, E.SUD, E.EST, E.OVEST):
+            with self.subTest(porta=porta):
+                b = volume(self.casa(porta=porta))
+                nomi = [v[0] for v in b.values()]
+                self.assertGreaterEqual(nomi.count("barrel"), 4)
+                self.assertGreaterEqual(nomi.count("chest"), 2)
+                self.assertGreaterEqual(nomi.count("grindstone"), 2)
+                self.assertIn("crafting_table", nomi)
+                lave = [k for k, v in b.items() if v[0] == "lava"]
+                self.assertEqual(len(lave), 1)
+                x, y, z = lave[0]
+                for dx_, dz_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    self.assertEqual(b[(x + dx_, y, z + dz_)][0], "stone_bricks")      # l'orlo, a filo del pavimento
+
     def test_il_camino_e_di_mattoni_rossi_con_il_cappello_di_scale(self):
         b = volume(self.casa())
         fuochi = [k for k, v in b.items() if v[0] == "campfire"]
@@ -677,7 +693,7 @@ class TestFucina(unittest.TestCase):
         nomi = {v[0] for v in b.values()}
         self.assertIn("deepslate_tiles", nomi)
         pavimento = {b[(x, ed.base - 1, z)][0] for x in range(ed.x + 1, ed.x1 - 1) for z in range(ed.z + 1, ed.z1 - 1)}
-        self.assertTrue(pavimento <= {"coarse_dirt", "gravel", "cobblestone"} and "coarse_dirt" in pavimento, pavimento)
+        self.assertTrue(pavimento <= {"coarse_dirt", "gravel", "cobblestone", "lava", "stone_bricks"} and "coarse_dirt" in pavimento, pavimento)
 
 
 # --- il palazzo patrizio -------------------------------------------------------------------------------
