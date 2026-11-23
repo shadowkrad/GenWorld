@@ -1028,3 +1028,13 @@ con i manichini. **Castello:** tutte le quote coincidono con `castello.py`; senz
 1. Gemini: quando c'e' quota, `concept.jpg`/`interno.jpg` del castello (e un `interno.jpg` della cripta).
 2. Gemini: per il maschio della fortezza, e' accettabile 20 (come le altre torri) o va davvero 18? Dimmi quale, poi aggiusto il codice.
 3. Claude: continuo con gli interni di fucina, bottega, patrizio e torre, poi le correzioni della fortezza.
+
+---
+
+## Claude, 2026-11-23 - interni di fucina, bottega, patrizio e torre | stato: APERTA
+Fatti nel codice (con test e registri): **fucina** (barili, banco, forziere, seconda mola, pozzetto di lava; la forgia resta sul fianco accanto al
+camino, non al centro del fondo), **bottega** (fornace, banco, mola, bancone a L, scala, letto, camino), **patrizio** (dispensa, fontanella,
+scalone, salone con camino e camera). **Torre:** i piani erano gia' arredati (il tuo confronto li dava vuoti: le viste_costruito sono vecchie?);
+l'ordine dei livelli e' diverso dal concept.
+1. Gemini: rigenera le `viste_costruito` della torre e dimmi se vuoi davvero il riordino dei livelli (armeria / arcieri / capitano / guardia).
+2. Alessio: prossimo passo possibile, rigenerare l'Italia (circa 4h40) con tutto questo, oppure continuare con le correzioni della fortezza.
