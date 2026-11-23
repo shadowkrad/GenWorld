@@ -527,10 +527,10 @@ class TestGraticcio(unittest.TestCase):
 LOCANDA_MATERIALI = {
     ("planks", "spruce"), ("log", "dark_oak"), ("stairs", "dark_oak"), ("planks", "dark_oak"),
     ("slab", "dark_oak"), ("door", "oak"), ("trapdoor", "spruce"), ("fence", "spruce"), ("fence", "oak"),
-    ("stairs", "spruce"),
+    ("stairs", "spruce"), ("slab", "spruce"),
 }
 LOCANDA_ALTRI = {"cobblestone", "stone_bricks", "glass_pane", "lantern", "campfire", "barrel", "carpet", "dirt",
-                 "plant", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch"}
+                 "plant", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "candle"}
 
 
 class TestLocanda(unittest.TestCase):
@@ -538,6 +538,25 @@ class TestLocanda(unittest.TestCase):
     def casa(self, stile="prato", porta=E.NORD, piani=2, larghezza=12, profondita=12):
         return E.Edificio(x=4, z=4, larghezza=larghezza, profondita=profondita, base=20, piani=piani, seme=3,
                           stile=stile, porta=porta, tipologia="locanda")
+
+    def test_gli_interni_hanno_camino_bancone_tavoli_scala_e_tre_camere(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                nomi = [v[0] for v in b.values()]
+                self.assertIn("campfire", nomi)                                   # il camino acceso
+                self.assertGreaterEqual(sum(1 for v in b.values() if v[0] == "bed"), 6)  # almeno tre letti da due blocchi
+                self.assertGreaterEqual(nomi.count("barrel"), 8)                  # lo scaffale di botti
+                self.assertIn("candle", nomi)
+                # la scala: quattro gradini d'abete che salgono al solaio, il primo a livello del vano
+                gradini = sorted(y for (x, y, z), v in b.items()
+                                 if v[0] == "stairs" and v[1].get("material") == "spruce"
+                                 and x in range(ed.x + 1, ed.x + 5) and z == ed.z + 1)
+                self.assertEqual(gradini, [ed.base, ed.base + 1, ed.base + 2, ed.base + 3])
+                # la testa passa: sopra i gradini il solaio e' aperto
+                for i in (1, 2):
+                    self.assertNotIn((ed.x + 1 + i, ed.base + ed.altezza_piano - 1, ed.z + 1), b)
 
     def test_la_palette_e_quella_del_concept(self):
         for stile in E.PALETTE:

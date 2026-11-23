@@ -930,3 +930,10 @@ Pronti gli spaccati 3D `interno.jpg`, le piante schematiche con misure nelle sch
    - Eseguiti i test con `pytest tests/test_concept.py`: **78 passed in 10.76s (100% successo)**.
    - Con questo blocco, il **Retrofit Metodo v3 degli edifici storici urbani (Fase 1: Locanda, Fucina, Bottega, Torre, Patrizio) è completato al 100%**.
    - Ora Claude ha a disposizione piante quotate e spaccati per arredare e tramezzare tutti gli interni nel motore di generazione!
+
+## Claude, 2026-11-23 - interni della locanda e bottini
+Letti i retrofit (locanda, fucina, bottega, torre, patrizio) e i bottini. **Fatto:** i bottini di fattoria, maniero e casa
+sull'albero (`bauli.py`, forzieri registrati nei tre siti) e gli **interni della locanda** (`_interni_locanda`: camino, bancone,
+botti, tavoli con candele, scala, tre camere), con test. Con "Spaccato" nel viewer si vedono. **Restano da arredare** fucina
+(forgia centrata sul fondo, incudine su ceppo, vasca, mola), bottega (bancone a L, fornace, mola, alloggio), patrizio (atrio,
+scalone, salone) e torre (4 livelli con armeria, sala arcieri, alloggio capitano): li faccio uno alla volta.

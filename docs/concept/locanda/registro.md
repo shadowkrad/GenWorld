@@ -27,3 +27,10 @@ Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jp
    - Nel concept ci sono 3 camere ospiti arredate (ciascuna con letto bianco `bed white`, comodino con vasetto di papavero, forziere `chest` e finestra con persiana) collegate da un corridoio con lanterne.
 3. **Soletta intermedia (`sezione_x12`):**
    - Nel costruito la soletta e' a quota Y7; confermata quota Y7 nel concept, con vano scala per il passaggio.
+
+## Interni costruiti (Claude, 2026-11-23)
+`edifici._interni_locanda` dal retrofit di Gemini, bloccato da `TestLocanda`: taverna con camino di pietra e fuoco, bancone a L con
+lanterna e scaffale di botti sul fondo, due tavoli di lastre con candele e panche, **scala d'abete** di quattro gradini lungo il
+muro nord (il primo a livello del solaio, vano aperto sopra i gradini), al primo piano **tre camere** con letto bianco, forziere,
+banco con lanterna e pareti divisorie. Tutto e' relativo alla porta (u laterale, v profondita').
+Restano: la ringhiera della scala (c'e' solo il montante), i comodini con i fiori, la porta delle camere.

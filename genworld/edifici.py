@@ -2095,9 +2095,7 @@ def _allestisci_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia,
     """Locanda del concept: tavolata e botti dentro; fuori l'insegna a sbalzo con la lanterna, due tavoli con
     le panche e un barile accanto al portone."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 + 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
-    posa(x0 + 1, ed.base, z0 + 2, tav.b("barrel", facing="up"))
-    posa(x0 + 1, ed.base, z0 + 3, tav.b("barrel", facing="up"))
+    _interni_locanda(posa, ed, tav, pal)
     px, pz, dx, dz, lx, lz = _facciata(ed)
     mezza = (ed.larghezza if lx else ed.profondita) // 2
     # l'insegna: un braccio di staccionata sopra la porta a sinistra, con la lanterna appesa
@@ -2119,6 +2117,99 @@ def _allestisci_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia,
         panca_x, panca_z = px + 4 * lato * lx + 2 * dx, pz + 4 * lato * lz + 2 * dz
         verso = {(1, 0): EST, (-1, 0): OVEST, (0, 1): SUD, (0, -1): NORD}[(-lato * lx, -lato * lz)]
         posa(panca_x, ed.base, panca_z, tav.scala(pal.legno, verso))
+
+
+_FACCIA_DA_VETTORE = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}
+
+
+def _interni_locanda(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette) -> None:
+    """Gli interni della locanda dal retrofit di Gemini (docs/concept/locanda/interno.jpg): la taverna con il camino di
+    pietra e il fuoco, il bancone con lo scaffale di botti, due tavoli con le panche e le candele, la scala d'abete che
+    sale al piano delle camere (nell'angolo nord-ovest, dove il solaio ha gia' il vano), e al primo piano tre camere con
+    il letto bianco, il forziere e il banco da lavoro con la lanterna. Tutto e' relativo alla porta: u e' laterale, v e'
+    la profondita' verso l'interno."""
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base, alt = ed.base, ed.altezza_piano
+    B = tav.b
+    dentro = _FACCIA_DA_VETTORE[(-dx, -dz)]                  # il verso dalla porta verso il fondo
+
+    def cella(u: int, v: int) -> tuple[int, int]:
+        return px + lx * u - dx * v, pz + lz * u - dz * v
+
+    def libera(gx: int, gz: int) -> bool:
+        return x0 + 1 <= gx <= x1 - 1 and z0 + 1 <= gz <= z1 - 1
+
+    # le dimensioni interne nel sistema (u, v)
+    vmax = 0
+    while libera(*cella(0, vmax + 1)):
+        vmax += 1
+    umin = umax = 0
+    while libera(*cella(umin - 1, 1)):
+        umin -= 1
+    while libera(*cella(umax + 1, 1)):
+        umax += 1
+    # la scala: quattro gradini lungo il muro nord da (x0 + 1, z0 + 1) verso est, il primo al livello del solaio
+    scala_xz = {(x0 + 1 + i, z0 + 1) for i in range(4)}
+    if ed.piani >= 2 and x1 - x0 >= 7:
+        for i in range(4):
+            gx, gz = x0 + 1 + i, z0 + 1
+            posa(gx, base + 3 - i, gz, tav.scala("spruce", OVEST))
+            if i in (1, 2):
+                posa(gx, base + alt - 1, gz, tav.aria)       # il vano nel solaio, dove si passa di testa
+        posa(x0 + 1, base + alt, z0 + 2, tav.b("fence", material="spruce", north="false", south="false",
+                                              east="false", west="false"))   # il montante della ringhiera
+    else:
+        scala_xz = set()
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = cella(u, v)
+        if libera(gx, gz) and (gx, gz) not in scala_xz:
+            posa(gx, base + y, gz, blocco)
+
+    if vmax < 5 or umax - umin < 5:
+        return
+    # il camino di pietra con il fuoco, nell'angolo in fondo a sinistra
+    for du in (0, 1, 2):
+        for y in range(0, 3):
+            metti(umin + du, vmax, y, B("cobblestone"))
+    metti(umin + 1, vmax - 1, 0, B("campfire", facing=dentro, lit="true", signal_fire="false",
+                                   waterlogged="false"))
+    metti(umin, vmax - 1, 0, B("cobblestone"))
+    metti(umin + 2, vmax - 1, 0, B("cobblestone"))
+    # il bancone a L e lo scaffale di botti sul fondo a destra
+    for u in range(umax - 4, umax):
+        metti(u, vmax - 2, 0, B("planks", material="spruce"))
+    for v in range(vmax - 2, vmax - 5, -1):
+        metti(umax - 4, v, 0, B("planks", material="spruce"))
+    metti(umax - 3, vmax - 3, 1, B("lantern", hanging="false"))
+    for u in range(umax - 3, umax + 1):
+        metti(u, vmax, 0, B("barrel", facing="up", open="false"))
+        metti(u, vmax, 1, B("barrel", facing="up", open="false"))
+    # due tavoli di lastre con le candele e le panche, a sinistra
+    for v in (3, 6):
+        if v > vmax - 3:
+            continue
+        for du in (3, 4):
+            metti(umin + du, v, 0, B("slab", material="spruce", type="bottom", waterlogged="false"))
+        metti(umin + 3, v, 1, B("candle", candles="2", lit="true", waterlogged="false"))
+        for du, f in ((2, "east"), (5, "west")):
+            metti(umin + du, v, 0, tav.scala("spruce", EST if f == "east" else OVEST))
+    # il piano delle camere: tre letti bianchi contro il fondo, ognuno col forziere e il banco con la lanterna
+    if ed.piani >= 2:
+        y = alt + 1                                          # sopra il solaio
+        camere = (umin + 1, (umin + umax) // 2, umax - 1)
+        for i, u in enumerate(camere):
+            metti(u, vmax, y, B("bed", color="white", facing=dentro, part="head", occupied="false"))
+            metti(u, vmax - 1, y, B("bed", color="white", facing=dentro, part="foot", occupied="false"))
+            metti(u + 1, vmax, y, B("chest", facing=_FACCIA_DA_VETTORE[(dx, dz)], type="single", waterlogged="false"))
+            metti(u + 1, vmax - 1, y, B("crafting_table"))
+            metti(u + 1, vmax - 1, y + 1, B("lantern", hanging="false"))
+        for u in (camere[0] + 2, camere[1] + 2):
+            if umin + 2 < u < umax - 1:
+                for v in range(vmax - 3, vmax + 1):          # le pareti divisorie fra le camere
+                    for yy in range(y, y + 3):
+                        metti(u, v, yy, B("planks", material="spruce"))
 
 
 def _pozzo(posa, ed: Edificio, tav: TavolozzaEdilizia, pal: Palette) -> None:
