@@ -2342,6 +2342,7 @@ def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
     posa(x1 - 1, ed.base, z0 + 1, tav.b("barrel", facing="up"))
     if ed.larghezza < 7 and ed.profondita < 7:
         return
+    _interni_bottega(posa, ed, tav)
     # la bancarella davanti alla bottega: bancone, tendalino a strisce rosse e bianche, due pali
     cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
     if ed.porta == NORD:
@@ -2367,6 +2368,87 @@ def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,
         for lat in (laterali[0], laterali[-1]):
             for gy in (ed.base, ed.base + 1):
                 posa(px + lat * lx + 2 * dx, gy, pz + lat * lz + 2 * dz, tav.staccionata(pal.legno))
+
+
+def _interni_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia) -> None:
+    """Gli interni della bottega dal retrofit di Gemini (docs/concept/bottega/interno.jpg), relativi alla porta: sotto
+    la fornace, il banco da lavoro e la mola in fondo a sinistra, il bancone a L di quercia con la lastra liscia e le
+    casse e i barili delle merci; la scala di quercia lungo il muro nord (dove il solaio ha il vano); sopra il letto
+    rosso con il comodino fiorito, il camino di mattoni con il fuoco, il tavolo con la panca e l'armadio."""
+    px, pz, dx, dz, lx, lz = _facciata(ed)
+    x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
+    base, alt = ed.base, ed.altezza_piano
+    B = tav.b
+    dentro = _FACCIA_DA_VETTORE[(-dx, -dz)]
+    verso_porta = _FACCIA_DA_VETTORE[(dx, dz)]
+
+    def cella(u: int, v: int) -> tuple[int, int]:
+        return px + lx * u - dx * v, pz + lz * u - dz * v
+
+    def libera(gx: int, gz: int) -> bool:
+        return x0 + 1 <= gx <= x1 - 1 and z0 + 1 <= gz <= z1 - 1
+
+    vmax = 0
+    while libera(*cella(0, vmax + 1)):
+        vmax += 1
+    umin = umax = 0
+    while libera(*cella(umin - 1, 1)):
+        umin -= 1
+    while libera(*cella(umax + 1, 1)):
+        umax += 1
+    if vmax < 5 or umax - umin < 5:
+        return
+    scala_xz: set[tuple[int, int]] = set()
+    if ed.piani >= 2 and x1 - x0 >= 7:
+        lungo_x = ed.porta in (EST, OVEST)            # la scala corre lungo un muro di fianco, mai sul fondo o sulla porta
+        for i in range(4):
+            gx, gz = (x0 + 1 + i, z0 + 1) if lungo_x else (x0 + 1, z0 + 1 + i)
+            scala_xz.add((gx, gz))
+            posa(gx, base + 3 - i, gz, tav.scala("oak", OVEST if lungo_x else NORD))
+            if i in (1, 2):
+                posa(gx, base + alt - 1, gz, tav.aria)
+
+    # lo specchio: se l'angolo della scala e' in fondo a sinistra, la fornace va a destra
+    d0 = abs(cella(umin, vmax)[0] - (x0 + 1)) + abs(cella(umin, vmax)[1] - (z0 + 1))
+    d1 = abs(cella(umax, vmax)[0] - (x0 + 1)) + abs(cella(umax, vmax)[1] - (z0 + 1))
+    specchio = d0 < d1
+
+    def metti(u: int, v: int, y: int, blocco: int) -> None:
+        gx, gz = cella(umin + umax - u if specchio else u, v)
+        if libera(gx, gz) and (gx, gz) not in scala_xz:
+            posa(gx, base + y, gz, blocco)
+
+    # piano terra: fornace, banco e mola in fondo a sinistra
+    metti(umin, vmax, 0, B("furnace", facing=verso_porta, lit="true"))
+    metti(umin + 1, vmax, 0, B("furnace", facing=verso_porta, lit="false"))
+    metti(umin, vmax - 1, 0, B("crafting_table"))
+    metti(umin + 1, vmax - 1, 0, B("grindstone", face="floor", facing=dentro))
+    # il bancone a L di vendita e le merci
+    for u in range(umin + 1, umin + 4):
+        metti(u, 3, 0, B("planks", material="oak"))
+        metti(u, 3, 1, B("slab", material="smooth_stone", type="bottom", waterlogged="false"))
+    for v in (1, 2):
+        metti(umin + 3, v, 0, B("planks", material="oak"))
+        metti(umin + 3, v, 1, B("slab", material="smooth_stone", type="bottom", waterlogged="false"))
+    metti(umin, 1, 0, B("barrel", facing="up", open="false"))
+    metti(umin + 1, 1, 0, B("chest", facing=verso_porta, type="single", waterlogged="false"))
+    metti(umin + 2, 1, 0, B("barrel", facing="up", open="false"))
+    metti(umin + 2, 2, 1, B("lantern", hanging="false"))
+    # primo piano: il letto rosso a destra, il comodino fiorito e l'armadio; il camino a sinistra con il tavolo
+    if ed.piani >= 2:
+        y = alt + 1
+        metti(umax, vmax, y, B("bed", color="red", facing=dentro, part="head", occupied="false"))
+        metti(umax, vmax - 1, y, B("bed", color="red", facing=dentro, part="foot", occupied="false"))
+        metti(umax - 1, vmax, y, B("barrel", facing="up", open="false"))
+        metti(umax - 1, vmax - 1, y, B("flower_pot", plant="poppy"))
+        metti(umax - 1, vmax - 2, y, B("chest", facing=verso_porta, type="single", waterlogged="false"))
+        for yy in range(y, y + 3):
+            metti(umin, vmax, yy, B("brick_block"))
+            metti(umin + 1, vmax, yy, B("brick_block"))
+        metti(umin, vmax - 1, y, B("campfire", facing=dentro, lit="true", signal_fire="false", waterlogged="false"))
+        for u in (umin + 2, umin + 3):
+            metti(u, vmax - 3, y, B("slab", material="oak", type="bottom", waterlogged="false"))
+        metti(umin + 2, vmax - 4, y, tav.scala("oak", {(1, 0): EST, (-1, 0): OVEST, (0, 1): SUD, (0, -1): NORD}[(-dx, -dz)]))
 
 
 def _mensole_sbalzo(posa, tav: TavolozzaEdilizia, pal: Palette, x0: int, x1: int, z0: int, z1: int,

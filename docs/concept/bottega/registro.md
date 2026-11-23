@@ -36,3 +36,9 @@ Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jp
      * Tavolo con panca in legno e balaustra di sicurezza intorno alla tromba della scala.
 3. **Solette e altezze (`sezione_x11`):**
    - Nel costruito il solaio intermedio e' a Y7/Y8 e il colmo a Y14; confermata la coerenza volumetrica delle quote (sbalzo di 1 blocco a Y8 perimetrale). Manca solo l'apertura nel solaio per il vano scala.
+
+## Interni dal retrofit (Claude, 2026-11-23)
+Nel codice (`edifici._interni_bottega`, relativo alla porta e specchiato se la scala occupa l'angolo): sotto fornace accesa, banco da lavoro
+e mola in fondo, bancone a L di quercia con lastra liscia, barili e cassa delle merci; la scala di quercia corre lungo un muro di fianco
+(vano del solaio aperto); sopra letto rosso, comodino con papavero, armadio, camino di mattoni con il fuoco e tavolo di lastre.
+**Ancora diverso:** manca la panca di scale accanto al tavolo del primo piano in alcune orientazioni, e la scala non ha la balaustra.

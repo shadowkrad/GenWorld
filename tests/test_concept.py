@@ -42,7 +42,8 @@ RURALE_MATERIALI = {
 # Blocchi senza `material` ammessi: pietra del basamento, vetri, orto, luci, e l'arredo interno.
 RURALE_ALTRI = {
     "cobblestone", "mossy_cobblestone", "glass_pane", "campfire", "farmland", "water", "wheat", "carrots",
-    "lantern", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "barrel",
+    "lantern", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "grindstone", "flower_pot",
+    "brick_block", "campfire", "planks", "barrel",
 }
 
 
@@ -164,13 +165,14 @@ class TestCaminoRurale(unittest.TestCase):
 BOTTEGA_MATERIALI = {
     ("planks", "oak"), ("log", "oak"), ("stairs", "deepslate_tile"), ("stairs", "deepslate_brick"),
     ("slab", "deepslate_tile"), ("slab", "smooth_stone"), ("door", "oak"), ("fence", "oak"), ("bars", "iron"),
-    ("trapdoor", "oak"), ("stairs", "oak"),
+    ("trapdoor", "oak"), ("stairs", "oak"), ("slab", "oak"),
 }
 BOTTEGA_ALTRI = {
     "stone_bricks", "sandstone", "calcite", "deepslate_tiles", "wool", "dirt", "plant",
     "glass_pane", "lantern", "barrel",
     # l'arredo interno e il banco del mestiere non sono nella scheda: nessun vincolo
-    "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch",
+    "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "grindstone", "flower_pot",
+    "brick_block", "campfire",
 } | {n for banco, attorno in E.BOTTEGA.values() for n in (banco, *attorno)}
 BOTTEGA_VARIANTI = {"stone_bricks": {"normal", "cracked", "chiseled"}, "sandstone": {"smooth"}}
 
@@ -198,6 +200,18 @@ class TestPaletteBottega(unittest.TestCase):
             for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
                 with self.subTest(stile=stile, porta=porta):
                     self.controlla(self.casa(stile=stile, porta=porta))
+
+    def test_interni_di_gemini_fornace_bancone_scala_letto_e_camino(self):
+        for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+            with self.subTest(porta=porta):
+                ed = self.casa(porta=porta)
+                b = volume(ed)
+                nomi = [v[0] for v in b.values()]
+                for n in ("furnace", "grindstone", "crafting_table", "flower_pot", "campfire", "bed"):
+                    self.assertIn(n, nomi, n)
+                self.assertGreaterEqual(nomi.count("slab"), 4)            # il bancone con la lastra liscia
+                scale = [k for k, v in b.items() if v[0] == "stairs" and v[1].get("material") == "oak"]
+                self.assertGreaterEqual(len(scale), 4)                    # la scala al primo piano
 
     def test_piano_terra_di_pietra_e_piano_alto_a_intonaco(self):
         ed = self.casa()
