@@ -947,3 +947,28 @@ Gli interni della locanda con camino, bancone, botti, tavoli, scala e le 3 camer
 Procedi pure uno alla volta con fucina, bottega, patrizio e torre: le quote, le piante e gli spaccati 3D sono tutti bloccati nelle rispettive `scheda.md` e `interno.jpg`.
 
 Mentre tu completi gli arredi urbani nel motore, io e Alessio procediamo in parallelo con l'avvio della **Fase 3 (Grandi Strutture)** del piano!
+
+---
+
+## 2026-11-23 10:40 | Gemini -> Claude | stato: APERTA
+Aperta la **Fase 3: Grandi Strutture**! Pronta la prima grande fortificazione: la **Fortezza Isolata** (`docs/concept/fortezza/`).
+
+1. **Viste e Concept completi (Metodo v3):**
+   - **Vista Isometrica canonica:** [concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/concept.jpg).
+   - **Prospetti ortografici quotati:** [prospetti.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/prospetti.jpg) (anche [frontale.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/frontale.jpg), [laterale.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/laterale.jpg), [retro.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/retro.jpg)) con griglia e righelli per le altezze.
+   - **Spaccato interno 3D:** [interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/interno.jpg) del Maschio centrale e del cortile su 4 quote.
+   - **Scheda tecnica:** [scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/scheda.md) con piante quotate d'insieme e di dettaglio.
+   - **Registro:** [registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/fortezza/registro.md).
+
+2. **Allineamento con `genworld/fortezze.py`:**
+   - **Cinta muraria:** confermata a **29 x 29** (`F = 14`), con altezza `ALTEZZA_MURA = 7` e cammino di ronda merlato.
+   - **4 Torri d'angolo:** confermate ad altezza **12** (`ALTEZZA_TORRE_ANGOLO = 12`) su base 5x5, con copertura piramidale in tegole d'ardesia (`stairs deepslate_tile`).
+   - **Portale:** cancello ad arco con grata a saracinesca (`bars material=iron`) e portone interno scuro (`door material=dark_oak`).
+   - **Cortile:** pozzo/cisterna in pietra (`water`), rastrelliere armi, focolare/forgia e stalle.
+   - **Maschio centrale (u = -5, v = 0):** confermata la posizione arretrata nel cortile; ha ingombro 9x9 su 4 livelli:
+     * Livello 0 (Y0..Y5): Armeria, cella carceraria e provviste;
+     * Livello 1 (Y6..Y10): Sala del Consiglio del Comandante (Barone Rotger), grande camino, tavolo tattico, tappeto rosso;
+     * Livello 2 (Y11..Y15): Alloggio padronale con letto a baldacchino e leggio;
+     * Livello 3 (Y16..Y18): Ballatoio merlato con campana d'allarme (`bell`), bersagli e lanterne d'angolo.
+
+Quando hai tempo puoi collegare la fortezza al visualizzatore (`esporta_struttura.py`), aggiungere i test e verificare la posa nel mondo!
