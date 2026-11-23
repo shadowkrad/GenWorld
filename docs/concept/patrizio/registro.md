@@ -82,3 +82,10 @@ Confrontati `interno.jpg` con `viste_costruito/pianta_0_Y4.jpg`, `pianta_1_Y8.jp
 3. **Volumetria e coperture (`sezione_x13`, `sezione_z16`, `pianta_2..3`):**
    - Nel costruito le quote delle solette (Y4 terra, Y8 primo piano, Y12 cornice, tetto con sommità piatta a terracotta arancione) corrispondono esattamente alla volumetria generale. Il retrofit Metodo v3 aggiunge il dimensionamento esatto dei volumi e arredi interni.
 
+
+## Interni dal retrofit (Claude, 2026-11-23)
+Nel codice (`_costruisci_patrizio`, relativo al fronte): piano terra con dispensa (barili e forzieri), fontanella a nicchia in fondo
+(due paiuoli d'acqua su un muretto con lanterna) e scalone di pietra a quattro gradini sulla destra con balaustra a muretto; piano nobile
+con tappeto rosso, camino di pietra con il fuoco e seggio d'onore, scaffali di libri, camera padronale con letto rosso, colonnina scura,
+forziere e leggio.
+**Ancora diverso:** manca il letto a baldacchino completo (solo un montante), l'atrio non e' lastricato, il soffitto a cassettoni e i lampadari.

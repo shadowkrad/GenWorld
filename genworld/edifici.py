@@ -1855,6 +1855,51 @@ def _costruisci_patrizio(posa, vuota, tav: TavolozzaEdilizia, pal: Palette, ed: 
     metti(Uw, 1, 6, B("plant", plant_type="poppy"))
     metti(Uw - 1, 1, 6, tav.vetro)
     metti(Uw - 1, 1, 7, tav.vetro)
+    # --- gli interni dal retrofit di Gemini (docs/concept/patrizio/interno.jpg) -------------------------------------
+    if Vd >= 12 and Uw >= 12:
+        fondo = Vd - 2
+        # piano terra: la dispensa (forzieri e barili) a sinistra, la fontanella a nicchia in fondo, lo scalone a destra
+        for dv in (5, 6):
+            metti(1, dv, 0, B("barrel", facing="up", open="false"))
+            metti(2, dv, 0, B("chest", facing=ingresso, type="single", waterlogged="false"))
+        for du in (5, 6):
+            metti(du, fondo, 0, pietra)
+            metti(du, fondo, 1, B("wall", material="stone_brick", up="true", north="none", south="none", east="none",
+                                  west="none"))
+            metti(du, fondo - 1, 0, B("cauldron", level="3"))
+        metti(5, fondo, 2, B("lantern", hanging="false"))
+        for i in range(4):                                           # lo scalone: quattro gradini verso il retro
+            for du in (Uw - 3, Uw - 2):
+                metti(du, 5 + i, i, tav.scala("stone_brick", ingresso))
+                metti(du, 5 + i, 4, tav.aria)                           # il vano nel solaio
+        for dv in (4, 5, 6, 7, 8):                                  # la balaustra sul bordo dell'apertura
+            metti(Uw - 4, dv, 5, B("wall", material="stone_brick", up="true", north="none", south="none",
+                                   east="none", west="none"))
+        for du in (Uw - 3, Uw - 2):
+            metti(du, 4, 5, B("wall", material="stone_brick", up="true", north="none", south="none", east="none",
+                              west="none"))
+        # piano nobile: il tappeto rosso, il camino, gli scaffali, il seggio, e la camera padronale
+        for du in range(4, Uw - 4):
+            for dv in range(5, fondo):
+                metti(du, dv, 5, B("carpet", color="red"))
+        for du in (5, 6, 7):
+            for y in (5, 6, 7):
+                metti(du, fondo, y, pietra)
+        metti(6, fondo - 1, 5, B("campfire", facing=uscita, lit="true", signal_fire="false", waterlogged="false"))
+        metti(6, fondo - 2, 5, tav.scala("stone_brick", uscita))      # il seggio d'onore davanti al fuoco
+        for dv in range(fondo - 3, fondo + 1):
+            for y in (5, 6):
+                metti(Uw - 2, dv, y, B("bookshelf"))
+        for y in (5, 6):
+            metti(Uw - 3, fondo, y, B("bookshelf"))
+        metti(1, fondo, 5, B("bed", color="red", facing=ingresso, part="head", occupied="false"))
+        metti(1, fondo - 1, 5, B("bed", color="red", facing=ingresso, part="foot", occupied="false"))
+        for y in (5, 6):
+            metti(0 + 2, fondo, y, B("fence", material="dark_oak", north="false", south="false", east="false",
+                                     west="false"))
+        metti(2, fondo - 1, 5, B("chest", facing=ingresso, type="single", waterlogged="false"))
+        metti(2, fondo - 3, 5, B("lectern", facing=uscita, has_book="false", powered="false"))
+        metti(2, fondo - 2, 6, B("lantern", hanging="false"))
     # --- cornice e merli ------------------------------------------------------------------------------------
     for u in range(Uw):
         for v in range(Vd):

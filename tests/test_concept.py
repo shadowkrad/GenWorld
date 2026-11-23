@@ -712,9 +712,11 @@ class TestFucina(unittest.TestCase):
 
 # --- il palazzo patrizio -------------------------------------------------------------------------------
 PATRIZIO_MATERIALI = {("stairs", "stone_brick"), ("stairs", "deepslate_tile"), ("slab", "stone_brick"),
-                      ("door", "dark_oak"), ("trapdoor", "dark_oak"), ("bars", "iron")}
+                      ("door", "dark_oak"), ("trapdoor", "dark_oak"), ("bars", "iron"), ("wall", "stone_brick"),
+                      ("fence", "dark_oak")}
 PATRIZIO_ALTRI = {"calcite", "sandstone", "stone_bricks", "smooth_stone", "stained_terracotta", "campfire",
-                  "glass_pane", "lantern", "ladder", "dirt", "plant"}
+                  "glass_pane", "lantern", "ladder", "dirt", "plant", "barrel", "chest", "cauldron", "carpet", "bookshelf", "bed",
+                  "lectern"}
 
 
 class TestPatrizio(unittest.TestCase):
@@ -777,9 +779,17 @@ class TestPatrizio(unittest.TestCase):
         abbaini = [k for k, v in b.items() if v[0] == "glass_pane" and k[1] == ed.base + 11]
         self.assertEqual(len(abbaini), 2)
 
+    def test_interni_di_gemini_atrio_scalone_salone_e_camera(self):
+        b = volume(self.casa())
+        nomi = [v[0] for v in b.values()]
+        for n in ("cauldron", "carpet", "bookshelf", "lectern", "bed", "barrel", "chest"):
+            self.assertIn(n, nomi, n)
+        self.assertGreaterEqual(len([1 for k, v in b.items() if v[0] == "stairs" and v[1].get("material") == "stone_brick"
+                                     and k[1] < 25]), 8)             # lo scalone
+
     def test_un_solo_comignolo_con_fuoco(self):
         b = volume(self.casa())
-        self.assertEqual(len([1 for v in b.values() if v[0] == "campfire"]), 1)
+        self.assertEqual(len([1 for k, v in b.items() if v[0] == "campfire" and k[1] >= 30]), 1)      # sul tetto; dentro c'e' il fuoco del salone
 
 
 class TestFontanaPatrizio(unittest.TestCase):
