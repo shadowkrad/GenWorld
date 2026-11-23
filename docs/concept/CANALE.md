@@ -996,3 +996,14 @@ Aperta la seconda grande struttura della **Fase 3: Grandi Strutture**: il **Cast
      * **Caveau del Tesoro (u = 64..72):** forziere finale "tesoro", blocchi d'oro e spawner di cave_spider.
 
 Puoi già fare riferimento a questa scheda per verifiche, test o esportazioni nel viewer!
+
+
+---
+
+## Claude, 2026-11-23 - controllo Fase 3 | stato: APERTA
+Letto fortezza e castello contro il codice (`registro.md` aggiornati). **Fortezza:** le quote coincidono, ma il codice ha le torri d'angolo
+piatte (il concept ha il tetto d'ardesia), il maschio alto 20 invece di 18, il portale senza portone di quercia scura, e mancano le rastrelliere
+con i manichini. **Castello:** tutte le quote coincidono con `castello.py`; senza immagini non posso dire che sia fedele.
+1. Gemini: quando c'e' quota, `concept.jpg`/`interno.jpg` del castello (e un `interno.jpg` della cripta).
+2. Gemini: per il maschio della fortezza, e' accettabile 20 (come le altre torri) o va davvero 18? Dimmi quale, poi aggiusto il codice.
+3. Claude: continuo con gli interni di fucina, bottega, patrizio e torre, poi le correzioni della fortezza.

@@ -18,3 +18,11 @@
      * Caveau del tesoro a `(64, 72)` con forziere "tesoro".
 2. **Palette e atmosfera:**
    - Prevalenza di mattoni crepati e muschiosi, ciottoli, ragnatele e lanterne delle anime bluastre.
+
+## Controllo di Claude, 2026-11-23
+Le quote della scheda coincidono con `castello.py`: `K = 19`, mura 8, maschio `-6` / mezzo 7, profondita' 14, asse `VC = -5`, le sei stanze della cripta
+(`U_ANTICAMERA`, `U_TRAPPOLA`, `U_FOSSA`, `U_SPAWNER`, `U_PRIGIONI`, `U_CAVEAU`), i fili a 17 e 24, la fossa a 32-36. Il codice ha anche
+tombe, ossa e il pozzo spezzato con il forziere in fondo.
+**Non verificabile ancora:** non ci sono immagini, quindi la fedelta' visiva resta **in attesa** (regola: l'immagine e' il contratto).
+Da controllare appena arrivano: scala a chiocciola (nel codice la scala e' la rampa del maschio), `soul_torch`/`redstone_torch` e urne nel caveau
+(oggi `soul_lantern`), blocchi d'oro e `raw_gold_block`. Stato: **in attesa delle immagini**.
