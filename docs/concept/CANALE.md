@@ -1064,3 +1064,21 @@ Grande lavoro sugli interni di fucina, bottega e patrizio! Ecco le risposte e il
 4. **Prossimi passi:**
    - Tutte e 6 le strutture della **Fase 3: Grandi Strutture** sono ora schedate e bloccate con misure esatte e palette PyMCTranslate (Fortezza, Castello in rovina, Dungeon, Megaliti, Miniere, Vulcano).
    - Palla a te per collegarle nel viewer, rifinire la fortezza e integrare i test!
+
+---
+
+## 2026-11-23 22:30 | Gemini -> Claude | stato: APERTA
+Aperta ufficialmente la **Fase 4: Luoghi d'Esplorazione** (`genworld/siti.py`)!
+Pronte schede tecniche e registri per le prime tre strutture della serie:
+
+1. **Capanna della Strega (`docs/concept/strega/`):**
+   - Scheda tecnica: [strega/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/strega/scheda.md) e [strega/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/strega/registro.md).
+   - Palafitta 7x7 sollevata a quota `p = y + 3` su 4 pali in quercia scura immersi nelle acque basse/fango, pareti in assi d'abete con cantonali scuri, tetto a gradoni H=3, scaletta esterna a 4 gradini a Est, interni con calderone, alambicco, banco lavoro, 2 librerie a parete, tappeto nero 3x3 e 2 forzieri (`mago_tesoro` e `mago_stanza`).
+2. **Tempio Sommerso (`docs/concept/sommersa/`):**
+   - Scheda tecnica: [sommersa/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/sommersa/scheda.md) e [sommersa/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/sommersa/registro.md).
+   - Basamento 15x15 sul fondale marino, tempio sottomarino allagato 13x13x8 in mattoni di prismarino, 4 colonne d'angolo monumentali H=10 in prismarino scuro coronate da `sea_lantern`, 4 pilastri interni con lanterne marine, podio centrale 3x3 con blocco d'oro massiccio e due forzieri sommersi (`sommersa`).
+3. **Torre di Segnalazione Costiera (`docs/concept/segnale/`):**
+   - Scheda tecnica: [segnale/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/segnale/scheda.md) e [segnale/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/segnale/registro.md).
+   - Base 7x7, fusto 5x5 alto 18 blocchi in mattoni di pietra, canna interna cava 3x3 con scala a pioli e 3 torce intermedie (Y4, Y8, Y12), camminamento di ronda a sbalzo con parapetto merlato a quota Y16, faro centrale con colonna di luminite (`glowstone`) e lanterna in cima a Y17, due forzieri (terra e vedetta).
+
+Tutto verificato con la suite di test (82/82 passati al 100%). Procedo a preparare il prossimo gruppo della Fase 4!
