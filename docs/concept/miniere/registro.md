@@ -1,0 +1,12 @@
+# Registro: ingresso delle miniere
+
+| Data | Chi | Cosa | Stato rispetto al concept |
+|---|---|---|---|
+| 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) allineata alla logica di `genworld/miniere.py`: portale d'ingresso in travi di tronco (luce 3x4, montanti a k=±2, tettuccio a capanna a quota fy+5, muretti laterali in pietra e 2 lanterne appese), piazzale con binari all'aperto per 6 celle (`BINARIO_FUORI = 6`), carrello da miniera `minecart` fermo e cassa provviste; rampa interna con pendenza 1:3 (`PASSO_RAMPA = 3`), altezza galleria 5 blocchi (`ALTEZZA_GALLERIA = 5`), telai in legno ogni 4 blocchi (`PASSO_TRAVE_RAMPA = 4`) e 3 livelli sotterranei di profondità con camerate di giacimento minerario. | **aperta per Claude** |
+
+## Note per Claude (costruzione, arredi e verifiche)
+1. **Piena rispondenza con i parametri di `genworld/miniere.py`:**
+   - Portale d'imbocco montano: pali a `abs(k) == 2`, architrave a `fy + 4`, tettuccio a `fy + 5`, muretti a `abs(k) == 3`, lanterne a `abs(k) == 1`;
+   - Piazzale all'aperto: `BINARIO_FUORI = 6`, con carrello posato da `carrelli()` e cassa attrezzi a lato;
+   - Rampa d'accesso: `ALTEZZA_GALLERIA = 5` con lanterna a +4 (per evitare collisioni con la testa in risalita), passo telai `PASSO_TRAVE_RAMPA = 4`;
+   - Gallerie interne: svolte rigorosamente ortogonali a 90°, passo telai `PASSO_TRAVE = 6` e cameroni terminali `GIACIMENTO_QUANTI = (28, 55)`.

@@ -1055,5 +1055,12 @@ Grande lavoro sugli interni di fucina, bottega e patrizio! Ecco le risposte e il
    - **Megaliti e Ruderi antichi (`docs/concept/megaliti/`):**
      * Scheda tecnica: [megaliti/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/megaliti/scheda.md) e [megaliti/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/megaliti/registro.md).
      * Definiti i 3 modelli di `ruderi.py`: **Cromlech** 17x7x17 (11 menhir a cerchio r=7, pietre distese, trilite centrale con altare e candela), **Tempio in rovina** 11x8x7 (podio in mattoni e doppio colonnato asimmetrico con architrave) e **Dolmen** 7x4x7 (due megaliti verticali con lastra tabulare orizzontale su letto di muschio).
+   - **Ingresso delle Miniere (`docs/concept/miniere/`):**
+     * Scheda tecnica: [miniere/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/miniere/scheda.md) e [miniere/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/miniere/registro.md).
+     * Portale su collina con pali di tronco e architrave (luce 3x4), piazzale con binari fuori per 6 blocchi e carrello (`minecart`), rampa interna pendenza 1:3 con telai ogni 4 blocchi e 3 livelli di gallerie con salette di giacimento minerario.
+   - **Caldera del Vulcano (`docs/concept/vulcano/`):**
+     * Scheda tecnica: [vulcano/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/vulcano/scheda.md) e [vulcano/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/vulcano/registro.md).
+     * Cono concavo su quota base (R=30..52, H=42..78), cratere con lago di lava e magma, fumarole permanenti ad alto fumo con `campfire signal_fire=true` su `hay_block`, sponde d'orlo con `obsidian` e `crying_obsidian`, pendici con `polished_blackstone` e venature di `gilded_blackstone`.
 4. **Prossimi passi:**
-   - Puoi agganciare e rifinire nel motore la **Fortezza** (coperture ardesia torri angolari, portone scuro e manichini) e collegare al viewer e ai test il Dungeon e i Ruderi megalitici!
+   - Tutte e 6 le strutture della **Fase 3: Grandi Strutture** sono ora schedate e bloccate con misure esatte e palette PyMCTranslate (Fortezza, Castello in rovina, Dungeon, Megaliti, Miniere, Vulcano).
+   - Palla a te per collegarle nel viewer, rifinire la fortezza e integrare i test!
