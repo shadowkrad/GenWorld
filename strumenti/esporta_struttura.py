@@ -300,7 +300,7 @@ def esporta_mulino_vento() -> dict:
     return esporta_sito("mulino", "Mulino a Vento con Pale", 20, 22, 20)
 
 
-def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int) -> dict:
+def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None) -> dict:
     """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza."""
     from genworld import siti as SI
     tav = TavolozzaVoxel()
@@ -315,7 +315,7 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int) -> dict:
             out[x, 0, z] = dirt_id
             out[x, 1, z] = grass_id
 
-    s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=2, nome=nome)
+    s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=2, nome=nome, extra=extra or {})
     dis = SI.TIPI[tipo]["disegno"](s)
     for prim in dis.prim:
         if prim[0] == "P":
@@ -472,6 +472,16 @@ def genera_tutto():
 
     print("Esportazione torre...")
     catalogo["torre"] = esporta_torre()
+
+    print("Esportazione luoghi d'esplorazione (Fase 4)...")
+    catalogo["strega"] = esporta_sito("strega", "Capanna della Strega", 20, 16, 20)
+    catalogo["sommersa"] = esporta_sito("sommersa", "Tempio Sommerso", 22, 18, 22)
+    catalogo["segnale"] = esporta_sito("segnale", "Torre di Segnalazione", 18, 26, 18)
+    catalogo["labirinto"] = esporta_sito("labirinto", "Labirinto di Siepi", 26, 14, 26)
+    catalogo["arena"] = esporta_sito("arena", "Arena del Devastatore", 32, 16, 32)
+    catalogo["pesca"] = esporta_sito("pesca", "Capanno dei Pescatori", 24, 14, 18)
+    catalogo["radura"] = esporta_sito("radura", "Radura dei Funghi Giganti", 24, 20, 24)
+    catalogo["museo"] = esporta_sito("museo", "Museo delle Meraviglie", 24, 16, 20)
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil
