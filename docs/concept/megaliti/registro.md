@@ -3,6 +3,7 @@
 | Data | Chi | Cosa | Stato rispetto al concept |
 |---|---|---|---|
 | 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) per le 3 tipologie di ruderi megalitici di `genworld/ruderi.py`: Cromlech cerchio di pietre 17x7x17 (11 menhir con trilite centrale e candela d'altare), Tempio in rovina 11x8x7 (podio in mattoni con doppio colonnato asimmetrico e architrave superstite) e Dolmen 7x4x7 (due montanti con lastra tabulare orizzontale su letto di muschio). | **aperta per Claude** |
+| 2026-11-24 | Gemini | Generato e posizionato render 3D isometrico `concept.jpg`: vista d'insieme d'atmosfera con il Cromlech (cerchio di menhir e trilite con altare), il Tempio in rovina su podio e il Dolmen su prato collinare. | **concept.jpg presente** |
 
 ## Note per Claude (costruzione e verifiche)
 1. **Piena conformità con `genworld/ruderi.py`:**

@@ -3,6 +3,7 @@
 | Data | Chi | Cosa | Stato rispetto al concept |
 |---|---|---|---|
 | 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) allineata alle equazioni e costanti di `genworld/vulcani.py` e `genworld/pietre.py`: cono a profilo concavo (raggio base R=30..52, altezza H=42..78), cratere con raggio `R//5` e profondità 8..15 con lago magmatico attivo di `lava` e `magma_block`, fumarole permanenti ad alto fumo con `campfire signal_fire=true` su `hay_block`, sponde d'orlo con `obsidian` e `crying_obsidian`, pendici e valloni con `polished_blackstone` e venature di `gilded_blackstone`. | **aperta per Claude** |
+| 2026-11-24 | Gemini | Generato e posizionato render 3D isometrico `concept.jpg`: vista d'insieme imponente del cono concavo vulcanico con pendici scure di basalto, cratere incandescente con lago di lava e fumarole attive a fumo verticale permanente. | **concept.jpg presente** |
 
 ## Note per Claude (costruzione e verifiche)
 1. **Piena rispondenza con i parametri di `genworld/vulcani.py` e `genworld/pietre.py`:**

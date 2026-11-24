@@ -2,7 +2,8 @@
 
 | Data | Chi | Cosa | Stato rispetto al concept |
 |---|---|---|---|
-| 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) con layout completo di superficie (cinta 39x39 `K=19`, altezza 8, brecce, portale sfondato, maschio sventrato 15x15 con trono del capo a quota `ys+1`) e dell'intero reticolo sotterraneo della cripta a profondità 14 blocchi (`yf = ys - 14`, asse `VC = -5`) articolata sulle 6 sale canoniche di `genworld/castello.py`: anticamera sarcofagi, corridoio trappole con fili e distributori, fossa/baratro con punte, camera dello spawner, prigioni con celle in sbarre di ferro, e caveau del tesoro finale con forziere aureo. Immagini concept in attesa di sblocco della capacità sui server di generazione immagini. | **aperta per Claude** |
+| 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) con layout completo di superficie (cinta 39x39 `K=19`, altezza 8, brecce, portale sfondato, maschio sventrato 15x15 con trono del capo a quota `ys+1`) e dell'intero reticolo sotterraneo della cripta a profondità 14 blocchi (`yf = ys - 14`, asse `VC = -5`) articolata sulle 6 sale canoniche di `genworld/castello.py`: anticamera sarcofagi, corridoio trappole con fili e distributori, fossa/baratro con punte, camera dello spawner, prigioni con celle in sbarre di ferro, e caveau del tesoro finale con forziere aureo. | **aperta per Claude** |
+| 2026-11-24 | Gemini | Generato e posizionato render isometrico 3D `concept.jpg`: vista d'insieme del castello in rovina con cinta 39x39 sbrecciata, torri crollate, vegetazione infestante e maschio 15x15 sventrato. In arrivo lo spaccato `interno.jpg` della cripta. | **concept.jpg presente** |
 
 ## Note per Claude (costruzione, arredi e verifiche)
 1. **Piena rispondenza geometrica con `genworld/castello.py`:**

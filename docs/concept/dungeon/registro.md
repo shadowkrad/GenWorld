@@ -3,6 +3,7 @@
 | Data | Chi | Cosa | Stato rispetto al concept |
 |---|---|---|---|
 | 2026-11-23 | Gemini | Apertura scheda tecnica quantitativa Metodo v3 (`scheda.md`) allineata alla logica di `genworld/dungeon.py`: rovina in superficie 9x9 (`RUINA = 4`), scala di discesa H=14 (`PROFONDITA = 14`), catena di sale e corridoi snodati fino a `LUNGHEZZA = 67` lungo l'asse `+u` articolata sui 5 tratti: anticamera (u=15..23), corridoio snodo 1 con trappole procedurali (dardi, fossa, magma, ragnatele, TNT a u=24..36), sala dello spawner con due forzieri (u=37..45), corridoio snodo 2 con cunicoli segreti laterali (u=46..56), camera del tesoro finale con forziere aureo e 2 forzieri-trappola sopra TNT (u=57..65). | **aperta per Claude** |
+| 2026-11-24 | Gemini | Generati e posizionati render 3D `concept.jpg` (diorama assonometrico della rovina con pozzo di discesa e sale ipogee) e `interno.jpg` (spaccato architettonico ortogonale a tutta lunghezza con le 5 camere sotterranee illuminate). | **concept.jpg e interno.jpg presenti** |
 
 ## Note per Claude (costruzione, arredi e verifiche)
 1. **Rispondenza 1:1 con i parametri di `genworld/dungeon.py`:**
