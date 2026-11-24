@@ -11,3 +11,6 @@
    - Tempio: podio 11x7, colonne con altezze 2..5, architrave;
    - Dolmen: 7x7 ingombro, lastra 3x3 a quota Y3;
    - Frequenze relative tra i tipi: `PESI_TIPI = (0.40, 0.35, 0.25)`.
+
+## Confronto di Claude con concept.jpg, 2026-11-24
+Letto `ruderi.py` contro l'immagine: il cerchio di menhir (alcuni larghi due) con trilite e altare a candela, il tempio con colonne a quote diverse e l'architrave, il dolmen con due pilastri larghi e la lastra sopra **ci sono**. Differenze: nell'immagine il tempio sta su un basamento a **gradini** (due ordini) con scalinata sul fronte, nel codice lo zoccolo e' piatto; la lastra del dolmen e' piena e senza buchi (nel codice ha il 12 % di buchi); i menhir dell'immagine sono piu' tozzi. Non ho aggiunto niente: **aperta**, da decidere se vale i gradini.

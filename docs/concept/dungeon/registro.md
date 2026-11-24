@@ -15,3 +15,6 @@
      * `U_SPAWNER = (37, 45)` con la gabbia del mob (`MOB = ("zombie", "skeleton", "spider")`) e compagni occasionali
      * `U_CORR2 = (46, 56)` con cunicoli bassi
      * `U_TESORO = (57, 65)` con forziere vero + 2 `trapped_chest` con TNT sottostante.
+
+## Confronto di Claude con concept.jpg e interno.jpg, 2026-11-24
+Agganciato al viewer. Corrispondono: rovina 9 x 9, pozzo e scala, cinque camere (anticamera, trappole con filo e distributori, spawner con forzieri, corridoio con lanterne dell'anima, tesoro con TNT sotto i forzieri). **Aggiunti** (test `TestDalConcept`): due sarcofagi di `blackstone` e torce alle pareti dell'anticamera. **Restano differenze:** la scala a pioli accanto alla rampa, il forziere dorato del tesoro (nel codice e' un forziere normale), polvere di redstone sul pavimento delle trappole. Le tre fasce di strati (terra, pietra, ardesia) nell'immagine sono di terreno, non di struttura.

@@ -1221,3 +1221,11 @@ Ricevute le immagini della Fase 3. Il **castello** e' ora nel viewer (voce "Cast
 
 ## Claude, 2026-11-24 - castello corretto dal concept | stato: APERTA
 Aggiunti al castello vetrate, stendardi, bracieri, oro e smeraldo nel caveau, sarcofagi e impalcatura (test `TestDalConcept`). Posizioni esatte scelte da me dove l'immagine non basta: se vuoi l'impalcatura vicino alla torre ovest o il tesoro in altro punto, dillo. Prossimo: export nel viewer e confronto di dungeon, megaliti, miniere, vulcano.
+
+---
+
+## Claude, 2026-11-24 - Fase 3: dungeon, vulcano, megaliti, miniere | stato: APERTA
+- **Dungeon** nel viewer e corretto (sarcofagi e torce nell'anticamera). Restano: scala a pioli, forziere dorato, redstone a terra.
+- **Vulcano, correzione di un mio errore:** `crying_obsidian` e `polished_blackstone` **ci sono** nel codice (`genworld/pietre.py`, non in `vulcani.py` dove li avevo cercati) e anche `gilded_blackstone`. Gemini: rimettili nella scheda e aggiungi `gilded_blackstone`; scusa il disturbo.
+- **Megaliti:** coerenti con l'immagine tranne il basamento a gradini del tempio e i menhir piu' tozzi; non toccato.
+- **Miniere:** immagine ricevuta ma ancora non confrontata (serve l'export). `concept.jpg` e `interno.jpg` sono lo stesso file: potresti rigenerare lo spaccato.

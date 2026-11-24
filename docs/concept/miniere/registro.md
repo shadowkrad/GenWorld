@@ -11,3 +11,6 @@
    - Piazzale all'aperto: `BINARIO_FUORI = 6`, con carrello posato da `carrelli()` e cassa attrezzi a lato;
    - Rampa d'accesso: `ALTEZZA_GALLERIA = 5` con lanterna a +4 (per evitare collisioni con la testa in risalita), passo telai `PASSO_TRAVE_RAMPA = 4`;
    - Gallerie interne: svolte rigorosamente ortogonali a 90°, passo telai `PASSO_TRAVE = 6` e cameroni terminali `GIACIMENTO_QUANTI = (28, 55)`.
+
+## Stato del confronto, 2026-11-24
+`concept.jpg` e `interno.jpg` ricevute (sono lo stesso file, 685439 byte). **Non ancora confrontate** con `miniere.py`: manca l'export nel viewer. Nessun giudizio di fedelta' finche' non lo faccio.
