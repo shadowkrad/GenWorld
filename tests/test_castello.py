@@ -604,5 +604,49 @@ class TestTraduzioni(unittest.TestCase):
         self.assertEqual(cattivi, [])
 
 
+class TestDalConcept(unittest.TestCase):
+    """Cio' che mostrano concept.jpg e interno.jpg e il codice non aveva (2026-11-24)."""
+
+    def setUp(self):
+        self.c = un_castello()
+        self.s, self.tav, self.b = posa_su_regione(self.c)
+
+    def conta(self, nome, x0, x1, y0, y1, z0, z1):
+        return sum(1 for x in range(x0, x1) for y in range(y0, y1) for z in range(z0, z1)
+                   if self.b(x, y, z) == nome)
+
+    def test_il_caveau_ha_oro_e_smeraldo(self):
+        c = self.c
+        pts = [c.punto(u, CS.VC + 3 * l) for l in (-1, 1) for u in range(CS.U_CAVEAU[0] + 2, CS.U_CAVEAU[0] + 5)]
+        nomi = {self.b(x, c.yf, z) for x, z in pts}
+        self.assertEqual(nomi, {"gold_block", "emerald_block"})
+
+    def test_l_anticamera_ha_due_sarcofagi_di_blackstone(self):
+        c = self.c
+        for l in (-1, 1):
+            for u in range(CS.U_ANTICAMERA[0] + 2, CS.U_ANTICAMERA[0] + 7):
+                x, z = c.punto(u, CS.VC + l)
+                self.assertEqual(self.b(x, c.yf, z), "blackstone")
+                self.assertEqual(self.b(x, c.yf + 1, z), "blackstone")
+
+    def test_il_maschio_ha_vetrate_stendardi_e_bracieri(self):
+        c = self.c
+        x0, z0, x1, z1 = c.bbox()
+        nomi = {}
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                for y in range(c.ys, c.ys + 14):
+                    n = self.b(x, y, z)
+                    if n:
+                        nomi[n] = nomi.get(n, 0) + 1
+        self.assertGreaterEqual(nomi.get("stained_glass_pane", 0), 4)
+        self.assertGreaterEqual(nomi.get("campfire", 0), 2)
+
+    def test_l_impalcatura_sta_vicino_alla_cinta_nord(self):
+        c = self.c
+        x, z = c.punto(-2, 16)
+        self.assertEqual(self.b(x, c.ys + 4, z), "slab")
+
+
 if __name__ == "__main__":
     unittest.main()

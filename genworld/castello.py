@@ -371,6 +371,10 @@ class Tavolozza:
         self.acqua = s.blocco("water")
         self.fieno = s.blocco("hay_block", axis="y")
         self.libreria = s.blocco("bookshelf")
+        self.vetrata = s.blocco("stained_glass_pane", color="blue", north="false", south="false",
+                                east="false", west="false")
+        self.oro = s.blocco("gold_block")
+        self.smeraldo = s.blocco("emerald_block")
         self.bauli: list[tuple[int, int, int, str]] = []
 
 
@@ -684,6 +688,35 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
             bx, bz = P(uu - du, vv - dv)
             if leggi(bx, ys + 4, bz) not in (-1, tav.aria):
                 alza(uu, vv, ys + 4, tav.ragnatela)
+        # i colori contano, nell'immagine di Gemini: stendardi ai lati del trono, due bracieri accesi
+        # sul rialzo, le vetrate blu del maschio (la scala resta un po' scheggiata)
+        for vv in (-3, 3):
+            bx, bz = P(mc - 7, vv)
+            if nel_chunk(bx, bz) and leggi(bx, ys + 4, bz) not in (-1, tav.aria):
+                alza(mc - 6, vv, ys + 3, tt.stendardo[("blue", faccia(1, 0))])
+        for vv in (-3, 3):
+            alza(mc - 3, vv, ys, tav.mattoni)
+            alza(mc - 3, vv, ys + 1, tav.falo)
+        for (uu, vv) in ((mc - 6, -1), (mc - 6, 1)):
+            bx, bz = P(mc - 7, vv)
+            if nel_chunk(bx, bz) and leggi(bx, ys + 3, bz) not in (-1, tav.aria):
+                alza(uu, vv, ys + 3, tt.torcia[faccia(1, 0)])
+        for vv in (-MEZZO_MASCHIO, MEZZO_MASCHIO):
+            for uu in (mc - 4, mc, mc + 4):
+                bx, bz = P(uu, vv)
+                if not nel_chunk(bx, bz):
+                    continue
+                for y in (ys + 3, ys + 4, ys + 9, ys + 10):
+                    if leggi(bx, y, bz) not in (-1, tav.aria):
+                        metti(bx, y, bz, tav.vetrata)
+        # l'impalcatura di legno appoggiata alla cinta, a nord
+        for (uu, vv) in ((-3, 15), (-1, 15), (-3, 17), (-1, 17)):
+            for y in range(ys, ys + 5):
+                alza(uu, vv, y, tav.recinto)
+        for y in (ys + 2, ys + 4):
+            for uu in (-3, -2, -1):
+                for vv in (15, 16, 17):
+                    alza(uu, vv, y, tav.lastra_legno)
         # i forzieri del maschio
         for (uu, vv, yy, tipo) in c.forzieri_locali()[:2]:
             x, z = P(uu, vv)
@@ -917,6 +950,17 @@ def _cripta(c: Castello, tav: Tavolozza, metti, nel_chunk, P, faccia, alza, ys: 
     for v in (VC - 2, VC + 2):
         alza(uc, v, yf - 1, tav.tnt)
         alza(uc, v, yf, tav.trappola[faccia(-1, 0)])
+    # -- il tesoro che si vede dall'immagine: cataste d'oro e di smeraldo contro le pareti ---------
+    for lato in (-1, 1):
+        for k, uu in enumerate(range(U_CAVEAU[0] + 2, U_CAVEAU[0] + 5)):   # lontano da dove nascono le guardie
+            alza(uu, VC + 3 * lato, yf, tav.oro if (k + lato) % 2 else tav.smeraldo)
+            if k != 1:
+                alza(uu, VC + 3 * lato, yf + 1, tav.smeraldo if (k + lato) % 2 else tav.oro)
+    # -- i due sarcofagi neri dell'anticamera -------------------------------------------------------
+    for lato in (-1, 1):
+        for uu in range(U_ANTICAMERA[0] + 2, U_ANTICAMERA[0] + 7):
+            alza(uu, VC + lato, yf, tav.annerito[0])
+            alza(uu, VC + lato, yf + 1, tav.annerito[0])
     # -- i forzieri veri della cripta (gli ultimi cinque) -----------------------------------------
     for (uu, vv, yy, tipo) in c.forzieri_locali()[3:7]:
         x, z = P(uu, vv)

@@ -37,3 +37,7 @@ Castello agganciato al viewer (`esporta_castello` in `strumenti/esporta_struttur
 - nessuna impalcatura di legno accanto alla torre ovest;
 - sarcofagi neri nell'anticamera: solo 11 `blackstone` (da verificare se formano le casse).
 Per la regola "l'immagine e' il contratto" queste sono da aggiungere al codice: **aperta** (non fatta in questo giro).
+
+## Correzioni di Claude dal concept, 2026-11-24 (dopo il confronto)
+Fatte in `genworld/castello.py` e bloccate da `TestDalConcept` in `tests/test_castello.py`: vetrate blu (`stained_glass_pane`) nelle pareti laterali del maschio a due quote, due stendardi blu e due torce ai lati del trono, due bracieri accesi sul rialzo, cataste di `gold_block`/`emerald_block` contro le pareti del caveau, due sarcofagi di `blackstone` (5 x 1 x 2) nell'anticamera, impalcatura di steccato e lastre d'abete addossata alla cinta nord.
+Scelte mie dove l'immagine non da' la posizione esatta: l'impalcatura sta a nord (nell'immagine e' vicino alla torre ovest), le cataste sono lontane dai punti dove nascono le guardie. **Resta aperto:** confronto fine dell'interno del maschio (scala, solai), le ragnatele restano al posto degli stendardi dove gia' c'erano. Test del castello e di `test_concept`: 124 passati.
