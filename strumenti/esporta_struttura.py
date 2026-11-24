@@ -359,6 +359,67 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
     return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
 
 
+def esporta_castello() -> dict:
+    """Il castello in rovina (`castello.py`), posato chunk per chunk su un terreno piano e tagliato
+    attorno alla sua impronta (cinta, maschio e cripta). Sotto la superficie restano solo due strati
+    di terra: la cripta, che il codice scava e riveste, si vede dal basso."""
+    from genworld import castello as CS
+
+    class Finto:
+        def __init__(self):
+            self.ids = {("air", ()): 0}
+            self.id_aria = 0
+
+        def blocco(self, nome, **pr):
+            return self.ids.setdefault((nome, tuple(sorted(pr.items()))), len(self.ids))
+
+    Y0, ALT, QUOTA = -64, 320, 90
+    s = Finto()
+    tav = CS.Tavolozza(s)
+    c = CS.Castello(x=250, z=250, ys=QUOTA, dx=1, dz=0, nome="Castel Malvento",
+                    capo="Re Spettro Aldovrando", specie="scheletro_nero", seme=4)
+    x0, z0, x1, z1 = c.bbox()
+    pietra = s.blocco("stone")
+    regione = {}
+    for cz in range(z0 // 16, z1 // 16 + 1):
+        for cx in range(x0 // 16, x1 // 16 + 1):
+            out = np.zeros((16, ALT, 16), np.uint32)
+            ys = np.arange(Y0, Y0 + ALT)[None, :, None]
+            out[np.broadcast_to(ys < QUOTA, out.shape)] = pietra
+            h = np.full((16, 16), QUOTA, np.int32)
+            CS.posa(out, tav, h, cx * 16, cz * 16, Y0, [c], [0], meta=0)
+            regione[(cx, cz)] = out
+    ya, yb = QUOTA - CS.PROFONDITA - 3, QUOTA + 24
+    ax, az = x0 - 3, z0 - 3
+    dx, dz = x1 - x0 + 7, z1 - z0 + 7
+    dy = yb - ya
+    voxel = TavolozzaVoxel()
+    erba, terra = voxel.b("grass_block"), voxel.b("dirt")
+    mappa = {0: 0}
+    for (nome, pr), i in s.ids.items():
+        if i:
+            mappa[i] = voxel._registra(nome, **dict(pr))
+    griglia = np.zeros((dx, dy, dz), np.int32)
+    for (cx, cz), out in regione.items():
+        for y in range(ya, yb):
+            piano = out[:, y - Y0, :]
+            for lx in range(16):
+                for lz in range(16):
+                    b = int(piano[lx, lz])
+                    if not b:
+                        continue
+                    gx, gz = cx * 16 + lx - ax, cz * 16 + lz - az
+                    if not (0 <= gx < dx and 0 <= gz < dz):
+                        continue
+                    if b == pietra and y < QUOTA:
+                        # il riempimento di pietra del terreno finto: solo la crosta, per vedere la cripta
+                        if y >= QUOTA - 2:
+                            griglia[gx, y - ya, gz] = erba if y == QUOTA - 1 else terra
+                        continue
+                    griglia[gx, y - ya, gz] = mappa[b]
+    return _griglia_a_json(griglia, voxel, nome="Castello in rovina", dx=dx, dy=dy, dz=dz)
+
+
 def esporta_arredi() -> dict:
     """I dieci arredi urbani del concept (docs/concept/arredi) su un diorama di piazza, in due righe."""
     from genworld import arredi as A
@@ -482,6 +543,9 @@ def genera_tutto():
     catalogo["pesca"] = esporta_sito("pesca", "Capanno dei Pescatori", 24, 14, 18)
     catalogo["radura"] = esporta_sito("radura", "Radura dei Funghi Giganti", 24, 20, 24)
     catalogo["museo"] = esporta_sito("museo", "Museo delle Meraviglie", 24, 16, 20)
+
+    print("Esportazione castello in rovina (Fase 3)...")
+    catalogo["castello"] = esporta_castello()
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil

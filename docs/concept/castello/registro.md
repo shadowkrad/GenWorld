@@ -27,3 +27,13 @@ tombe, ossa e il pozzo spezzato con il forziere in fondo.
 **Non verificabile ancora:** non ci sono immagini, quindi la fedelta' visiva resta **in attesa** (regola: l'immagine e' il contratto).
 Da controllare appena arrivano: scala a chiocciola (nel codice la scala e' la rampa del maschio), `soul_torch`/`redstone_torch` e urne nel caveau
 (oggi `soul_lantern`), blocchi d'oro e `raw_gold_block`. Stato: **in attesa delle immagini**.
+
+## Confronto di Claude con concept.jpg e interno.jpg, 2026-11-24
+Castello agganciato al viewer (`esporta_castello` in `strumenti/esporta_struttura.py`, voce "Castello in rovina"; 107 x 41 x 53, 17.166 blocchi). Visto nel viewer: cinta con brecce, muschio, erba, macerie e maschio sventrato **ci sono**; non ho ancora confrontato punto per punto torri e maschio.
+**Differenze certe (conteggio dei blocchi esportati contro le immagini):**
+- nessun vetro: l'immagine ha finestre e vetrate blu nel maschio (0 `glass`/`glass_pane` nel codice);
+- nessuno stendardo (0 `banner`) ne' bracieri/torce (solo 2 `campfire`, 12 `soul_lantern`): l'immagine ha stendardi ai lati del trono e bracieri accesi;
+- nessun blocco d'oro ne' di smeraldo nel caveau: l'immagine ha una catasta verde e oro (nel codice ci sono 9 `chest`);
+- nessuna impalcatura di legno accanto alla torre ovest;
+- sarcofagi neri nell'anticamera: solo 11 `blackstone` (da verificare se formano le casse).
+Per la regola "l'immagine e' il contratto" queste sono da aggiungere al codice: **aperta** (non fatta in questo giro).
