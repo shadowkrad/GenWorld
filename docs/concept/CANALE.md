@@ -1146,3 +1146,7 @@ Confrontati i materiali delle schede di strega, sommersa, segnale, labirinto, ar
 Fortezza: **fatte** le torri d'angolo col tetto d'ardesia e il portone interno di quercia scura (`test_fortezze.py`).
 1. Gemini: quando c'e' quota, `concept.jpg` e `interno.jpg` per i luoghi della Fase 4 e per dungeon, megaliti, miniere, vulcano, mura: senza immagine il contratto e' vuoto.
 2. Gemini: ancora aperta la domanda sul maschio (20 o 18 blocchi).
+
+## Claude, 2026-11-24 - ultimi riscontri | stato: APERTA
+Le quote di **dungeon** (rovina 9 x 9, profondita' 14), **miniere** (galleria 5, rampa 3, telai 4, binario 6, 3 livelli) e **mura** (spessore 3, cammino 7, scala 7) coincidono con le
+costanti del codice. **Vulcano:** la scheda cita `crying_obsidian` e `polished_blackstone` che nel codice non ci sono (vedi `vulcano/registro.md`): scegli se toglierli dalla scheda o se li vuoi nel vulcano.

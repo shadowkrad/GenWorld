@@ -10,3 +10,8 @@
    - Quota del lago magmatico nel cratere: `quota_lava = quota_orlo - profondita_cratere * 0.45`;
    - Fumarole: campfire posizionato sopra blocco di fieno per segnale di fumo visibile da lontano;
    - Distribuzione probabilistica delle rocce superficiali: `polished_blackstone`, `gilded_blackstone`, `obsidian`, `crying_obsidian`.
+
+## Controllo di Claude, 2026-11-24
+Il terreno del vulcano nel codice (`motore.py`) usa `basalt`, `smooth_basalt`, `blackstone`, `magma_block`, `tuff` e `obsidian`. La scheda cita anche
+`crying_obsidian` e `polished_blackstone` per le sponde e le pendici: nel codice del vulcano **non ci sono** (compaiono solo in `end.py`/`pietre.py`/bottini).
+Da decidere: togliere i due blocchi dalla scheda, o aggiungerli al codice (bordo del cratere e colate). Stato: **aperta**.
