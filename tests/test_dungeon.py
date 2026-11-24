@@ -189,6 +189,22 @@ class TestLayoutVariato(unittest.TestCase):
         self.assertEqual([t for *_, t in d.forzieri()], ["stanza", "stanza", "tesoro"])
 
 
+class TestDalConcept(unittest.TestCase):
+    """L'anticamera di concept.jpg: due sarcofagi neri e torce alle pareti (2026-11-24)."""
+
+    def test_anticamera_con_sarcofagi_e_torce(self):
+        d = un_dungeon()
+        s, tav, b = posa_su_regione(d)
+        yf = d.yf
+        for lato in (-1, 1):
+            for u in range(DG.U_ANTICAMERA[0] + 3, DG.U_ANTICAMERA[0] + 6):
+                x, z = d.punto(u, lato * 2)
+                self.assertEqual(b(x, yf, z), "blackstone")
+                self.assertEqual(b(x, yf + 1, z), "blackstone")
+            x, z = d.punto(DG.U_ANTICAMERA[0] + 2, lato * 4)
+            self.assertEqual(b(x, yf + 2, z), "torch")
+
+
 class TestPianifica(unittest.TestCase):
     def test_trova_siti_su_un_pianoro_asciutto(self):
         h, acqua = terreno()

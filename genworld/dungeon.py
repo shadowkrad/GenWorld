@@ -398,6 +398,8 @@ class Tavolozza:
                              for f in FACCIA.values()}
         self.punta = s.blocco("pointed_dripstone", thickness="tip", vertical_direction="up")
         self.magma = s.blocco("magma_block")
+        self.nero = s.blocco("blackstone")
+        self.torcia = {f: s.blocco("torch", facing=f) for f in FACCIA.values()}
         self.infestati = (s.blocco("infested_block", material="stone_bricks"),
                           s.blocco("infested_block", material="cracked_stone_bricks"),
                           s.blocco("infested_block", material="mossy_stone_bricks"))
@@ -530,6 +532,16 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                 # il soffitto sta a tre blocchi, la testa a uno e otto)
                 x, z = d.punto((s.u0 + s.u1) // 2, (s.v0 + s.v1) // 2)
                 metti(x, s.y1, z, tav.lanterna)
+
+        # ---- l'anticamera dal concept: due sarcofagi di blackstone e torce alle pareti ------
+        for lato in (-1, 1):
+            for u in range(U_ANTICAMERA[0] + 3, U_ANTICAMERA[0] + 6):
+                x, z = d.punto(u, lato * 2)
+                metti(x, yf, z, tav.nero)
+                metti(x, yf + 1, z, tav.nero)
+            for u in (U_ANTICAMERA[0] + 2, U_ANTICAMERA[1] - 2):
+                x, z = d.punto(u, lato * 4)
+                metti(x, yf + 2, z, tav.torcia[d._faccia(0, -lato)])
 
         # ---- sala dello spawner: piedistallo e due forzieri -------------------
         x, z = d.punto((U_SPAWNER[0] + U_SPAWNER[1]) // 2, d.vs)

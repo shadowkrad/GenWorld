@@ -359,11 +359,11 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
     return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
 
 
-def esporta_castello() -> dict:
-    """Il castello in rovina (`castello.py`), posato chunk per chunk su un terreno piano e tagliato
-    attorno alla sua impronta (cinta, maschio e cripta). Sotto la superficie restano solo due strati
-    di terra: la cripta, che il codice scava e riveste, si vede dal basso."""
-    from genworld import castello as CS
+def _diorama_a_chunk(modulo, oggetto, nome: str, giu: int, su: int, quota: int = 90, **posa_extra) -> dict:
+    """Posa un oggetto costruito per chunk (`modulo.posa`, `modulo.Tavolozza`) su un terreno piano di
+    pietra e lo serializza, tagliato attorno alla sua impronta (`oggetto.bbox()`): `giu` e `su` sono i
+    blocchi sotto e sopra la quota `quota`. Sotto la superficie restano solo due strati di terra: le
+    cripte, che il codice scava e riveste, si vedono dal basso."""
 
     class Finto:
         def __init__(self):
@@ -373,32 +373,30 @@ def esporta_castello() -> dict:
         def blocco(self, nome, **pr):
             return self.ids.setdefault((nome, tuple(sorted(pr.items()))), len(self.ids))
 
-    Y0, ALT, QUOTA = -64, 320, 90
+    Y0, ALT = -64, 320
     s = Finto()
-    tav = CS.Tavolozza(s)
-    c = CS.Castello(x=250, z=250, ys=QUOTA, dx=1, dz=0, nome="Castel Malvento",
-                    capo="Re Spettro Aldovrando", specie="scheletro_nero", seme=4)
-    x0, z0, x1, z1 = c.bbox()
+    tav = modulo.Tavolozza(s)
+    x0, z0, x1, z1 = oggetto.bbox()
     pietra = s.blocco("stone")
     regione = {}
     for cz in range(z0 // 16, z1 // 16 + 1):
         for cx in range(x0 // 16, x1 // 16 + 1):
             out = np.zeros((16, ALT, 16), np.uint32)
             ys = np.arange(Y0, Y0 + ALT)[None, :, None]
-            out[np.broadcast_to(ys < QUOTA, out.shape)] = pietra
-            h = np.full((16, 16), QUOTA, np.int32)
-            CS.posa(out, tav, h, cx * 16, cz * 16, Y0, [c], [0], meta=0)
+            out[np.broadcast_to(ys < quota, out.shape)] = pietra
+            h = np.full((16, 16), quota, np.int32)
+            modulo.posa(out, tav, h, cx * 16, cz * 16, Y0, [oggetto], [0], meta=0, **posa_extra)
             regione[(cx, cz)] = out
-    ya, yb = QUOTA - CS.PROFONDITA - 3, QUOTA + 24
+    ya, yb = quota - giu, quota + su
     ax, az = x0 - 3, z0 - 3
     dx, dz = x1 - x0 + 7, z1 - z0 + 7
     dy = yb - ya
     voxel = TavolozzaVoxel()
     erba, terra = voxel.b("grass_block"), voxel.b("dirt")
     mappa = {0: 0}
-    for (nome, pr), i in s.ids.items():
+    for (n, pr), i in s.ids.items():
         if i:
-            mappa[i] = voxel._registra(nome, **dict(pr))
+            mappa[i] = voxel._registra(n, **dict(pr))
     griglia = np.zeros((dx, dy, dz), np.int32)
     for (cx, cz), out in regione.items():
         for y in range(ya, yb):
@@ -411,13 +409,29 @@ def esporta_castello() -> dict:
                     gx, gz = cx * 16 + lx - ax, cz * 16 + lz - az
                     if not (0 <= gx < dx and 0 <= gz < dz):
                         continue
-                    if b == pietra and y < QUOTA:
-                        # il riempimento di pietra del terreno finto: solo la crosta, per vedere la cripta
-                        if y >= QUOTA - 2:
-                            griglia[gx, y - ya, gz] = erba if y == QUOTA - 1 else terra
+                    if b == pietra and y < quota:
+                        # il riempimento di pietra del terreno finto: solo la crosta
+                        if y >= quota - 2:
+                            griglia[gx, y - ya, gz] = erba if y == quota - 1 else terra
                         continue
                     griglia[gx, y - ya, gz] = mappa[b]
-    return _griglia_a_json(griglia, voxel, nome="Castello in rovina", dx=dx, dy=dy, dz=dz)
+    return _griglia_a_json(griglia, voxel, nome=nome, dx=dx, dy=dy, dz=dz)
+
+
+def esporta_castello() -> dict:
+    """Il castello in rovina (`castello.py`) con la sua cripta."""
+    from genworld import castello as CS
+    c = CS.Castello(x=250, z=250, ys=90, dx=1, dz=0, nome="Castel Malvento",
+                    capo="Re Spettro Aldovrando", specie="scheletro_nero", seme=4)
+    return _diorama_a_chunk(CS, c, "Castello in rovina", CS.PROFONDITA + 3, 24)
+
+
+def esporta_dungeon() -> dict:
+    """La rovina con cripta (`dungeon.py`): rovina 9 x 9 in superficie, pozzo e cinque camere."""
+    from genworld import dungeon as DG
+    d = DG.Dungeon(x=150, z=150, ys=90, dx=1, dz=0, mob="skeleton", seme=5)
+    d.scatole = DG._scatole(90)
+    return _diorama_a_chunk(DG, d, "Rovina con cripta", DG.PROFONDITA + 3, 12)
 
 
 def esporta_arredi() -> dict:
@@ -546,6 +560,8 @@ def genera_tutto():
 
     print("Esportazione castello in rovina (Fase 3)...")
     catalogo["castello"] = esporta_castello()
+    print("Esportazione dungeon (Fase 3)...")
+    catalogo["dungeon"] = esporta_dungeon()
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil
