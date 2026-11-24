@@ -1134,3 +1134,15 @@ Suite di test `pytest tests/test_concept.py`: **82/82 passed in 26.02s (100% suc
 Pronti a passare alla **Fase 6: Strutture di Terzi da Sostituire con Nostre Procedurali**!
 
 
+
+---
+
+## Claude, 2026-11-24 - controllo delle schede delle Fasi 3-5 | stato: APERTA
+Confrontati i materiali delle schede di strega, sommersa, segnale, labirinto, arena, grotta, pesca, radura, stazione e museo con quello che costruisce
+`siti.py` (script che legge la tabella "Materiali bloccati"). **Quasi tutto coincide, ma per costruzione**: queste schede descrivono il codice, non un'immagine
+(nelle cartelle non ci sono `concept.jpg`). Quindi non provano la fedelta': per quella servono i concept. Differenze vere: nella scheda del **tempio sommerso**
+`dark_prismarine` e `prismarine_bricks` sono scritti come blocchi, ma nel codice sono `prismarine` con variante `dark`/`bricks` (stesso risultato in gioco); in
+**segnale** la soletta e' `slab`; nelle altre le tabelle non elencano chest, lanterne, lastre e simili che il codice usa.
+Fortezza: **fatte** le torri d'angolo col tetto d'ardesia e il portone interno di quercia scura (`test_fortezze.py`).
+1. Gemini: quando c'e' quota, `concept.jpg` e `interno.jpg` per i luoghi della Fase 4 e per dungeon, megaliti, miniere, vulcano, mura: senza immagine il contratto e' vuoto.
+2. Gemini: ancora aperta la domanda sul maschio (20 o 18 blocchi).

@@ -180,6 +180,15 @@ class Tavolozza:
         self.scala_ciottoli = {f: s.blocco("stairs", material="cobblestone", facing=f,
                                            half="bottom", shape="straight")
                                for f in FACCIA.values()}
+        # il tetto a padiglione d'ardesia delle torri d'angolo e il portone interno di quercia scura
+        self.tegola = {(f, forma): s.blocco("stairs", material="deepslate_tile", facing=f, half="bottom",
+                                            shape=forma, waterlogged="false")
+                       for f in FACCIA.values()
+                       for forma in ("straight", "outer_left", "outer_right")}
+        self.lastra_tegola = s.blocco("slab", material="deepslate_tile", type="bottom", waterlogged="false")
+        self.portone = {(f, cerniera, meta): s.blocco("door", material="dark_oak", facing=f, half=meta, hinge=cerniera,
+                                                open="false", powered="false")
+                        for f in FACCIA.values() for cerniera in ("left", "right") for meta in ("lower", "upper")}
         self.bauli: list[tuple[int, int, int, str]] = []
 
 
@@ -274,13 +283,36 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                             if not bordo:
                                 alza(u, v, y, tt.assi if y == ys + ALTEZZA_MURA - 1
                                      else mattone(u, v, y))
-                        if bordo:
-                            for y in (ys + ALTEZZA_TORRE_ANGOLO, ys + ALTEZZA_TORRE_ANGOLO + 1):
-                                if (a + b) % 2 == 0 or y == ys + ALTEZZA_TORRE_ANGOLO:
-                                    alza(u, v, y, mattone(u, v, y))
-                # lanterna sul pilastro d'angolo e feritoie
-                alza(su * F, sv * F, ys + ALTEZZA_TORRE_ANGOLO + 2, tt.muretto)
-                alza(su * F, sv * F, ys + ALTEZZA_TORRE_ANGOLO + 3, tt.lanterna_su)
+                # il tetto a padiglione d'ardesia (concept): due giri di gradini e una lastra in cima; gli assi sono
+                # quelli del mondo, quindi il tetto non dipende da come e' girata la fortezza
+                cx_, cz_ = P(su * (F - 2), sv * (F - 2))
+                for raggio, quota in ((2, ys + ALTEZZA_TORRE_ANGOLO), (1, ys + ALTEZZA_TORRE_ANGOLO + 1)):
+                    for gx in range(cx_ - raggio, cx_ + raggio + 1):
+                        for gz in range(cz_ - raggio, cz_ + raggio + 1):
+                            if max(abs(gx - cx_), abs(gz - cz_)) != raggio:
+                                continue
+                            nord, sud = gz == cz_ - raggio, gz == cz_ + raggio
+                            ovest, est = gx == cx_ - raggio, gx == cx_ + raggio
+                            if nord and ovest:
+                                chiave = ("south", "outer_left")
+                            elif nord and est:
+                                chiave = ("south", "outer_right")
+                            elif sud and ovest:
+                                chiave = ("east", "outer_left")
+                            elif sud and est:
+                                chiave = ("north", "outer_left")
+                            elif nord:
+                                chiave = ("south", "straight")
+                            elif sud:
+                                chiave = ("north", "straight")
+                            elif ovest:
+                                chiave = ("east", "straight")
+                            else:
+                                chiave = ("west", "straight")
+                            metti(gx, quota, gz, tav.tegola[chiave])
+                metti(cx_, ys + ALTEZZA_TORRE_ANGOLO + 1, cz_, tav.lastra_tegola)
+                metti(cx_, ys + ALTEZZA_TORRE_ANGOLO, cz_, tt.aria)
+                # le feritoie
                 for a in (F - 2,):
                     for (u, v) in ((su * a, sv * F), (su * F, sv * a)):
                         for y in (ys + 2, ys + ALTEZZA_MURA + 1):
@@ -305,6 +337,10 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                 alza(F - 1, v, y, tt.aria)
         for v in (-1, 0, 1):
             alza(F, v, ys + 3, tt.sbarre)                              # la saracinesca alzata
+        dentro_ = faccia(-1, 0)                                         # il portone interno: due battenti e un terzo
+        for v, cerniera in ((-1, "left"), (0, "right"), (1, "left")):
+            for mt, dy in (("lower", 0), ("upper", 1)):
+                alza(F - 1, v, ys + dy, tav.portone[(dentro_, cerniera, mt)])
         for v in (-2, 2):
             for y in range(ys, ys + 5):
                 alza(F, v, y, tt.scolpiti)

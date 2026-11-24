@@ -145,9 +145,17 @@ class TestPosa(unittest.TestCase):
                 # la scala a pioli dal secondo piano al tetto
                 for y in range(f.ys + FZ.ALTEZZA_MURA, f.ys + FZ.ALTEZZA_TORRE_ANGOLO):
                     self.assertEqual(self.blocco(su * (F - 1), sv * (F - 1), y), "ladder", y)
-                # il palo con la lanterna in cima
-                self.assertEqual(self.blocco(su * F, sv * F, f.ys + FZ.ALTEZZA_TORRE_ANGOLO + 3),
-                                 "lantern")
+                # il tetto a padiglione d'ardesia: due giri di gradini e la lastra in cima (concept)
+                self.assertEqual(self.blocco(su * (F - 4), sv * (F - 2), f.ys + FZ.ALTEZZA_TORRE_ANGOLO), "stairs")
+                self.assertEqual(self.blocco(su * (F - 2), sv * (F - 3), f.ys + FZ.ALTEZZA_TORRE_ANGOLO + 1), "stairs")
+                self.assertEqual(self.blocco(su * (F - 2), sv * (F - 2), f.ys + FZ.ALTEZZA_TORRE_ANGOLO + 1), "slab")
+
+    def test_il_portale_ha_la_saracinesca_e_il_portone_interno_di_quercia_scura(self):
+        f, F = self.f, FZ.F
+        for v in (-1, 0, 1):
+            self.assertEqual(self.blocco(F, v, f.ys + 3), "bars")
+            self.assertEqual(self.blocco(F - 1, v, f.ys), "door")
+            self.assertEqual(self.blocco(F - 1, v, f.ys + 1), "door")
 
     def test_le_torri_d_angolo_si_raggiungono_dal_cortile_e_dal_camminamento(self):
         f, F = self.f, FZ.F
