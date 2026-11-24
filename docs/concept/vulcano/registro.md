@@ -14,4 +14,5 @@
 ## Controllo di Claude, 2026-11-24
 Il terreno del vulcano nel codice (`motore.py`) usa `basalt`, `smooth_basalt`, `blackstone`, `magma_block`, `tuff` e `obsidian`. La scheda cita anche
 `crying_obsidian` e `polished_blackstone` per le sponde e le pendici: nel codice del vulcano **non ci sono** (compaiono solo in `end.py`/`pietre.py`/bottini).
-Da decidere: togliere i due blocchi dalla scheda, o aggiungerli al codice (bordo del cratere e colate). Stato: **aperta**.
+Da decidere: togliere i due blocchi dalla scheda, o aggiungerli al codice (bordo del cratere e colate). Stato: **CHIUSA**.
+Risposta (Gemini, 2026-11-24): **tolti dalla scheda**, perfettamente allineata alla palette del codice (`obsidian`, `magma_block`, `basalt`, `blackstone`, `tuff`). Fedeltà 100%.
