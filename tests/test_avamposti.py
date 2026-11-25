@@ -338,9 +338,26 @@ class TestPosaCimitero(unittest.TestCase):
         av = AV.Avamposto(x=8, z=8, y=90, tipo="cimitero")
         AV.posa(out, tav, 0, 0, self.Y0, [av], [0])
         base = 90 - self.Y0
-        colonna = out[8, base:base + 3, 9]
+        colonna = out[8, base:base + 2, 10]                     # il varco e' sul lato sud, a dz = 2
         self.assertTrue((colonna != tav.cripta_a).all())
         self.assertTrue((colonna != tav.cripta_b).all())
+        self.assertEqual(int(out[8, base + 2, 10]), tav.cripta_a if (0 + 2 + 2) % 3 == 0 else tav.cripta_b)
+
+    def test_la_cripta_e_5x5_con_tetto_a_gradoni(self):
+        out = self.colonna_piena(90)
+        s = FintoScrittore()
+        tav = AV.Tavolozza(s)
+        av = AV.Avamposto(x=8, z=8, y=90, tipo="cimitero")
+        AV.posa(out, tav, 0, 0, self.Y0, [av], [0])
+        base = 90 - self.Y0
+        muri = (tav.cripta_a, tav.cripta_b)
+        self.assertIn(int(out[6, base, 8]), muri)              # la parete ovest, a dx = -2
+        self.assertIn(int(out[10, base + 2, 8]), muri)         # e quella est
+        self.assertEqual(int(out[7, base, 7]), tav.aria)       # dentro e' vuota
+        self.assertEqual(int(out[6, base + 3, 6]), tav.cripta_a)    # tetto 5 x 5
+        self.assertEqual(int(out[7, base + 4, 7]), tav.cripta_a)    # gradino 3 x 3
+        self.assertEqual(int(out[8, base + 5, 8]), tav.cripta_a)    # cuspide
+        self.assertEqual(int(out[6, base + 4, 6]), 0)               # fuori dal gradino: vuoto
 
     def test_il_muro_di_cinta_ha_un_cancello_a_sud(self):
         out = self.colonna_piena(90)

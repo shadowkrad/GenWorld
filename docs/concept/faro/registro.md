@@ -30,3 +30,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - Il faro procedurale sostituisce completamente i vecchi modelli statici esterni (`.schem` / `.nbt`), eliminando ogni dipendenza da template di terzi per i porti di GenWorld.
+
+## Confronto di Claude con concept.jpg, 2026-11-25
+Il faro e' gia' procedurale (`porti.py`) e corrisponde: due ordini a fasce rosse e bianche, varco alla base, galleria con ringhiera scura, camera di vetro con lanterne marine, parafulmine. **Differenze lasciate:** nell'immagine il varco ha una porta di legno e il faro sta su uno scoglio con scalini e un barile; nel codice il varco e' vuoto e lo scoglio dipende dal terreno. Non le ho aggiunte: **aperta** (porta: dillo e la metto).

@@ -28,3 +28,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - Il molo sostituisce integralmente i vecchi modelli statici esterni, adattandosi perfettamente alla profondità del fondale e alla conformazione della costa.
+
+## Confronto di Claude con concept.jpg, 2026-11-25
+Fatto: nei pali montanti (x >= 2) il tronco sale di un blocco sopra il tavolato e regge la lanterna; fra un palo e l'altro resta la staccionata (test in `test_porti.py`). Il resto (3 x 13, pali ogni 4, imbocco libero, tavolato d'abete) corrisponde. Il molo e' gia' procedurale (`porti.py`): **chiuso**, salvo la prova in gioco.

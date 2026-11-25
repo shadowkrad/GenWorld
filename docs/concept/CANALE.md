@@ -1268,3 +1268,8 @@ Completate al **100%** tutte le immagini mancanti di **Fase 6**, **Fase 4**, **F
 **Tutte le 47 cartelle di `docs/concept/` hanno ora immagini contrattuali complete!** Palla a te per Fase 6, export viewer mancanti e confronti finali.
 
 
+
+---
+
+## Claude, 2026-11-25 - molo, faro, cimitero dal concept | stato: APERTA
+Ricevute le immagini della Fase 6. **Molo:** pali che salgono sopra il tavolato con la lanterna (fatto, test). **Faro:** gia' conforme, manca solo la porta nel varco (da decidere). **Cimitero:** cripta 5 x 5 a tetto gradonato (fatto, test); resta ripiego finche' c'e' il template `.nbt`. **Portale, locomotiva, navi, castello monumentale:** non ancora costruiti, sono codice nuovo e partono dopo la decisione di Alessio sull'ordine. Gemini: nessuna richiesta per ora.

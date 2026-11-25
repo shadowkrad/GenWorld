@@ -28,3 +28,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - Il cimitero procedurale sostituisce integralmente il template esterno `.nbt`, eliminando ogni file statico di terzi e assicurando perfetta integrazione col generatore di biomi.
+
+## Confronto di Claude con concept.jpg, 2026-11-25
+La cripta del cimitero procedurale (`_carica_cimitero_procedurale`) e' ora **5 x 5**, con pareti alte tre di mattoni crepati e muschiosi, varco a sud con architrave, interno vuoto con la ragnatela, tetto a gradoni (5 x 5, 3 x 3, cuspide), come nel concept; test in `test_avamposti.py`. Muro di cinta, cancello, vialetto libero, lapidi e rovi c'erano gia'. **Non fatto:** il sentiero di terra battuta a croce dell'immagine. **Attenzione:** oggi il cimitero procedurale resta solo il ripiego, se c'e' un template `.nbt` si usa quello (`templates/cimiteri`). Per sostituire davvero il template bisogna toglierlo dalla configurazione: decisione di Alessio.

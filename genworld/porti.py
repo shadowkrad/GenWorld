@@ -53,7 +53,12 @@ def molo(lunghezza: int, legno: str = "spruce") -> Disegno:
                     d.metti(x, y, z, f"{legno}_log", axis="y")
         if x >= 2:
             for z in (0, 2):
-                d.metti(x, PALI + 1, z, f"{legno}_fence")
+                # il palo sale di un blocco sopra il tavolato e regge la lanterna (concept);
+                # fra un palo e l'altro c'e' la staccionata
+                if palo:
+                    d.metti(x, PALI + 1, z, f"{legno}_log", axis="y")
+                else:
+                    d.metti(x, PALI + 1, z, f"{legno}_fence")
         if palo and x >= 2:
             for z in (0, 2):
                 d.metti(x, PALI + 2, z, "lantern", hanging="false", waterlogged="false")

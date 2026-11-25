@@ -721,7 +721,7 @@ def _carica_campo(out: np.ndarray, tav: Tavolozza, av: Avamposto, ox: int,
 def _carica_cimitero_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
                                  ox: int, oz: int, y0: int, protetto_c=None) -> None:
     """Il cimitero RIPIEGO, disegnato interamente da codice: cripta al
-    centro (3x3, tetto compreso, varco a sud), lapidi in una griglia rada,
+    centro (5x5 a tetto gradonato come nel concept, varco a sud), lapidi in una griglia rada,
     muro di cinta col cancello sullo stesso asse del varco della cripta - un
     vialetto dritto dal cancello alla cripta.
 
@@ -750,22 +750,21 @@ def _carica_cimitero_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
             if not (0 <= base < H):
                 continue
 
-            if abs(dx) <= 1 and abs(dz) <= 1:
-                if dx == 0 and dz == 1:
-                    continue          # il varco della cripta, resta vuoto
-                if dx != 0 or dz != 0:
-                    cripta = tav.cripta_a if (dx + dz) % 2 == 0 else tav.cripta_b
-                    for ly in range(base, base + 3):
-                        if 0 <= ly < H:
-                            out[lx, ly, lz] = cripta
-                    tetto = base + 3
-                    if 0 <= tetto < H:
-                        out[lx, tetto, lz] = tav.cripta_a
-                else:
-                    out[lx, base, lz] = tav.ragnatela   # il centro della cripta
-                    tetto = base + 3
-                    if 0 <= tetto < H:
-                        out[lx, tetto, lz] = tav.cripta_a
+            if abs(dx) <= 2 and abs(dz) <= 2:
+                # la cripta 5 x 5 del concept: pareti alte tre, varco a sud (alto due, con
+                # l'architrave), dentro vuota con la ragnatela, tetto a gradoni (5 x 5, 3 x 3, 1)
+                perimetro = max(abs(dx), abs(dz)) == 2
+                varco = dx == 0 and dz == 2
+                for ly in range(base, base + 3):
+                    if not (0 <= ly < H):
+                        continue
+                    if perimetro and not (varco and ly < base + 2):
+                        out[lx, ly, lz] = tav.cripta_a if (dx + dz + ly) % 3 == 0 else tav.cripta_b
+                    elif not perimetro:
+                        out[lx, ly, lz] = tav.ragnatela if (dx == 0 and dz == 0 and ly == base) else tav.aria
+                for gradino, mezzo in ((3, 2), (4, 1), (5, 0)):
+                    if max(abs(dx), abs(dz)) <= mezzo and 0 <= base + gradino < H:
+                        out[lx, base + gradino, lz] = tav.cripta_a
                 continue
 
             if max(abs(dx), abs(dz)) == r:

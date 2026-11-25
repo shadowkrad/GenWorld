@@ -44,6 +44,15 @@ class TestDisegni(unittest.TestCase):
         self.assertTrue((deck >= 0).all(), "tavolato con buchi")
         self.assertTrue((m.celle[0, :PO.PALI, 0] >= 0).all(), "palo all'imbocco")
 
+    def test_i_pali_salgono_sopra_il_tavolato_e_reggono_la_lanterna(self):
+        m = PO.molo(13).modello(VER)
+        nome = lambda x, y, z: m.tavolozza[int(m.celle[x, y, z])][0].replace("universal_minecraft:", "")
+        for x in (4, 8, 12):                                   # pali a x = 0 mod 4 e in testa, oltre l'imbocco
+            for z in (0, 2):
+                self.assertEqual(nome(x, PO.PALI + 1, z), "log")
+                self.assertEqual(nome(x, PO.PALI + 2, z), "lantern")
+        self.assertEqual(nome(3, PO.PALI + 1, 0), "fence")
+
     def test_il_molo_ha_il_legno_del_posto(self):
         for legno in ("acacia", "jungle", "mangrove", "dark_oak", "cherry", "birch"):
             m = PO.molo(8, legno).modello(VER)
