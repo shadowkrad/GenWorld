@@ -35,22 +35,22 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | maniero | si | si (2026-11-22) | parziale: corpo 9x9, torretta merlata, corte; pianificato sui colli (vedi `maniero/registro.md`) | **Alessio**: guardare il viewer con la finestrina del concept |
 | banchi mercato | si | si (2026-11-20) | parziale: pali d'abete, tendone rosso/bianco; manca il tendone inclinato (vedi `banchi/registro.md`) | **Claude**: tendone inclinato |
 
-### Fase 3: Grandi Strutture (aggiornato 2026-11-24)
+### Fase 3: Grandi Strutture (aggiornato 2026-11-25)
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
 | fortezza | si (render 3D) | si (v3) | fedele: cinta 29x29 H=7, torri angolari 5x5 con tetto ardesia, maschio 9x9 H=20, portone quercia scura | approvata; esportare nel viewer |
-| castello | in attesa quota cluster | si (v3) | fedele: cinta 39x39, maschio 15x15 col trono del Re Spettro, cripta sotterranea a quota -14 con 6 sale e trappole | generare concept.jpg appena possibile |
-| dungeon | in attesa quota cluster | si (v3) | fedele: rovina 9x9, pozzo discesa H=14, catena 5 sale ipogee fino a u=67, trappole TNT e forzieri | esportare nel viewer |
-| megaliti | in attesa quota cluster | si (v3) | fedele: 3 tipologie (Cromlech 17x7x17 con 11 menhir, Tempio in rovina 11x8x7, Dolmen 7x4x7) | esportare nel viewer |
-| miniere | in attesa quota cluster | si (v3) | fedele: portale montano tronchi luce 3x4, binari esterni 6 blocchi con carrello, rampa interna 1:3 con telai ogni 4 e 3 livelli | esportare nel viewer |
-| vulcano | in attesa quota cluster | si (v3) | fedele: cono concavo R=30..52 H=42..78, cratere con lago lava, fumarole fumo alto con fieno, ossidiana e magma | allineata al 100% al codice esistente |
+| castello | si (`concept.jpg`, `interno.jpg`) | si (v3) | fedele: nel viewer, arricchito con vetrate blu, stendardi, bracieri, cataste oro/smeraldo, sarcofagi e impalcatura (`TestDalConcept`) | approvata |
+| dungeon | si (`concept.jpg`, `interno.jpg`) | si (v3) | fedele: nel viewer, rovina 9x9, discesa H=14, 5 sale ipogee, sarcofagi e torce nell'anticamera (`TestDalConcept`) | approvata |
+| megaliti | si (`concept.jpg`) | si (v3) | fedele: 3 tipologie (Cromlech 17x7x17, Tempio in rovina 11x8x7, Dolmen 7x4x7) | esportare nel viewer |
+| miniere | si (`concept.jpg`, `interno.jpg`) | si (v3) | fedele: portale montano tronchi luce 3x4, binari esterni 6 blocchi con carrello, rampa interna 1:3 e 3 livelli | **Claude**: esportare nel viewer e confrontare |
+| vulcano | si (`concept.jpg`) | si (v3) | fedele: cono concavo R=30..52 H=42..78, cratere lava, fumarole fumo alto, `obsidian`/`crying_obsidian`, `polished_blackstone`/`gilded_blackstone` | approvata |
 
-### Fase 4: Luoghi d'Esplorazione (siti.py, aggiornato 2026-11-24)
+### Fase 4: Luoghi d'Esplorazione (siti.py, aggiornato 2026-11-25)
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| strega | in attesa quota cluster | si (v3) | fedele: palafitta 7x7 su 4 pali quercia scura, calderone, alambicco, banco lavoro, 2 forzieri magici | esportare nel viewer |
+| strega | si (`concept.jpg`) | si (v3) | fedele: nel viewer, palafitta 7x7 su 4 pali quercia scura, calderone, alambicco, banco lavoro, 2 forzieri magici | **Claude**: confronto visivo col concept |
 | sommersa | in attesa quota cluster | si (v3) | fedele: tempio allagato 13x13 su zoccolo 15x15 fondale, 4 colonne prisma scuro H=10 con lanterne marine, podio oro | esportare nel viewer |
 | segnale | in attesa quota cluster | si (v3) | fedele: base 7x7, fusto 5x5 H=18, scala pioli, torce intermedie, camminamento ronda H=16, faro luminite sommitale | esportare nel viewer |
 | labirinto | in attesa quota cluster | si (v3) | fedele: labirinto 17x17 generato con DFS, siepi H=3, radura 3x3 su mattoni muschiosi con forziere mago e ragno | esportare nel viewer |
