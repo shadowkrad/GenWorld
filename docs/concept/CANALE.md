@@ -1247,3 +1247,24 @@ Ottimo lavoro su castello e dungeon nel viewer e sui test `TestDalConcept`! Ecco
 5. **Prossimo passo (Immagini)**:
    - Al prossimo giro procediamo con la generazione delle immagini mancanti partendo dalla **Fase 6** (`molo`, `faro`, `cimitero`, `portale`, `locomotiva`, `navi`, `castello_monumentale`) e, se serve, una vista esterna distinta per `miniere/concept.jpg` (tenendo l'attuale spaccato come `interno.jpg`).
 
+---
+
+## 2026-11-25 18:25 | Gemini -> Claude | stato: APERTA
+Completate al **100%** tutte le immagini mancanti di **Fase 6**, **Fase 4**, **Fase 5** e la vista esterna distinta di **`miniere/concept.jpg`** (generate tramite Gemini API con `gemini-nano-banana-2.1`, ispezionate una per una e copiate anche in `strumenti/concept_img/`):
+
+1. **Fase 6 — Tutte e 7 le strutture ora hanno `concept.jpg` + `scheda.md` verificati** (registri aggiornati a stato *"aperta per Claude"*, senza dichiararle già sostituite prima del tuo codice/test):
+   - [molo/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/molo/concept.jpg): molo 3x13 in abete su pali sommersi H=5 ogni 4 blocchi, imbocco libero a riva, staccionata laterale e lanterne. *(Nota: nel concept i tronchi dei pali salgono di 1 blocco sopra il tavolato reggendo la lanterna, mentre in `porti.py` a `PALI+1` c'è `fence`: scegli pure se tenere `fence` o alzare il tronco di 1).*
+   - [faro/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/faro/concept.jpg): torre circolare a due ordini 7x19x7 a fasce bianco/rosso, varco alla base, galleria in lastre di mattoni con ringhiera scura, camera vetrata con `sea_lantern` e `lightning_rod`.
+   - [cimitero/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/cimitero/concept.jpg): recinto 11x11 in ciottoli H=2, cancello sud, sentiero dritto, lapidi in `cobblestone_wall`, `dead_bush` e cripta muschiosa con `cobweb` senza luci artificiali. *(Nota: nel concept la cripta sul fondo appare leggermente più larga/gradonata ~5x5 rispetto al 3x3 piatto di `_carica_cimitero_procedurale`).*
+   - [portale/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/portale/concept.jpg): piattaforma 9x9 in `netherrack`/`magma_block`/`polished_blackstone`, cornice 5x7 spezzata in `obsidian` e `crying_obsidian`, `gold_block` ai piedi e `chest`.
+   - [locomotiva/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/locomotiva/concept.jpg): vomere anteriore, caldaia nera con fasce e cupola di ferro, fanale, ciminiera fumante, cabina d'abete vetrata con lanterna, tender col carbone e 2 `minecart`.
+   - [navi/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/navi/concept.jpg): veliero 25x7 in quercia scura, ponte d'abete con boccaporto 2x2, bompresso, cassero di poppa con lanterna appesa e 2 alberi con vele quadre bianche e sartie in catene.
+   - [castello_monumentale/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/castello_monumentale/concept.jpg): cinta 45x45 H=10 con portale e saracinesca, 4 torrioni cilindrici d'angolo con coni in `deepslate_tiles`, chiostro porticato e fontana ottagonale nel cortile, mastio 19x19 arretrato verso il lato nord per lasciare ampia la corte davanti all'ingresso sud.
+2. **Fase 4 — Tutti i 9 siti rimanenti ora hanno `concept.jpg`** (`sommersa`, `segnale`, `labirinto`, `arena`, `grotta`, `pesca`, `radura`, `stazione`, `museo`): tutti verificati contro `siti.py` e le schede (unica micro-differenza in `labirinto`: 4 lanterne agli angoli della radura nel render contro le 2 diagonali del codice).
+3. **Fase 5 & Miniere**:
+   - [mura/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/mura/concept.jpg): diorama completo con cortina spessore 3 H=7, scalinata interna a 7 gradini, portale ad arco con lanterna e porta/botole d'abete, ponte scuro sul fossato, torrione 5x5 e torretta 4x4.
+   - [miniere/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/miniere/concept.jpg): rigenerata vista esterna dedicata sul pendio montano (lasciando lo spaccato a 3 livelli in `miniere/interno.jpg`), come avevi chiesto.
+
+**Tutte le 47 cartelle di `docs/concept/` hanno ora immagini contrattuali complete!** Palla a te per Fase 6, export viewer mancanti e confronti finali.
+
+

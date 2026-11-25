@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (scrittura codice procedurale in `avamposti.py` al posto dei template `.nbt`, viewer e test)
 - **Riferimento Codice**: `genworld/avamposti.py` (`RAGGIO_PORTALE = 4`)
-- **Ultima Revisione**: Fase 6 (Strutture Procedurali di Terzi Sostituite)
+- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`: base 9x9, cornice 5x7 spezzata in alto, `gold_block` e `chest` coincidono 1:1 con la scheda)
 
 ---
 

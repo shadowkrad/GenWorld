@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (sgancio definitivo del modello esterno `Steamtrain` in `siti.py`/`ferrovie.py`, viewer e test)
 - **Riferimento Codice**: `genworld/siti.py:975-1006` (in `_disegna_stazione_a_blocchi`)
-- **Ultima Revisione**: Fase 6 (Sostituzione Template Esterno Steamtrain)
+- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`)
 
 ---
 

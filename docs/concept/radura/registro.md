@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (confronto col viewer)
 - **Riferimento Codice**: `genworld/siti.py:823-840` (`disegna_radura`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato `concept.jpg`: radura 17x17 su muschio, fungo sovrano rosso a cappa gradonata col forziere alla base e funghi satelliti rossi e bruni coincidono)
 
 ---
 

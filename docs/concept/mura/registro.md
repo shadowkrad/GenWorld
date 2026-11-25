@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (export nel viewer e test)
 - **Riferimento Codice**: `genworld/citta.py:412-560`, `genworld/motore.py:2209-2950`
-- **Ultima Revisione**: Fase 5 (Mura e Fortificazioni Cittadine)
+- **Ultima Revisione**: 2026-11-25 (generato diorama `concept.jpg` con cortina spessore 3 H=7, scalinata interna a 7 gradini, portale ad arco con lanterna esterna e doppia porta/botole d'abete, ponte scuro sul fossato, torrione 5x5 con cuspide e pinnacolo e torretta 4x4)
 
 ---
 

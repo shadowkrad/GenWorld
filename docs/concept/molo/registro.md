@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (aggancio definitivo al posto dei template, viewer e test)
 - **Riferimento Codice**: `genworld/porti.py:38-61` (`molo`, `PALI = 5`)
-- **Ultima Revisione**: Fase 6 (Strutture Procedurali di Porto)
+- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`)
 
 ---
 

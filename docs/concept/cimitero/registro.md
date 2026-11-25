@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (passaggio a default al posto dei template `.nbt`, viewer e test)
 - **Riferimento Codice**: `genworld/avamposti.py:721-789` (`_carica_cimitero_procedurale`, `RAGGIO_CIMITERO = 5`)
-- **Ultima Revisione**: Fase 6 (Strutture Procedurali di Terzi Sostituite)
+- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`: nota che in `concept.jpg` la cripta sul fondo appare leggermente più ampia ~5x5 con tetto a gradoni rispetto al 3x3 piatto di `_carica_cimitero_procedurale`)
 
 ---
 

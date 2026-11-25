@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (export viewer e confronto)
 - **Riferimento Codice**: `genworld/siti.py:767-794` (`disegna_grotta`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato spaccato 3D `concept.jpg`: pozzo verticale con scala a pioli dalla superficie, guscio di calcite, base di tufo, pareti d'ametista, laghetto ipogeo e pedana 3x3 col baule coincidono)
 
 ---
 

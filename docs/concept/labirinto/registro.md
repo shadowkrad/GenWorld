@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (confronto col viewer)
 - **Riferimento Codice**: `genworld/siti.py:355-390` (`disegna_labirinto`, `_labirinto`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato `concept.jpg`: siepi 17x17 H=3, radura muschiosa centrale con baule e ragno coincidono; in `concept.jpg` compaiono 4 lanterne agli angoli della radura anziché le 2 diagonali del codice)
 
 ---
 

@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (confronto col viewer)
 - **Riferimento Codice**: `genworld/siti.py:1068-1092` (`disegna_museo`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato spaccato 3D `concept.jpg`: edificio 15x11 in arenaria con cornicione aggettante, parete nord a doppia libreria, 4 teche vetrate, leggio centrale, passatoia rossa, lanterne appese e forziere coincidono)
 
 ---
 

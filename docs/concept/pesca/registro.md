@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (confronto col viewer)
 - **Riferimento Codice**: `genworld/siti.py:797-821` (`disegna_pesca`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato `concept.jpg`: capanno 7x5 con cornicione sporgente in lastre di pietra, spaccato con baule, barili e lanterna appesa, e molo 6x3 su pali immersi con lanterna coincidono)
 
 ---
 

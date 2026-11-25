@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (confronto col viewer)
 - **Riferimento Codice**: `genworld/siti.py:393-419` (`disegna_arena`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato `concept.jpg`: anfiteatro 25x25 in mattoni muschiosi, varco sud, 8 torrette esterne con lanterne, 4 colonne interne, pedana 5x5 col Devastatore e 2 forzieri a nord coincidono 1:1)
 
 ---
 

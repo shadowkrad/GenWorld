@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (scrittura generatore procedurale al posto dei `.schem` in `monumenti.py`/`porti.py`, viewer e test)
 - **Riferimento Codice**: `genworld/monumenti.py:530-565` (`pianifica_navi`), `genworld/porti.py:267-305`
-- **Ultima Revisione**: Fase 6 (Strutture Procedurali di Terzi Sostituite)
+- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`: scafo 25x7 in quercia scura, ponte d'abete, 2 alberi con vele quadre bianche, bompresso e cassero di poppa coerenti con la scheda)
 
 ---
 

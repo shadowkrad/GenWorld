@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: Allineato al 100%
+- **Stato**: `concept.jpg` presente e verificato — **aperta per Claude** (export viewer, sgancio template e confronto)
 - **Riferimento Codice**: `genworld/siti.py:915-1007` (`disegna_stazione`, `_disegna_stazione_a_blocchi`)
-- **Ultima Revisione**: Fase 4 (Lotto Esplorazione)
+- **Ultima Revisione**: 2026-11-25 (generato `concept.jpg`: sala d'attesa in abete, banchina su pali con pensilina e lanterne, binario di linea e binario morto con respingente, locomotiva a vapore, tender e 2 carrelli coincidono)
 
 ---
 

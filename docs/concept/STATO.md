@@ -51,37 +51,37 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
 | strega | si (`concept.jpg`) | si (v3) | fedele: nel viewer, palafitta 7x7 su 4 pali quercia scura, calderone, alambicco, banco lavoro, 2 forzieri magici | **Claude**: confronto visivo col concept |
-| sommersa | in attesa quota cluster | si (v3) | fedele: tempio allagato 13x13 su zoccolo 15x15 fondale, 4 colonne prisma scuro H=10 con lanterne marine, podio oro | esportare nel viewer |
-| segnale | in attesa quota cluster | si (v3) | fedele: base 7x7, fusto 5x5 H=18, scala pioli, torce intermedie, camminamento ronda H=16, faro luminite sommitale | esportare nel viewer |
-| labirinto | in attesa quota cluster | si (v3) | fedele: labirinto 17x17 generato con DFS, siepi H=3, radura 3x3 su mattoni muschiosi con forziere mago e ragno | esportare nel viewer |
-| arena | in attesa quota cluster | si (v3) | fedele: anfiteatro 25x25, mura H=4, 8 torrette H=6 con lanterne, 4 colonne interne, pedana 5x5 con boss Devastatore e 2 forzieri | esportare nel viewer |
-| grotta | in attesa quota cluster | si (v3) | fedele: geode calcite 15x9x15 ipogeo, basamento tufo 21x21, lago acqua 8x1.5x8, 70 incrostazioni ametista, pozzo discesa verticale | esportare nel viewer |
-| pesca | in attesa quota cluster | si (v3) | fedele: capanno abete 7x5 con cornicione lastre 9x7, calpestio quota Y, molo 6x3 a Est con pali immersi, bitta, barili e forziere | esportare nel viewer |
-| radura | in attesa quota cluster | si (v3) | fedele: radura boschiva 17x17 su manto di muschio, fungo sovrano rosso H=10, 5 funghi satelliti procedurali e forziere nascosto | esportare nel viewer |
-| stazione | in attesa quota cluster | si (v3) | fedele: banchina 19x3 su palafitte con pensilina H=4, sala attesa 13x5 arredata, binario morto con respingente, locomotiva a vapore storica | esportare nel viewer |
-| museo | in attesa quota cluster | si (v3) | fedele: edificio neoclassico arenaria 15x11 con cornicione aggettante 17x13, archivio 26 librerie a parete, 4 teche vetro, leggio e forziere | esportare nel viewer |
+| sommersa | si (`concept.jpg`) | si (v3) | nel viewer: tempio allagato 13x13 su zoccolo 15x15 fondale, 4 colonne prisma scuro H=10 con lanterne marine, podio oro | **Claude**: confronto visivo col concept |
+| segnale | si (`concept.jpg`) | si (v3) | nel viewer: base 7x7, fusto 5x5 H=18, scala pioli, torce intermedie, camminamento ronda H=16, faro luminite sommitale | **Claude**: confronto visivo col concept |
+| labirinto | si (`concept.jpg`) | si (v3) | nel viewer: labirinto 17x17 generato con DFS, siepi H=3, radura 3x3 su mattoni muschiosi con forziere mago e ragno | **Claude**: confronto visivo col concept (2 vs 4 lanterne) |
+| arena | si (`concept.jpg`) | si (v3) | nel viewer: anfiteatro 25x25, mura H=4, 8 torrette H=6 con lanterne, 4 colonne interne, pedana 5x5 con boss Devastatore e 2 forzieri | **Claude**: confronto visivo col concept |
+| grotta | si (`concept.jpg`) | si (v3) | in `siti.py`: geode calcite 15x9x15 ipogeo, basamento tufo 21x21, lago acqua 8x1.5x8, 70 incrostazioni ametista, pozzo discesa verticale | **Claude**: esportare nel viewer e confrontare |
+| pesca | si (`concept.jpg`) | si (v3) | nel viewer: capanno abete 7x5 con cornicione lastre 9x7, calpestio quota Y, molo 6x3 a Est con pali immersi, bitta, barili e forziere | **Claude**: confronto visivo col concept |
+| radura | si (`concept.jpg`) | si (v3) | nel viewer: radura boschiva 17x17 su manto di muschio, fungo sovrano rosso H=10, 5 funghi satelliti procedurali e forziere nascosto | **Claude**: confronto visivo col concept |
+| stazione | si (`concept.jpg`) | si (v3) | in `siti.py`: banchina 19x3 su palafitte con pensilina H=4, sala attesa 13x5 arredata, binario morto con respingente, locomotiva a vapore storica | **Claude**: sgancio template, export viewer e confronto |
+| museo | si (`concept.jpg`) | si (v3) | nel viewer: edificio neoclassico arenaria 15x11 con cornicione aggettante 17x13, archivio 26 librerie a parete, 4 teche vetro, leggio e forziere | **Claude**: confronto visivo col concept |
 
-### Fase 5: Mura e Fortificazioni Urbane (aggiornato 2026-11-24)
-
-| Struttura | Concept | Scheda | Codice | Prossima azione |
-|---|---|---|---|---|
-| mura | in attesa quota cluster | si (v3) | fedele: cortina spessore 3, altezza 7, camminamento ronda largo 3 con merli alterni e muretto continuo curvo, scalinate 7 gradini | esportare nel viewer |
-| varco (portale) | in attesa quota cluster | si (v3) | fedele: luce 3x3, arco scale rovesciate mattoni pietra, porta e botole abete, lanterna e mola aerea esterne | esportare nel viewer |
-| ponte su fossato | in attesa quota cluster | si (v3) | fedele: ponte carrabile 5x3 quercia scura su fossato largo 3, scale d'imposta e cordoli in lastre doppie pietra | esportare nel viewer |
-| torrette 4x4 | in attesa quota cluster | si (v3) | fedele: torrette su cinte curve ogni 22.5°, vano aperto cammino ronda, scala pioli, montanti abete e cuspide piramidale | esportare nel viewer |
-| torrioni 5x5 | in attesa quota cluster | si (v3) | fedele: anello 5x5, beccatelli dy=6, cammino passante, feritoie, soppalco dy=11, montanti quercia scura, cuspide pinnacolo dy=19 | esportare nel viewer |
-
-### Fase 6: Strutture di Terzi Sostituite con Nostre Procedurali (aggiornato 2026-11-24)
+### Fase 5: Mura e Fortificazioni Urbane (aggiornato 2026-11-25)
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| molo | in attesa quota cluster | si (v3) | fedele: procedurale puro 3xL (8..18) su pali sommersi H=5, tavolato assi, staccionate, lanterne e imbocco libero | esportare nel viewer |
-| faro | in attesa quota cluster | si (v3) | fedele: procedurale 7x19x7 a fasce bianco/rosso calcestruzzo, scala pioli interna, galleria vedetta con lanterne marine e parafulmine | esportare nel viewer |
-| cimitero | in attesa quota cluster | si (v3) | fedele: procedurale 11x11, mura ciottoli H=2 con cancello Sud, vialetto dritto, lapidi ordinate, rovi e cripta 3x3 mattoni spaccati | esportare nel viewer |
-| portale | in attesa quota cluster | si (v3) | fedele: procedurale 9x9 (raggio 4), arco ossidiana spezzata e piangente 5x7, piattaforma netherrack/magma, oro votivo e forziere | esportare nel viewer |
-| locomotiva | in attesa quota cluster | si (v3) | fedele: procedurale (sostituisce Steamtrain) caldaia carbone e ferro, ciminiera fumo H=8, 10 ruote ferro, vomere, cabina e tender | esportare nel viewer |
-| navi | in attesa quota cluster | si (v3) | fedele: veliero procedurale 25x7 (sostituisce schem terzi), scafo quercia scura pescaggio 3, ponte abete, 2 alberi H=18 con vele bianche | esportare nel viewer |
-| castello monumentale | in attesa quota cluster | si (v3) | fedele: reggia feudale 45x45 (sostituisce schem terzi), cinta bastionata H=10, 4 torrioni conici H=24 ardesia, cortile con fontana e mastio 19x19 H=26 | esportare nel viewer |
+| mura | si (`concept.jpg`) | si (v3) | in `motore.py`/`citta.py`: cortina spessore 3, altezza 7, camminamento ronda largo 3 con merli alterni e muretto continuo curvo, scalinate 7 gradini | **Claude**: esportare diorama mura nel viewer e test |
+| varco (portale) | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: luce 3x3, arco scale rovesciate mattoni pietra, porta e botole abete, lanterna e mola aerea esterne | **Claude**: verificare nel viewer |
+| ponte su fossato | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: ponte carrabile 5x3 quercia scura su fossato largo 3, scale d'imposta e cordoli in lastre doppie pietra | **Claude**: verificare nel viewer |
+| torrette 4x4 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: torrette su cinte curve ogni 22.5°, vano aperto cammino ronda, scala pioli, montanti abete e cuspide piramidale | **Claude**: verificare nel viewer |
+| torrioni 5x5 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: anello 5x5, beccatelli dy=6, cammino passante, feritoie, soppalco dy=11, montanti quercia scura, cuspide pinnacolo dy=19 | **Claude**: verificare nel viewer |
+
+### Fase 6: Sostituzione Modelli di Terzi con Procedurali (aggiornato 2026-11-25)
+
+| Struttura | Concept | Scheda | Codice | Prossima azione |
+|---|---|---|---|---|
+| molo | si (`concept.jpg`) | si (v3) | procedurale gia' in `porti.py` (`molo`), ma template ancora attivi | **Claude**: rendere default senza template, viewer e test |
+| faro | si (`concept.jpg`) | si (v3) | procedurale gia' in `porti.py` (`faro`), ma template ancora attivi | **Claude**: rendere default senza template, viewer e test |
+| cimitero | si (`concept.jpg`) | si (v3) | ripiego procedurale in `avamposti.py`, template `.nbt` ancora default | **Claude**: rendere default senza template, viewer e test |
+| portale | si (`concept.jpg`) | si (v3) | oggi solo da template `.nbt` in `avamposti.py` | **Claude**: scrivere codice procedurale, viewer e test |
+| locomotiva | si (`concept.jpg`) | si (v3) | procedurale in `siti.py`, template `Steamtrain` ancora prioritario se presente | **Claude**: rimuovere dipendenza da `Steamtrain`, viewer e test |
+| navi | si (`concept.jpg`) | si (v3) | oggi solo da template `.schem` in `monumenti.py` | **Claude**: scrivere generatore procedurale, viewer e test |
+| castello monumentale | si (`concept.jpg`) | si (v3) | oggi solo da template `.schem` in `monumenti.py` | **Claude**: scrivere generatore procedurale, viewer e test |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
 
