@@ -31,3 +31,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## Confronto di Claude con concept.jpg, 2026-11-25
 La cripta del cimitero procedurale (`_carica_cimitero_procedurale`) e' ora **5 x 5**, con pareti alte tre di mattoni crepati e muschiosi, varco a sud con architrave, interno vuoto con la ragnatela, tetto a gradoni (5 x 5, 3 x 3, cuspide), come nel concept; test in `test_avamposti.py`. Muro di cinta, cancello, vialetto libero, lapidi e rovi c'erano gia'. **Non fatto:** il sentiero di terra battuta a croce dell'immagine. **Attenzione:** oggi il cimitero procedurale resta solo il ripiego, se c'e' un template `.nbt` si usa quello (`templates/cimiteri`). Per sostituire davvero il template bisogna toglierlo dalla configurazione: decisione di Alessio.
+
+## Senza template, 2026-11-26
+Per decisione di Alessio il cimitero del generatore e' ora quello procedurale: `gui.py` non passa piu' `templates/cimiteri` (la cartella resta sul disco; `Opzioni.templates_cimitero` e' vuota di default). Il sentiero a croce dell'immagine resta da fare.

@@ -33,3 +33,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## Confronto di Claude con concept.jpg, 2026-11-25
 Il faro e' gia' procedurale (`porti.py`) e corrisponde: due ordini a fasce rosse e bianche, varco alla base, galleria con ringhiera scura, camera di vetro con lanterne marine, parafulmine. **Differenze lasciate:** nell'immagine il varco ha una porta di legno e il faro sta su uno scoglio con scalini e un barile; nel codice il varco e' vuoto e lo scoglio dipende dal terreno. Non le ho aggiunte: **aperta** (porta: dillo e la metto).
+
+## Porta, 2026-11-26
+Aggiunta la porta d'abete (due battenti) nel varco d'ingresso a sud, come nel concept; test in `test_porti.py`. Resta aperto solo lo scoglio con scalini e barile (dipende dal terreno).

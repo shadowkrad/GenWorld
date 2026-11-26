@@ -758,12 +758,9 @@ class Finestra(QWidget):
         # comando). Senza case da template non nascono nemmeno le case isolate (`isolate.py`), che dipendono
         # dai modelli.
         cartella_template = ""
-        # Stessa idea per il cimitero: se `templates/cimiteri/` esiste (basta
-        # buttarci un file .nbt, vedi `avamposti.carica_cimiteri`), si usa in
-        # automatico. Vuota se la cartella non c'e': il cimitero torna al
-        # ripiego disegnato da codice, non un errore.
-        cartella_cimitero = os.path.join(RADICE, "templates", "cimiteri")
-        cartella_cimitero = cartella_cimitero if os.path.isdir(cartella_cimitero) else ""
+        # Il cimitero lo disegna il generatore (docs/concept/cimitero, `avamposti`): niente template di
+        # terzi. Per rimetterlo basta una cartella con un `.nbt` qui (vedi `avamposti.carica_cimiteri`).
+        cartella_cimitero = ""
         # Stessa idea per il portale (vedi `avamposti.carica_portali`):
         # `templates/portali/` se esiste, altrimenti nessun portale - non
         # c'e' un ripiego disegnato da codice per questa struttura.

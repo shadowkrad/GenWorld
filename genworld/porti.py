@@ -87,6 +87,10 @@ def faro() -> Disegno:
                     if x == c and z == n - 1 and y in (0, 1):
                         continue
                     d.metti(x, y, z, colore)
+    # la porta d'abete nel varco (concept): i due battenti, sull'asse a sud
+    for meta, y in (("lower", 0), ("upper", 1)):
+        d.metti(c, y, n - 1, "spruce_door", facing="south", half=meta, hinge="left",
+                open="false", powered="false")
     # la scaletta, addossata al muro nord: sale fino al foro della galleria
     for y in range(1, 14):
         d.metti(c, y, c - 1, "ladder", facing="south")

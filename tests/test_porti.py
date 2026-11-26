@@ -89,6 +89,12 @@ class TestDisegni(unittest.TestCase):
         self.assertEqual(int(m.celle[3, 3, 3]), -1)
         self.assertTrue((m.celle[3, 15:17, 3] >= 0).all(), "senza lanterna marina")
 
+    def test_il_faro_ha_la_porta_nel_varco(self):
+        m = PO.faro().modello(VER)
+        for y in (0, 1):
+            nome = m.tavolozza[int(m.celle[3, y, PO.LATO_FARO - 1])][0].replace("universal_minecraft:", "")
+            self.assertIn("door", nome)
+
 
 @unittest.skipUnless(VER, "PyMCTranslate non disponibile")
 class TestPosto(unittest.TestCase):
