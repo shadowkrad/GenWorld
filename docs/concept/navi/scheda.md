@@ -50,8 +50,10 @@ Grande imbarcazione a vela d'alto mare procedurale (in sostituzione dei vecchi m
 | Pennoni e ringhiere | `recinto_ab` | `minecraft:spruce_fence` | Carpenteria leggera d'abete |
 | Vele gonfie di vento | `lana_bianca` | `minecraft:white_wool` | Superfici veliche a vela quadra |
 | Stralli e sartie | `catena` | `minecraft:chain` | `[axis=y]` tese sui pennoni |
-| Lanterna di poppa | `lanterna_app` | `minecraft:lantern` | `[hanging=true]` sul cassero |
-| Forziere del capitano | `forziere` | `minecraft:chest` | Nella cabina di poppa |
+| Lanterna di poppa e stiva | `lanterna_app` | `minecraft:lantern` | `[hanging=true]` sul cassero e sottocoperta |
+| Boccaporto e discesa stiva | `botola_ab`, `pioli` | `minecraft:spruce_trapdoor`, `minecraft:ladder` | Boccaporto centrale 2x2 e scala per la stiva |
+| Carico della stiva | `barile`, `fieno`, `forziere` | `minecraft:barrel`, `minecraft:hay_block`, `minecraft:chest` | Provviste, balle di grano e cassa di stiva |
+| Cabina del Capitano (poppa) | `cartografia`, `leggio`, `letto`, `forziere` | `minecraft:cartography_table`, `minecraft:lectern`, `minecraft:red_bed`, `minecraft:chest` | Carte nautiche, cuccetta e forziere del capitano |
 
 ---
 

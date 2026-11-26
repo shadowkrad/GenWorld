@@ -5,9 +5,9 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ---
 
 ## 1. Stato di Allineamento
-- **Stato**: `concept.jpg` e `scheda.md` pronti — **aperta per Claude** (scrittura generatore procedurale al posto del `.schem` in `monumenti.py`, viewer e test)
+- **Stato**: `concept.jpg`, `interno.jpg` e `chiostro.jpg` (`frontale.jpg`) pronti — **aperta per Claude** (scrittura generatore procedurale al posto del `.schem` in `monumenti.py`, viewer e test)
 - **Riferimento Codice**: `genworld/monumenti.py:467-515` (`pianifica_castello`, `appiana`)
-- **Ultima Revisione**: 2026-11-25 (generato e verificato `concept.jpg`: cinta 45x45, 4 torri cilindriche con coni d'ardesia, porticato + fontana ottagonale nel cortile e mastio palatino 19x19 coerenti con la scheda; in `concept.jpg` il mastio è arretrato verso il lato nord lasciando ampia la corte davanti al portale sud)
+- **Ultima Revisione**: 2026-11-26 (aggiunti `interno.jpg` del mastio 19x19 su 4 livelli e `chiostro.jpg`/`frontale.jpg` del chiostro porticato con la fontana centrale; tutti gli arredi sono elencati in `scheda.md`)
 
 ---
 

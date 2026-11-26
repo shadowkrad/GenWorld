@@ -71,17 +71,17 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | torrette 4x4 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: torrette su cinte curve ogni 22.5°, vano aperto cammino ronda, scala pioli, montanti abete e cuspide piramidale | **Claude**: verificare nel viewer |
 | torrioni 5x5 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: anello 5x5, beccatelli dy=6, cammino passante, feritoie, soppalco dy=11, montanti quercia scura, cuspide pinnacolo dy=19 | **Claude**: verificare nel viewer |
 
-### Fase 6: Sostituzione Modelli di Terzi con Procedurali (aggiornato 2026-11-25)
+### Fase 6: Sostituzione Modelli di Terzi con Procedurali (aggiornato 2026-11-26)
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| molo | si (`concept.jpg`) | si (v3) | procedurale gia' in `porti.py` (`molo`), ma template ancora attivi | **Claude**: rendere default senza template, viewer e test |
-| faro | si (`concept.jpg`) | si (v3) | procedurale gia' in `porti.py` (`faro`), ma template ancora attivi | **Claude**: rendere default senza template, viewer e test |
-| cimitero | si (`concept.jpg`) | si (v3) | ripiego procedurale in `avamposti.py`, template `.nbt` ancora default | **Claude**: rendere default senza template, viewer e test |
-| portale | si (`concept.jpg`) | si (v3) | oggi solo da template `.nbt` in `avamposti.py` | **Claude**: scrivere codice procedurale, viewer e test |
-| locomotiva | si (`concept.jpg`) | si (v3) | procedurale in `siti.py`, template `Steamtrain` ancora prioritario se presente | **Claude**: rimuovere dipendenza da `Steamtrain`, viewer e test |
-| navi | si (`concept.jpg`) | si (v3) | oggi solo da template `.schem` in `monumenti.py` | **Claude**: scrivere generatore procedurale, viewer e test |
-| castello monumentale | si (`concept.jpg`) | si (v3) | oggi solo da template `.schem` in `monumenti.py` | **Claude**: scrivere generatore procedurale, viewer e test |
+| molo | si (`concept.jpg`) | si (v3) | fatto dal concept (`a5dea9c`): pali sopra tavolato + lanterna | **Claude**: spegnere template porti se attivo |
+| faro | si (`concept.jpg`) | si (v3) | fatto dal concept (`bb3addd`): porta d'abete a due battenti + test | **Claude**: spegnere template fari se attivo |
+| cimitero | si (`concept.jpg`) | si (v3) | fatto (`bb3addd`): cripta 5x5 a gradoni, procedurale di default (niente `.nbt` in `gui.py`) | opzionale: sentiero a croce |
+| portale | si (`concept.jpg`) | si (v3) | in lavorazione da Claude | **Claude**: codice procedurale, viewer e test |
+| locomotiva | si (`concept.jpg`) | si (v3) | fatto (`d1341e2`): stazione e locomotiva sempre a blocchi nostri (senza `Steamtrain`) | approvata |
+| navi | si (`concept.jpg`, `interno.jpg`) | si (v3) | contratto esterno + interno completo | **Claude**: scrivere generatore procedurale, viewer e test |
+| castello monumentale | si (`concept.jpg`, `interno.jpg`, `chiostro.jpg`) | si (v3) | contratto esterno + interno mastio 4 piani + chiostro completo | **Claude**: scrivere generatore procedurale, viewer e test |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
 

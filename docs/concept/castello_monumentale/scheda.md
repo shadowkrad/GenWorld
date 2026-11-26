@@ -50,8 +50,10 @@ Grandiosa reggia feudale fortificata procedurale (in sostituzione del vecchio te
 | Saracinesca portale | `inferriata` | `minecraft:iron_bars` | Grata metallica difensiva |
 | Trono monumentale | `quarzo`, `oro` | `minecraft:smooth_quartz_stairs`, `minecraft:gold_block` | Seduta regale |
 | Passatoia d'onore | `tappeto` | `minecraft:red_carpet` | Asse cerimoniale del trono |
-| Illuminazione di palazzo | `lanterna_app` | `minecraft:lantern` | `[hanging=true]` su catene di ferro |
-| Forzieri del Tesoro Regio | `forziere` | `minecraft:chest` | 2 forzieri monumentali nel caveau |
+| Illuminazione di palazzo | `lanterna_app`, `catena` | `minecraft:lantern`, `minecraft:chain` | Lampadari sospesi e lanterne del chiostro |
+| Forzieri e Tesoro Regio | `forziere`, `oro`, `smeraldo` | `minecraft:chest`, `minecraft:gold_block`, `minecraft:emerald_block` | 2 forzieri e cataste nel caveau del 3° livello |
+| Arredi Atrio, Salone e Alloggi | `manichino`, `fuoco`, `letto`, `libreria`, `leggio`, `campana` | `minecraft:armor_stand`, `minecraft:campfire`, `minecraft:red_bed`, `minecraft:bookshelf`, `minecraft:lectern`, `minecraft:bell` | Atrio (q.+1), camino trono (q.+7), camera reale (q.+13), campanile |
+| Fontana e Giardino Chiostro | `acqua`, `roseto` | `minecraft:water`, `minecraft:rose_bush` | Fontana ottagonale centrale e aiuole della corte |
 
 ---
 
