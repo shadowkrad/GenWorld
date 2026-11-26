@@ -761,11 +761,8 @@ class Finestra(QWidget):
         # Il cimitero lo disegna il generatore (docs/concept/cimitero, `avamposti`): niente template di
         # terzi. Per rimetterlo basta una cartella con un `.nbt` qui (vedi `avamposti.carica_cimiteri`).
         cartella_cimitero = ""
-        # Stessa idea per il portale (vedi `avamposti.carica_portali`):
-        # `templates/portali/` se esiste, altrimenti nessun portale - non
-        # c'e' un ripiego disegnato da codice per questa struttura.
-        cartella_portale = os.path.join(RADICE, "templates", "portali")
-        cartella_portale = cartella_portale if os.path.isdir(cartella_portale) else ""
+        # Il portale lo disegna il generatore (docs/concept/portale, `avamposti._carica_portale_procedurale`).
+        cartella_portale = ""
         return Opzioni(
             immagine=self.percorso.text(),
             uscita=os.path.join(RADICE, "mondi", nome),

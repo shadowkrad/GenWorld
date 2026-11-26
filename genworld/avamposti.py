@@ -229,8 +229,8 @@ def pianifica(altezze: np.ndarray, mare: np.ndarray, evita: np.ndarray | None = 
     # lontani fra loro (`DISTANZA_FRA_SIMILI`): un posto che si scopre.
     piani = [("campo", campi, RAGGIO_CAMPO, RAGGIO_CAMPO, 150_000),
              ("cimitero", cimiteri, mezzo_cx, mezzo_cz, 300_000)]
-    if modelli_portale:
-        piani.append(("portale", portali, mezzo_px, mezzo_pz, 600_000))
+    # senza modelli di terzi il portale e' quello procedurale (9 x 9, `_carica_portale_procedurale`)
+    piani.append(("portale", portali, mezzo_px, mezzo_pz, 600_000))
     modelli_per_tipo = {"cimitero": modelli_cimitero, "portale": modelli_portale}
     for tipo, densita, mezzo_x, mezzo_z, celle_per in piani:
         if densita <= 0:
@@ -517,6 +517,13 @@ class Tavolozza:
         self.forziere = {v: s.blocco("chest", facing=v, connection="none", material="wood")
                          for v in ("north", "south", "east", "west")}
         self.ragnatela = s.blocco("cobweb")
+        # il portale del Nether in rovina (docs/concept/portale)
+        self.ossidiana = s.blocco("obsidian")
+        self.ossidiana_piange = s.blocco("crying_obsidian")
+        self.netherrack = s.blocco("netherrack")
+        self.magma = s.blocco("magma_block")
+        self.pietranera = s.blocco("polished_blackstone")
+        self.blocco_oro = s.blocco("gold_block")
         self.rovo = s.blocco("plant", plant_type="dead_bush")
         # allestimenti accampamento: tenda da bivacco, giaciglio, calderone, bersaglio
         self.tenda_palo = s.blocco("fence", material="oak", north="false", south="false", east="false", west="false")
@@ -786,6 +793,50 @@ def _carica_cimitero_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
                 out[lx, base, lz] = tav.lapide
 
 
+def _carica_portale_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
+                                ox: int, oz: int, y0: int, protetto_c=None) -> None:
+    """Il portale del Nether in rovina del concept: una piattaforma 9 x 9 di netherrack, magma e
+    pietra nera levigata; una cornice d'ossidiana 5 x 7 (luce 3 x 5, 30 % di ossidiana piangente)
+    sul lato nord, con la cima erosa; un blocco d'oro e un forziere rivolto verso l'arco; qualche
+    blocco caduto. Gira su tutto il chunk, come `_carica_cimitero_procedurale`."""
+    H = out.shape[1]
+    r = RAGGIO_PORTALE
+    base = av.y - y0
+    if not (1 <= base < H - 8):
+        return
+    for lx in range(16):
+        dx = ox + lx - av.x
+        if abs(dx) > r:
+            continue
+        for lz in range(16):
+            dz = oz + lz - av.z
+            if abs(dz) > r or (protetto_c is not None and protetto_c[lx, lz]):
+                continue
+            h = (dx * 73856093 ^ dz * 19349663 ^ (av.x * 7 + av.z)) & 0xFFFF
+            # la piattaforma: un disco irregolare, non un quadrato
+            if dx * dx + dz * dz <= r * r + 2:
+                g = h % 10
+                suolo = tav.magma if g < 2 else (tav.pietranera if g < 5 and dz >= -1 else tav.netherrack)
+                out[lx, base - 1, lz] = suolo
+            # la cornice, sul piano dz = -2: pilastri a dx = -2 e 2, architrave a y = 6
+            if dz == -2 and -2 <= dx <= 2:
+                for y in range(0, 7):
+                    pilastro = abs(dx) == 2
+                    if not (pilastro or y == 6):
+                        continue
+                    hh = (h + y * 131) % 100
+                    if y >= 5 and hh < 28 and not (pilastro and y == 5):
+                        continue                       # la cima crollata
+                    out[lx, base + y, lz] = tav.ossidiana_piange if hh % 10 < 3 else tav.ossidiana
+            # i blocchi caduti
+            if (dx, dz) in ((3, -1), (3, 0), (4, -2)):
+                out[lx, base, lz] = tav.ossidiana
+            if (dx, dz) == (-1, 0):
+                out[lx, base - 1, lz] = tav.blocco_oro      # l'offerta votiva, a filo del suolo
+            if (dx, dz) == (2, 1):
+                out[lx, base, lz] = tav.forziere["north"]  # il forziere, verso l'arco
+
+
 def _carica_struttura_template(out: np.ndarray, cat: "TM.Catalogo", av: Avamposto,
                                ox: int, oz: int, y0: int, aria: int,
                                basamento: int, protetto_c=None) -> None:
@@ -831,7 +882,10 @@ def posa(out: np.ndarray, tav: Tavolozza, ox: int, oz: int, y0: int,
                                            protetto_c)
             else:
                 _carica_cimitero_procedurale(out, tav, av, ox, oz, y0, protetto_c)
-        elif av.tipo == "portale" and cat_portale is not None and av.modello >= 0:
-            _carica_struttura_template(out, cat_portale, av, ox, oz, y0,
-                                       aria_portale, basamento_portale,
-                                       protetto_c)
+        elif av.tipo == "portale":
+            if cat_portale is not None and av.modello >= 0:
+                _carica_struttura_template(out, cat_portale, av, ox, oz, y0,
+                                           aria_portale, basamento_portale,
+                                           protetto_c)
+            else:
+                _carica_portale_procedurale(out, tav, av, ox, oz, y0, protetto_c)

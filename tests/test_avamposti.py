@@ -563,18 +563,38 @@ class TestCimiteroDaTemplate(unittest.TestCase):
                         "il template ha una ragnatela: ci si aspetta uno scheletro")
 
 
-class TestPortaleSenzaModelli(unittest.TestCase):
-    """Niente ripiego per il portale, a differenza del cimitero: senza un
-    template non ne compare nessuno, qualunque sia `portali` - vedi il
-    commento in cima al modulo. Non serve amulet: non si carica nessun
-    file."""
+class TestPortaleProcedurale(unittest.TestCase):
+    """Senza template di terzi il portale e' quello del concept (docs/concept/portale): niente amulet."""
 
-    def test_senza_modelli_non_si_piazza_nessun_portale(self):
+    def test_senza_modelli_si_piazza_il_portale_procedurale(self):
         h = np.full((300, 300), 90.0, np.float32)
         mare = np.zeros((300, 300), bool)
         av = AV.pianifica(h, mare, campi=0.0, cimiteri=0.0, portali=1000.0,
                           seed=7, modelli_portale=None)
-        self.assertFalse(any(a.tipo == "portale" for a in av))
+        self.assertTrue(any(a.tipo == "portale" and a.modello == -1 for a in av))
+
+    def posa(self):
+        out = np.zeros((16, 284, 16), np.uint32)
+        s = FintoScrittore()
+        tav = AV.Tavolozza(s)
+        out[:, :90 + 64, :] = 9999
+        av = AV.Avamposto(x=8, z=8, y=90, tipo="portale")
+        AV.posa(out, tav, 0, 0, -64, [av], [0])
+        return out, tav, 90 + 64
+
+    def test_cornice_d_ossidiana_oro_e_forziere(self):
+        out, tav, base = self.posa()
+        cornice = (out == tav.ossidiana) | (out == tav.ossidiana_piange)
+        self.assertGreaterEqual(int(cornice.sum()), 14)
+        self.assertTrue((out == tav.ossidiana_piange).any())
+        # i due pilastri a dx = -2 e 2, sul piano dz = -2, fino alla quota 4
+        for dx in (-2, 2):
+            for y in range(0, 5):
+                self.assertTrue(cornice[8 + dx, base + y, 6])
+        self.assertEqual(int(out[7, base - 1, 8]), tav.blocco_oro)
+        self.assertEqual(int(out[10, base, 9]), tav.forziere["north"])
+        self.assertTrue((out[:, base - 1, :] == tav.netherrack).any())
+        self.assertTrue((out[:, base - 1, :] == tav.magma).any())
 
 
 @unittest.skipUnless(AMULET and os.path.isdir(TEMPLATES_PORTALE),

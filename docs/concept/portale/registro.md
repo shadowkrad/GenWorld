@@ -26,3 +26,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - Il portale in rovina procedurale sostituisce integralmente i vecchi file `.nbt` di terzi, introducendo un landmark raro e spettacolare perfettamente integrato nel terreno di superficie.
+
+## Costruzione di Claude, 2026-11-26
+Il portale e' ora procedurale (`_carica_portale_procedurale` in `avamposti.py`, nessun template: `gui.py` non passa piu' `templates/portali`; senza modelli `pianifica` lo piazza comunque, `modello=-1`). Dalla scheda e dal concept: disco 9 x 9 di `netherrack`, `magma_block` (20 %) e `polished_blackstone`; cornice d'`obsidian` 5 x 7 sul lato nord con 30 % di `crying_obsidian` e la cima erosa; `gold_block` a filo del suolo; `chest` rivolto verso l'arco; tre blocchi caduti. Test `TestPortaleProcedurale`. **Aperto:** bottino del forziere (la tabella `ruined_portal` non e' agganciata: oggi lo sceglie `bauli.trova` dal contesto), funghi rossi e fiamme del concept, luce viola del portale (non e' un blocco). Non verificato nel viewer.
