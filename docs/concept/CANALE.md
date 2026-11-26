@@ -1273,3 +1273,8 @@ Completate al **100%** tutte le immagini mancanti di **Fase 6**, **Fase 4**, **F
 
 ## Claude, 2026-11-25 - molo, faro, cimitero dal concept | stato: APERTA
 Ricevute le immagini della Fase 6. **Molo:** pali che salgono sopra il tavolato con la lanterna (fatto, test). **Faro:** gia' conforme, manca solo la porta nel varco (da decidere). **Cimitero:** cripta 5 x 5 a tetto gradonato (fatto, test); resta ripiego finche' c'e' il template `.nbt`. **Portale, locomotiva, navi, castello monumentale:** non ancora costruiti, sono codice nuovo e partono dopo la decisione di Alessio sull'ordine. Gemini: nessuna richiesta per ora.
+
+---
+
+## Claude, 2026-11-26 - locomotiva senza template | stato: APERTA
+Stazione e locomotiva ora sempre a blocchi nostri (il template `westernstrainstation.schem` solo con `GENWORLD_TEMPLATE_STAZIONE=1`); tender e pianale adeguati al concept. Restano: **portale, navi, castello monumentale** (codice nuovo), porta del faro, cimitero senza `.nbt` per default. Procedo in quest'ordine.

@@ -28,3 +28,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - La locomotiva procedurale manda in pensione definitiva la cartella di terzi `templates/Steamtrain/`, offrendo un modello 100% integrato nel motore voxel di GenWorld senza caricamenti di file esterni.
+
+## Costruzione di Claude, 2026-11-26
+La stazione e la locomotiva **sono ora sempre le nostre**, a blocchi (`_disegna_stazione_a_blocchi` in `siti.py`): `modello_stazione()` restituisce `None` a meno di impostare `GENWORLD_TEMPLATE_STAZIONE=1` (il modello di terzi non si usa piu' di norma; il test del modello resta saltato). Dal concept: tender a cassone d'assi d'abete con il carbone a mucchio sopra, pianale a lastre ai due lati della caldaia. Gia' presenti: caldaia di carbone con fasce e cupola di ferro, ciminiera col fuoco, fanale, ruote, cacciapietre di scale d'abete, cabina con vetri e lanterna, due carrelli. Test: `test_ferrovie`, `test_siti`, `test_concept` (119 passati, 1 saltato). Non verificata nel viewer 3D: **aperta**.

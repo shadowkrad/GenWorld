@@ -850,10 +850,14 @@ _MODELLO_STAZIONE: list = []
 
 
 def modello_stazione():
-    """Il modello della stazione se il file e' nella cartella dei template, altrimenti None. Il
-    binario finto (scale e lastre) e' tolto: i binari veri li posa `ferrovie.posa`."""
+    """Il modello della stazione (di terzi) SOLO se lo si chiede con `GENWORLD_TEMPLATE_STAZIONE=1` e il
+    file e' nella cartella dei template; di norma None: la stazione e la locomotiva sono le nostre,
+    a blocchi (`_disegna_stazione_a_blocchi`, docs/concept/locomotiva). Il binario finto (scale e
+    lastre) del modello e' tolto: i binari veri li posa `ferrovie.posa`."""
+    import os
+    if os.environ.get("GENWORLD_TEMPLATE_STAZIONE") != "1":
+        return None
     if not _MODELLO_STAZIONE:
-        import os
         from . import template as T
         p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                          "templates", FILE_STAZIONE)
@@ -996,9 +1000,11 @@ def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
         pt(1, v, 2, "vetro")
         pt(2, v, 2, "vetro")
     pt(1, 5, 3, "lanterna_app")
-    box(4, 4, 1, 7, 6, 2, "carbone")                              # tender col carbone
-    box(4, 5, 1, 7, 5, 1, "assi_ab")
-    pt(5, 5, 3, "carbone")
+    box(4, 4, 1, 7, 6, 2, "assi_ab")                              # il tender: cassone d'assi (concept)
+    box(5, 5, 2, 6, 5, 3, "carbone")                              # col carbone a mucchio
+    pt(5, 5, 4, "carbone")
+    for v in (3, 7):                                              # il pianale a fianco della caldaia
+        box(-8, v, 1, -1, v, 1, "lastra_ab")
     # due carrelli attaccati dietro
     for u in (10, 12):
         px, pz = P(u, 5)
