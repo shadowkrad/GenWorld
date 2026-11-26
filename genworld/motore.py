@@ -1013,7 +1013,7 @@ def _pianifica_isolate(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
 
 def _con_monumenti(op: Opzioni) -> bool:
     """Ci sono castelli o navi da posare: da template, o il veliero procedurale (`velieri.py`)."""
-    return bool(op.templates_castello or op.templates_nave or op.navi > 0)
+    return bool(op.templates_castello or op.templates_nave or op.navi > 0 or op.castelli > 0)
 
 
 def _modelli_monumenti(op: Opzioni) -> tuple[list, list]:
@@ -1023,6 +1023,10 @@ def _modelli_monumenti(op: Opzioni) -> tuple[list, list]:
         # niente navi di terzi: il veliero del concept (docs/concept/navi)
         from . import velieri as VE
         navi = [VE.modello_veliero(TM.traduttore(op.versione))]
+    if op.castelli > 0 and not op.templates_castello:
+        # niente castello di terzi: la reggia del concept (docs/concept/castello_monumentale)
+        from . import reggia as RG
+        castelli = [RG.modello_reggia(TM.traduttore(op.versione))]
     return castelli, navi
 
 

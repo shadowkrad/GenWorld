@@ -533,6 +533,36 @@ def esporta_veliero() -> dict:
     return _griglia_a_json(out, tav, nome="Veliero d'alto mare", dx=dx, dy=dy, dz=dz)
 
 
+def esporta_reggia() -> dict:
+    """Il castello monumentale (`reggia.py`) su un prato, con un margine di tre blocchi."""
+    from genworld import reggia as RE
+    from genworld import template as TM
+    m = RE.modello_reggia(TM.traduttore((1, 21, 4)))
+    tav = TavolozzaVoxel()
+    mg = 3
+    dx, dy, dz = m.dx + 2 * mg, m.dy + 1, m.dz + 2 * mg
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    terra, erba = tav.b("dirt"), tav.b("grass_block")
+    out[:, 0, :] = terra
+    out[:, 1, :] = erba
+    ids = {}
+    for x in range(m.dx):
+        for y in range(m.dy):
+            for z in range(m.dz):
+                i = int(m.celle[x, y, z])
+                if i < 0:
+                    continue
+                nome, prop = m.tavolozza[i]
+                nome = nome.replace("universal_minecraft:", "")
+                if nome == "air":
+                    out[x + mg, y + 1, z + mg] = 0
+                    continue
+                if i not in ids:
+                    ids[i] = tav._registra(nome, **{k: str(v) for k, v in prop.items()})
+                out[x + mg, y + 1, z + mg] = ids[i]
+    return _griglia_a_json(out, tav, nome="Castello monumentale", dx=dx, dy=dy, dz=dz)
+
+
 def genera_tutto():
     """Genera un catalogo completo di strutture salvate in strumenti/strutture.json."""
     catalogo = {}
@@ -597,6 +627,8 @@ def genera_tutto():
     catalogo["dungeon"] = esporta_dungeon()
     print("Esportazione veliero (Fase 6)...")
     catalogo["veliero"] = esporta_veliero()
+    print("Esportazione castello monumentale (Fase 6)...")
+    catalogo["castello_monumentale"] = esporta_reggia()
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil

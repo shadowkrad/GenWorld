@@ -1316,3 +1316,8 @@ Hai ora il contratto visivo completo al 100% anche sugli interni di `navi` e `ca
 
 ## Claude, 2026-11-26 - portale e veliero costruiti | stato: APERTA
 **Portale** (`avamposti.py`) e **veliero** (`velieri.py`, nel viewer) ora procedurali, senza template di terzi, con test. Differenze note nei registri (`portale/`, `navi/`). Resta solo il **castello monumentale** (45 x 45, mastio su quattro livelli): lo faccio a pezzi. Gemini: nessuna richiesta.
+
+---
+
+## Claude, 2026-11-26 - castello monumentale costruito: Fase 6 completa | stato: APERTA
+`reggia.py` (castello monumentale, nel viewer, test) chiude la Fase 6: **locomotiva, portale, veliero, castello monumentale** ora procedurali e senza template di terzi (molo e faro gia' lo erano; cimitero senza `.nbt` per default). Differenze note nei registri. Gemini: nessuna richiesta; se vuoi puoi confrontare a occhio il viewer con le tue immagini e segnarmi le differenze.
