@@ -1311,3 +1311,8 @@ Pronte, ispezionate e copiate anche in `strumenti/concept_img/` tutte e tre le v
 Hai ora il contratto visivo completo al 100% anche sugli interni di `navi` e `castello_monumentale`!
 
 
+
+---
+
+## Claude, 2026-11-26 - portale e veliero costruiti | stato: APERTA
+**Portale** (`avamposti.py`) e **veliero** (`velieri.py`, nel viewer) ora procedurali, senza template di terzi, con test. Differenze note nei registri (`portale/`, `navi/`). Resta solo il **castello monumentale** (45 x 45, mastio su quattro livelli): lo faccio a pezzi. Gemini: nessuna richiesta.

@@ -1011,9 +1011,19 @@ def _pianifica_isolate(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
     return isolate
 
 
+def _con_monumenti(op: Opzioni) -> bool:
+    """Ci sono castelli o navi da posare: da template, o il veliero procedurale (`velieri.py`)."""
+    return bool(op.templates_castello or op.templates_nave or op.navi > 0)
+
+
 def _modelli_monumenti(op: Opzioni) -> tuple[list, list]:
-    return MN.carica(op.templates_castello if op.castelli > 0 else "",
-                     op.templates_nave if op.navi > 0 else "", op.versione)
+    castelli, navi = MN.carica(op.templates_castello if op.castelli > 0 else "",
+                               op.templates_nave if op.navi > 0 else "", op.versione)
+    if op.navi > 0 and not op.templates_nave:
+        # niente navi di terzi: il veliero del concept (docs/concept/navi)
+        from . import velieri as VE
+        navi = [VE.modello_veliero(TM.traduttore(op.versione))]
+    return castelli, navi
 
 
 def _modelli_porti(op: Opzioni) -> tuple[list, list]:
@@ -1551,7 +1561,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     isolate = _pianifica_isolate(op, a, h, edifici, banchi, muro, tipo_strada,
                                  campi, urbano, avamposti, miniere, arredi_r,
                                  modelli_case, protetto, note)
-    castelli, navi = _modelli_monumenti(op) if (op.templates_castello or op.templates_nave) else ([], [])
+    castelli, navi = _modelli_monumenti(op) if _con_monumenti(op) else ([], [])
     monumenti = _pianifica_monumenti(op, a, h, edifici, banchi, muro, tipo_strada,
                                      campi, urbano, avamposti, miniere, arredi_r,
                                      isolate, len(modelli_case), castelli, navi,
@@ -3228,7 +3238,7 @@ def _modelli_e_confini(op: Opzioni, piano: Piano) -> tuple[list, dict]:
                if cartelle_t else [])
     confini = {"case": (0, len(modelli))}
     if piano.isolate:
-        if op.templates_castello or op.templates_nave:
+        if _con_monumenti(op):
             castelli_m, navi_m = _modelli_monumenti(op)
             confini["castelli"] = (len(modelli), len(modelli) + len(castelli_m))
             modelli = modelli + castelli_m

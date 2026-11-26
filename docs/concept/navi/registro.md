@@ -28,3 +28,7 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 
 ## 3. Note Costruttive
 - La nave procedurale manda in pensione definitiva i vecchi schemi esterni `.schem`, garantendo che ogni veliero ormeggiato o in mare aperto sia generato con blocchi nativi, galleggiamento idraulico perfetto e senza scafi troncati o galleggianti a mezz'aria.
+
+## Costruzione di Claude, 2026-11-26
+Il veliero e' procedurale (`genworld/velieri.py`, test `tests/test_velieri.py`, 6 passati) e nel viewer ("Veliero d'alto mare"). `motore._modelli_monumenti` lo usa al posto delle navi di terzi (se `templates_nave` e' vuoto): 25 x 19 x 7, scafo di quercia scura con 3 blocchi di pescaggio e la stiva d'aria (scavata nel mare), ponte d'abete, bompresso, boccaporto 2 x 2 con la scala, stiva con barili, fieno e cassa, cassero di poppa con la cabina del capitano (porta, `red_bed`, tavolo cartografico, leggio, `chest`, lanterna), due alberi con pennoni, vele di lana (le inferiori grigio chiaro) e sartie di `chain`, fanale di poppa. Controllo a occhio nel viewer: assomiglia al concept.
+**Differenze note:** il timone e' un barile (non c'e' il blocco ruota); manca l'ancora di tribordo; le vele sono piu' squadrate che a campana; il bottino delle casse (tabella `shipwreck_treasure`) non e' agganciato. Le barche ormeggiate nei porti (`porti._barche_al_largo`) ora usano lo stesso veliero (25 x 7: sta nel limite 26 x 12). **Aperta:** prova in gioco.

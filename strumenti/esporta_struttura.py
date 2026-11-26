@@ -500,6 +500,39 @@ def esporta_banco() -> dict:
     return _griglia_a_json(out, tav, nome="Banco del mercato", dx=dx, dy=dy, dz=dz)
 
 
+def esporta_veliero() -> dict:
+    """Il veliero (`velieri.py`) in mare: l'acqua fino alla linea di galleggiamento, la stiva d'aria."""
+    from genworld import template as TM
+    from genworld import velieri as VE
+    m = VE.modello_veliero(TM.traduttore((1, 21, 4)))
+    tav = TavolozzaVoxel()
+    ox, oz = 3, 3
+    dx, dy, dz = m.dx + 2 * ox, m.dy + 1, m.dz + 2 * oz
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    acqua = tav._registra("water", level="0")
+    # si lascia lo scafo scendere sotto il fondo: il mare occupa gli strati 0..linea_acqua
+    for x in range(dx):
+        for z in range(dz):
+            for y in range(m.linea_acqua + 1):
+                out[x, y, z] = acqua
+    ids = {}
+    for x in range(m.dx):
+        for y in range(m.dy):
+            for z in range(m.dz):
+                i = int(m.celle[x, y, z])
+                if i < 0:
+                    continue
+                nome, prop = m.tavolozza[i]
+                nome = nome.replace("universal_minecraft:", "")
+                if nome == "air":
+                    out[x + ox, y, z + oz] = 0
+                    continue
+                if i not in ids:
+                    ids[i] = tav._registra(nome, **{k: str(v) for k, v in prop.items()})
+                out[x + ox, y, z + oz] = ids[i]
+    return _griglia_a_json(out, tav, nome="Veliero d'alto mare", dx=dx, dy=dy, dz=dz)
+
+
 def genera_tutto():
     """Genera un catalogo completo di strutture salvate in strumenti/strutture.json."""
     catalogo = {}
@@ -562,6 +595,8 @@ def genera_tutto():
     catalogo["castello"] = esporta_castello()
     print("Esportazione dungeon (Fase 3)...")
     catalogo["dungeon"] = esporta_dungeon()
+    print("Esportazione veliero (Fase 6)...")
+    catalogo["veliero"] = esporta_veliero()
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil
