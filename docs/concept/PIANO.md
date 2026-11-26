@@ -20,6 +20,7 @@ bloccati da test, una voce nel viewer e un codice nostro** (niente modelli di te
 | **4: luoghi** | strega, tempio sommerso, torre del segnale, labirinto, arena, grotta, capanno di pesca, radura, stazione, museo | una per voce | `siti.py` (`disegna_*`) | tutti i siti nostri |
 | **5: mura** | varco, ponte, torri piccole, torrioni, parapetto (fatti a mano) | immagini dai tuoi disegni | gia' in `motore.py`: solo viewer + test | mura nel viewer |
 | **6: di terzi** | molo, faro, navi, cimitero, portale, castello monumentale, locomotiva | una per voce | `porti.py`, `monumenti.py`, `avamposti.py`, `ferrovie.py` | tolti tutti i template |
+| **7: espansione & ricchezza** | relitto marino, rovine sommerse, piramide deserto (scheletri e trappole), tempio/fortezza giungla (pietra e liane), casa fungo nei boschi, porto con pontili e gru, grande Stonehenge con cripta + arricchimento forzieri/accessori sui 3 castelli e siti | `concept.jpg` + `interno.jpg` + `scheda.md` v3 | `siti.py`, `porti.py`, `ruderi.py`, `fortezze.py`, `castello.py`, `monumenti.py`, `bauli.py` | mondo ricco di esplorazione subacquea, desertica, tropicale e silvana |
 
 Le fasi 1-2 sono le piu' visibili (ogni villaggio) e vengono prima; 3-4 sono luoghi sparsi; 5-6 chiudono il lavoro.
 

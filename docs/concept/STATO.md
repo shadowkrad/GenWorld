@@ -71,17 +71,30 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | torrette 4x4 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: torrette su cinte curve ogni 22.5°, vano aperto cammino ronda, scala pioli, montanti abete e cuspide piramidale | **Claude**: verificare nel viewer |
 | torrioni 5x5 | si (in `mura/concept.jpg`) | si (v3) | in `motore.py`: anello 5x5, beccatelli dy=6, cammino passante, feritoie, soppalco dy=11, montanti quercia scura, cuspide pinnacolo dy=19 | **Claude**: verificare nel viewer |
 
-### Fase 6: Sostituzione Modelli di Terzi con Procedurali (aggiornato 2026-11-26)
+### Fase 6: Sostituzione Modelli di Terzi con Procedurali (COMPLETATA 2026-11-26)
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| molo | si (`concept.jpg`) | si (v3) | fatto dal concept (`a5dea9c`): pali sopra tavolato + lanterna | **Claude**: spegnere template porti se attivo |
-| faro | si (`concept.jpg`) | si (v3) | fatto dal concept (`bb3addd`): porta d'abete a due battenti + test | **Claude**: spegnere template fari se attivo |
-| cimitero | si (`concept.jpg`) | si (v3) | fatto (`bb3addd`): cripta 5x5 a gradoni, procedurale di default (niente `.nbt` in `gui.py`) | opzionale: sentiero a croce |
-| portale | si (`concept.jpg`) | si (v3) | in lavorazione da Claude | **Claude**: codice procedurale, viewer e test |
-| locomotiva | si (`concept.jpg`) | si (v3) | fatto (`d1341e2`): stazione e locomotiva sempre a blocchi nostri (senza `Steamtrain`) | approvata |
-| navi | si (`concept.jpg`, `interno.jpg`) | si (v3) | contratto esterno + interno completo | **Claude**: scrivere generatore procedurale, viewer e test |
-| castello monumentale | si (`concept.jpg`, `interno.jpg`, `chiostro.jpg`) | si (v3) | contratto esterno + interno mastio 4 piani + chiostro completo | **Claude**: scrivere generatore procedurale, viewer e test |
+| molo | si (`concept.jpg`) | si (v3) | fatto (`a5dea9c`): pali sopra tavolato + lanterna, procedurale senza template | completata |
+| faro | si (`concept.jpg`) | si (v3) | fatto (`bb3addd`): porta d'abete a due battenti + test, procedurale senza template | completata |
+| cimitero | si (`concept.jpg`) | si (v3) | fatto (`bb3addd`): cripta 5x5 a gradoni, procedurale per default | completata |
+| portale | si (`concept.jpg`) | si (v3) | fatto (`6da2994`): portale procedurale in `avamposti.py` senza `.nbt`, con test | completata |
+| locomotiva | si (`concept.jpg`) | si (v3) | fatto (`d1341e2`): stazione e locomotiva sempre a blocchi nostri (senza `Steamtrain`) | completata |
+| navi | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (`f75bbdf`): veliero procedurale in `velieri.py` nel viewer e con test | completata |
+| castello monumentale | si (`concept.jpg`, `interno.jpg`, `chiostro.jpg`) | si (v3) | fatto: reggia procedurale in `reggia.py` nel viewer e con test | completata |
+
+### Fase 7: Nuove Strutture d'Esplorazione & Arricchimento Bottini/Accessori (aperta 2026-11-26)
+
+| Struttura | Concept | Scheda | Codice | Prossima azione |
+|---|---|---|---|---|
+| relitto | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: galeone spezzato 23x9 sul fondale su scoglio muschioso, 3 forzieri, barili e `drowned` | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| rovine_sommerse | si (`concept.jpg`) | si (v3) | da scrivere: borgo sommerso 19x19 (padiglione, edicola con magma, colonnato), `sea_lantern`, vasi e 3 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| piramide | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: piramide deserto 23x23 H=13 con 2 piloni, scheletri/`husk`, dardi, cripta a -10 con TNT e 5 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| tempio_giungla | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: fortezza giungla 19x23 in pietra muschiosa e liane, fili/dardi, 3 leve, `iron_door` e 4 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| casa_fungo | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: fungo rosso gigante abitabile su 2 piani nei boschi (radura 13x13, cappella 11x11), alchimia, letto e 2 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| porto | si (`concept.jpg`) | si (v3) | da estendere in `porti.py`: porto articolato 18x17 con pontili a T, gru a catena, reti, barili, 2 forzieri e barchette | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| stonehenge | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: grande Stonehenge 25x25 ad anello continuo di triliti, 5 triliti giganti, altare e cripta 5x5 con 2 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
+| arricchimento_bottini | specifica v3 | si (v3) | da applicare: +25..35% frequenza e più forzieri/`armor_stand`/vasi/barili nei 3 castelli (`fortezza`, `castello`, `reggia`) e nei siti | **Claude**: applicare arricchimenti e tabelle `bauli.py` |
 
 ## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
 

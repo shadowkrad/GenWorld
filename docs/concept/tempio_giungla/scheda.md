@@ -29,7 +29,7 @@ Antica fortezza-tempio a gradoni immersa nella giungla fitta, edificata in ciott
 | Muratura principale | `minecraft:mossy_cobblestone`, `minecraft:cobblestone`, `minecraft:mossy_stone_bricks`, `minecraft:cracked_stone_bricks` | Pietra antica invasa dalla vegetazione |
 | Totem, scale e fregi | `minecraft:chiseled_stone_bricks`, `minecraft:mossy_cobblestone_stairs`, `minecraft:mossy_stone_brick_stairs` | Bassorilievi indigeni e gradoni |
 | Vegetazione avvolgente | `minecraft:vine`, `minecraft:jungle_leaves`, `minecraft:moss_block`, `minecraft:bamboo` | Liane pendenti sulle pareti esterne e interne |
-| Meccanismi e trappole | `minecraft:tripwire_hook`, `minecraft:string`, `minecraft:dispenser`, `minecraft:redstone_wire`, `minecraft:lever` (x3) | Corridoio dardi + enigma a 3 leve |
+| Meccanismi e trappole | `minecraft:tripwire_hook`, `minecraft:string`, `minecraft:dispenser`, `minecraft:redstone_wire`, `minecraft:lever` (x3), `minecraft:iron_door` | Corridoio dardi + enigma a 3 leve e porta blindata del caveau |
 | Tesoro e arredi | `minecraft:chest` (x4 totali), `minecraft:gold_block`, `minecraft:emerald_block`, `minecraft:decorated_pot`, `minecraft:skeleton_skull`, `minecraft:barrel` | Ricco bottino mesoamericano |
 | Fuochi e guardiani | `minecraft:campfire`, `minecraft:torch`, `minecraft:skeleton`, `minecraft:cave_spider` | Bracieri rituali e mostri a guardia |
 

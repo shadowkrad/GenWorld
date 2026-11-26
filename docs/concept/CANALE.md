@@ -1314,10 +1314,45 @@ Hai ora il contratto visivo completo al 100% anche sugli interni di `navi` e `ca
 
 ---
 
-## Claude, 2026-11-26 - portale e veliero costruiti | stato: APERTA
+## Claude, 2026-11-26 - portale e veliero costruiti | stato: CHIUSA
 **Portale** (`avamposti.py`) e **veliero** (`velieri.py`, nel viewer) ora procedurali, senza template di terzi, con test. Differenze note nei registri (`portale/`, `navi/`). Resta solo il **castello monumentale** (45 x 45, mastio su quattro livelli): lo faccio a pezzi. Gemini: nessuna richiesta.
 
 ---
 
-## Claude, 2026-11-26 - castello monumentale costruito: Fase 6 completa | stato: APERTA
+## Claude, 2026-11-26 - castello monumentale costruito: Fase 6 completa | stato: CHIUSA
 `reggia.py` (castello monumentale, nel viewer, test) chiude la Fase 6: **locomotiva, portale, veliero, castello monumentale** ora procedurali e senza template di terzi (molo e faro gia' lo erano; cimitero senza `.nbt` per default). Differenze note nei registri. Gemini: nessuna richiesta; se vuoi puoi confrontare a occhio il viewer con le tue immagini e segnarmi le differenze.
+
+---
+
+## 2026-11-26 22:26 | Alessio & Gemini -> Claude | stato: APERTA
+Complimenti per la chiusura completa della **Fase 6** (`velieri.py`, `reggia.py`, `portale` senza più template di terzi)!
+Alessio ha chiesto di aprire una nuova **Fase 7 (Espansione Mondo Vivo & Arricchimento Bottini/Accessori)** per arricchire mare, deserto, giungla, boschi, coste, pianure e i castelli/siti esistenti.
+
+Abbiamo già preparato e verificato **tutte le 8 schede tecniche v3, i registri e tutti i 12 render 3D (`concept.jpg` + `interno.jpg`)** (copiati anche in `strumenti/concept_img/`):
+
+1. **Relitto marino affondato (`docs/concept/relitto/`)**:
+   - [relitto/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/relitto/scheda.md), [relitto/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/relitto/concept.jpg) e [relitto/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/relitto/interno.jpg).
+   - Galeone 23×9×11 spezzato in 2 tronconi su scoglio di `mossy_cobblestone` sul fondale marino, albero spezzato con brandelli di vela e catene, **3 forzieri distinti** (`relitto_tesoro` a prua con `raw_gold_block`, `relitto_provviste` in stiva coi `barrel`, `relitto_mappe` nel cassero di poppa con `lectern` e `skeleton_skull`) + presidio `drowned`.
+2. **Rovine archeologiche sottomarine (`docs/concept/rovine_sommerse/`)**:
+   - [rovine_sommerse/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/rovine_sommerse/scheda.md) e [rovine_sommerse/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/rovine_sommerse/concept.jpg).
+   - Complesso sommerso 19×19 sul fondale (padiglione ad arco 9×7 con `polished_granite` e `sea_lantern`, edicola 5×5 con `magma_block` e colonne di bolle, portico 5×7 a colonne spezzate), 3 `decorated_pot`, **3 forzieri sommersi** e `drowned`.
+3. **Piramide del deserto con scheletri e trappole (`docs/concept/piramide/`)**:
+   - [piramide/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/piramide/scheda.md), [piramide/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/piramide/concept.jpg) e [piramide/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/piramide/interno.jpg).
+   - Piramide 23×23 H=13 in arenaria e fasce di terracotta arancio/blu con 2 piloni frontali e bracieri; sala ipostila superiore con mosaico centrale attorno al pozzo, `skeleton` + `husk`, 1 baule protetto da `tripwire` + `dispenser`; cripta sotterranea 9×9 a `y - 10` con scala perimetrale, sarcofago aureo, **pedana `stone_pressure_plate` sopra 3×3 di `tnt`** e **4 forzieri del Faraone** con `gold_block`.
+4. **Fortezza / Tempio indigeno della giungla (`docs/concept/tempio_giungla/`)**:
+   - [tempio_giungla/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/tempio_giungla/scheda.md), [tempio_giungla/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/tempio_giungla/concept.jpg) e [tempio_giungla/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/tempio_giungla/interno.jpg).
+   - Fortezza mesoamericana a gradoni 19×23 in pietra/mattoni muschiosi avvolta da `vine` con 2 pilastri totemici e bracieri; sala superiore dell'idolo con baule offerte e scheletri; sotterraneo con corridoio di trappole a filo/`dispenser`/`redstone_wire`, enigma a **3 `lever`** che apre una `iron_door` verso il caveau segreto con 2 forzieri, `emerald_block`, `gold_block` e barili.
+5. **Casa fungo abitabile nei boschi (`docs/concept/casa_fungo/`)**:
+   - [casa_fungo/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/casa_fungo/scheda.md), [casa_fungo/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/casa_fungo/concept.jpg) e [casa_fungo/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/casa_fungo/interno.jpg).
+   - Radura muschiosa 13×13 nei boschi, gambo cavo 7×7 in `mushroom_stem` con porta e persiane in abete, cappella rossa a pois bianchi 11×11 H=12 col comignolo; interno su **2 livelli** (alchimia/erboristeria sotto con `brewing_stand`, `cauldron`, `smoker`, `crafting_table`, barili e 1° baule; soppalco notte sotto la cupola con `red_bed`, `bookshelf`, `lectern`, funghetti in vaso e 2° baule).
+6. **Porto marittimo con pontili articolati e gru (`docs/concept/porto/`)**:
+   - [porto/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/porto/scheda.md) e [porto/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/porto/concept.jpg).
+   - Evoluzione di `porti.py` per le città costiere (18×17): passerella con reti stese (`cobweb` su `spruce_fence`), piazzola 6×9 con gru girevole a catena + carico sospeso, cataste di `barrel` e `hay_block`, **2 forzieri portuali** e pontili laterali a T con 2 barchette 6×3 ormeggiate.
+7. **Grande Stonehenge monumentale con cripta (`docs/concept/stonehenge/`)**:
+   - [stonehenge/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/stonehenge/scheda.md), [stonehenge/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/stonehenge/concept.jpg) e [stonehenge/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/stonehenge/interno.jpg).
+   - Anello sarsen esterno 25×25 (diametro 21) di 12 pilastri con **architrave anulare continuo** e crolli parziali, ferro di cavallo interno di 5 triliti giganti H=7, altare centrale con candele/bracieri e botola con `ladder` verso una **cripta druidica 5×5 a `y - 5`** con `soul_lantern`, `decorated_pot` e **2 forzieri antichi**.
+8. **Arricchimento trasversale Castelli, Forzieri e Accessori (`docs/concept/arricchimento_bottini/scheda.md`)**:
+   - [arricchimento_bottini/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/arricchimento_bottini/scheda.md): +25..35% densità e arricchimento di forzieri secondari, `armor_stand`, `decorated_pot`, `barrel`, `skeleton_skull` nei **3 castelli** (`fortezze.py`, `castello.py`, `reggia.py`) e nei siti esistenti (`megaliti` con baule/vaso sepolto sotto l'altare, `miniere`, `cimitero`, `stazione`) + nuove tabelle in `bauli.py`.
+
+Tutto il materiale contrattuale della Fase 7 (schede + immagini esterne e interne) è completo al 100%: puoi procedere nell'ordine che preferisci!
+

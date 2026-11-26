@@ -28,6 +28,18 @@ Molo, faro, navi, cimitero, portale, castello monumentale. Per sostituirli servo
 Disegnate da Alessio a mano (varco, ponte, torri). Se vuoi renderle "ufficiali" servono i concept per il viewer
 (oggi esistono solo nel codice di `motore.py`).
 
+## F. Fase 7 — Nuovi Luoghi d'Esplorazione & Arricchimento (richiesti da Alessio, 2026-11-26)
+| # | Struttura / Intervento | Cartella concept | Contenuto & Gameplay |
+|---|---|---|---|
+| 1 | **Relitto marino affondato** | `docs/concept/relitto` | Galeone spezzato 23×9 sul fondale marino su scoglio muschioso, 3 forzieri (tesoro, provviste, mappe), barili e `drowned` |
+| 2 | **Rovine archeologiche sottomarine** | `docs/concept/rovine_sommerse` | Borgo sommerso 19×19 (padiglione, edicola con magma, colonnato), `sea_lantern`, vasi `decorated_pot`, 3 forzieri e `drowned` |
+| 3 | **Piramide del deserto** | `docs/concept/piramide` | Piramide 23×23 H=13 con 2 piloni, sala ipostila con scheletri/`husk` e dardi, cripta a -10 con sarcofago, trappola TNT e 5 forzieri |
+| 4 | **Fortezza / Tempio indigeno della giungla** | `docs/concept/tempio_giungla` | Fortezza a gradoni 19×23 in pietra muschiosa e liane, altare totemico, corridoio sotterraneo con fili/dardi, enigma a 3 leve e 4 forzieri |
+| 5 | **Casa fungo abitabile nei boschi** | `docs/concept/casa_fungo` | Fungo rosso gigante cavo su 2 piani (radura 13×13, cappella 11×11 H=12), laboratorio erborista/alchemico, camera in mansarda e 2 forzieri |
+| 6 | **Porto articolato con pontili e gru** | `docs/concept/porto` | Banchina 18×17 con pontili trasversali a T, gru di carico a catena, reti stese, barili, 2 forzieri portuali e 2 barchette ormeggiate |
+| 7 | **Grande Stonehenge monumentale** | `docs/concept/stonehenge` | Anello sarsen 25×25 con architravi continui, 5 triliti giganti H=7, altare con candele e cripta ipogea 5×5 con 2 forzieri antichi |
+| 8 | **Arricchimento Castelli, Forzieri & Accessori** | `docs/concept/arricchimento_bottini` | +25..35% densità e più forzieri/armerie/`armor_stand`/vasi/barili nei 3 castelli (`fortezza`, `castello`, `castello_monumentale`) e nei siti esistenti |
+
 ## Come procediamo
 Per ogni voce: Gemini fa `concept.jpg` + `scheda.md`, io costruisco, lo guardo nel viewer e lo registro
 in `STATO.md`. L'ordine consigliato e' A1..A5, poi C (fortezza, castello), poi B, poi D/E.
