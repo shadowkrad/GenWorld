@@ -434,6 +434,8 @@ BOTTINO_DIMENSIONI.update({
     "stonehenge": (("emerald", 4, 10), ("gold_ingot", 4, 10), ("amethyst_shard", 3, 9), ("experience_bottle", 3, 8),
                    ("golden_apple", 1, 1), ("enchanted_book", 1, 2), ("bone", 4, 12), ("candle", 3, 8),
                    ("goat_horn", 1, 1), ("music_disc_5", 1, 1)),
+    "stazione_bagagli": (("coal", 6, 18), ("rail", 4, 12), ("compass", 1, 1), ("bread", 3, 9), ("emerald", 1, 5),
+                         ("iron_ingot", 2, 6), ("paper", 2, 6), ("clock", 1, 1), ("powered_rail", 2, 6)),
     "tempio_giungla": (("emerald", 5, 14), ("gold_ingot", 4, 12), ("diamond", 1, 4), ("bamboo", 6, 18),
                        ("cocoa_beans", 4, 12), ("bone", 3, 9), ("bow", 1, 1), ("iron_sword", 1, 1),
                        ("saddle", 1, 1), ("iron_horse_armor", 1, 1), ("arrow", 8, 24)),

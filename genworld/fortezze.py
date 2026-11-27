@@ -72,7 +72,7 @@ class Fortezza:
 # --------------------------------------------------------------------------
 
 def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None = None,
-              densita: float = 1.0, seed: int = 0, celle_per: int = 500_000) -> list[Fortezza]:
+              densita: float = 1.0, seed: int = 0, celle_per: int = 385_000) -> list[Fortezza]:
     """Siti su un pianoro asciutto (rilievo <= 4 su 35 x 35), lontani da tutto."""
     H, W = altezze.shape
     rng = np.random.default_rng(seed + 505)

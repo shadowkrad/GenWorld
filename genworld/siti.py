@@ -1134,6 +1134,8 @@ def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
     pt(0, -7, 4, "lanterna_app")
     box(-4, -8, 0, -3, -8, 0, "barile")
     pt(4, -8, 0, "banco")
+    fx, fz = P(1, -8)                                              # il forziere dei bagagli, accanto ai barili
+    d.forziere(fx, y, fz, "stazione_bagagli", "south" if asse == "x" else "east")
     # --- tettoia sopra la banchina
     box(-9, -4, 4, 9, -2, 4, "lastra_ab")
     for u in (-9, -4, 4, 9):

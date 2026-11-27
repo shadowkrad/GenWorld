@@ -145,7 +145,7 @@ class Castello:
 # --------------------------------------------------------------------------
 
 def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None = None,
-              densita: float = 1.0, seed: int = 0, celle_per: int = 900_000) -> list[Castello]:
+              densita: float = 1.0, seed: int = 0, celle_per: int = 690_000) -> list[Castello]:
     """Siti su un pianoro asciutto (rilievo <= 5 su 47 x 47), lontani da tutto, con
     terra sufficiente sopra la cripta."""
     H, W = altezze.shape

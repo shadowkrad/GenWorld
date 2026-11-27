@@ -105,7 +105,8 @@ class Disegno:
         indice = {k: i for i, k in enumerate(chiavi)}
         tavolozza: list[tuple[str, dict]] = []
         for nome, prop in chiavi:
-            base, p, tradotto = TM.traduci_blocco(ver, nome, dict(prop))
+            # `_traduci_o_ripara`: la catena si chiama `chain` fino alla 1.21.x e `iron_chain` dopo
+            base, p, tradotto = TM._traduci_o_ripara(ver, nome, dict(prop))
             if not tradotto:
                 raise ValueError(f"{self.nome}: PyMCTranslate non traduce "
                                  f"{nome} {dict(prop)}")

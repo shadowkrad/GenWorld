@@ -517,6 +517,8 @@ class Tavolozza:
         self.forziere = {v: s.blocco("chest", facing=v, connection="none", material="wood")
                          for v in ("north", "south", "east", "west")}
         self.ragnatela = s.blocco("cobweb")
+        self.vaso_antico = s.blocco("decorated_pot", facing="north", cracked="false")
+        self.teschio = s.blocco("head", mob="skeleton", rotation="0", no_drop="false", powered="false")
         # il portale del Nether in rovina (docs/concept/portale)
         self.ossidiana = s.blocco("obsidian")
         self.ossidiana_piange = s.blocco("crying_obsidian")
@@ -768,7 +770,19 @@ def _carica_cimitero_procedurale(out: np.ndarray, tav: Tavolozza, av: Avamposto,
                     if perimetro and not (varco and ly < base + 2):
                         out[lx, ly, lz] = tav.cripta_a if (dx + dz + ly) % 3 == 0 else tav.cripta_b
                     elif not perimetro:
-                        out[lx, ly, lz] = tav.ragnatela if (dx == 0 and dz == 0 and ly == base) else tav.aria
+                        # dentro: la ragnatela al centro, dietro il forziere sepolcrale (a nord) e negli
+                        # angoli di fondo un vaso antico e un teschio
+                        blocco = tav.aria
+                        if ly == base:
+                            if (dx, dz) == (0, 0):
+                                blocco = tav.ragnatela
+                            elif (dx, dz) == (0, -1):
+                                blocco = tav.forziere["south"]
+                            elif (dx, dz) == (-1, -1):
+                                blocco = tav.vaso_antico
+                            elif (dx, dz) == (1, -1):
+                                blocco = tav.teschio
+                        out[lx, ly, lz] = blocco
                 for gradino, mezzo in ((3, 2), (4, 1), (5, 0)):
                     if max(abs(dx), abs(dz)) <= mezzo and 0 <= base + gradino < H:
                         out[lx, base + gradino, lz] = tav.cripta_a
