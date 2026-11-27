@@ -136,6 +136,30 @@ class TestPianifica(unittest.TestCase):
         self.assertLessEqual(max(alti), 69 + 12)
         self.assertEqual(min(p[2] for p in d.prim if p[0] == "B" and p[7] == "mattoni_m"), 69 - 5)
 
+    def test_i_siti_del_fondale_hanno_tre_forzieri_e_gli_annegati(self):
+        r = SI.disegna(SI.Sito("relitto", 100, 100, 40, 1, "X"))
+        self.assertEqual(sorted(t for *_, t in r.forzieri), ["relitto_mappe", "relitto_provviste", "relitto_tesoro"])
+        v = SI.disegna(SI.Sito("rovine_sommerse", 100, 100, 40, 1, "X"))
+        self.assertEqual([t for *_, t in v.forzieri], ["rovine_sommerse"] * 3)
+        for d in (r, v):
+            self.assertEqual([c.specie for c in d.creature], ["annegato"] * 3)
+            # niente aria: e' tutto sott'acqua, si disegnano solo i solidi (e le alghe, dove c'e' acqua)
+            self.assertFalse(any(p[7] == "aria" for p in d.prim))
+            nomi = {p[7] for p in d.prim if p[0] in ("B", "E")}
+            self.assertTrue(nomi <= set(SI.BLOCCHI), nomi - set(SI.BLOCCHI))
+        nr = {p[7] for p in r.prim}
+        for n in ("assi_ds", "tronco_ds_s", "tronco_ab", "oro_grezzo", "barile", "leggio:south", "teschio", "catena"):
+            self.assertIn(n, nr, n)
+        # il relitto: lungo 23 (u da -11 a 11) e largo 9 sul fondale, 11 d'altezza al massimo (g = 39)
+        solidi = [p for p in r.prim if p[7] in ("assi_ds", "assi_ab", "tronco_ab")]
+        self.assertLessEqual(max(p[5] for p in solidi) - 39, 10)
+        self.assertGreaterEqual(min(p[1] for p in solidi), 100 - 11)
+        self.assertLessEqual(max(p[4] for p in solidi), 100 + 11)
+        nv = {p[7] for p in v.prim}
+        for n in ("granito_l", "lanterna_mare", "magma", "vaso_antico", "mattoni_s", "scala_pietra_alta:south"):
+            self.assertIn(n, nv, n)
+        self.assertIn("annegato", __import__("genworld.torri", fromlist=["SPECIE"]).SPECIE)
+
     def test_deterministico(self):
         a, _, _ = siti(3)
         b, _, _ = siti(3)
@@ -155,7 +179,7 @@ class TestPianifica(unittest.TestCase):
     def test_le_maschere_rispettano_il_terreno(self):
         s, cls, h = siti()
         for x in s:
-            if x.tipo == "sommersa":
+            if x.tipo in ("sommersa", "relitto", "rovine_sommerse"):
                 self.assertTrue(np.isin(cls[x.z, x.x], M.MARINO))
                 self.assertLessEqual(x.y, MARE - 10)
             elif x.tipo == "strega":

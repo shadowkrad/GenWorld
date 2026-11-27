@@ -42,7 +42,7 @@ SPECIE.update({"piglin": "piglin", "piglin_bruto": "piglin_brute", "blaze": "bla
                "hoglin": "hoglin", "zombi_piglin": "zombified_piglin", "cubo_magma": "magma_cube", "ghast": "ghast",
                "enderman": "enderman", "shulker": "shulker",
                "devastatore": "ravager", "guardiano": "guardian",
-               "guardiano_anziano": "elder_guardian"})
+               "guardiano_anziano": "elder_guardian", "annegato": "drowned"})
 NOMI_CAPO = ("Aldric il Cupo", "Brenna Mano di Ferro", "Corvo Nero", "Dagan l'Esule",
              "Edrik Spezzaossa", "Fenna la Vedetta", "Garrick Senzaterra",
              "Hilda Cuordipietra", "Ivor il Custode", "Kael Lamarotta")

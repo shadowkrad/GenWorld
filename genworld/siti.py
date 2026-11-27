@@ -131,6 +131,15 @@ def _tavola() -> dict[str, tuple[str, dict]]:
                                  "check_decay": "false"}),
         "bambu": ("bamboo", {"age": "0", "leaves": "none", "stage": "0"}),
         "smeraldo": ("emerald_block", {}),
+        "sabbia": ("sand", {}), "ghiaia": ("gravel", {}),
+        "oro_grezzo": ("raw_gold_block", {}),
+        "tronco_ds_s": ("log", {"axis": "x", "material": "dark_oak", "stripped": "true"}),
+        "barile_lato": ("barrel", {"facing": "east", "open": "false"}),
+        "catena": ("chain", {"axis": "y"}),
+        "corallo": ("coral_block", {"coral_type": "brain", "dead": "false"}),
+        "alga": ("kelp", {"age": "0"}), "posidonia": ("seagrass", {}),
+        "granito_l": ("granite", {"polished": "true"}),
+        "magma": ("magma_block", {}),
         "tappeto_muschio": ("moss_carpet", {}),
         "felce": ("plant", {"plant_type": "fern"}),
         "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
@@ -185,6 +194,8 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         for m in ("lower", "upper"):
             t[f"porta_ferro:{f}:{m}"] = ("door", {"material": "iron", "facing": f, "half": m, "hinge": "left",
                                                   "open": "false", "powered": "false"})
+        t[f"scala_pietra_alta:{f}"] = ("stairs", {"material": "stone_brick", "facing": f, "half": "top",
+                                                 "shape": "straight"})
         t[f"leggio:{f}"] = ("lectern", {"facing": f, "has_book": "false", "powered": "false"})
     return t
 
@@ -889,6 +900,16 @@ def disegna_tempio_giungla(s: Sito) -> Disegno:
     return _f(s)
 
 
+def disegna_relitto(s: Sito) -> Disegno:
+    from .relitti import disegna_relitto as _f
+    return _f(s)
+
+
+def disegna_rovine_sommerse(s: Sito) -> Disegno:
+    from .relitti import disegna_rovine_sommerse as _f
+    return _f(s)
+
+
 def disegna_casa_fungo(s: Sito) -> Disegno:
     """La casa fungo del concept (docs/concept/casa_fungo): una radura muschiosa 13 x 13 con funghetti e felci, il
     gambo cavo ottagonale 7 x 7 (vano 5 x 5) con la porta d'abete a sud sotto la pensilina e la lanterna, due finestre
@@ -1275,6 +1296,17 @@ def _m_sommersa(c: Contesto) -> np.ndarray:
     return ok
 
 
+def _m_fondale(prof_min: int, prof_max: int, costa_min: int, r: int, tol: int):
+    """Il fondale del mare aperto: lontano dalla costa, piatto, fra `prof_min` e `prof_max` sotto il pelo."""
+    def f(c: Contesto) -> np.ndarray:
+        from scipy.ndimage import distance_transform_edt
+        marino = np.isin(c.cls, M.MARINO)
+        costa = distance_transform_edt(marino)
+        return (marino & (costa >= costa_min) & (c.h <= c.mare - prof_min) & (c.h >= c.mare - prof_max)
+                & (_rilievo(c.h, r) <= tol))
+    return f
+
+
 def _m_segnale(c: Contesto) -> np.ndarray:
     from scipy.ndimage import distance_transform_edt
     marino = np.isin(c.cls, M.MARINO)
@@ -1320,6 +1352,10 @@ NOMI = {
                                  "dei Mille Scarabei")),
     "tempio_giungla": ("Tempio {}", ("dell'Idolo Verde", "delle Mille Liane", "del Sole Spezzato",
                                      "di Xibalba", "dei Guardiani Muti")),
+    "relitto": ("Relitto {}", ("della Tempesta", "del Galeone Nero", "della Sirena Spezzata", "dell'Ultimo Viaggio",
+                               "di Capitan Sale", "del Corno d'Oro")),
+    "rovine_sommerse": ("Rovine sommerse {}", ("di Talassa", "dei Pesci d'Argento", "dell'Antica Marea",
+                                                "di Nereo", "delle Conchiglie Mute")),
     "casa_fungo": ("Casa fungo {}", ("del Sottobosco", "dell'Erborista", "dei Pois Bianchi", "della Strega Buona",
                                       "del Cappello Rosso", "delle Rugiade")),
     "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
@@ -1363,6 +1399,11 @@ TIPI: dict[str, dict] = {
     "tempio_giungla": {"mezzo": 12, "celle_per": 650_000, "maschera": _m_piatto((M.FORESTA,), 12, 4),
                        "disegno": disegna_tempio_giungla,
                        "nota": "tempio a gradoni nella giungla, con trappole di frecce, un enigma a leve e un tesoro"},
+    "relitto": {"mezzo": 12, "celle_per": 600_000, "maschera": _m_fondale(15, 45, 20, 12, 3),
+                "disegno": disegna_relitto, "nota": "galeone affondato spezzato in due, tre forzieri e annegati"},
+    "rovine_sommerse": {"mezzo": 10, "celle_per": 650_000, "maschera": _m_fondale(13, 40, 25, 10, 3),
+                        "disegno": disegna_rovine_sommerse,
+                        "nota": "borgo sommerso: padiglione, edicola e portico, tre forzieri e annegati"},
     "casa_fungo": {"mezzo": 7, "celle_per": 420_000, "maschera": _m_piatto((M.FORESTA,), 7, 3),
                    "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),

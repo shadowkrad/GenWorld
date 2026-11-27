@@ -300,7 +300,7 @@ def esporta_mulino_vento() -> dict:
     return esporta_sito("mulino", "Mulino a Vento con Pale", 20, 22, 20)
 
 
-def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None, y0: int = 2) -> dict:
+def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None, y0: int = 2, mare: int | None = None) -> dict:
     """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza."""
     from genworld import siti as SI
     tav = TavolozzaVoxel()
@@ -315,6 +315,10 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
             out[x, :max(y0 - 2, 0), z] = stone_id
             out[x, max(y0 - 2, 0), z] = dirt_id
             out[x, y0 - 1, z] = grass_id
+    if mare is not None:                      # un sito sul fondale: sabbia sotto, acqua fino a `mare`
+        sabbia, acqua = tav.b("sand"), tav.b("water", level="0")
+        out[:, y0 - 1, :] = sabbia
+        out[:, y0:mare + 1, :] = acqua
 
     s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=y0, nome=nome, extra=extra or {})
     dis = SI.TIPI[tipo]["disegno"](s)
