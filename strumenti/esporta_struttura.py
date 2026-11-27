@@ -619,6 +619,11 @@ def esporta_molo() -> dict:
     return _disegni_a_json([PO.molo(14)], "Molo di legno", mare=(5, PO.PALI - 1))
 
 
+def esporta_porto() -> dict:
+    from genworld import porti as PO
+    return _disegni_a_json([PO.porto()], "Porto con pontili e gru", mare=(3, PO.PALI - 1))
+
+
 def esporta_faro() -> dict:
     from genworld import porti as PO
     return _disegni_a_json([PO.faro()], "Faro a fasce")

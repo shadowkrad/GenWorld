@@ -65,6 +65,99 @@ def molo(lunghezza: int, legno: str = "spruce") -> Disegno:
     return d
 
 
+LUNGHEZZA_PORTO = 18         # verso il largo: 0..17
+LARGHEZZA_PORTO = 17         # di traverso: -8..+8 attorno all'asse, che e' la cella 8
+
+
+def porto(legno: str = "spruce") -> Disegno:
+    """Il porto del concept (docs/concept/porto): un molo evoluto 18 x 17, asse sulla cella z = 8.
+
+    Una passerella larga 5 (x 0..5; reti da pesca stese sulle ringhiere dopo l'imbocco libero), la piazzola di
+    carico 6 x 9 (x 6..11, z 4..12) con la gru a braccio (fusto di tronco, braccio a sbalzo sull'acqua, catena e un
+    barile appeso), cataste di barili e balle, il banco del nostromo e due forzieri; un pontile a T in testata
+    (x 13..15, da z 0 a z 16) con pali e lanterne sulle bitte, e due barchette 6 x 3 ormeggiate ai lati della
+    piazzola (scafo, panca, barile). Il resto della testata (x 16..17) e' libero per i velieri. Il galleggiamento e'
+    PALI - 1: le barche hanno l'aria dentro lo scafo, sotto il pelo dell'acqua."""
+    d = Disegno("porto" if legno == "spruce" else f"porto_{legno}", LUNGHEZZA_PORTO, PALI + 8, LARGHEZZA_PORTO)
+    assi, tronco, rec = f"{legno}_planks", f"{legno}_log", f"{legno}_fence"
+
+    def tavolato(x0: int, z0: int, x1: int, z1: int) -> None:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                d.metti(x, PALI, z, assi)
+
+    def palo(x: int, z: int, alto: bool = False, lanterna: bool = False) -> None:
+        for y in range(PALI):
+            d.metti(x, y, z, tronco, axis="y")
+        if alto:
+            d.metti(x, PALI + 1, z, tronco, axis="y")
+        if lanterna:
+            d.metti(x, PALI + 2, z, "lantern", hanging="false", waterlogged="false")
+
+    # --- la passerella d'attacco: larga 5, ringhiere dopo l'imbocco, reti stese
+    tavolato(0, 6, 5, 10)
+    for x in range(2, 6):
+        for z in (6, 10):
+            d.metti(x, PALI + 1, z, rec)
+    for x, z in ((2, 6), (4, 6), (3, 10), (5, 10)):
+        d.metti(x, PALI + 2, z, "cobweb")                       # le reti ad asciugare sulla ringhiera
+    for x in (0, 4):
+        for z in (6, 10):
+            palo(x, z)
+    palo(5, 8)
+    # --- la piazzola di carico 6 x 9
+    tavolato(6, 4, 11, 12)
+    for x in (6, 10):
+        for z in (4, 8, 12):
+            palo(x, z)
+    palo(11, 4)
+    palo(11, 12)
+    # il collegamento con la testata a T
+    tavolato(12, 6, 12, 10)
+    # --- la gru: il fusto sul bordo (z = 12), il braccio a sbalzo sull'acqua (z 13), catena e barile
+    for y in range(PALI + 1, PALI + 7):
+        d.metti(9, y, 12, tronco, axis="y")
+    d.metti(9, PALI + 6, 13, tronco, axis="z")
+    d.metti(9, PALI + 6, 14, rec)
+    d.metti(9, PALI + 5, 13, f"{legno}_stairs", facing="south", half="top", shape="straight", waterlogged="false")
+    for y in (PALI + 5, PALI + 4, PALI + 3):
+        d.metti(9, y, 14, "chain", axis="y")
+    d.metti(9, PALI + 2, 14, "barrel", facing="up", open="false")
+    d.metti(9, PALI + 7, 12, "lantern", hanging="false", waterlogged="false")
+    # --- il deposito: barili, balle, banco del nostromo, due forzieri
+    for x, z, y in ((7, 4, 1), (8, 4, 1), (7, 5, 1), (8, 5, 1), (7, 4, 2)):
+        d.metti(x, PALI + y, z, "barrel", facing="up", open="false")
+    for x, z, y in ((10, 5, 1), (10, 6, 1), (11, 5, 1)):
+        d.metti(x, PALI + y, z, "hay_block", axis="y")
+    d.metti(7, PALI + 1, 12, "crafting_table")
+    d.metti(7, PALI + 1, 9, "chest", facing="east", type="single", waterlogged="false")
+    d.metti(11, PALI + 1, 10, "chest", facing="west", type="single", waterlogged="false")
+    d.metti(8, PALI + 1, 12, "barrel", facing="up", open="false")
+    # --- il pontile a T in testata: x 13..15, da z 0 a z 16, pali e lanterne sulle bitte
+    tavolato(13, 0, 15, 16)
+    for z in (0, 4, 8, 12, 16):
+        for x in (13, 15):
+            palo(x, z, alto=z in (0, 8, 16), lanterna=z in (0, 8, 16))
+    for z in (0, 16):                                          # le bitte di testa
+        d.metti(14, PALI + 1, z, rec)
+    # --- le due barchette 6 x 3 ormeggiate: x 6..11, z 1..3 e z 13..15 -> riga z 0..2 e 14..16
+    for z0 in (1, 14):
+        for x in range(6, 12):
+            for z in range(z0, z0 + 3):
+                d.metti(x, PALI - 2, z, "oak_planks")                         # il fondo
+                lato = z in (z0, z0 + 2) or x in (6, 11)
+                for y in (PALI - 1, PALI):
+                    if lato and not (x == 6 and z == z0 + 1 and y == PALI):
+                        d.metti(x, y, z, "oak_planks")
+                    elif y == PALI - 1:
+                        d.metti(x, y, z, "air")                              # lo scafo e' vuoto sotto il pelo
+        d.metti(11, PALI, z0 + 1, "oak_stairs", facing="west", half="bottom", shape="straight", waterlogged="false")
+        d.metti(6, PALI, z0 + 1, "oak_stairs", facing="east", half="bottom", shape="straight", waterlogged="false")
+        d.metti(8, PALI - 1, z0 + 1, "oak_slab", type="bottom", waterlogged="false")         # la panca
+        d.metti(9, PALI - 1, z0 + 1, "barrel", facing="up", open="false")
+    return d
+
+
 def faro() -> Disegno:
     """Un faro a fasce rosse e bianche, cavo, con una scaletta interna, una
     galleria con ringhiera, la lanterna di vetro con le lanterne marine e un
@@ -199,6 +292,38 @@ def _lunghezza_molo(h: np.ndarray, mare: np.ndarray, inizio: tuple[int, int],
             return 0                                           # la riva e' una scogliera
         lung = i + 1
     return lung if in_mare >= 4 else 0
+
+
+def _porto_libero(h: np.ndarray, mare: np.ndarray, inizio: tuple[int, int], verso: tuple[int, int],
+                  laterale: tuple[int, int]) -> bool:
+    """Il porto grande ha bisogno di mare ai lati: da 6 celle dalla riva in poi, per +-8 celle di traverso,
+    tutto mare, il fondale abbastanza alto perche' i pali lo tocchino e sotto il pelo dell'acqua."""
+    H, W = h.shape
+    base = PIANO_MOLO - PALI
+    for i in range(6, LUNGHEZZA_PORTO):
+        for k in range(-(LARGHEZZA_PORTO // 2), LARGHEZZA_PORTO // 2 + 1):
+            z = inizio[0] + verso[0] * i + laterale[0] * k
+            x = inizio[1] + verso[1] * i + laterale[1] * k
+            if not (0 <= z < H and 0 <= x < W) or not mare[z, x] or not base + 1 <= int(h[z, x]) < PIANO_MOLO - 1:
+                return False
+    return True
+
+
+def _area_libera(occ: np.ndarray, W: int, H: int, inizio: tuple[int, int], verso: tuple[int, int],
+                 lung: int, larg: int) -> bool:
+    """L'impronta del porto (girata) sta nella mappa e non tocca niente di occupato."""
+    mezza = larg // 2
+    if verso[1] != 0:
+        ix, iz = lung, larg
+        z0 = inizio[0] - mezza
+        x0 = inizio[1] if verso[1] > 0 else inizio[1] - (lung - 1)
+    else:
+        ix, iz = larg, lung
+        x0 = inizio[1] - mezza
+        z0 = inizio[0] if verso[0] > 0 else inizio[0] - (lung - 1)
+    if x0 < 1 or z0 < 1 or x0 + ix >= W or z0 + iz >= H:
+        return False
+    return not occ[z0 - 1:z0 + iz + 1, x0 - 1:x0 + ix + 1].any()
 
 
 def _ruota_punto(x: int, z: int, dx: int, dz: int, quarti: int) -> tuple[int, int]:
@@ -417,26 +542,31 @@ def pianifica(citta: list, cls: np.ndarray, h: np.ndarray, marino, livello_mare:
             continue
         # impronta del molo, girata come il modello
         quarti = _QUARTI[(dz, dx)]
+        legno_c = (legno(cx, cz) if legno is not None else None) or "spruce"
+        grande = (lung >= LUNGHEZZA_PORTO and _porto_libero(h, mare, inizio, (dz, dx), laterale)
+                  and _area_libera(occ, W, H, inizio, (dz, dx), LUNGHEZZA_PORTO, LARGHEZZA_PORTO))
+        mezza_l = LARGHEZZA_PORTO // 2 if grande else 1
+        lung_p = LUNGHEZZA_PORTO if grande else lung
         if dx != 0:
-            ix, iz = lung, 3
-            z0 = inizio[0] - 1
-            x0 = inizio[1] if dx > 0 else inizio[1] - (lung - 1)
+            ix, iz = lung_p, 2 * mezza_l + 1
+            z0 = inizio[0] - mezza_l
+            x0 = inizio[1] if dx > 0 else inizio[1] - (lung_p - 1)
         else:
-            ix, iz = 3, lung
-            x0 = inizio[1] - 1
-            z0 = inizio[0] if dz > 0 else inizio[0] - (lung - 1)
+            ix, iz = 2 * mezza_l + 1, lung_p
+            x0 = inizio[1] - mezza_l
+            z0 = inizio[0] if dz > 0 else inizio[0] - (lung_p - 1)
         if x0 < 1 or z0 < 1 or x0 + ix >= W or z0 + iz >= H:
             continue
         if occ[z0 - 1:z0 + iz + 1, x0 - 1:x0 + ix + 1].any():
             continue
-        modello_molo = molo(lung, (legno(cx, cz) if legno is not None else None) or "spruce").modello(ver)
+        modello_molo = (porto(legno_c) if grande else molo(lung, legno_c)).modello(ver)
         extra.append(modello_molo)
         pezzi.append(CasaIsolata(x=x0, z=z0, larghezza=ix, profondita=iz,
                                  base=PIANO_MOLO - PALI, modello=primo_extra + len(extra) - 1,
                                  quarti=quarti, stile="prato"))
         occ[z0 - 1:z0 + iz + 1, x0 - 1:x0 + ix + 1] = True
-        # le barche: ai due lati, col lato lungo lungo il molo
-        if piccole:
+        # le barche: ai due lati, col lato lungo lungo il molo (il porto grande ha le sue)
+        if piccole and not grande:
             ormeggiate = 0
             for lato in (1, -1):
                 k = piccole[int(rng.integers(0, len(piccole)))]

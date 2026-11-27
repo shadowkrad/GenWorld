@@ -81,6 +81,25 @@ class TestDisegni(unittest.TestCase):
             if dz < 0:
                 self.assertTrue(piena[:, -1].all())
 
+
+    def test_il_porto_grande_ha_gru_pontile_a_t_barchette_e_due_forzieri(self):
+        m = PO.porto().modello(VER)
+        self.assertEqual((m.dx, m.dy, m.dz), (PO.LUNGHEZZA_PORTO, PO.PALI + 8, PO.LARGHEZZA_PORTO))
+        nomi = {m.tavolozza[int(i)][0].replace("universal_minecraft:", "")
+                for i in np.unique(m.celle) if i >= 0}
+        for n in ("planks", "log", "fence", "cobweb", "chain", "barrel", "hay_block", "chest", "lantern",
+                  "crafting_table", "slab"):
+            self.assertIn(n, nomi, n)
+        self.assertEqual(sum(1 for i in m.celle.ravel() if i >= 0 and m.tavolozza[int(i)][0].endswith("chest")), 2)
+        # il tavolato e' continuo dall'imbocco (x 0..5) alla testata a T (x 13..15, z 0..16)
+        self.assertTrue((m.celle[13:16, PO.PALI, :] >= 0).all(), "pontile a T")
+        self.assertTrue((m.celle[0:6, PO.PALI, 6:11] >= 0).all(), "passerella")
+        # le due barchette: aria dentro lo scafo sotto il pelo dell'acqua (PALI - 1)
+        for z in (2, 15):
+            self.assertEqual(m.tavolozza[int(m.celle[7, PO.PALI - 1, z])][0].replace("universal_minecraft:", ""), "air")
+        # la testata (x 16..17) e' libera per i velieri
+        self.assertTrue((m.celle[16:, :, :] < 0).all())
+
     def test_il_faro_e_alto_e_ha_la_lanterna(self):
         m = PO.faro().modello(VER)
         self.assertEqual((m.dx, m.dz), (PO.LATO_FARO, PO.LATO_FARO))
@@ -122,6 +141,28 @@ class TestPosto(unittest.TestCase):
         # il molo si allunga dentro il mare, verso est
         self.assertGreater(p.x + p.larghezza, 200)
         self.assertLess(p.x, 200)
+
+
+    def test_con_mare_basso_e_largo_il_molo_diventa_un_porto_con_i_pontili(self):
+        cls, h = mondo(fondale=60)
+        citta = [Citta(z=150, x=160, raggio=30, piazza=(150, 160), murata=False, lato=20)]
+        pezzi, extra = self.pianifica(cls, h, citta, barche=[self.barca()])
+        moli = [p for p in pezzi if p.modello >= 200]
+        self.assertEqual(len(moli), 1)
+        self.assertEqual((extra[0].dx, extra[0].dz), (PO.LUNGHEZZA_PORTO, PO.LARGHEZZA_PORTO))
+        p = moli[0]
+        self.assertEqual((p.larghezza, p.profondita), (PO.LUNGHEZZA_PORTO, PO.LARGHEZZA_PORTO))
+        # il porto ha le sue barchette: niente barche del catalogo
+        self.assertEqual([q for q in pezzi if 100 <= q.modello < 200], [])
+
+    def test_senza_mare_ai_lati_resta_il_molo_lineare(self):
+        cls, h = mondo(fondale=60)
+        cls[146:149, 200:] = PIANURA                      # una lingua di terra attraversa il mare
+        h[146:149, 200:] = 64
+        citta = [Citta(z=150, x=160, raggio=30, piazza=(150, 160), murata=False, lato=20)]
+        pezzi, extra = self.pianifica(cls, h, citta)
+        for e in extra:
+            self.assertEqual(e.dz, 3)
 
     def test_senza_mare_vicino_niente_porto(self):
         cls, h = mondo(costa_x=290)
