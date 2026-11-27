@@ -404,6 +404,26 @@ class TestPosa(unittest.TestCase):
             self.assertEqual(b(300 + dx, 70, 300 + dz), "fence", (dx, dz))
             self.assertEqual(b(300 + dx, 71, 300 + dz), "lantern", (dx, dz))
 
+    def test_arena_modifiche_dal_gioco_merli_ingresso_colonne_e_forzieri_doppi(self):
+        d = SI.disegna(SI.Sito("arena", 100, 100, 70, 1, "X"))
+        prim = {(p[1], p[2], p[3]): p[7] for p in d.prim if p[0] == "B" and p[1:4] == p[4:7]}
+        # i merli sul filo del muro (y + 4), non sopra i pilastri ne' all'ingresso
+        self.assertEqual(prim[(100 + 2, 74, 100 + 12)], "lastra_pietra")
+        self.assertNotIn((100, 74, 100 - 12), [k for k, v in prim.items() if v == "lastra_pietra"])
+        # i pilastri: cinque alti con la lanterna a +5, quello a sud e' l'architrave (mattoni + lastra)
+        self.assertEqual(prim[(100 - 12, 75, 100 - 12)], "lanterna")
+        self.assertEqual(prim[(100, 73, 100 + 12)], "mattoni")
+        # l'ingresso: sbarre sui lati e sopra, torce fuori
+        self.assertEqual(prim[(100 - 1, 70, 100 + 12)], "sbarre_w")
+        self.assertEqual(prim[(100, 72, 100 + 12)], "sbarre_ew")
+        self.assertEqual(prim[(100 - 2, 71, 100 + 13)], "torcia:south")
+        # colonne: stendardo in cima e catena fra loro; due forzieri doppi (quattro) a nord
+        self.assertEqual(prim[(100 - 6, 75, 100 - 6)], "banner_b:6")
+        self.assertEqual(prim[(100, 74, 100 - 6)], "catena_x")
+        self.assertEqual(len(d.forzieri), 4)
+        self.assertEqual(sorted(x for x, *_ in d.forzieri), [98, 99, 101, 102])
+        self.assertEqual(len(SI._SCALE_ARENA), 56)
+
     def test_grotta_scavata_con_acqua_e_pozzo(self):
         x = SI.Sito("grotta", 400, 400, 90, seme=3, nome="G", extra={"fondo": 44})
         s, tav, b = self.posa(x, 89)

@@ -31,3 +31,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ## 3. Note Costruttive
 - L'arena sfrutta lo spazio libero scavato attorno da `_spazio(d, s, 13, 10, 10)` per garantire che non vi siano pendenze del terreno che ostruiscano la visuale o lo scontro.
 - L'illuminazione perimetrale su 8 torrette alte 6 blocchi impedisce lo spawn di altri mob ostili non voluti durante il duello col boss.
+
+## Modifica dal gioco, 2026-11-27
+Il proprietario ha rifatto l'arena nella mini mappa "Arena" e l'ho riportata in `siti.disegna_arena` (il codice ora riproduce il suo mondo blocco per blocco, 2671 uguali, nessuna differenza): muro d'anello **merlato** (lastre di mattoni a denti alterni sul filo, lontano da pilastri e ingresso); i pilastri scolpiti sono alti 5 con la lanterna a +5; **ingresso a sud** con due spalle profonde due, architrave, **sbarre di ferro** ai lati e sopra e torce fuori; la **pedana** 5 x 5 e' circondata da un anello 7 x 7 di **scale di muschio** con il rialzo 3 x 3 di lastre; le quattro colonne hanno la **base a scale di muschio**, una **catena** (a y + 4) che le lega e uno **stendardo bianco** ciascuna; i forzieri sono ora **due doppi** (4) contro il muro nord a z - 11; tolto il muretto che c'era solo sul lato nord. Le scale hanno le forme (`outer_left/right`) scelte dal gioco: sono nel codice come tabella (`_SCALE_ARENA`).

@@ -144,6 +144,17 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "andesite_l": ("andesite", {"polished": "true"}),
         "botola_ab_chiusa": ("trapdoor", {"material": "spruce", "facing": "north", "half": "bottom",
                                           "open": "false", "powered": "false"}),
+        "banner_b:2": ("banner", {"color": "white", "rotation": "2"}),
+        "banner_b:6": ("banner", {"color": "white", "rotation": "6"}),
+        "banner_b:10": ("banner", {"color": "white", "rotation": "10"}),
+        "banner_b:15": ("banner", {"color": "white", "rotation": "15"}),
+        "sbarre_ew": ("bars", {"material": "iron", "north": "false", "south": "false", "east": "true",
+                               "west": "true"}),
+        "sbarre_w": ("bars", {"material": "iron", "north": "false", "south": "false", "east": "false",
+                              "west": "true"}),
+        "sbarre_e": ("bars", {"material": "iron", "north": "false", "south": "false", "east": "true",
+                              "west": "false"}),
+        "catena_x": ("chain", {"axis": "x"}), "catena_z": ("chain", {"axis": "z"}),
         "tappeto_muschio": ("moss_carpet", {}),
         "felce": ("plant", {"plant_type": "fern"}),
         "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
@@ -200,6 +211,11 @@ def _tavola() -> dict[str, tuple[str, dict]]:
                                                   "open": "false", "powered": "false"})
         t[f"scala_pietra_alta:{f}"] = ("stairs", {"material": "stone_brick", "facing": f, "half": "top",
                                                  "shape": "straight"})
+        for forma in ("straight", "outer_left", "outer_right"):
+            t[f"scala_muschio:{f}:{forma}"] = ("stairs", {"material": "mossy_stone_brick", "facing": f,
+                                                          "half": "bottom", "shape": forma})
+        for lato in ("left", "right"):
+            t[f"forziere_doppio:{f}:{lato}"] = ("chest", {"facing": f, "connection": lato, "material": "wood"})
         t[f"leggio:{f}"] = ("lectern", {"facing": f, "has_book": "false", "powered": "false"})
     return t
 
@@ -453,24 +469,82 @@ NOMI_DEVASTATORE = ("Brontolo il Devastatore", "Zanna Rossa", "Cornogrande", "il
 ARENE = ("Brontolo", "Zanna Rossa", "Cornogrande", "Rovina")      # `Arena di ...`
 
 
+# le scale di muschio del concept (rifatte a mano in gioco): attorno a ogni colonna un anello 3 x 3 e attorno alla
+# pedana centrale un anello 7 x 7; (dx, dz, verso, forma) dal centro, a quota y. Le forme sono quelle che il gioco ha
+# scelto da solo piazzando le scale a mano (per questo non sono perfettamente simmetriche).
+_SCALE_ARENA = (
+    (-7, -7, "south", "outer_left"), (-7, -6, "east", "straight"), (-7, -5, "north", "outer_right"),
+    (-7, 5, "east", "outer_right"), (-7, 6, "east", "straight"), (-7, 7, "north", "outer_right"),
+    (-6, -7, "south", "straight"), (-6, -5, "north", "straight"), (-6, 5, "south", "straight"),
+    (-6, 7, "north", "straight"), (-5, -7, "west", "outer_left"), (-5, -6, "west", "straight"),
+    (-5, -5, "north", "outer_left"), (-5, 5, "south", "outer_right"), (-5, 6, "west", "straight"),
+    (-5, 7, "west", "outer_right"), (-3, -3, "south", "outer_left"), (-3, -2, "east", "straight"),
+    (-3, -1, "east", "straight"), (-3, 0, "east", "straight"), (-3, 1, "east", "straight"),
+    (-3, 2, "east", "straight"), (-3, 3, "east", "outer_left"), (-2, -3, "south", "straight"),
+    (-2, 3, "north", "straight"), (-1, -3, "south", "straight"), (-1, 3, "north", "straight"),
+    (0, -3, "south", "straight"), (0, 3, "north", "straight"), (1, -3, "south", "straight"),
+    (1, 3, "north", "straight"), (2, -3, "south", "straight"), (2, 3, "north", "straight"),
+    (3, -3, "south", "outer_right"), (3, -2, "west", "straight"), (3, -1, "west", "straight"),
+    (3, 0, "west", "straight"), (3, 1, "west", "straight"), (3, 2, "west", "straight"),
+    (3, 3, "west", "outer_right"), (5, -7, "south", "outer_left"), (5, -6, "east", "straight"),
+    (5, -5, "east", "outer_left"), (5, 5, "east", "outer_right"), (5, 6, "east", "straight"),
+    (5, 7, "north", "outer_right"), (6, -7, "south", "straight"), (6, -5, "north", "straight"),
+    (6, 5, "south", "straight"), (6, 7, "north", "straight"), (7, -7, "south", "outer_right"),
+    (7, -6, "west", "straight"), (7, -5, "north", "outer_left"), (7, 5, "west", "outer_left"),
+    (7, 6, "west", "straight"), (7, 7, "west", "outer_right"),
+)
+
+
 def disegna_arena(s: Sito) -> Disegno:
+    """L'arena del concept (docs/concept/arena), con le modifiche fatte a mano in gioco il 2026-11-27: il muro
+    d'anello merlato (lastre a denti alterni), otto pilastri scolpiti con la lanterna, un ingresso a sud con due
+    spalle, l'architrave e le sbarre, la pedana centrale a gradini di muschio con il Devastatore, quattro colonne
+    con la base a scale, una catena che le lega in cima e uno stendardo su ognuna, e due forzieri doppi a nord."""
     d = Disegno()
     x, z, y = s.x, s.z, s.y
     _spazio(d, s, 13, 10, 10)
     d.b(x - 12, y - 1, z - 12, x + 12, y - 1, z + 12, "mattoni_m")
     d.b(x - 12, y, z - 12, x + 12, y + 3, z + 12, "mattoni")                 # muro d'anello
     d.b(x - 11, y, z - 11, x + 11, y + 4, z + 11, "aria")
-    for dx, dz in ((-12, -12), (12, -12), (-12, 12), (12, 12), (0, -12), (0, 12), (-12, 0), (12, 0)):
-        d.b(x + dx, y, z + dz, x + dx, y + 5, z + dz, "mattoni_s")
-        d.p(x + dx, y + 6, z + dz, "lanterna")
+    # i merli: una lastra ogni due celle sul filo del muro, lontano dai pilastri e dall'ingresso
+    for t in (-10, -8, -6, -4, -2, 2, 4, 6, 8, 10):
+        for px, pz in ((x + t, z - 12), (x + t, z + 12), (x - 12, z + t), (x + 12, z + t)):
+            d.p(px, y + 4, pz, "lastra_pietra")
+    # gli otto pilastri scolpiti (cinque alti) con la lanterna sopra; quello a sud e' l'architrave dell'ingresso
+    for dx, dz in ((-12, -12), (12, -12), (-12, 12), (12, 12), (0, -12), (-12, 0), (12, 0)):
+        d.b(x + dx, y, z + dz, x + dx, y + 4, z + dz, "mattoni_s")
+        d.p(x + dx, y + 5, z + dz, "lanterna")
     d.b(x - 1, y, z + 12, x + 1, y + 2, z + 12, "aria")                       # un solo ingresso, a sud
-    d.b(x - 11, y + 4, z - 11, x + 11, y + 4, z - 11, "muretto")
-    for dx, dz in ((-6, -6), (6, -6), (-6, 6), (6, 6)):                       # colonne nell'arena
+    d.p(x, y + 3, z + 12, "mattoni")
+    d.p(x, y + 4, z + 12, "lastra_pietra")
+    # l'ingresso: due spalle profonde due, l'architrave, le sbarre ai lati e sopra, le torce fuori
+    for dx in (-2, 2):
+        d.b(x + dx, y, z + 10, x + dx, y + 3, z + 11, "mattoni")
+    d.b(x - 2, y + 3, z + 10, x + 2, y + 3, z + 11, "mattoni")
+    d.b(x - 1, y, z + 12, x - 1, y + 1, z + 12, "sbarre_w")
+    d.b(x + 1, y, z + 12, x + 1, y + 1, z + 12, "sbarre_e")
+    d.b(x - 1, y + 2, z + 12, x + 1, y + 2, z + 12, "sbarre_ew")
+    for dx in (-2, 2):
+        d.p(x + dx, y + 1, z + 13, "torcia:south")
+    # le quattro colonne nell'arena: base a scale di muschio, catena che le lega in cima, uno stendardo ciascuna
+    for dx, dz in ((-6, -6), (6, -6), (-6, 6), (6, 6)):
         d.b(x + dx, y, z + dz, x + dx, y + 4, z + dz, "mattoni")
+    d.b(x - 5, y + 4, z - 6, x + 5, y + 4, z - 6, "catena_x")
+    d.b(x - 5, y + 4, z + 6, x + 5, y + 4, z + 6, "catena_x")
+    d.b(x - 6, y + 4, z - 5, x - 6, y + 4, z + 5, "catena_z")
+    d.b(x + 6, y + 4, z - 5, x + 6, y + 4, z + 5, "catena_z")
+    for (dx, dz), rot in zip(((-6, -6), (6, -6), (-6, 6), (6, 6)), (6, 10, 2, 15)):
+        d.p(x + dx, y + 5, z + dz, f"banner_b:{rot}")
+    for dx, dz, verso, forma in _SCALE_ARENA:
+        d.p(x + dx, y, z + dz, f"scala_muschio:{verso}:{forma}")
+    # la pedana centrale 5 x 5 di mattoni spaccati, con il rialzo 3 x 3 di lastre
     d.b(x - 2, y, z - 2, x + 2, y, z + 2, "mattoni_c")
-    d.forziere(x, y, z - 10, "boss_arena", "south")
-    d.forziere(x - 2, y, z - 10, "boss_arena", "south")
-    d.creature.append(_combattente(x, y, z, "devastatore", s.seme + 1, capo=True,
+    d.b(x - 1, y + 1, z - 1, x + 1, y + 1, z + 1, "lastra_pietra")
+    # i due forzieri doppi (4 forzieri), contro il muro nord, il tesoro del boss
+    for px, lato in ((x - 2, "right"), (x - 1, "left"), (x + 1, "right"), (x + 2, "left")):
+        d.p(px, y, z - 11, f"forziere_doppio:south:{lato}")
+        d.forzieri.append((px, y, z - 11, "boss_arena"))
+    d.creature.append(_combattente(x, y + 2, z, "devastatore", s.seme + 1, capo=True,
                                    nome=NOMI_DEVASTATORE[s.seme % len(NOMI_DEVASTATORE)], livello=1))
     return d
 
