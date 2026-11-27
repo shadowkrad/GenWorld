@@ -113,6 +113,20 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "tronco_ab_s": ("log", {"axis": "y", "material": "spruce", "stripped": "true"}),
         "ferro": ("iron_block", {}), "carbone": ("coal_block", {}),
         "fuoco": ("campfire", {"facing": "north", "lit": "true", "signal_fire": "true"}),
+        "arenaria_t": ("sandstone", {"variant": "cut"}), "arenaria_c": ("sandstone", {"variant": "chiseled"}),
+        "terra_arancio": ("stained_terracotta", {"color": "orange"}),
+        "terra_blu": ("stained_terracotta", {"color": "blue"}),
+        "lanterna_anima": ("soul_lantern", {"hanging": "false"}),
+        "vaso_antico": ("decorated_pot", {"facing": "north", "cracked": "false"}),
+        "teschio": ("head", {"mob": "skeleton", "rotation": "0", "no_drop": "false", "powered": "false"}),
+        "ragnatela": ("cobweb", {}),
+        "osso": ("bone_block", {"axis": "y"}),
+        "tnt": ("tnt", {"unstable": "false", "underwater": "false"}),
+        "piastra": ("pressure_plate", {"material": "stone", "powered": "false"}),
+        "filo:x": ("tripwire", {"attached": "true", "disarmed": "false", "powered": "false", "suspended": "false",
+                                "east": "true", "west": "true", "north": "false", "south": "false"}),
+        "filo:z": ("tripwire", {"attached": "true", "disarmed": "false", "powered": "false", "suspended": "false",
+                                "east": "false", "west": "false", "north": "true", "south": "true"}),
         "tappeto_muschio": ("moss_carpet", {}),
         "felce": ("plant", {"plant_type": "fern"}),
         "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
@@ -154,6 +168,10 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         t[f"botola_ab:{f}"] = ("trapdoor", {"material": "spruce", "facing": f, "half": "bottom", "open": "true",
                                            "powered": "false"})
         t[f"affumicatore:{f}"] = ("smoker", {"facing": f, "lit": "false"})
+        t[f"scala_arenaria:{f}"] = ("stairs", {"material": "sandstone", "facing": f, "half": "bottom",
+                                               "shape": "straight"})
+        t[f"gancio:{f}"] = ("tripwire_hook", {"facing": f, "attached": "true", "powered": "false"})
+        t[f"distributore:{f}"] = ("dispenser", {"facing": f, "triggered": "false"})
         t[f"leggio:{f}"] = ("lectern", {"facing": f, "has_book": "false", "powered": "false"})
     return t
 
@@ -183,6 +201,7 @@ class Disegno:
         self.forzieri: list = []           # (x, y, z, tipo)
         self.spawner: list = []            # (x, y, z, mob)
         self.creature: list = []
+        self.distributori: list = []       # (x, y, z): distributori di frecce delle trappole
 
     def b(self, x0, y0, z0, x1, y1, z1, k, vuoto=False):
         self.prim.append(("B", min(x0, x1), min(y0, y1), min(z0, z1),
@@ -847,6 +866,11 @@ def disegna_radura(s: Sito) -> Disegno:
     return d
 
 
+def disegna_piramide(s: Sito) -> Disegno:
+    from .piramidi import disegna_piramide as _f
+    return _f(s)
+
+
 def disegna_casa_fungo(s: Sito) -> Disegno:
     """La casa fungo del concept (docs/concept/casa_fungo): una radura muschiosa 13 x 13 con funghetti e felci, il
     gambo cavo ottagonale 7 x 7 (vano 5 x 5) con la porta d'abete a sud sotto la pensilina e la lanterna, due finestre
@@ -1274,6 +1298,8 @@ NOMI = {
     "museo": ("Museo {}", ("delle Meraviglie", "del Viandante")),
     "stazione": ("Stazione {}", ("Centrale",)),
     "mulino": ("Mulino {}", ("del Vento", "della Piana", "di Spighe", "del Mugnaio", "Alto")),
+    "piramide": ("Piramide {}", ("del Faraone Dimenticato", "delle Sabbie", "del Sole Nero", "di Amenhotep",
+                                 "dei Mille Scarabei")),
     "casa_fungo": ("Casa fungo {}", ("del Sottobosco", "dell'Erborista", "dei Pois Bianchi", "della Strega Buona",
                                       "del Cappello Rosso", "delle Rugiade")),
     "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
@@ -1312,6 +1338,8 @@ TIPI: dict[str, dict] = {
                   "nota": "mulino a vento, con le pale rivolte a nord"},
     "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
+    "piramide": {"mezzo": 12, "celle_per": 700_000, "maschera": _m_piatto((M.DESERTO,), 12, 3),
+                 "disegno": disegna_piramide, "nota": "piramide del deserto con trappole, scheletri e una cripta"},
     "casa_fungo": {"mezzo": 7, "celle_per": 420_000, "maschera": _m_piatto((M.FORESTA,), 7, 3),
                    "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),
@@ -1491,9 +1519,12 @@ def posa(out: np.ndarray, tav: Tavolozza, ox: int, oz: int, y0: int, siti: list[
 
 
 def entita_blocco(siti: list[Sito], ox: int, oz: int, meta: int) -> list:
-    from .dungeon import be_spawner
+    from .dungeon import be_dispenser, be_spawner
     fuori = []
     for s in siti:
+        for (x, y, z) in getattr(disegna(s), "distributori", ()):
+            if ox <= x - meta < ox + 16 and oz <= z - meta < oz + 16:
+                fuori.append(be_dispenser(x - meta, y, z - meta))
         for (x, y, z, mob) in disegna(s).spawner:
             if ox <= x - meta < ox + 16 and oz <= z - meta < oz + 16:
                 fuori.append(be_spawner(x - meta, y, z - meta, mob))

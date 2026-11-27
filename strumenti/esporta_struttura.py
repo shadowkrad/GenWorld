@@ -300,7 +300,7 @@ def esporta_mulino_vento() -> dict:
     return esporta_sito("mulino", "Mulino a Vento con Pale", 20, 22, 20)
 
 
-def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None) -> dict:
+def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None, y0: int = 2) -> dict:
     """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza."""
     from genworld import siti as SI
     tav = TavolozzaVoxel()
@@ -312,10 +312,11 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
     grass_id = tav.b("grass_block")
     for x in range(dx):
         for z in range(dz):
-            out[x, 0, z] = dirt_id
-            out[x, 1, z] = grass_id
+            out[x, :max(y0 - 2, 0), z] = stone_id
+            out[x, max(y0 - 2, 0), z] = dirt_id
+            out[x, y0 - 1, z] = grass_id
 
-    s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=2, nome=nome, extra=extra or {})
+    s = SI.Sito(tipo=tipo, x=dx // 2, z=dz // 2, y=y0, nome=nome, extra=extra or {})
     dis = SI.TIPI[tipo]["disegno"](s)
     for prim in dis.prim:
         if prim[0] == "P":

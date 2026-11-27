@@ -103,6 +103,24 @@ class TestPianifica(unittest.TestCase):
         # il vano 5 x 5 e' svuotato (aria) e il gambo e' un anello ottagonale
         self.assertTrue(any(p[0] == "B" and p[7] == "aria" and p[1] == 98 and p[4] == 102 for p in d.prim))
 
+    def test_la_piramide_ha_cinque_forzieri_la_trappola_di_tnt_e_i_guardiani(self):
+        d = SI.disegna(SI.Sito("piramide", 100, 100, 70, 1, "X"))
+        self.assertEqual(len(d.forzieri), 5)
+        self.assertTrue(all(t == "piramide" for *_, t in d.forzieri))
+        self.assertEqual(sorted(c.specie for c in d.creature), ["husk", "husk", "scheletro", "scheletro"])
+        self.assertEqual(len(d.distributori), 2)
+        nomi = {p[7] for p in d.prim if p[0] in ("B", "E")}
+        for n in ("tnt", "piastra", "filo:x", "gancio:east", "distributore:west", "scala_arenaria:north",
+                  "terra_arancio", "terra_blu", "teschio", "vaso_antico", "blocco_oro"):
+            self.assertIn(n, nomi, n)
+        # la piastra sta proprio sopra il TNT, al centro della cripta (g = 69)
+        piastra = [p for p in d.prim if p[7] == "piastra"][0]
+        tnt = [p for p in d.prim if p[7] == "tnt"][0]
+        self.assertEqual((piastra[1], piastra[2], piastra[3]), (100, 69 - 8, 100))
+        self.assertTrue(tnt[1] <= 100 <= tnt[4] and tnt[3] <= 100 <= tnt[6] and tnt[2] == 69 - 10)
+        # alta 13: dal pavimento (g) alla cima d'oro (g + 12)
+        self.assertEqual(max(p[5] for p in d.prim if p[0] == "B" and p[7] != "aria"), 69 + 12)
+
     def test_deterministico(self):
         a, _, _ = siti(3)
         b, _, _ = siti(3)
