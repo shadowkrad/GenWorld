@@ -160,6 +160,22 @@ class TestPianifica(unittest.TestCase):
             self.assertIn(n, nv, n)
         self.assertIn("annegato", __import__("genworld.torri", fromlist=["SPECIE"]).SPECIE)
 
+    def test_lo_stonehenge_ha_l_anello_i_triliti_l_altare_e_la_camera_con_due_forzieri(self):
+        d = SI.disegna(SI.Sito("stonehenge", 100, 100, 70, 1, "X"))
+        self.assertEqual(len(d.forzieri), 2)
+        self.assertTrue(all(t == "stonehenge" for *_, t in d.forzieri))
+        nomi = {p[7] for p in d.prim if p[0] in ("B", "E")}
+        for n in ("andesite_l", "candela", "teschio", "fuoco", "pioli:north", "botola_ab_chiusa", "lanterna_anima",
+                  "vaso_antico", "muschio", "terra_ruvida"):
+            self.assertIn(n, nomi, n)
+        # fuori terra al massimo 8 sopra il suolo (g = 69): il trilite piu' alto ha l'architrave a g + 8
+        pietra = [p for p in d.prim if p[7] in ("pietra", "andesite", "ciottoli", "ciottoli_m", "mattoni_m")
+                  and p[2] > 69]
+        self.assertEqual(max(p[5] for p in pietra), 69 + 8)
+        # l'ingombro e' 25 x 25: niente oltre 12 dal centro (a parte lo scavo del terreno)
+        for p in pietra:
+            self.assertTrue(100 - 12 <= p[1] and p[4] <= 100 + 12 and 100 - 12 <= p[3] and p[6] <= 100 + 12, p)
+
     def test_deterministico(self):
         a, _, _ = siti(3)
         b, _, _ = siti(3)

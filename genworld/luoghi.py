@@ -149,12 +149,12 @@ def scrivi_elenco(luoghi: list[Luogo], cartella: str, nome_mondo: str = "",
     os.makedirs(cartella, exist_ok=True)
     ordine = ("citta", "torre", "fortezza", "castello", "isola", "rovina", "miniera", "accampamento", "cimitero", "portale",
               "strega", "sommersa", "segnale", "labirinto", "arena", "santuario", "grotta", "pesca",
-              "radura", "mulino", "museo", "casa_albero", "casa_fungo", "piramide", "tempio_giungla", "relitto", "rovine_sommerse", "fattoria", "maniero")
+              "radura", "mulino", "museo", "casa_albero", "casa_fungo", "piramide", "tempio_giungla", "relitto", "rovine_sommerse", "stonehenge", "fattoria", "maniero")
     titoli = {"strega": "Capanne di streghe", "sommersa": "Rovine sommerse",
               "segnale": "Torri di segnalazione", "labirinto": "Labirinti di siepi",
               "arena": "Arene", "santuario": "Santuari dei pellegrini", "grotta": "Grotte di cristalli",
               "pesca": "Capanni di pescatori", "radura": "Radure di funghi", "mulino": "Mulini a vento",
-              "museo": "Musei", "casa_albero": "Case sull'albero", "casa_fungo": "Case fungo", "piramide": "Piramidi", "relitto": "Relitti", "rovine_sommerse": "Rovine archeologiche sommerse", "tempio_giungla": "Templi della giungla", "fattoria": "Fattorie", "maniero": "Manieri rurali", "citta": "Citta'", "torre": "Torri con un capo", "fortezza": "Fortezze",
+              "museo": "Musei", "casa_albero": "Case sull'albero", "casa_fungo": "Case fungo", "piramide": "Piramidi", "stonehenge": "Cerchi megalitici", "relitto": "Relitti", "rovine_sommerse": "Rovine archeologiche sommerse", "tempio_giungla": "Templi della giungla", "fattoria": "Fattorie", "maniero": "Manieri rurali", "citta": "Citta'", "torre": "Torri con un capo", "fortezza": "Fortezze",
               "castello": "Castelli in rovina", "isola": "Isole del tesoro", "rovina": "Rovine con cripta",
               "miniera": "Miniere", "accampamento": "Accampamenti", "cimitero": "Cimiteri",
               "portale": "Portali"}

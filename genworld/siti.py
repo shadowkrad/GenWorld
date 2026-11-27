@@ -140,6 +140,10 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "alga": ("kelp", {"age": "0"}), "posidonia": ("seagrass", {}),
         "granito_l": ("granite", {"polished": "true"}),
         "magma": ("magma_block", {}),
+        "terra_ruvida": ("coarse_dirt", {}), "andesite": ("andesite", {"polished": "false"}),
+        "andesite_l": ("andesite", {"polished": "true"}),
+        "botola_ab_chiusa": ("trapdoor", {"material": "spruce", "facing": "north", "half": "bottom",
+                                          "open": "false", "powered": "false"}),
         "tappeto_muschio": ("moss_carpet", {}),
         "felce": ("plant", {"plant_type": "fern"}),
         "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
@@ -910,6 +914,11 @@ def disegna_rovine_sommerse(s: Sito) -> Disegno:
     return _f(s)
 
 
+def disegna_stonehenge(s: Sito) -> Disegno:
+    from .stonehenge import disegna_stonehenge as _f
+    return _f(s)
+
+
 def disegna_casa_fungo(s: Sito) -> Disegno:
     """La casa fungo del concept (docs/concept/casa_fungo): una radura muschiosa 13 x 13 con funghetti e felci, il
     gambo cavo ottagonale 7 x 7 (vano 5 x 5) con la porta d'abete a sud sotto la pensilina e la lanterna, due finestre
@@ -1356,6 +1365,8 @@ NOMI = {
                                "di Capitan Sale", "del Corno d'Oro")),
     "rovine_sommerse": ("Rovine sommerse {}", ("di Talassa", "dei Pesci d'Argento", "dell'Antica Marea",
                                                 "di Nereo", "delle Conchiglie Mute")),
+    "stonehenge": ("Cerchio {}", ("dei Giganti", "del Solstizio", "dei Druidi", "delle Pietre Cantanti",
+                                  "di Avalon")),
     "casa_fungo": ("Casa fungo {}", ("del Sottobosco", "dell'Erborista", "dei Pois Bianchi", "della Strega Buona",
                                       "del Cappello Rosso", "delle Rugiade")),
     "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
@@ -1404,6 +1415,9 @@ TIPI: dict[str, dict] = {
     "rovine_sommerse": {"mezzo": 10, "celle_per": 650_000, "maschera": _m_fondale(13, 40, 25, 10, 3),
                         "disegno": disegna_rovine_sommerse,
                         "nota": "borgo sommerso: padiglione, edicola e portico, tre forzieri e annegati"},
+    "stonehenge": {"mezzo": 13, "celle_per": 900_000, "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 13, 2),
+                   "disegno": disegna_stonehenge,
+                   "nota": "grande santuario megalitico con un altare e una camera druidica con due forzieri"},
     "casa_fungo": {"mezzo": 7, "celle_per": 420_000, "maschera": _m_piatto((M.FORESTA,), 7, 3),
                    "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),
