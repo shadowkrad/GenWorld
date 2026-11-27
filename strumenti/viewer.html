@@ -569,6 +569,7 @@
             "poppy": 0xda2020,
             "dandelion": 0xf8e030,
             "short_grass": 0x4e852a,
+            "cornflower": 0x466dc4,
             "oak_leaves": 0x386b20,
             "leaves": 0x386b20,
             "ladder": 0xa27b43,
@@ -1151,6 +1152,9 @@
                 if (pt === "dead_bush") return 0x8f7547;
                 return COLORI_BLOCCHI["poppy"];
             }
+            if (n === "double_plant") {
+                return COLORI_BLOCCHI["short_grass"];
+            }
             if (n === "grass_path") {
                 return COLORI_BLOCCHI["dirt_path"] || 0x937143;
             }
@@ -1371,7 +1375,7 @@
                         mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.95 : 0.05), v.z - oz + 0.5);
                     }
                     registraVoxelMesh(mesh, v, vIdx);
-                } else if (n === "poppy" || n === "dandelion" || n === "short_grass" || n === "plant") {
+                } else if (n === "poppy" || n === "dandelion" || n === "short_grass" || n === "plant" || n === "double_plant") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.55, 0.35), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.28, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);

@@ -35,15 +35,15 @@ class Registratore:
 
 # Materiali ammessi dalla scheda, come (nome universale, material).
 RURALE_MATERIALI = {
-    ("planks", "spruce"), ("planks", "dark_oak"), ("log", "spruce"),
-    ("stairs", "dark_oak"), ("stairs", "spruce"), ("slab", "dark_oak"), ("slab", "spruce"),
+    ("planks", "spruce"), ("planks", "dark_oak"), ("log", "spruce"), ("log", "oak"), ("wood", "oak"),
+    ("stairs", "cobblestone"), ("chest", "wood"), ("stairs", "dark_oak"), ("stairs", "spruce"), ("slab", "dark_oak"), ("slab", "spruce"),
     ("door", "spruce"), ("fence", "spruce"), ("fence_gate", "spruce"), ("trapdoor", "spruce"),
 }
 # Blocchi senza `material` ammessi: pietra del basamento, vetri, orto, luci, e l'arredo interno.
 RURALE_ALTRI = {
     "cobblestone", "mossy_cobblestone", "glass_pane", "campfire", "farmland", "water", "wheat", "carrots",
     "lantern", "ladder", "bed", "furnace", "crafting_table", "chest", "bookshelf", "torch", "grindstone", "flower_pot",
-    "brick_block", "campfire", "planks", "barrel",
+    "brick_block", "campfire", "planks", "barrel", "carpet", "cauldron", "composter",
 }
 
 
@@ -97,7 +97,7 @@ class TestPaletteRurale(unittest.TestCase):
     def test_muri_e_telaio_sono_d_abete_e_il_tetto_di_quercia_scura(self):
         usati = blocchi_usati(self.casa())
         self.assertIn(("planks", "spruce"), usati)
-        self.assertIn(("log", "spruce"), usati)
+        self.assertIn(("log", "oak"), usati)          # i pali d'angolo sono di quercia, come li ha rifatti Alessio in gioco
         self.assertIn(("stairs", "dark_oak"), usati)
         self.assertNotIn(("planks", "oak"), usati)
 
@@ -138,27 +138,30 @@ class TestCaminoRurale(unittest.TestCase):
         for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
             with self.subTest(porta=porta):
                 ed, b = self.volume(porta=porta)
-                fuochi = [k for k, v in b.items() if v[0] == "campfire"]
-                self.assertEqual(len(fuochi), 1)
-                x, y, z = fuochi[0]
+                fuochi = sorted((k for k, v in b.items() if v[0] == "campfire"), key=lambda k: k[1])
+                self.assertEqual(len(fuochi), 2)                 # il focolare a terra e il cappello in cima
+                x, y, z = fuochi[-1]
                 for dx, dz in ((0, -1), (0, 1), (-1, 0), (1, 0)):
                     nome, prop = b[(x + dx, y, z + dz)]
                     self.assertEqual((nome, prop["open"]), ("trapdoor", "true"))
                 self.assertEqual(b[(x, y - 1, z)][0], "cobblestone")      # il fuoco sta sulla pietra
 
-    def test_la_canna_parte_dal_pavimento_ed_e_larga_due_sopra_la_falda(self):
+    def test_la_canna_sale_dal_focolare_di_terra_fino_al_cappello(self):
         ed, b = self.volume()
-        x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
-        for gy in range(ed.base, y):
+        (fx, fy, fz), (x, y, z) = sorted((k for k, v in b.items() if v[0] == "campfire"), key=lambda k: k[1])
+        self.assertEqual((fx, fz), (x, z))                       # il fuoco di terra sta sotto lo stesso camino
+        self.assertEqual(fy, ed.base)                            # nel pavimento di ciottoli
+        self.assertEqual(b.get((x, fy + 1, z), ("air",))[0], "air")           # sopra al focolare il vano e' libero
+        for gy in range(fy + 2, y):
             self.assertEqual(b[(x, gy, z)][0], "cobblestone", gy)
-        # un livello sotto il restringimento il corpo e' un quadrato di 2 x 2
-        livello = [k for k, v in b.items() if k[1] == y - 2 and v[0] == "cobblestone"]
-        self.assertEqual(len(livello), 4)
 
-    def test_il_camino_sta_vicino_al_muro_di_testata(self):
-        ed, b = self.volume(porta=E.NORD)             # lungo x: le testate sono a x = 4 e x = 14
-        x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
-        self.assertIn(x, (ed.x + 1, ed.x1 - 2))
+    def test_il_camino_sta_vicino_al_muro_di_fondo(self):
+        for porta, atteso in ((E.NORD, lambda ed, x, z: z == ed.z1 - 2), (E.SUD, lambda ed, x, z: z == ed.z + 1),
+                              (E.OVEST, lambda ed, x, z: x == ed.x1 - 2), (E.EST, lambda ed, x, z: x == ed.x + 1)):
+            with self.subTest(porta=porta):
+                ed, b = self.volume(porta=porta)
+                x, y, z = next(k for k, v in b.items() if v[0] == "campfire")
+                self.assertTrue(atteso(ed, x, z), (x, z))
 
 
 # --- la bottega ----------------------------------------------------------------------------------

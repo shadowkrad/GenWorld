@@ -41,7 +41,7 @@ class FintaTavolozza:
 
 
 def casa(**kw):
-    base = dict(x=4, z=4, larghezza=9, profondita=9, base=70, piani=1, seme=1)
+    base = dict(x=4, z=4, larghezza=9, profondita=9, base=70, piani=1, seme=1, tipologia="ranch")
     base.update(kw)
     return E.Edificio(**base)
 
@@ -87,7 +87,7 @@ class TestCostruzione(unittest.TestCase):
 
     def test_l_arredo_sta_dentro_i_muri(self):
         """Un letto che spunta dal muro e' peggio di nessun letto."""
-        ed = casa(x=2, z=2, larghezza=9, profondita=9, base=70, piani=2)
+        ed = casa(x=2, z=2, larghezza=9, profondita=9, base=70, piani=2, tipologia="graticcio")
         out = self.volume(ed)
         arredi = set(FintaTavolozza.ARREDO.values())
         trovati = 0

@@ -84,6 +84,82 @@ class TavolozzaVoxel:
         return self._registra(nome, **prop)
 
 
+# Il diorama della casetta rurale si allarga per far posto agli alberi dietro la casa: tutta la scena e' spostata di
+# (x, z) = (3, 4) rispetto al diorama di prima (il mondo di prova della casetta, fatto col vecchio riferimento, resta
+# leggibile: il suo `genworld_mini.json` porta l'origine corrispondente).
+_SCARTO_RURALE = (3, 4)
+
+# L'ambiente attorno alla casetta rurale come l'ha disegnato Alessio in gioco (2026-11-27), in coordinate del
+# diorama PRIMA dello spostamento di `_SCARTO_RURALE`: il sentiero, due querce dietro la casa, erba alta e fiori.
+# (x, z) delle zolle di sentiero (a quota del terreno, y = 3)
+_AMB_SENTIERO = (
+    (-2, 6), (-2, 7), (-2, 8), (-1, 6), (-1, 7), (-1, 8), (0, 6), (0, 7), (0, 8), (0, 9), (0, 10), (1, 5), (1,
+    6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (2, 5), (2, 6), (2, 7), (2, 11), (2, 12), (2, 13),
+    (2, 14), (3, 13), (3, 14), (4, 13), (4, 14), (5, 13), (5, 14), (5, 15), (6, 13), (6, 14), (6, 15),
+)
+# (x, y, z) dei tronchi di quercia
+_AMB_TRONCHI = (
+    (3, 4, -1), (3, 5, -1), (3, 6, -1), (3, 7, -1), (3, 8, -1), (3, 9, -1), (9, 4, -1), (9, 5, -1), (9, 6, -1),
+    (9, 7, -1),
+)
+# (x, y, z) delle foglie di quercia
+_AMB_FOGLIE = (
+    (3, 4, 2), (1, 4, 1), (1, 4, 2), (1, 7, -3), (1, 7, -2), (1, 7, -1), (1, 7, 0), (1, 7, 1), (1, 8, -2), (1, 8, -1), (1,
+    8, 0), (2, 4, 1), (2, 4, 2), (2, 7, -3), (2, 7, -2), (2, 7, -1), (2, 7, 0), (2, 7, 1), (2, 8, -3), (2, 8,
+    -2), (2, 8, -1), (2, 8, 0), (2, 8, 1), (2, 9, -2), (2, 9, -1), (2, 10, -1), (3, 7, -3), (3, 7, -2), (3, 7,
+    0), (3, 7, 1), (3, 8, -3), (3, 8, -2), (3, 8, 0), (3, 8, 1), (3, 9, -2), (3, 9, 0), (3, 10, -2), (3, 10,
+    -1), (3, 10, 0), (4, 7, -3), (4, 7, -2), (4, 7, -1), (4, 7, 0), (4, 7, 1), (4, 8, -3), (4, 8, -2), (4, 8,
+    -1), (4, 8, 0), (4, 8, 1), (4, 9, -2), (4, 9, -1), (4, 10, -1), (5, 7, -2), (5, 7, -1), (5, 7, 0), (5, 8,
+    -2), (5, 8, -1), (5, 8, 0), (7, 5, -1), (7, 6, -1), (8, 5, -2), (8, 5, -1), (8, 5, 0), (8, 6, -2), (8, 6,
+    -1), (8, 6, 0), (8, 7, -2), (8, 7, -1), (8, 7, 0), (8, 8, -1), (9, 5, -2), (9, 5, 0), (9, 6, -2), (9, 6, 0),
+    (9, 7, -2), (9, 7, 0), (9, 8, -2), (9, 8, -1), (9, 8, 0), (10, 5, -2), (10, 5, -1), (10, 5, 0), (10, 6, -2),
+    (10, 6, -1), (10, 6, 0), (10, 7, -2), (10, 7, -1), (10, 7, 0), (10, 8, -1), (11, 5, -1), (11, 6, -2), (11,
+    6, -1), (11, 6, 0),
+)
+# (x, y, z) dei ciuffi d'erba
+_AMB_ERBA = (
+    (3, 4, 10), (-3, 4, -2), (-2, 4, -2), (-2, 4, -1), (-2, 4, 0), (-1, 4, -4), (-1, 4, -2), (-1, 4, 4), (-1, 4, 5), (0, 4,
+    -2), (0, 4, -1), (1, 4, -2), (1, 4, 0), (1, 4, 3), (2, 4, 0), (2, 4, 3), (2, 4, 4), (2, 4, 8), (2, 4, 9),
+    (2, 4, 10), (3, 4, -3), (3, 4, 11),
+)
+# (x, y, z) dei fiordalisi
+_AMB_FIORI = (
+    (3, 4, -2),
+)
+# (x, y, z) dell'erba alta (la meta' bassa; sopra c'e' la meta' alta)
+_AMB_ERBA_ALTA = (
+    (-1, 4, -1), (-1, 4, 0), (0, 4, 0), (0, 4, 3), (0, 4, 4), (1, 4, -1), (1, 4, 4),
+)
+
+
+def ambiente_rurale(out, tav, base: int) -> None:
+    """Il terreno attorno alla casetta rurale: sentiero, due querce dietro la casa, erba alta e fiori."""
+    sx, sz = _SCARTO_RURALE
+    dx, dy, dz = out.shape
+
+    def metti(x: int, y: int, z: int, blocco: int) -> None:
+        xx, zz = x + sx, z + sz
+        if 0 <= xx < dx and 0 <= y < dy and 0 <= zz < dz:
+            out[xx, y, zz] = blocco
+
+    sentiero = tav.b("grass_path")
+    for x, z in _AMB_SENTIERO:
+        metti(x, base - 1, z, sentiero)
+    tronco = tav.trave("oak", "y")
+    for x, y, z in _AMB_TRONCHI:
+        metti(x, y, z, tronco)
+    foglia = tav.b("leaves", material="oak", persistent="true")
+    for x, y, z in _AMB_FOGLIE:
+        metti(x, y, z, foglia)
+    for x, y, z in _AMB_ERBA:
+        metti(x, y, z, tav.b("plant", plant_type="grass"))
+    for x, y, z in _AMB_FIORI:
+        metti(x, y, z, tav.b("plant", plant_type="cornflower"))
+    for x, y, z in _AMB_ERBA_ALTA:
+        metti(x, y, z, tav.b("double_plant", half="lower", plant_type="tall_grass"))
+        metti(x, y + 1, z, tav.b("double_plant", half="upper", plant_type="tall_grass"))
+
+
 def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                      profondita: int = 9, piani: int = 1, seme: int = 42) -> dict:
     """Costruisce un edificio procedurale e il suo diorama per il viewer."""
@@ -94,10 +170,10 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     
     # Dimensioni diorama
     if tipologia == "rurale":
-        casa_x = 4
-        casa_z = 2
-        dx = larghezza + 12
-        dz = profondita + 12
+        casa_x = 4 + _SCARTO_RURALE[0]
+        casa_z = 2 + _SCARTO_RURALE[1]
+        dx = larghezza + 12 + _SCARTO_RURALE[0]
+        dz = profondita + 12 + _SCARTO_RURALE[1]
     else:
         casa_x = 7                      # margine per la gronda (fino a 3 blocchi), lo sbalzo, i balconi, il pozzo, il recinto
         casa_z = 7
@@ -114,6 +190,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     )
 
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
+    if tipologia == "rurale":
+        dy = max(dy, base + 12)            # il comignolo arriva a base + 10
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
     # 1. Diorama di terreno naturale a quota terra (y < base)
@@ -151,35 +229,10 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                 out[x, base - 2, z] = water_id
                 out[x, base - 1, z] = water_id
 
-    # 2. Dettagli ambientali per il diorama rurale fedele al concept art
+    # 2. Dettagli ambientali per il diorama rurale: quelli di Alessio (sentiero, alberelli, erba alta), rifatti a mano
+    #    in gioco il 2026-11-27 e riportati da `ambiente_rurale`
     if tipologia == "rurale":
-        cz = (casa_z + casa_z + profondita - 1) // 2
-        # Sentiero in terra battuta che curva verso la porta d'ingresso a Ovest
-        for x in range(casa_x):
-            out[x, base - 1, cz] = path_id
-        for z in range(cz + 1):
-            out[1, base - 1, z] = path_id
-            out[2, base - 1, z] = path_id
-
-        # Laghetto naturale nell'angolo posteriore con canne e fiori
-        for lx in range(dx - 4, dx - 1):
-            for lz in range(1, 3):
-                out[lx, base - 1, lz] = water_id
-        out[dx - 5, base, 1] = weed_id
-        out[dx - 5, base, 2] = poppy_id
-        out[dx - 4, base, 3] = dand_id
-
-        # Alberello di quercia nell'angolo posteriore
-        ax, az = dx - 2, 1
-        for ay in range(base, base + 4):
-            out[ax, ay, az] = log_id
-        for lx in range(ax - 1, ax + 2):
-            for lz in range(az - 1, az + 2):
-                for ly in (base + 3, base + 4):
-                    if (lx, lz) != (ax, az) or ly == base + 4:
-                        if 0 <= lx < dx and 0 <= lz < dz:
-                            out[lx, ly, lz] = leaf_id
-        out[ax, base + 5, az] = leaf_id
+        ambiente_rurale(out, tav, base)
 
     # 3. Costruzione edificio procedurale
     # `costruisci` lavora su UN chunk di 16 x 16: un edificio piu' largo o profondo (il palazzo patrizio e' 13 x 20,

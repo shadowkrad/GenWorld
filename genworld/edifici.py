@@ -480,6 +480,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if getattr(ed, "tipologia", "") == "mulino":
         _costruisci_mulino(posa, vuota, tav, pal, ed)
         return
+    if getattr(ed, "tipologia", "") == "rurale":
+        from .casette import costruisci_rurale
+        costruisci_rurale(posa, vuota, tav, pal, ed)
+        return
 
     altezza = ed.piani * ed.altezza_piano
 
@@ -2938,7 +2942,9 @@ def posto_di_lavoro(out: np.ndarray, y0: int, ox: int, oz: int,
 
 def punto_lavoro(ed: Edificio) -> tuple[float, float, float]:
     """Dove sta l'abitante, dentro la sua casa: in mezzo alla stanza."""
-    return ((ed.x + ed.x1) / 2.0, float(ed.base), (ed.z + ed.z1) / 2.0)
+    # la casetta rurale ha il pavimento di ciottoli un blocco sopra la quota di base: ci si cammina da base + 1
+    rialzo = 1.0 if getattr(ed, "tipologia", "") == "rurale" else 0.0
+    return ((ed.x + ed.x1) / 2.0, float(ed.base) + rialzo, (ed.z + ed.z1) / 2.0)
 
 
 def ingombro(ed: Edificio, margine: int = 2) -> tuple[int, int, int, int]:
