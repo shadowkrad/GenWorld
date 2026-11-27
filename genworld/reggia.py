@@ -69,7 +69,42 @@ def reggia() -> Disegno:
     _chiostro(g)
     _fontana(g)
     _mastio(g)
+    _arricchimenti(g)
     return g.d
+
+
+def _libero(g: _D, x: int, y: int, z: int) -> bool:
+    v = g.d.blocchi.get((x, y, z))
+    return v is None or v[0] == "air"
+
+
+def _arricchimenti(g: _D) -> None:
+    """Fase 7 (docs/concept/arricchimento_bottini): i forzieri di servizio e d'armeria, i barili, i vasi antichi,
+    gli scaffali e il leggio, dove c'e' posto (mai sopra un blocco gia' disegnato)."""
+    cassa = dict(type="single", waterlogged="false")
+
+    def metti(x, y, z, nome, **pr):
+        if _libero(g, x, y, z):
+            g.p(x, y, z, nome, **pr)
+
+    x0, x1, z0, z1 = MASTIO
+    # l'atrio d'armi (1o piano): una cassa d'armeria e i barili contro la parete ovest, vasi a est
+    metti(x0 + 1, 1, z0 + 3, "chest", facing="east", **cassa)
+    metti(x0 + 1, 1, z0 + 4, "barrel", facing="up", open="false")
+    metti(x0 + 1, 1, z0 + 5, "barrel", facing="up", open="false")
+    metti(x1 - 1, 1, z0 + 3, "decorated_pot", facing="west", cracked="false")
+    metti(x1 - 1, 1, z0 + 4, "decorated_pot", facing="west", cracked="false")
+    # la dispensa sotto il porticato del chiostro (ala ovest): cassa, barili, fieno
+    metti(SPESSORE, 1, 30, "chest", facing="east", **cassa)
+    metti(SPESSORE, 1, 29, "barrel", facing="up", open="false")
+    metti(SPESSORE, 1, 31, "barrel", facing="up", open="false")
+    metti(SPESSORE, 1, 28, "hay_block", axis="y")
+    # la camera del capitano nel torrione di nord-ovest, sul primo solaio (y = 9): cassa, scaffale, leggio, barile
+    metti(4, 10, 3, "chest", facing="west", **cassa)
+    metti(3, 10, 2, "bookshelf")
+    metti(3, 11, 2, "bookshelf")
+    metti(3, 10, 5, "lectern", facing="north", has_book="false", powered="false")
+    metti(5, 10, 4, "barrel", facing="up", open="false")
 
 
 # --- il cortile selciato ---------------------------------------------------------------------

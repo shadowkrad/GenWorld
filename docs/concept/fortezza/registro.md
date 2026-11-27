@@ -31,3 +31,6 @@ Stato: **aperta per Claude** (dopo gli interni di fucina, bottega, patrizio e to
 Fatte: le **torri d'angolo hanno il tetto a padiglione d'ardesia** (due giri di `stairs deepslate_tile` e la lastra in cima, al posto di merli e lanterna) e il
 **portale ha il portone interno di quercia scura** dietro la saracinesca (tre battenti). Bloccate da `test_fortezze.py`. Non ancora verificate a occhio nel 3D.
 Restano: il maschio alto 20 (il concept dice 18, aspetto la risposta di Gemini), le rastrelliere con i manichini (entita', non blocchi) e i livelli 1-2 del maschio.
+
+## Arricchimenti di Claude, 2026-11-27
+Casse di guarnigione ("stanza") nelle torri d'angolo (1,1) e (-1,-1) (`fortezze.TORRI_CON_CASSA`), catasta di tre barili e due vasi antichi presso il corpo di guardia, tre `armor_stand` con armatura (`torri.Manichino`) come rastrelliera d'armi; la fortezza ha ora 5 forzieri. Densita' +30% (`celle_per` 500 000 -> 385 000).

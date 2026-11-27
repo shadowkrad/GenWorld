@@ -23,6 +23,13 @@ class TestZone(unittest.TestCase):
                                 (-450, -440, -430, -432, "nave"),
                                 (-100, -90, -91, -81, "faro")])
 
+    def test_il_porto_grande_ha_la_sua_zona(self):
+        modelli = [NS(nome="casa")] * 3 + [NS(nome="molo"), NS(nome="porto")]
+        isolate = [NS(modello=3, x=10, z=10, larghezza=3, profondita=12),
+                   NS(modello=4, x=100, z=200, larghezza=18, profondita=17)]
+        zone = zone_bottino(NS(isolate=isolate), {"case": (0, 3)}, 50, modelli)
+        self.assertEqual(zone, [(50, 150, 68, 167, "porto")])
+
     def test_le_botteghe_hanno_il_mestiere(self):
         case = [NS(x=10, z=20, x1=18, z1=29, mestiere="fabbro"),
                 NS(x=30, z=40, x1=36, z1=46, mestiere="")]

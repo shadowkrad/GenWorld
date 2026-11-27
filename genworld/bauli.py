@@ -325,6 +325,9 @@ def _oggetti_dungeon(rng: np.random.Generator, tipo: str, lontano: bool) -> list
 # porta oro e provviste di bordo, il faro il necessario di chi veglia, il
 # castello armi, libri e oggetti da signore. (nome, minimo, massimo)
 BOTTINO_ZONA: dict[str, tuple] = {
+    "porto": (("cod", 4, 12), ("salmon", 3, 9), ("cooked_cod", 3, 8), ("fishing_rod", 1, 1), ("emerald", 2, 8),
+              ("compass", 1, 1), ("map", 1, 1), ("bucket", 1, 1), ("iron_ingot", 2, 6), ("lead", 1, 3),
+              ("string", 4, 12)),
     "nave": (("gold_ingot", 2, 8), ("emerald", 1, 5), ("iron_ingot", 3, 9),
              ("compass", 1, 1), ("spyglass", 1, 1), ("bread", 2, 6),
              ("cooked_cod", 3, 8), ("lead", 1, 3), ("name_tag", 1, 1),

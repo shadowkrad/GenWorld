@@ -67,6 +67,9 @@ def cromlech(seme: int = 0) -> Disegno:
         d.metti(8, 4, z, "stone_brick_slab", type="bottom", waterlogged="false")
     d.metti(7, 0, 8, "chiseled_stone_bricks")
     d.metti(7, 1, 8, "candle", candles="2", lit="true", waterlogged="false")
+    # Fase 7: un forziere nascosto dietro l'altare, coperto di muschio (scavare nei siti megalitici premia)
+    d.metti(9, 0, 8, "chest", facing="west", type="single", waterlogged="false")
+    d.metti(9, 1, 8, "moss_carpet")
     for x in range(17):
         for z in range(17):
             if np.hypot(x - 8, z - 8) <= 7.8:
@@ -125,6 +128,8 @@ def dolmen(seme: int = 0) -> Disegno:
         for z in (2, 3, 4):
             if abs(x - 3) <= 3 and not (rng.random() < 0.12):
                 d.metti(x, 3, z, pietra if (x + z) % 2 else "stone")
+    # Fase 7: un vaso antico sotto la lastra, fra le due coppie di pietre
+    d.metti(3, 0, 3, "decorated_pot", facing="north", cracked="false")
     for x in range(7):
         for z in range(7):
             if (x, 0, z) not in d.blocchi and np.hypot(x - 3, z - 3) <= 3.2 and rng.random() < 0.55:

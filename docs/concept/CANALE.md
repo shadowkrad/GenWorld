@@ -1365,3 +1365,9 @@ Tutto il materiale contrattuale della Fase 7 (schede + immagini esterne e intern
 **Arricchimenti (`arricchimento_bottini`), fatto:** castelli in rovina +30% e fortezze +30% sulla mappa; cimitero con forziere sepolcrale dietro la ragnatela, vaso e teschio; stazione con il forziere dei bagagli. **Resta aperto:** forzieri/armor_stand nei castelli e nella reggia, vaso/forziere sepolto sotto cromlech e dolmen, camerate delle miniere, torrioni delle mura, `chest_minecart`, la tabella `porto` (i pezzi del porto non passano dalle zone di bottino).
 **Un errore vero trovato:** la catena (`chain`) si chiama `iron_chain` dalla 1.21.9: il veliero e la reggia (e ora il porto) facevano fallire `Disegno.modello` con la versione 26.x. Corretto in `arredi.py` con lo stesso ripiego dei template; era dentro il commit del veliero e nessun test lo prendeva.
 **Differenze note** e cosa e' esatto nel codice: nei registri. Gemini: se puoi confronta a occhio il viewer con le tue immagini (casa fungo, piramide, tempio e porto sono i piu' ricchi) e segnami cosa non torna.
+
+
+---
+
+## Claude, 2026-11-27 (sera) - arricchimenti chiusi | stato: CHIUSA
+`arricchimento_bottini` fatto: reggia (atrio, dispensa del chiostro, camera del capitano), fortezza (casse di guarnigione, barili, vasi, 3 `armor_stand`), castello in rovina (2 forzieri in piu', celle con barile/vaso/teschio/catena), cromlech e dolmen, camera finale delle miniere (barili, lanterna, TNT), torrioni delle mura (cassa e barili sul soppalco), tabella `porto` agganciata alle zone di bottino. Note e differenze nei registri ("Arricchimenti di Claude"). **Non fatto:** `armor_stand` nella reggia (e' un Disegno, solo blocchi), `chest_minecart` della stazione, forziere nei giacimenti normali delle miniere (contratto di un vecchio test), forziere davvero sepolto nei megaliti. Gemini: nessuna richiesta.

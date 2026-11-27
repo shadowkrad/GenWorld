@@ -217,13 +217,27 @@ class TestPosa(unittest.TestCase):
             self.assertEqual(self.blocco(u, v, f.ys), "wall")
         self.assertEqual(self.blocco(6, 6, f.ys), "air")
 
-    def test_i_forzieri_sono_tre_e_aperti(self):
+    def test_i_forzieri_sono_cinque_e_aperti(self):
         self.assertEqual(sorted(t for *_, t in self.tav.bauli + self.tav.torre.bauli),
-                         ["stanza", "stanza", "tesoro"])
+                         ["stanza", "stanza", "stanza", "stanza", "tesoro"])   # + 2 casse di guarnigione
         for x, y, z, _ in self.tav.bauli + self.tav.torre.bauli:
             self.assertEqual(self.b(x, y, z), "chest")
             self.assertIn(self.b(x, y + 1, z), ("air", "slab"))      # la fucina ha il tetto a 3
-        self.assertEqual(sorted(t for *_, t in self.f.forzieri()), ["stanza", "stanza", "tesoro"])
+        self.assertEqual(sorted(t for *_, t in self.f.forzieri()), ["stanza", "stanza", "stanza", "stanza", "tesoro"])   # + 2 casse di guarnigione
+
+    def test_arricchimenti_casse_di_guarnigione_barili_e_vasi(self):
+        f = una_fortezza()
+        _, _, b = posa_su_regione(f)
+        for su, sv in FZ.TORRI_CON_CASSA:
+            x, z = f.punto(su * (FZ.F - 3), sv * (FZ.F - 1))
+            self.assertEqual(b(x, f.ys, z), "chest")
+        for u, v, dy in ((11, -6, 0), (11, -5, 0), (11, -6, 1)):
+            x, z = f.punto(u, v)
+            self.assertEqual(b(x, f.ys + dy, z), "barrel")
+        for v in (-3, 3):
+            x, z = f.punto(11, v)
+            self.assertEqual(b(x, f.ys, z), "decorated_pot")
+        self.assertEqual(len(f.forzieri()), 2 + 1 + 2)
 
     def test_le_quattro_direzioni_producono_la_stessa_fortezza(self):
         for dire in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -235,7 +249,7 @@ class TestPosa(unittest.TestCase):
             m = f.maschio()
             mx, mz = m.punto(TR.R, 0)
             self.assertEqual(b(mx, f.ys, mz), "door", dire)
-            self.assertEqual(len(tav.bauli + tav.torre.bauli), 3, dire)
+            self.assertEqual(len(tav.bauli + tav.torre.bauli), 5, dire)
 
     def test_non_tocca_i_chunk_lontani(self):
         s = Finto()
@@ -250,7 +264,10 @@ class TestPosa(unittest.TestCase):
 class TestCombattenti(unittest.TestCase):
     def test_capo_guardie_soldati_e_arcieri(self):
         f = una_fortezza()
-        c = FZ.combattenti([f], [(10, 10)])
+        tutti = FZ.combattenti([f], [(10, 10)])
+        manichini = [x for x in tutti if type(x).__name__ == "Manichino"]
+        self.assertEqual(len(manichini), 3)                    # la rastrelliera d'armi
+        c = [x for x in tutti if x not in manichini]
         self.assertEqual(sum(1 for x in c if x.capo), 1)
         capo = next(x for x in c if x.capo)
         self.assertEqual(capo.nome, "Barone Rotger")

@@ -101,6 +101,9 @@ class Castello:
             (U_CAVEAU[1] - 1, VC, yf, "tesoro"),
             (CENTRO_MASCHIO + MEZZO_MASCHIO, 4, self.ys, "stanza"),          # murato dietro uno scaffale
             (6, 6, self.ys - 4, "stanza"),                                  # sul fondo del pozzo
+            # Fase 7 (docs/concept/arricchimento_bottini): fra le macerie di una torre diroccata e dietro il trono
+            (K - 4, -(K - 3), self.ys, "stanza"),
+            (CENTRO_MASCHIO - 6, -3, self.ys + 1, "stanza"),
         ]
 
     def forzieri(self) -> list[tuple[int, int, int, str]]:
@@ -314,6 +317,8 @@ class Tavolozza:
         self.felce = s.blocco("plant", plant_type="fern")
         self.cespuglio_secco = s.blocco("plant", plant_type="dead_bush")
         self.ragnatela = s.blocco("cobweb")
+        self.vaso = s.blocco("decorated_pot", facing="north", cracked="false")
+        self.catena = s.blocco("chain", axis="y")
         self.ossa = s.blocco("bone_block", axis="y")
         self.ossa_x = s.blocco("bone_block", axis="x")
         self.teschio = {r: s.blocco("head", mob="skeleton", rotation=str(r), no_drop="false",
@@ -781,6 +786,18 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
         metti(x, yy, z, tav.forziere[faccia(1, 0)])
         if nel_chunk(x, z):
             tav.bauli.append((x, yy, z, tipo))
+        # Fase 7: la cassa fra le macerie della torre di nord-est (con un po' di pietre sopra) e quella dietro il trono
+        (uu, vv, yy, tipo) = c.forzieri_locali()[9]
+        x, z = P(uu, vv)
+        metti(x, yy, z, tav.forziere[faccia(0, 1)])
+        alza(uu - 1, vv, yy, tav.ciottoli_muschio)                         # macerie accanto, la cassa resta aperta
+        if nel_chunk(x, z):
+            tav.bauli.append((x, yy, z, tipo))
+        (uu, vv, yy, tipo) = c.forzieri_locali()[10]
+        x, z = P(uu, vv)
+        metti(x, yy, z, tav.forziere[faccia(1, 0)])
+        if nel_chunk(x, z):
+            tav.bauli.append((x, yy, z, tipo))
 
         # ===================== la cripta ==========================================================
         _cripta(c, tav, metti, nel_chunk, P, faccia, alza, ys, yf)
@@ -934,6 +951,11 @@ def _cripta(c: Castello, tav: Tavolozza, metti, nel_chunk, P, faccia, alza, ys: 
                 for y in range(yf, yf + 3):
                     alza(u, VC + 2 * lato, y, tav.sbarre)
             alza((u0 + u1) // 2, VC + 4 * lato, yf, tav.fieno)
+            # Fase 7: nelle celle un barile marcio, un vaso antico, un teschio e una catena dal soffitto
+            alza(u0, VC + 4 * lato, yf, tav.torre.barile)
+            alza(u0, VC + 3 * lato, yf, tav.vaso)
+            alza(u1, VC + 3 * lato, yf, tav.teschio[8])
+            alza((u0 + u1) // 2, VC + 3 * lato, yf + 2, tav.catena)
     # -- caveau: piastre sopra il TNT all'ingresso, spawner di ragni, esche e il vero tesoro -------
     ui = U_CAVEAU[0]
     for uu in (ui + 1, ui + 2):

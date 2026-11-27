@@ -24,6 +24,7 @@ CENTRO_MASCHIO = -5          # il maschio sta qui, sull'asse (v = 0)
 RILIEVO_MASSIMO = 4
 DISTANZA_FRA_FORTEZZE = 320
 CORTILE = 12                 # mezzo lato del cortile interno
+TORRI_CON_CASSA = ((1, 1), (-1, -1))   # le torri d'angolo con la cassa di guarnigione (Fase 7)
 
 FACCIA = TR.FACCIA
 SPECIE = TR.SPECIE
@@ -64,6 +65,9 @@ class Fortezza:
         fuori = list(self.maschio().forzieri())
         x, z = self.punto(5, -F + 2)
         fuori.append((x, self.ys, z, "stanza"))
+        for su, sv in TORRI_CON_CASSA:                       # le casse di guarnigione nelle torri d'angolo
+            x, z = self.punto(su * (F - 3), sv * (F - 1))
+            fuori.append((x, self.ys, z, "stanza"))
         return fuori
 
 
@@ -147,6 +151,11 @@ def combattenti(fortezze: list[Fortezza], centri: list | None = None,
             fuori.append(TR.Combattente(x=x + 0.5, y=float(f.ys + ALTEZZA_TORRE_ANGOLO), z=z + 0.5,
                                         specie="scheletro", seme=f.seme + 211 * (k + 1) + i))
         del rng
+        # Fase 7: la rastrelliera d'armi presso il corpo di guardia, tre manichini con l'armatura
+        for k, (u, v, ang) in enumerate(((10, -8, 180.0), (12, -4, 270.0), (4, 9, 90.0))):
+            x, z = f.punto(u, v)
+            fuori.append(TR.Manichino(x=x + 0.5, y=float(f.ys), z=z + 0.5, rotazione=ang,
+                                      seme=f.seme + 61 * (k + 1) + i))
     return fuori
 
 
@@ -189,6 +198,7 @@ class Tavolozza:
         self.portone = {(f, cerniera, meta): s.blocco("door", material="dark_oak", facing=f, half=meta, hinge=cerniera,
                                                 open="false", powered="false")
                         for f in FACCIA.values() for cerniera in ("left", "right") for meta in ("lower", "upper")}
+        self.vaso = s.blocco("decorated_pot", facing="north", cracked="false")
         self.bauli: list[tuple[int, int, int, str]] = []
 
 
@@ -330,6 +340,13 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
                 for y in range(ys + ALTEZZA_MURA, ys + ALTEZZA_TORRE_ANGOLO):
                     alza(lx_, lz_, y, tav.pioli[faccia(-su, 0)])
 
+        # ---- Fase 7: la cassa di guarnigione in due torri d'angolo (piano terra, contro il muro) ----
+        for su, sv in TORRI_CON_CASSA:
+            x, z = P(su * (F - 3), sv * (F - 1))
+            metti(x, ys, z, tt.forziere[faccia(-su, 0)])
+            if nel_chunk(x, z):
+                tav.bauli.append((x, ys, z, "stanza"))
+
         # ---- il portale ---------------------------------------------------------------
         for v in range(-1, 2):
             for y in range(ys, ys + 4):
@@ -408,6 +425,11 @@ def posa(out: np.ndarray, tav: Tavolozza, h_c: np.ndarray, ox: int, oz: int, y0:
         alza(9, -6, ys, tav.fieno)
         alza(10, -6, ys, tav.fieno)
         alza(9, -6, ys + 1, tav.fieno)
+        # Fase 7: presso il corpo di guardia una catasta di barili e due vasi antichi
+        for (u, v, dy) in ((11, -6, 0), (11, -5, 0), (11, -6, 1)):
+            alza(u, v, ys + dy, tt.barile)
+        for v in (-3, 3):
+            alza(11, v, ys, tav.vaso)
         # bracieri lungo il viale e lampioni sui pali
         for u in (3, 9):
             for v in (-3, 3):

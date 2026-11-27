@@ -313,16 +313,26 @@ class TestCripta(unittest.TestCase):
             self.assertEqual(self.b(x, y, z), "spawner", mob)
             self.assertEqual(self.b(x, y - 1, z), "stone_bricks", mob)
 
-    def test_i_forzieri_veri_sono_nove_e_con_i_tipi_giusti(self):
+    def test_i_forzieri_veri_sono_undici_e_con_i_tipi_giusti(self):
         c = self.c
         locali = c.forzieri_locali()
-        self.assertEqual(len(locali), 9)
-        self.assertEqual(sorted(t for *_, t in locali), ["stanza"] * 7 + ["tesoro"] * 2)
+        self.assertEqual(len(locali), 11)      # + 2 di Fase 7: macerie della torre e dietro il trono
+        self.assertEqual(sorted(t for *_, t in locali), ["stanza"] * 9 + ["tesoro"] * 2)
         veri = self.tav.bauli
-        self.assertEqual(len(veri), 9)
+        self.assertEqual(len(veri), 11)
         for x, y, z, tipo in veri:
             self.assertEqual(self.b(x, y, z), "chest", (x, y, z, tipo))
         self.assertEqual(sorted(t for *_, t in c.forzieri()), sorted(t for *_, t in locali))
+
+    def test_arricchimenti_celle_con_barile_vaso_teschio_e_catena(self):
+        c = self.c
+        for (u0, u1) in CS.CELLE_U:
+            for lato in (1, -1):
+                for (u, v, dy, nome) in ((u0, CS.VC + 4 * lato, 0, "barrel"), (u0, CS.VC + 3 * lato, 0, "decorated_pot"),
+                                         (u1, CS.VC + 3 * lato, 0, "head"),
+                                         ((u0 + u1) // 2, CS.VC + 3 * lato, 2, "chain")):
+                    x, z = c.punto(u, v)
+                    self.assertEqual(self.b(x, c.yf + dy, z), nome, (u, v, nome))
 
     def test_le_guardie_e_i_prigionieri_nascono_in_aria_libera(self):
         c = self.c
@@ -345,7 +355,7 @@ class TestCripta(unittest.TestCase):
             self.assertEqual(b(x, c.yf, z), "chest", dire)
             sx, sy, sz, _ = c.spawner()[1]
             self.assertEqual(b(sx, sy, sz), "spawner", dire)
-            self.assertEqual(len(tav.bauli), 9, dire)
+            self.assertEqual(len(tav.bauli), 11, dire)
 
 
 class TestRifiniture(unittest.TestCase):

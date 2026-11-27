@@ -5,4 +5,7 @@
 
 ## Costruzione di Claude, 2026-11-27
 Porto (`porti.porto`, nel viewer): 18 x 17 con passerella con reti, piazzola 6 x 9 con gru a braccio, catena e barile, deposito con 2 forzieri, pontile a T in testata, due barchette 6 x 3; `porti.pianifica` lo usa al posto del molo lineare quando il molo e' lungo 18 e ai lati c'e' mare per +-8 celle (poco profondo), altrimenti resta il molo di prima con le barche del catalogo.
-**Differenze note:** i due forzieri hanno il bottino generico (non c'e' una zona `porto`: i pezzi del porto non passano da `zone_bottino`); le barchette hanno il solito pelo d'acqua a `PALI - 1`. **Aperta:** prova in gioco.
+**Differenze note:** le barchette hanno il solito pelo d'acqua a `PALI - 1`. **Aperta:** prova in gioco.
+
+## Arricchimenti di Claude, 2026-11-27
+Tabella `porto` in `bauli.BOTTINO_ZONA`, agganciata con `motore.zone_bottino(..., modelli)`: i forzieri del porto grande hanno ora il loro bottino (pesce, canna da pesca, bussola, secchio, smeraldi).

@@ -367,6 +367,14 @@ class TestCameraFinale(unittest.TestCase):
         ricchi = tav.minerale[("diamond_ore", True)]
         self.assertGreater(int((out == ricchi).sum()), 10)
 
+    def test_la_camera_ha_due_barili_la_lanterna_e_il_tnt_da_mina(self):
+        out, tav, g = self.scena()
+        yb = g.y - self.Y0
+        self.assertEqual(out[5, yb, 9], tav.barile)
+        self.assertEqual(out[5, yb, 7], tav.barile)
+        self.assertEqual(out[5, yb + 1, 9], tav.lanterna_su)
+        self.assertEqual(out[5, yb, 10], tav.tnt)
+
     def test_un_giacimento_normale_non_ha_ne_pozza_ne_forziere(self):
         out = np.zeros((16, 284, 16), np.uint32)
         ys = np.arange(self.Y0, self.Y0 + 284)[None, :, None]

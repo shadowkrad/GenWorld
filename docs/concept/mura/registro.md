@@ -33,3 +33,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ## 3. Note Costruttive
 - Il sistema difensivo delle città unisce la solidità della maglia ortogonale e curvilinea con una continuità impeccabile: il camminamento di ronda attraversa le torri da parte a parte senza costringere a scendere a terra.
 - Le differenze tra cinte rettilinee e cinte curve (merli contro muretto continuo, torri quadrangolari contro torrette 4x4 centrate su 22.5°) sono perfettamente codificate e armonizzate con le texture universali di Minecraft Java 1.20.4.
+
+## Arricchimenti di Claude, 2026-11-27
+Torre di guardia (`motore._torre_canon`, dy = 12): sul soppalco una cassa e due barili della ronda, lontano dal foro della scala. La torre piccola 4 x 4 non cambia.

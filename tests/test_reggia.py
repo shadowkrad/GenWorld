@@ -72,6 +72,17 @@ class TestReggia(unittest.TestCase):
         alto = {nome(m, x, y, z) for x in range(x0, x1 + 1) for y in range(19, m.dy) for z in range(z0, z1 + 1)}
         self.assertTrue({"bell", "stairs", "deepslate_tiles"} <= alto, alto)
 
+    def test_arricchimenti_forzieri_di_servizio_barili_e_vasi(self):
+        d = RE.reggia()
+        chest = [pos for pos, v in d.blocchi.items() if v[0] == "chest"]
+        self.assertEqual(len(chest), 5)                       # i 2 della corona, atrio, dispensa, torrione
+        self.assertEqual(d.blocchi[(14, 1, 10)][0], "chest")  # l'atrio d'armi
+        self.assertEqual(d.blocchi[(3, 1, 30)][0], "chest")   # la dispensa del chiostro
+        self.assertEqual(d.blocchi[(4, 10, 3)][0], "chest")   # la camera del capitano
+        self.assertEqual(d.blocchi[(30, 1, 10)][0], "decorated_pot")
+        self.assertEqual(d.blocchi[(3, 10, 5)][0], "lectern")
+        self.assertEqual(d.blocchi[(3, 10, 2)][0], "bookshelf")
+
     def test_fontana_con_acqua_nel_cortile(self):
         m = self.m
         fx, fz = RE.FONTANA

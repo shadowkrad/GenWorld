@@ -1117,7 +1117,9 @@ def _pianifica_porti(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
         da_schema = len(moli) + len(fari)
         e_molo = lambda p: (primo_molo <= p.modello < primo_molo + len(moli)          # noqa: E731
                             or (not moli and p.modello >= primo_molo + da_schema
-                                and p.larghezza != PO.LATO_FARO and 3 in (p.larghezza, p.profondita)))
+                                and p.larghezza != PO.LATO_FARO
+                                and (3 in (p.larghezza, p.profondita)
+                                     or {p.larghezza, p.profondita} == {PO.LUNGHEZZA_PORTO, PO.LARGHEZZA_PORTO})))
         e_faro = lambda p: (primo_molo + len(moli) <= p.modello < primo_molo + da_schema  # noqa: E731
                             or (not fari and p.larghezza == PO.LATO_FARO
                                 and p.profondita == PO.LATO_FARO))
@@ -2752,6 +2754,11 @@ def _torre_canon(a: int, b: int, dy: int):
             return _spec("torch", facing="north")
         if dy == 11 and not (a == 1 and b == 1):                   # il soppalco, col foro per la scala
             return _lastra("stone_brick", "bottom")
+        if dy == 12:                                               # la ronda: una cassa e due barili sul soppalco
+            if (a, b) == (-1, -1):
+                return _spec("chest", facing="east", type="single", waterlogged="false")
+            if (a, b) in ((-1, 0), (-1, 1)):
+                return _spec("barrel", facing="up", open="false")
         if dy == 15:
             if aa == 1 and bb == 1:
                 return _spec("planks", material="dark_oak")
@@ -3267,7 +3274,7 @@ def zone_mestieri(edifici: list, meta: int) -> list:
             for e in edifici if e.mestiere]
 
 
-def zone_bottino(piano: Piano, confini: dict, meta: int) -> list:
+def zone_bottino(piano: Piano, confini: dict, meta: int, modelli: list | None = None) -> list:
     """Dove stanno le strutture da template che hanno un bottino loro (castello,
     nave, faro): [(x0, z0, x1, z1, tipo)] in coordinate di GIOCO, per `bauli.trova`.
     I forzieri dentro una di queste zone hanno il loro bottino, non la dispensa."""
@@ -3278,6 +3285,10 @@ def zone_bottino(piano: Piano, confini: dict, meta: int) -> list:
             if a <= ci.modello < b:
                 zone.append((ci.x - meta, ci.z - meta, ci.x - meta + ci.larghezza,
                              ci.z - meta + ci.profondita, tipo))
+        # Fase 7: il porto grande (modello extra, nome "porto...") ha il suo bottino
+        if modelli is not None and 0 <= ci.modello < len(modelli) and modelli[ci.modello].nome.startswith("porto"):
+            zone.append((ci.x - meta, ci.z - meta, ci.x - meta + ci.larghezza,
+                         ci.z - meta + ci.profondita, "porto"))
     return zone
 
 
@@ -3439,7 +3450,7 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
             modelli, confini = precaricati["modelli"], precaricati["confini"]
         else:
             modelli, confini = _modelli_e_confini(op, piano)
-        zone_g = ((zone_bottino(piano, confini, op.lato // 2) if piano.isolate else [])
+        zone_g = ((zone_bottino(piano, confini, op.lato // 2, modelli) if piano.isolate else [])
                   + zone_mestieri(piano.edifici, op.lato // 2)
                   + [(i.x - op.lato // 2 - 3, i.z - op.lato // 2 - 3,
                       i.x - op.lato // 2 + 4, i.z - op.lato // 2 + 4, "isola")

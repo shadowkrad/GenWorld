@@ -15,3 +15,6 @@
 
 ## Stato del confronto, 2026-11-24
 `concept.jpg` e `interno.jpg` ricevute (sono lo stesso file, 685439 byte). **Non ancora confrontate** con `miniere.py`: manca l'export nel viewer. Nessun giudizio di fedelta' finche' non lo faccio.
+
+## Arricchimenti di Claude, 2026-11-27
+Camera finale (`_carica_camera`): accanto al forziere dei minatori due barili, una lanterna a terra e una cassa di TNT. **Differenza:** nei giacimenti normali (le salette) non c'e' il forziere: resta il contratto del test `test_un_giacimento_normale_non_ha_ne_pozza_ne_forziere`.

@@ -824,6 +824,8 @@ class Tavolozza:
                       for v in ("north", "south", "east", "west")}
         # --- arredo delle gallerie: attrezzi, ragnatele, bauli, gemme ---
         self.barile = s.blocco("barrel", facing="up", open="false")
+        self.lanterna_su = s.blocco("lantern", hanging="false", waterlogged="false")
+        self.tnt = s.blocco("tnt", unstable="false", underwater="false")
         self.tavolo = s.blocco("crafting_table")
         self.fabbro = s.blocco("smithing_table")
         self.incudine = {v: s.blocco("anvil", facing=v) for v in ("north", "south", "east", "west")}
@@ -1413,6 +1415,12 @@ def _carica_camera(out, tav, h_c, rng, g: Giacimento, ox: int, oz: int, y0: int,
     if 0 <= lx < 16 and 0 <= lz < 16 and 1 <= ly < H:
         out[lx, ly, lz] = tav.forziere["east"]
         tav.bauli.append((cx - 3, base, cz))
+    # Fase 7: accanto al forziere dei minatori due barili con una lanterna sopra e una cassa di TNT da mina
+    for (mx, mz, dy, blocco) in ((cx - 3, cz + 1, 0, tav.barile), (cx - 3, cz - 1, 0, tav.barile),
+                                 (cx - 3, cz + 1, 1, tav.lanterna_su), (cx - 3, cz + 2, 0, tav.tnt)):
+        lx, lz, ly = mx - ox, mz - oz, base + dy - y0
+        if 0 <= lx < 16 and 0 <= lz < 16 and 1 <= ly < H and out[lx, ly, lz] == tav.aria:
+            out[lx, ly, lz] = blocco
     # il filone ricco incastonato nelle pareti
     m = _MINERALE_PER_NOME.get(g.minerale)
     if m is not None:

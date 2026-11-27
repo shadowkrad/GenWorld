@@ -56,6 +56,14 @@ class TestDisegni(unittest.TestCase):
                     alt.append(sum(1 for y in range(1, 8) if int(m.celle[x, y, z]) >= 0))
             self.assertGreater(len(set(alt)), 1, seme)
 
+    def test_il_cromlech_e_il_dolmen_nascondono_un_forziere_e_un_vaso(self):
+        c = RU.cromlech(1).modello(VER)
+        nomi = lambda m, x, y, z: m.tavolozza[int(m.celle[x, y, z])][0].replace("universal_minecraft:", "")  # noqa: E731
+        self.assertEqual(nomi(c, 9, 0, 8), "chest")
+        self.assertEqual(nomi(c, 9, 1, 8), "moss_carpet")        # coperto di muschio
+        dm = RU.dolmen(2).modello(VER)
+        self.assertEqual(nomi(dm, 3, 0, 3), "decorated_pot")
+
     def test_il_dolmen_ha_la_lastra_sopra_i_piedritti(self):
         m = RU.dolmen(2).modello(VER)
         for x in (1, 2, 4, 5):

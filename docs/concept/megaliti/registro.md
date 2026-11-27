@@ -14,3 +14,6 @@
 
 ## Confronto di Claude con concept.jpg, 2026-11-24
 Letto `ruderi.py` contro l'immagine: il cerchio di menhir (alcuni larghi due) con trilite e altare a candela, il tempio con colonne a quote diverse e l'architrave, il dolmen con due pilastri larghi e la lastra sopra **ci sono**. Differenze: nell'immagine il tempio sta su un basamento a **gradini** (due ordini) con scalinata sul fronte, nel codice lo zoccolo e' piatto; la lastra del dolmen e' piena e senza buchi (nel codice ha il 12 % di buchi); i menhir dell'immagine sono piu' tozzi. Non ho aggiunto niente: **aperta**, da decidere se vale i gradini.
+
+## Arricchimenti di Claude, 2026-11-27
+Cromlech: forziere dietro l'altare, coperto da un tappeto di muschio; dolmen: vaso antico sotto la lastra. **Differenza:** i Disegni non hanno quote sotto il suolo, quindi il forziere non e' "sepolto" ma nascosto sotto il muschio.

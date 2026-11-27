@@ -1483,3 +1483,15 @@ class TestCinteCurveParapetto(unittest.TestCase):
             pdict = dict(prop)
             self.assertEqual(pdict.get("material"), "stone_brick")
             self.assertEqual(pdict.get("up"), "true")
+
+
+class TestTorreDiGuardiaRonda(unittest.TestCase):
+    """Fase 7: sul soppalco della torre di guardia (dy = 12) una cassa e due barili della ronda."""
+
+    def test_la_cassa_e_i_barili_stanno_sul_soppalco_e_non_nel_foro_della_scala(self):
+        from genworld.motore import _torre_canon
+        self.assertEqual(_torre_canon(-1, -1, 12)[0], "chest")
+        self.assertEqual(_torre_canon(-1, 0, 12)[0], "barrel")
+        self.assertEqual(_torre_canon(-1, 1, 12)[0], "barrel")
+        self.assertIsNone(_torre_canon(1, 1, 12))              # la scala a pioli sale dal foro del soppalco
+        self.assertIsNone(_torre_canon(0, 0, 12))
