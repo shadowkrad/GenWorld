@@ -113,6 +113,10 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         "tronco_ab_s": ("log", {"axis": "y", "material": "spruce", "stripped": "true"}),
         "ferro": ("iron_block", {}), "carbone": ("coal_block", {}),
         "fuoco": ("campfire", {"facing": "north", "lit": "true", "signal_fire": "true"}),
+        "tappeto_muschio": ("moss_carpet", {}),
+        "felce": ("plant", {"plant_type": "fern"}),
+        "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
+        "vaso_fungo": ("flower_pot", {"plant": "red_mushroom"}),
         "rotaia:ns": ("rail", {"shape": "north_south"}),
         "rotaia:ew": ("rail", {"shape": "east_west"}),
     }
@@ -147,6 +151,9 @@ def _tavola() -> dict[str, tuple[str, dict]]:
         t[f"forziere:{f}"] = ("chest", {"facing": f, "connection": "none", "material": "wood"})
         t[f"scala_ab:{f}"] = ("stairs", {"material": "spruce", "facing": f,
                                          "half": "bottom", "shape": "straight"})
+        t[f"botola_ab:{f}"] = ("trapdoor", {"material": "spruce", "facing": f, "half": "bottom", "open": "true",
+                                           "powered": "false"})
+        t[f"affumicatore:{f}"] = ("smoker", {"facing": f, "lit": "false"})
         t[f"leggio:{f}"] = ("lectern", {"facing": f, "has_book": "false", "powered": "false"})
     return t
 
@@ -840,6 +847,91 @@ def disegna_radura(s: Sito) -> Disegno:
     return d
 
 
+def disegna_casa_fungo(s: Sito) -> Disegno:
+    """La casa fungo del concept (docs/concept/casa_fungo): una radura muschiosa 13 x 13 con funghetti e felci, il
+    gambo cavo ottagonale 7 x 7 (vano 5 x 5) con la porta d'abete a sud sotto la pensilina e la lanterna, due finestre
+    con le persiane; la cappella rossa a pois bianchi in tre ordini (11 x 11, 9 x 9, 5 x 5) con il comignolo di
+    ciottoli e il falo' in cima. Dentro, su due piani: sotto l'erboristeria (alambicco su barile, calderone, banco da
+    lavoro, affumicatore, due barili e il primo forziere, la scala a pioli); sopra, sotto la volta, la camera con il
+    letto rosso, tre librerie, il leggio, i funghetti in vaso, la lanterna al colmo e il secondo forziere."""
+    d = Disegno()
+    x, z = s.x, s.z
+    g = s.y - 1                                       # la superficie del muschio
+    rng = _rng(s)
+    _spazio(d, s, 6, 13)
+    d.b(x - 6, g, z - 6, x + 6, g, z + 6, "muschio")
+    # la radura: felci e funghetti sparsi, un po' di staccionata rada
+    for dx in range(-6, 7):
+        for dz in range(-6, 7):
+            if max(abs(dx), abs(dz)) <= 3:
+                continue
+            r = float(rng.random())
+            if r < 0.14:
+                d.p(x + dx, g + 1, z + dz, "felce")
+            elif r < 0.22:
+                d.p(x + dx, g + 1, z + dz, "fungo_r" if rng.random() < 0.5 else "fungo_b")
+            elif r < 0.25:
+                d.p(x + dx, g + 1, z + dz, "tappeto_muschio")
+    for dx in (-6, -4, 4, 6):
+        d.p(x + dx, g + 1, z - 6, "recinto")
+        d.p(x + dx, g + 1, z + 6, "recinto")
+    # il gambo: anello 7 x 7 senza gli spigoli, dal suolo al solaio del cappello; il vano 5 x 5 e' vuoto
+    d.b(x - 2, g, z - 2, x + 2, g, z + 2, "assi_ab")                          # il pavimento
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            if max(abs(dx), abs(dz)) == 3 and not (abs(dx) == 3 and abs(dz) == 3):
+                d.b(x + dx, g + 1, z + dz, x + dx, g + 5, z + dz, "fungo_gambo")
+    d.b(x - 2, g + 1, z - 2, x + 2, g + 5, z + 2, "aria")
+    # la porta d'abete a sud, la pensilina di mezze assi con la lanterna
+    d.p(x, g + 1, z + 3, "porta_ab:south:lower")
+    d.p(x, g + 2, z + 3, "porta_ab:south:upper")
+    d.b(x - 1, g + 3, z + 4, x + 1, g + 3, z + 4, "lastra_ab")
+    d.p(x, g + 2, z + 4, "lanterna_app")
+    # due finestre (est e ovest), alte due, con le persiane aperte ai lati
+    for sg, f in ((-1, "west"), (1, "east")):
+        d.b(x + 3 * sg, g + 2, z, x + 3 * sg, g + 3, z, "vetro_sottile")
+        for dz in (-1, 1):
+            d.b(x + 4 * sg, g + 2, z + dz, x + 4 * sg, g + 3, z + dz, f"botola_ab:{f}")
+    # il cappello: tre ordini sopra il vano; gli ordini bassi coprono anche l'anello del gambo (gronda)
+    def cappa(r_max, dist_max, y0, y1):
+        for dx in range(-r_max, r_max + 1):
+            for dz in range(-r_max, r_max + 1):
+                if max(abs(dx), abs(dz)) <= 2 or (dx * dx + dz * dz) ** 0.5 > dist_max:
+                    continue
+                for y in range(y0, y1 + 1):
+                    pois = (dx * 7 + dz * 13 + y * 5) % 9 == 0
+                    d.p(x + dx, y, z + dz, "fungo_gambo" if pois else "fungo_rosso")
+    cappa(5, 5.6, g + 6, g + 7)
+    cappa(4, 4.6, g + 8, g + 9)
+    d.b(x - 2, g + 10, z - 2, x + 2, g + 10, z + 2, "fungo_rosso")
+    d.p(x + 3, g + 10, z - 3, "ciottoli")                                      # il comignolo
+    d.p(x + 3, g + 11, z - 3, "fuoco")
+    # il solaio del soppalco (mezze assi in alto) col varco della scala
+    d.b(x - 2, g + 5, z - 2, x + 2, g + 5, z + 2, "lastra_ab_alta")
+    d.p(x - 2, g + 5, z - 2, "aria")
+    d.b(x - 2, g + 1, z - 2, x - 2, g + 6, z - 2, "pioli:south")
+    # piano terra: l'erboristeria e l'alchimia, un tappeto rosso al centro
+    d.b(x - 1, g + 1, z, x + 1, g + 1, z + 1, "tappeto")
+    d.p(x + 2, g + 1, z - 2, "barile")
+    d.p(x + 2, g + 2, z - 2, "alambicco")
+    d.p(x + 1, g + 1, z - 2, "calderone")
+    d.p(x + 2, g + 1, z - 1, "banco")
+    d.p(x + 2, g + 1, z, "affumicatore:west")
+    d.p(x - 1, g + 1, z - 2, "barile")
+    d.p(x, g + 1, z - 2, "barile")
+    d.forziere(x - 2, g + 1, z + 1, "casa_fungo", "east")
+    # il soppalco: letto rosso, tre librerie, leggio, vasi di funghetti, lanterna, il secondo forziere
+    d.p(x + 1, g + 6, z + 2, "letto:north:foot")
+    d.p(x + 1, g + 6, z + 1, "letto:north:head")
+    d.b(x - 2, g + 6, z - 1, x - 2, g + 6, z + 1, "libreria")
+    d.p(x - 2, g + 7, z - 1, "vaso_fungo")
+    d.p(x - 2, g + 7, z + 1, "vaso_fungo")
+    d.p(x, g + 6, z - 2, "leggio:south")
+    d.p(x, g + 9, z, "lanterna_app")
+    d.forziere(x + 2, g + 6, z - 2, "casa_fungo", "west")
+    return d
+
+
 # --- 12. Stazione ferroviaria con locomotiva a vapore --------------------------
 
 # --- la stazione da un modello (templates/westernstrainstation.schem), se c'e' -----------------
@@ -1182,6 +1274,8 @@ NOMI = {
     "museo": ("Museo {}", ("delle Meraviglie", "del Viandante")),
     "stazione": ("Stazione {}", ("Centrale",)),
     "mulino": ("Mulino {}", ("del Vento", "della Piana", "di Spighe", "del Mugnaio", "Alto")),
+    "casa_fungo": ("Casa fungo {}", ("del Sottobosco", "dell'Erborista", "dei Pois Bianchi", "della Strega Buona",
+                                      "del Cappello Rosso", "delle Rugiade")),
     "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
                                               "di Foglia Verde")),
     "fattoria": ("Fattoria {}", ("del Grano", "Campo Dorato", "dei Tre Fienili", "della Piana", "del Ruscello",
@@ -1218,6 +1312,8 @@ TIPI: dict[str, dict] = {
                   "nota": "mulino a vento, con le pale rivolte a nord"},
     "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
+    "casa_fungo": {"mezzo": 7, "celle_per": 420_000, "maschera": _m_piatto((M.FORESTA,), 7, 3),
+                   "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),
                     "disegno": disegna_casa_albero, "nota": "casa sull'albero nel bosco"},
     "fattoria":  {"mezzo": 8, "celle_per": 420_000, "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 8, 2),

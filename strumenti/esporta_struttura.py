@@ -728,6 +728,7 @@ def genera_tutto():
     catalogo["megaliti"] = esporta_megaliti()
     catalogo["cimitero"] = esporta_avamposto_chunk("cimitero", "Cimitero con cripta")
     catalogo["portale"] = esporta_avamposto_chunk("portale", "Portale del Nether in rovina")
+    catalogo["casa_fungo"] = esporta_sito("casa_fungo", "Casa fungo abitabile", 20, 18, 20)
     catalogo["grotta"] = esporta_sito("grotta", "Grotta di cristalli", 40, 36, 40, {"fondo": 4})
     catalogo["stazione"] = esporta_sito("stazione", "Stazione con locomotiva", 44, 14, 44)
 

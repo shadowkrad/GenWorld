@@ -72,6 +72,8 @@ class TestPianifica(unittest.TestCase):
     def test_le_case_isolate_del_concept_si_disegnano_con_i_loro_elementi(self):
         attesi = {
             "casa_albero": {"tronco", "pioli:north", "porta_ab:south:lower", "letto:south:head", "scala_ab:north"},
+            "casa_fungo": {"fungo_gambo", "fungo_rosso", "porta_ab:south:lower", "pioli:south", "alambicco",
+                           "affumicatore:west", "letto:north:head", "libreria", "leggio:south", "fuoco", "tappeto"},
             "fattoria": {"terreno_arato", "grano", "acqua", "cancello", "calderone", "fieno", "fornace:east"},
             "maniero": {"tegole", "scala_tegole:south", "mattoni_rossi", "porta_ds:south:lower",
                         "porta_ds_r:south:lower", "muretto", "sbarre", "leggio:south"},
@@ -86,10 +88,20 @@ class TestPianifica(unittest.TestCase):
 
     def test_le_case_isolate_si_pianificano_sul_terreno_giusto(self):
         for tipo, classi in (("casa_albero", (SI.M.FORESTA,)), ("fattoria", (SI.M.PIANURA, SI.M.PRATERIA)),
-                             ("maniero", (SI.M.PRATERIA, SI.M.MONTAGNA))):
+                             ("maniero", (SI.M.PRATERIA, SI.M.MONTAGNA)), ("casa_fungo", (SI.M.FORESTA,))):
             self.assertIn(tipo, SI.TIPI)
             self.assertIsNotNone(SI.TIPI[tipo]["maschera"], tipo)
             self.assertIn(tipo, SI.NOMI)
+
+    def test_la_casa_fungo_ha_due_forzieri_la_cappella_rossa_e_il_vano_vuoto(self):
+        d = SI.disegna(SI.Sito("casa_fungo", 100, 100, 70, 1, "X"))
+        self.assertEqual(sorted((a, b, c) for a, b, c, t in d.forzieri if t == "casa_fungo"),
+                         [(98, 70, 101), (102, 75, 98)])
+        # 12 blocchi d'altezza dalla superficie del muschio (g = 69): comignolo con il falo' a g + 11
+        alti = [p for p in d.prim if p[0] == "B" and p[7] == "fuoco"]
+        self.assertEqual(alti[0][2], 69 + 11)
+        # il vano 5 x 5 e' svuotato (aria) e il gambo e' un anello ottagonale
+        self.assertTrue(any(p[0] == "B" and p[7] == "aria" and p[1] == 98 and p[4] == 102 for p in d.prim))
 
     def test_deterministico(self):
         a, _, _ = siti(3)
