@@ -393,6 +393,17 @@ class TestPosa(unittest.TestCase):
         siepi = sum(1 for dx in range(-8, 9) for dz in range(-8, 9) if b(300 + dx, 70, 300 + dz) == "leaves")
         self.assertGreater(siepi, 60)
 
+    def test_labirinto_radura_5x5_con_selciato_e_lanterne_sui_paletti(self):
+        x = SI.Sito("labirinto", 300, 300, 70, seme=2, nome="L")
+        s, tav, b = self.posa(x, 69)
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                self.assertNotEqual(b(300 + dx, 70, 300 + dz), "leaves", (dx, dz))
+                self.assertEqual(b(300 + dx, 69, 300 + dz), "stone_bricks", (dx, dz))   # mattoni muschiosi
+        for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+            self.assertEqual(b(300 + dx, 70, 300 + dz), "fence", (dx, dz))
+            self.assertEqual(b(300 + dx, 71, 300 + dz), "lantern", (dx, dz))
+
     def test_grotta_scavata_con_acqua_e_pozzo(self):
         x = SI.Sito("grotta", 400, 400, 90, seme=3, nome="G", extra={"fondo": 44})
         s, tav, b = self.posa(x, 89)

@@ -31,3 +31,6 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 - Il labirinto è scavato con DFS da un reticolo perfetto, garantendo che ci sia un unico percorso o percorsi coerenti senza vicoli ciechi isolati.
 - Il sentiero ha larghezza netta di 1 blocco, con siepi alte 3 blocchi che impediscono di scavalcare saltando.
 - La radura centrale offre respiro visivo e accoglie il forziere su zoccolo muschioso.
+
+## Modifica dal gioco, 2026-11-27
+Il proprietario ha rifatto la radura nella mini mappa "Labirinto di siepi" (`genworld/mini_mappe.py`, riletta con `--rileggi`). Riportato nel codice (`siti.disegna_labirinto`) e nel viewer: la radura centrale e' una **piazza 5 x 5** senza siepe, selciata di mattoni muschiosi, con **quattro paletti di staccionata e una lanterna sopra agli angoli** (le due lanterne di prima, dentro il 3 x 3, sono tolte); il forziere resta al centro. Le altre differenze lette (una trentina di colonne di siepe spostate, i valori `distance` delle foglie) sono ritocchi al labirinto casuale: il generatore ne fa uno diverso per ogno sito, quindi non si fissano. Nota: nel mondo i 16 blocchi del bordo della piazza erano "infested mossy stone bricks" (come i mattoni muschiosi, ma ne escono pesciolini d'argento se si rompono): nel codice ho messo i mattoni muschiosi normali.

@@ -324,20 +324,20 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
     dis = SI.TIPI[tipo]["disegno"](s)
     for prim in dis.prim:
         if prim[0] == "P":
-            _, x, y, z, nome, _v = prim
+            _, x, y, z, k_blocco, _v = prim
             if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
-                if nome == "aria":
+                if k_blocco == "aria":
                     out[x, y, z] = 0
                 else:
-                    b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                    b_info = SI.BLOCCHI.get(k_blocco, ("stone", {}))
                     bid = tav._registra(b_info[0], **b_info[1])
                     out[x, y, z] = bid
         elif prim[0] == "E":
-            _, ecx, ecy, ecz, rx, ry, rz, nome, _v = prim
-            if nome == "aria":
+            _, ecx, ecy, ecz, rx, ry, rz, k_blocco, _v = prim
+            if k_blocco == "aria":
                 bid = 0
             else:
-                b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                b_info = SI.BLOCCHI.get(k_blocco, ("stone", {}))
                 bid = tav._registra(b_info[0], **b_info[1])
             for x in range(int(ecx - rx), int(ecx + rx) + 1):
                 for y in range(int(ecy - ry), int(ecy + ry) + 1):
@@ -346,15 +346,15 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
                             if not _v or out[x, y, z] == 0:
                                 out[x, y, z] = bid
         elif prim[0] == "B":
-            _, x0, y0, z0, x1, y1, z1, nome, _v = prim
-            if nome == "aria":
+            _, x0, y0, z0, x1, y1, z1, k_blocco, _v = prim
+            if k_blocco == "aria":
                 for x in range(min(x0, x1), max(x0, x1) + 1):
                     for y in range(min(y0, y1), max(y0, y1) + 1):
                         for z in range(min(z0, z1), max(z0, z1) + 1):
                             if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
                                 out[x, y, z] = 0
             else:
-                b_info = SI.BLOCCHI.get(nome, ("stone", {}))
+                b_info = SI.BLOCCHI.get(k_blocco, ("stone", {}))
                 bid = tav._registra(b_info[0], **b_info[1])
                 for x in range(min(x0, x1), max(x0, x1) + 1):
                     for y in range(min(y0, y1), max(y0, y1) + 1):
@@ -429,6 +429,13 @@ def esporta_castello() -> dict:
     c = CS.Castello(x=250, z=250, ys=90, dx=1, dz=0, nome="Castel Malvento",
                     capo="Re Spettro Aldovrando", specie="scheletro_nero", seme=4)
     return _diorama_a_chunk(CS, c, "Castello in rovina", CS.PROFONDITA + 3, 24)
+
+
+def esporta_fortezza() -> dict:
+    """La fortezza militare (`fortezze.py`, 29 x 29) con il maschio, le torri d'angolo e il cortile."""
+    from genworld import fortezze as FZ
+    f = FZ.Fortezza(x=250, z=250, ys=90, dx=1, dz=0, nome="Barone Rotger", seme=3)
+    return _diorama_a_chunk(FZ, f, "Fortezza militare", 4, 40)
 
 
 def esporta_dungeon() -> dict:
@@ -739,6 +746,13 @@ def genera_tutto():
     catalogo["cimitero"] = esporta_avamposto_chunk("cimitero", "Cimitero con cripta")
     catalogo["portale"] = esporta_avamposto_chunk("portale", "Portale del Nether in rovina")
     catalogo["casa_fungo"] = esporta_sito("casa_fungo", "Casa fungo abitabile", 20, 18, 20)
+    catalogo["piramide"] = esporta_sito("piramide", "Piramide del deserto", 30, 32, 30, None, 15)
+    catalogo["tempio_giungla"] = esporta_sito("tempio_giungla", "Tempio della giungla", 28, 24, 32, None, 8)
+    catalogo["relitto"] = esporta_sito("relitto", "Relitto marino affondato", 32, 22, 18, None, 4, 3)
+    catalogo["rovine_sommerse"] = esporta_sito("rovine_sommerse", "Rovine archeologiche sommerse", 26, 18, 26, None, 4, 3)
+    catalogo["stonehenge"] = esporta_sito("stonehenge", "Grande Stonehenge", 28, 18, 28, None, 8)
+    catalogo["porto"] = esporta_porto()
+    catalogo["fortezza"] = esporta_fortezza()
     catalogo["grotta"] = esporta_sito("grotta", "Grotta di cristalli", 40, 36, 40, {"fondo": 4})
     catalogo["stazione"] = esporta_sito("stazione", "Stazione con locomotiva", 44, 14, 44)
 

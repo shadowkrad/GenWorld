@@ -435,11 +435,14 @@ def disegna_labirinto(s: Sito) -> Disegno:
     # ingresso a sud-ovest, tesoro al centro (la cella piu' lontana dall'ingresso)
     d.b(x0, y, z0 + 1, x0, y + 2, z0 + 1, "aria")
     cx, cz = x0 + lato // 2, z0 + lato // 2
-    d.b(cx - 1, y, cz - 1, cx + 1, y + 2, cz + 1, "aria")
-    d.b(cx - 1, y - 1, cz - 1, cx + 1, y - 1, cz + 1, "mattoni_m")
+    # la radura e' una piazza 5 x 5 (rifatta a mano in gioco sul concept): niente siepe, il selciato di mattoni
+    # muschiosi, quattro paletti di staccionata con una lanterna sopra agli angoli, il forziere nel mezzo
+    d.b(cx - 2, y, cz - 2, cx + 2, y + 2, cz + 2, "aria")
+    d.b(cx - 2, y - 1, cz - 2, cx + 2, y - 1, cz + 2, "mattoni_m")
     d.forziere(cx, y, cz, "mago_tesoro", "south")
-    d.p(cx - 1, y, cz - 1, "lanterna")
-    d.p(cx + 1, y, cz + 1, "lanterna")
+    for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+        d.p(cx + dx, y, cz + dz, "recinto")
+        d.p(cx + dx, y + 1, cz + dz, "lanterna")
     d.creature.append(_combattente(cx + 1, y, cz - 1, "ragno_grotta", s.seme + 1))
     return d
 
