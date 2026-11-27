@@ -406,7 +406,13 @@ class TestPosa(unittest.TestCase):
 
     def test_arena_modifiche_dal_gioco_merli_ingresso_colonne_e_forzieri_doppi(self):
         d = SI.disegna(SI.Sito("arena", 100, 100, 70, 1, "X"))
-        prim = {(p[1], p[2], p[3]): p[7] for p in d.prim if p[0] == "B" and p[1:4] == p[4:7]}
+        prim = {}
+        for p in d.prim:                                    # ogni scatola si espande cella per cella, l'ultima vince
+            if p[0] == "B":
+                for xx in range(p[1], p[4] + 1):
+                    for yy in range(p[2], p[5] + 1):
+                        for zz in range(p[3], p[6] + 1):
+                            prim[(xx, yy, zz)] = p[7]
         # i merli sul filo del muro (y + 4), non sopra i pilastri ne' all'ingresso
         self.assertEqual(prim[(100 + 2, 74, 100 + 12)], "lastra_pietra")
         self.assertNotIn((100, 74, 100 - 12), [k for k, v in prim.items() if v == "lastra_pietra"])
