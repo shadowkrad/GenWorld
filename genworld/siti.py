@@ -127,6 +127,10 @@ def _tavola() -> dict[str, tuple[str, dict]]:
                                 "east": "true", "west": "true", "north": "false", "south": "false"}),
         "filo:z": ("tripwire", {"attached": "true", "disarmed": "false", "powered": "false", "suspended": "false",
                                 "east": "false", "west": "false", "north": "true", "south": "true"}),
+        "foglie_gl": ("leaves", {"material": "jungle", "distance": "1", "persistent": "true",
+                                 "check_decay": "false"}),
+        "bambu": ("bamboo", {"age": "0", "leaves": "none", "stage": "0"}),
+        "smeraldo": ("emerald_block", {}),
         "tappeto_muschio": ("moss_carpet", {}),
         "felce": ("plant", {"plant_type": "fern"}),
         "fungo_r": ("red_mushroom", {}), "fungo_b": ("brown_mushroom", {}),
@@ -172,6 +176,15 @@ def _tavola() -> dict[str, tuple[str, dict]]:
                                                "shape": "straight"})
         t[f"gancio:{f}"] = ("tripwire_hook", {"facing": f, "attached": "true", "powered": "false"})
         t[f"distributore:{f}"] = ("dispenser", {"facing": f, "triggered": "false"})
+        t[f"scala_mattoni_m:{f}"] = ("stairs", {"material": "mossy_stone_brick", "facing": f, "half": "bottom",
+                                                "shape": "straight"})
+        t[f"liana:{f}"] = ("vine", {"north": str(f == "north").lower(), "south": str(f == "south").lower(),
+                                    "east": str(f == "east").lower(), "west": str(f == "west").lower(),
+                                    "up": "false"})
+        t[f"leva:{f}"] = ("lever", {"face": "wall", "facing": f, "powered": "false"})
+        for m in ("lower", "upper"):
+            t[f"porta_ferro:{f}:{m}"] = ("door", {"material": "iron", "facing": f, "half": m, "hinge": "left",
+                                                  "open": "false", "powered": "false"})
         t[f"leggio:{f}"] = ("lectern", {"facing": f, "has_book": "false", "powered": "false"})
     return t
 
@@ -871,6 +884,11 @@ def disegna_piramide(s: Sito) -> Disegno:
     return _f(s)
 
 
+def disegna_tempio_giungla(s: Sito) -> Disegno:
+    from .templi import disegna_tempio_giungla as _f
+    return _f(s)
+
+
 def disegna_casa_fungo(s: Sito) -> Disegno:
     """La casa fungo del concept (docs/concept/casa_fungo): una radura muschiosa 13 x 13 con funghetti e felci, il
     gambo cavo ottagonale 7 x 7 (vano 5 x 5) con la porta d'abete a sud sotto la pensilina e la lanterna, due finestre
@@ -1300,6 +1318,8 @@ NOMI = {
     "mulino": ("Mulino {}", ("del Vento", "della Piana", "di Spighe", "del Mugnaio", "Alto")),
     "piramide": ("Piramide {}", ("del Faraone Dimenticato", "delle Sabbie", "del Sole Nero", "di Amenhotep",
                                  "dei Mille Scarabei")),
+    "tempio_giungla": ("Tempio {}", ("dell'Idolo Verde", "delle Mille Liane", "del Sole Spezzato",
+                                     "di Xibalba", "dei Guardiani Muti")),
     "casa_fungo": ("Casa fungo {}", ("del Sottobosco", "dell'Erborista", "dei Pois Bianchi", "della Strega Buona",
                                       "del Cappello Rosso", "delle Rugiade")),
     "casa_albero": ("Casa sull'albero {}", ("del Gufo", "dello Scoiattolo", "della Quercia Antica", "del Bosco Alto",
@@ -1340,6 +1360,9 @@ TIPI: dict[str, dict] = {
                   "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
     "piramide": {"mezzo": 12, "celle_per": 700_000, "maschera": _m_piatto((M.DESERTO,), 12, 3),
                  "disegno": disegna_piramide, "nota": "piramide del deserto con trappole, scheletri e una cripta"},
+    "tempio_giungla": {"mezzo": 12, "celle_per": 650_000, "maschera": _m_piatto((M.FORESTA,), 12, 4),
+                       "disegno": disegna_tempio_giungla,
+                       "nota": "tempio a gradoni nella giungla, con trappole di frecce, un enigma a leve e un tesoro"},
     "casa_fungo": {"mezzo": 7, "celle_per": 420_000, "maschera": _m_piatto((M.FORESTA,), 7, 3),
                    "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),

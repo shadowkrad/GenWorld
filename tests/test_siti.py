@@ -121,6 +121,21 @@ class TestPianifica(unittest.TestCase):
         # alta 13: dal pavimento (g) alla cima d'oro (g + 12)
         self.assertEqual(max(p[5] for p in d.prim if p[0] == "B" and p[7] != "aria"), 69 + 12)
 
+    def test_il_tempio_della_giungla_ha_quattro_forzieri_le_trappole_e_l_enigma(self):
+        d = SI.disegna(SI.Sito("tempio_giungla", 100, 100, 70, 1, "X"))
+        self.assertEqual(len(d.forzieri), 4)
+        self.assertEqual(sorted(c.specie for c in d.creature), ["ragno_grotta", "scheletro", "scheletro"])
+        self.assertEqual(len(d.distributori), 4)
+        nomi = {p[7] for p in d.prim if p[0] in ("B", "E")}
+        for n in ("filo:x", "gancio:east", "gancio:west", "leva:south", "porta_ferro:south:lower", "smeraldo",
+                  "blocco_oro", "liana:north", "pioli:west", "scala_mattoni_m:north", "vaso_antico", "teschio"):
+            self.assertIn(n, nomi, n)
+        self.assertEqual(sum(1 for p in d.prim if p[7] == "leva:south"), 3)
+        # il fastigio: g + 12 al massimo (g = 69), il fondo del sotterraneo a g - 5
+        alti = [p[5] for p in d.prim if p[0] == "B" and p[7] not in ("aria", "foglie_gl")]
+        self.assertLessEqual(max(alti), 69 + 12)
+        self.assertEqual(min(p[2] for p in d.prim if p[0] == "B" and p[7] == "mattoni_m"), 69 - 5)
+
     def test_deterministico(self):
         a, _, _ = siti(3)
         b, _, _ = siti(3)
