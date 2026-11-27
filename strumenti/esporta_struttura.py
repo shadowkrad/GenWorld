@@ -563,6 +563,98 @@ def esporta_reggia() -> dict:
     return _griglia_a_json(out, tav, nome="Castello monumentale", dx=dx, dy=dy, dz=dz)
 
 
+def _disegni_a_json(disegni: list, nome: str, mg: int = 3, mare: tuple | None = None) -> dict:
+    """Uno o piu' `arredi.Disegno` affiancati lungo x su un prato (o, con `mare=(x_terra, livello)`, su una
+    riva: terra per x < x_terra, acqua oltre, fino a `livello`)."""
+    from genworld import template as TM
+    ver = TM.traduttore((1, 21, 4))
+    modelli = [d.modello(ver) for d in disegni]
+    dx = sum(m.dx for m in modelli) + mg * (len(modelli) + 1)
+    dy = max(m.dy for m in modelli) + (1 if mare is None else 2)
+    dz = max(m.dz for m in modelli) + 2 * mg
+    out = np.zeros((dx, dy + 2, dz), dtype=np.int32)
+    tav = TavolozzaVoxel()
+    terra, erba, acqua = tav.b("dirt"), tav.b("grass_block"), tav.b("water", level="0")
+    if mare is None:
+        out[:, 0, :] = terra
+        out[:, 1, :] = erba
+        base = 2
+    else:
+        x_terra, livello = mare
+        out[:, 0, :] = terra
+        for x in range(dx):
+            if x < x_terra:
+                out[x, 1:livello, :] = terra
+                out[x, livello, :] = erba
+            else:
+                out[x, 1:livello + 1, :] = acqua
+        base = 1
+    cursore = mg
+    for m in modelli:
+        ids = {}
+        for x in range(m.dx):
+            for y in range(m.dy):
+                for z in range(m.dz):
+                    i = int(m.celle[x, y, z])
+                    if i < 0:
+                        continue
+                    n, prop = m.tavolozza[i]
+                    n = n.replace("universal_minecraft:", "")
+                    if n == "air":
+                        continue
+                    if i not in ids:
+                        ids[i] = tav._registra(n, **{k: str(v) for k, v in prop.items()})
+                    out[cursore + x, base + y, mg + z] = ids[i]
+        cursore += m.dx + mg
+    return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy + 2, dz=dz)
+
+
+def esporta_molo() -> dict:
+    from genworld import porti as PO
+    return _disegni_a_json([PO.molo(14)], "Molo di legno", mare=(5, PO.PALI - 1))
+
+
+def esporta_faro() -> dict:
+    from genworld import porti as PO
+    return _disegni_a_json([PO.faro()], "Faro a fasce")
+
+
+def esporta_megaliti() -> dict:
+    from genworld import ruderi as RU
+    return _disegni_a_json([RU.cromlech(3), RU.tempio(3), RU.dolmen(3)], "Megaliti (cromlech, tempio, dolmen)")
+
+
+def esporta_avamposto_chunk(tipo: str, nome: str) -> dict:
+    """Cimitero o portale (`avamposti.posa`, per chunk) su un diorama di prato."""
+    tav = TavolozzaVoxel()
+
+    class FintoScrittore:
+        def __init__(self, t):
+            self._t = t
+            self.id_aria = 0
+
+        def blocco(self, n, **prop):
+            return self._t._registra(n, **prop)
+
+    tav_av = AV.Tavolozza(FintoScrittore(tav))
+    dx, dy, dz = 24, 16, 24
+    out = np.zeros((dx, dy, dz), dtype=np.int32)
+    base_y = 3
+    pietra, terra, erba = tav.b("stone"), tav.b("dirt"), tav.b("grass_block")
+    out[:, base_y - 3, :] = pietra
+    out[:, base_y - 2, :] = terra
+    out[:, base_y - 1, :] = erba
+    av = AV.Avamposto(x=12, z=12, y=base_y, tipo=tipo)
+    for cx in range(0, dx, 16):
+        for cz in range(0, dz, 16):
+            w, d = min(16, dx - cx), min(16, dz - cz)
+            sub = np.zeros((16, dy, 16), dtype=out.dtype)
+            sub[:w, :, :d] = out[cx:cx + w, :, cz:cz + d]
+            AV.posa(sub, tav_av, cx, cz, 0, [av], [0])
+            out[cx:cx + w, :, cz:cz + d] = sub[:w, :, :d]
+    return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
+
+
 def genera_tutto():
     """Genera un catalogo completo di strutture salvate in strumenti/strutture.json."""
     catalogo = {}
@@ -629,6 +721,15 @@ def genera_tutto():
     catalogo["veliero"] = esporta_veliero()
     print("Esportazione castello monumentale (Fase 6)...")
     catalogo["castello_monumentale"] = esporta_reggia()
+
+    print("Esportazione strutture della Fase 6 e dei siti da esplorare...")
+    catalogo["molo"] = esporta_molo()
+    catalogo["faro"] = esporta_faro()
+    catalogo["megaliti"] = esporta_megaliti()
+    catalogo["cimitero"] = esporta_avamposto_chunk("cimitero", "Cimitero con cripta")
+    catalogo["portale"] = esporta_avamposto_chunk("portale", "Portale del Nether in rovina")
+    catalogo["grotta"] = esporta_sito("grotta", "Grotta di cristalli", 40, 36, 40, {"fondo": 4})
+    catalogo["stazione"] = esporta_sito("stazione", "Stazione con locomotiva", 44, 14, 44)
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`
     import shutil

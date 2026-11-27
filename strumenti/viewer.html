@@ -345,6 +345,21 @@
                     <option value="castello">Castello in rovina (cinta, maschio e cripta)</option>
                     <option value="dungeon">Rovina con cripta (dungeon)</option>
                     <option value="veliero">Veliero d'alto mare</option>
+                    <option value="strega">Capanna della strega</option>
+                    <option value="sommersa">Rovine sommerse</option>
+                    <option value="segnale">Torre di segnalazione</option>
+                    <option value="labirinto">Labirinto di siepi</option>
+                    <option value="arena">Arena</option>
+                    <option value="pesca">Capanno di pesca</option>
+                    <option value="radura">Radura dei funghi</option>
+                    <option value="museo">Museo</option>
+                    <option value="molo">Molo di legno</option>
+                    <option value="faro">Faro a fasce</option>
+                    <option value="megaliti">Megaliti (cromlech, tempio, dolmen)</option>
+                    <option value="cimitero">Cimitero con cripta</option>
+                    <option value="portale">Portale del Nether in rovina</option>
+                    <option value="grotta">Grotta di cristalli</option>
+                    <option value="stazione">Stazione con locomotiva</option>
                     <option value="castello_monumentale">Castello monumentale (reggia)</option>
                 </optgroup>
             </select>
@@ -510,6 +525,22 @@
         // Palette colori fedele ai blocchi Minecraft
         const COLORI_BLOCCHI = {
             "air": 0x000000,
+            "sea_lantern": 0xb4d6c9,
+            "magma_block": 0x8a2f0a,
+            "polished_blackstone": 0x353039,
+            "blackstone": 0x2a242b,
+            "netherrack": 0x6f3a3a,
+            "obsidian": 0x14101f,
+            "crying_obsidian": 0x2b0f4f,
+            "gold_block": 0xf6d03e,
+            "amethyst_block": 0x8561c4,
+            "budding_amethyst": 0x7d58b8,
+            "tuff": 0x6b6d63,
+            "coal_block": 0x15151a,
+            "iron_block": 0xd8d8d8,
+            "cobweb": 0xe8e8e8,
+            "emerald_block": 0x2bc561,
+            "raw_gold_block": 0xdba72b,
             "stone": 0x7c7c7c,
             "cobblestone": 0x767676,
             "door": 0x8a633a,
@@ -1063,6 +1094,12 @@
             const color = (v.props && v.props.color) ? v.props.color.toLowerCase() : "";
             const stripped = (v.props && v.props.stripped) ? v.props.stripped.toLowerCase() : "false";
 
+            if (n === "concrete" || n === "concrete_powder") {
+                const CONC = {white: 0xcfd5d6, orange: 0xe06101, magenta: 0xa9309f, light_blue: 0x2389c7, yellow: 0xf1af15,
+                              lime: 0x5ea918, pink: 0xd5658f, gray: 0x36393d, light_gray: 0x7d7d73, cyan: 0x157788,
+                              purple: 0x64209c, blue: 0x2c2e8f, brown: 0x60391c, green: 0x495b24, red: 0x8e2121, black: 0x080a0f};
+                return CONC[color] || CONC.white;
+            }
             if (n === "wool" || n.includes("wool") || n === "carpet" || n === "wall_banner") {
                 if (color && COLORI_BLOCCHI[color + "_wool"]) return COLORI_BLOCCHI[color + "_wool"];
                 if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
