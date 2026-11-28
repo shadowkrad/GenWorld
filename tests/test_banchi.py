@@ -211,6 +211,37 @@ class TestTendoneEMerce(unittest.TestCase):
         self.assertEqual(len(set(sul_fianco.values())), len(E.MERCE))
 
 
+class TestCornice(unittest.TestCase):
+    """La cornice con la merce sul davanti del bancone e' un'entita': item_frame come nel mondo di Alessio."""
+
+    def test_la_cornice_di_riferimento(self):
+        c = banco().cornice()
+        self.assertEqual((c.x, c.y, c.z, c.faccia, c.oggetto), (11.5, 3.5, 9.03125, "south", "wheat"))
+        t = c.nbt_tag()
+        self.assertEqual(str(t["id"]), "minecraft:item_frame")
+        self.assertEqual(int(t["Facing"]), 3)
+        self.assertEqual([int(v) for v in t["block_pos"]], [11, 3, 9])
+        self.assertEqual(str(t["Item"]["id"]), "minecraft:wheat")
+
+    def test_la_cornice_sta_davanti_al_bancone_per_ogni_verso(self):
+        attese = {E.NORD: ("south", 4), E.EST: ("west", 5), E.SUD: ("north", 2), E.OVEST: ("east", 3)}
+        for verso, (faccia, byte) in attese.items():
+            with self.subTest(verso=verso):
+                b = banco(verso=verso)
+                c = b.cornice()
+                blocchi, _, _ = costruisci(b)
+                t = c.nbt_tag()
+                self.assertEqual((c.faccia, int(t["Facing"])), (faccia, {"south": 3, "west": 4, "north": 2, "east": 5}[faccia]))
+                cx, cy, cz = (int(v) for v in t["block_pos"])
+                self.assertNotIn((cx, cy, cz), blocchi)                          # la cella della cornice e' libera
+                fx, fz = {"south": (0, 1), "north": (0, -1), "west": (-1, 0), "east": (1, 0)}[faccia]
+                self.assertEqual(blocchi[(cx - fx, cy, cz - fz)][0], "planks")   # il retro e' il bancone
+
+    def test_la_merce_nella_cornice(self):
+        self.assertEqual({m: banco(merce=m).cornice().oggetto for m in E.MERCE},
+                         {"frutta": "wheat", "carne": "beef", "pesce": "cod", "verdura": "carrot"})
+
+
 class TestBaseDefinitiva(unittest.TestCase):
 
     def test_la_tabella_dei_mestieri_e_a_livello_di_modulo(self):

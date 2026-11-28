@@ -20,3 +20,4 @@ Il proprietario ha rifatto il banco nella mini mappa "Banco del mercato" e l'ho 
 - **Venditore:** sta nel corridoio dietro il bancone (`Banco.posto_venditore`).
 
 **Adattamento:** il disegno non si stira, si gira (i quattro versi). Il banco piu' grande occupa piu' spazio: nei lotti e sulla piazza ne entrano di meno nei posti stretti. **Aperta:** prova in gioco.
+- **Cornice con la merce:** sul davanti del bancone, al centro, c'e' una cornice (`item_frame`) con la merce dentro: grano per la frutta, carne cruda, merluzzo, carota. E' un'entita', non un blocco: l'ho letta dai file delle entita' del tuo mondo e la scrivo con gli abitanti (`banchi.Cornice`). **Nel viewer non si vede** (il catalogo ha solo blocchi).

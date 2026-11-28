@@ -1560,7 +1560,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     abitanti = abitanti + [
         EN.Abitante(x=b.posto_venditore()[0], y=float(b.base), z=b.posto_venditore()[1],
                     mestiere=MERCE_MESTIERE.get(b.merce, "fruttivendolo"), seme=b.seme)
-        for b in banchi]
+        for b in banchi] + [b.cornice() for b in banchi]
 
     # CASE ISOLATE. Vanno dopo tutto il resto perche' il loro criterio e'
     # negativo: dove NON c'e' niente (vedi `_pianifica_isolate`).

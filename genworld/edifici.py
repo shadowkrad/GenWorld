@@ -2796,6 +2796,10 @@ class Banco:
             return Banco.LUNGHEZZA, Banco.PROFONDITA
         return Banco.PROFONDITA, Banco.LUNGHEZZA
 
+    def cornice(self):
+        from .banchi import cornice
+        return cornice(self)
+
     def posto_venditore(self) -> tuple[float, float]:
         from .banchi import posto_venditore
         return posto_venditore(self)

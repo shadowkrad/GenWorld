@@ -55,7 +55,7 @@ def _libera_da_spostare(e) -> bool:
         return False
     if getattr(e, "specie", None) in SPECIE_LIBERE:
         return False
-    if type(e).__name__ in ("Carrello", "Manichino"):
+    if type(e).__name__ in ("Carrello", "Manichino", "Cornice"):
         return False
     return True
 

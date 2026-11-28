@@ -1048,6 +1048,7 @@
             const mprop = (v.props && v.props.material) ? v.props.material.toLowerCase() : "";
             const vprop = (v.props && v.props.variant) ? v.props.variant.toLowerCase() : "";
 
+            if (mprop.endsWith("_wool")) return getSingleMat("wool", col);
             if (n === "grass_block") {
                 const key = "grass_block_6faces";
                 if (MATERIAL_CACHE[key]) return MATERIAL_CACHE[key];
@@ -1116,6 +1117,7 @@
             const color = (v.props && v.props.color) ? v.props.color.toLowerCase() : "";
             const stripped = (v.props && v.props.stripped) ? v.props.stripped.toLowerCase() : "false";
 
+            if (mat.endsWith("_wool") && COLORI_BLOCCHI[mat]) return COLORI_BLOCCHI[mat];   // scale e lastre di lana
             if (n === "concrete" || n === "concrete_powder") {
                 const CONC = {white: 0xcfd5d6, orange: 0xe06101, magenta: 0xa9309f, light_blue: 0x2389c7, yellow: 0xf1af15,
                               lime: 0x5ea918, pink: 0xd5658f, gray: 0x36393d, light_gray: 0x7d7d73, cyan: 0x157788,

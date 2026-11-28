@@ -148,3 +148,64 @@ def disegna(posa, vuoto, tav, b, colori: tuple[str, str], merce: str) -> None:
         gx, gz = _cella(b, 5, v)
         for yy, (nome, prop) in enumerate(pila):
             posa(gx, y + yy, gz, blocco(nome, prop))
+
+
+# --------------------------------------------------------------------------
+# La cornice con la merce sul davanti del bancone (e' un'entita', non un blocco)
+# --------------------------------------------------------------------------
+
+_MERCE_IN_CORNICE = {"frutta": "wheat", "carne": "beef", "pesce": "cod", "verdura": "carrot"}
+_FACCIA = {"north": 2, "south": 3, "west": 4, "east": 5}
+_VERSO = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+
+
+from dataclasses import dataclass  # noqa: E402
+
+
+@dataclass
+class Cornice:
+    """Un `item_frame` sul davanti del bancone con la merce dentro: stessa interfaccia di `Manichino` (`x/y/z` e
+    `nbt_tag()`), cosi' si scrive con gli altri abitanti. `x, y, z` e' il centro della cornice; `faccia` dove guarda."""
+    x: float
+    y: float
+    z: float
+    faccia: str = "south"
+    oggetto: str = "wheat"
+    seme: int = 0
+
+    def nbt_tag(self):
+        import math
+
+        from amulet_nbt import (ByteTag, CompoundTag, DoubleTag, FloatTag, IntArrayTag, IntTag, ListTag, ShortTag,
+                                StringTag)
+
+        from .entita import _uuid
+        fx, fz = _VERSO[self.faccia]
+        cx, cz = math.floor(self.x + fx * 0.46875), math.floor(self.z + fz * 0.46875)   # la cella che la contiene
+        return CompoundTag({
+            "id": StringTag("minecraft:item_frame"),
+            "Pos": ListTag([DoubleTag(self.x), DoubleTag(self.y), DoubleTag(self.z)]),
+            "Motion": ListTag([DoubleTag(0.0), DoubleTag(0.0), DoubleTag(0.0)]),
+            "Rotation": ListTag([FloatTag(0.0), FloatTag(0.0)]),
+            "UUID": _uuid(self.seme),
+            "Facing": ByteTag(_FACCIA[self.faccia]),
+            "block_pos": IntArrayTag([cx, math.floor(self.y), cz]),
+            "Item": CompoundTag({"id": StringTag(f"minecraft:{self.oggetto}"), "count": IntTag(1)}),
+            "ItemRotation": ByteTag(0),
+            "ItemDropChance": FloatTag(1.0),
+            "Air": ShortTag(300),
+            "Fire": ShortTag(0),
+            "Invisible": ByteTag(0),
+            "Fixed": ByteTag(0),
+            "Invulnerable": ByteTag(0),
+            "OnGround": ByteTag(0),
+        })
+
+
+def cornice(b) -> Cornice:
+    """La cornice del banco `b`: davanti al bancone, al centro, rivolta verso il cliente."""
+    gx, gz = _cella(b, 2, PROFONDITA)                     # la cella davanti al bancone, a meta'
+    faccia = _ruota("", {"facing": "south"}, b.verso)["facing"]
+    fx, fz = _VERSO[faccia]
+    return Cornice(x=gx + 0.5 - fx * 0.46875, y=b.base + 0.5, z=gz + 0.5 - fz * 0.46875, faccia=faccia,
+                   oggetto=_MERCE_IN_CORNICE.get(b.merce, "wheat"), seme=b.seme)
