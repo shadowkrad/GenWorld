@@ -1396,9 +1396,25 @@
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.28, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "chain") {
-                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), mat);
+                    // la catena segue il suo asse: x e z sono orizzontali (appese fra due piloni), y e' verticale
+                    const asse = (v.props && v.props.axis) ? v.props.axis : "y";
+                    const dim = asse === "x" ? [1, 0.15, 0.15] : asse === "z" ? [0.15, 0.15, 1] : [0.15, 1, 0.15];
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(dim[0], dim[1], dim[2]), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "banner") {
+                    // lo stendardo in piedi: un'asta e il drappo, girati di rotation * 22,5 gradi
+                    const g = new THREE.Group();
+                    const colB = COLORI_BLOCCHI[((v.props && v.props.color) || "white") + "_wool"] || 0xe9ecec;
+                    const asta = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.9, 0.08), getSingleMat("planks", 0x6f4320));
+                    asta.position.y = 0.95;
+                    g.add(asta);
+                    const drappo = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.06), getSingleMat("wool", colB));
+                    drappo.position.set(0, 1.25, 0.07);
+                    g.add(drappo);
+                    g.rotation.y = -((v.props && parseInt(v.props.rotation, 10)) || 0) * Math.PI / 8;
+                    g.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(g, v, vIdx);
                 } else if (n === "ladder") {
                     const fl = (v.props && v.props.facing) ? v.props.facing : "north";
                     const sx = (fl === "east" || fl === "west") ? 0.12 : 0.8;
