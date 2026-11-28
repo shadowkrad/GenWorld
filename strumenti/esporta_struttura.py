@@ -192,6 +192,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
     if tipologia == "rurale":
         dy = max(dy, base + 12)            # il comignolo arriva a base + 10
+    if tipologia == "bottega":
+        dy = max(dy, base + 19)            # il camino arriva a base + 17
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
     # 1. Diorama di terreno naturale a quota terra (y < base)
@@ -228,6 +230,14 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                 out[x, base - 3, z] = tav.b("mud")
                 out[x, base - 2, z] = water_id
                 out[x, base - 1, z] = water_id
+
+    # il selciato di andesite attorno alla bottega (3 blocchi tutt'attorno), come l'ha disegnato Alessio
+    if tipologia == "bottega":
+        andesite = tav.b("andesite", polished="false")
+        for x in range(casa_x - 3, casa_x + larghezza + 3):
+            for z in range(casa_z - 3, casa_z + profondita + 3):
+                if not (casa_x <= x < casa_x + larghezza and casa_z <= z < casa_z + profondita):
+                    out[x, base - 1, z] = andesite
 
     # 2. Dettagli ambientali per il diorama rurale: quelli di Alessio (sentiero, alberelli, erba alta), rifatti a mano
     #    in gioco il 2026-11-27 e riportati da `ambiente_rurale`

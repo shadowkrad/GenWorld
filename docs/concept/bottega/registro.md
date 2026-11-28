@@ -42,3 +42,16 @@ Nel codice (`edifici._interni_bottega`, relativo alla porta e specchiato se la s
 e mola in fondo, bancone a L di quercia con lastra liscia, barili e cassa delle merci; la scala di quercia corre lungo un muro di fianco
 (vano del solaio aperto); sopra letto rosso, comodino con papavero, armadio, camino di mattoni con il fuoco e tavolo di lastre.
 **Ancora diverso:** manca la panca di scale accanto al tavolo del primo piano in alcune orientazioni, e la scala non ha la balaustra.
+
+
+## Modifica dal gioco, 2026-11-28
+Il proprietario ha rifatto la bottega nella mini mappa "Bottega Artigiana (2 piani)" e l'ho riportata nel codice: ora la bottega ha un disegno a mano, `genworld/botteghe.py` (`costruisci_bottega`), con test in `tests/test_botteghe.py`. Il codice riproduce il suo mondo blocco per blocco (2578 uguali, 0 aggiunti, 0 tolti, 0 cambiati). E' un edificio nuovo, non un ritocco:
+
+- **Tre livelli:** pianterreno di pietra (muri di mattoni di pietra su fondamenta, aperto sul fronte e su un lato), piano di legno che sporge di un blocco (pali d'angolo in tronco, pareti di legno scortecciato, finestre con inferriate e fioriere), sottotetto sotto un tetto alto di scale di ardesia con quattro letti, sedici librerie e tre tavoli da lavoro.
+- **Facciata:** porta doppia a sinistra e a destra un **banco di vendita aperto** (4 blocchi) con bancone di scale e lastre e un tendalino di lastre e botole su due staccionate.
+- **Camino:** una canna di ciottoli lungo la parete, dal pianterreno fino a un cappello di botole in piedi con il fuoco da campo sopra il colmo.
+- **Selciato:** 3 blocchi di andesite tutt'attorno (nel viewer); nel mondo si posa solo dentro il lotto.
+
+**Come si adatta:** e' un disegno di 9 x 9, non si stira. Nel lotto la facciata e' centrata sul lato della strada, la porta guarda `ed.porta`, la profondita' di piu' resta cortile (selciato); un lotto piu' piccolo di 9 usa ancora la bottega parametrica di prima. Il banco del mestiere (fucina, falegname, cartografo...) prende il posto di uno dei tre tavoli da lavoro. La scala di quercia lungo il muro e' sostituita da una scala di scale di abete lungo il muro di fondo, con il vano nel solaio.
+
+**Differenze note:** la bottega ora e' piu' alta (22 blocchi) e il tendalino sporge di tre blocchi fuori dal lotto, nel marciapiede. **Aperta:** prova in gioco.
