@@ -1059,7 +1059,7 @@
                 MATERIAL_CACHE[key] = [side, side, top, bot, side, side];
                 return MATERIAL_CACHE[key];
             }
-            if (n === "log") {
+            if (n === "log" || n === "wood") {
                 const axis = (v.props && v.props.axis) ? v.props.axis : "y";
                 const isStripped = (v.props && v.props.stripped === "true");
                 const key = `log_${axis}_${col}_${isStripped ? 's' : 'r'}`;
@@ -1182,7 +1182,7 @@
                 }
                 return COLORI_BLOCCHI["oak_planks"];
             }
-            if (n === "log") {
+            if (n === "log" || n === "wood") {
                 if (mat) {
                     if (stripped === "true" && COLORI_BLOCCHI[`stripped_${mat}_log`]) return COLORI_BLOCCHI[`stripped_${mat}_log`];
                     if (COLORI_BLOCCHI[mat + "_log"]) return COLORI_BLOCCHI[mat + "_log"];
