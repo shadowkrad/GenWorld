@@ -1314,9 +1314,11 @@
                     stairGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     registraVoxelMesh(stairGroup, v, vIdx);
                 } else if (n === "slab") {
-                    const isTop = (v.props && v.props.half === "top");
-                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 1), mat);
-                    mesh.position.set(v.x - ox + 0.5, v.y + (isTop ? 0.75 : 0.25), v.z - oz + 0.5);
+                    const tipo = (v.props && (v.props.type || v.props.half)) || "bottom";
+                    const isTop = tipo === "top";
+                    const doppia = tipo === "double";
+                    mesh = new THREE.Mesh(new THREE.BoxGeometry(1, doppia ? 1 : 0.5, 1), mat);
+                    mesh.position.set(v.x - ox + 0.5, v.y + (doppia ? 0.5 : isTop ? 0.75 : 0.25), v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
                 } else if (n === "door") {
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
