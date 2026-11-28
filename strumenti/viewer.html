@@ -1303,21 +1303,25 @@
 
                     const facing = (v.props && v.props.facing) ? v.props.facing : "north";
                     const stepY = isTop ? -0.25 : 0.25;
-                    let topStep;
-                    if (facing === "north") {
-                        topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
-                        topStep.position.set(0, stepY, -0.25);
-                    } else if (facing === "south") {
-                        topStep = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), mat);
-                        topStep.position.set(0, stepY, 0.25);
-                    } else if (facing === "west") {
-                        topStep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1), mat);
-                        topStep.position.set(-0.25, stepY, 0);
-                    } else { // east
-                        topStep = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1), mat);
-                        topStep.position.set(0.25, stepY, 0);
+                    // la parte alta sta dal lato di `facing`; le forme d'angolo (outer/inner, left/right) ne tengono un quarto
+                    // o tre quarti. fz/fx: verso di facing; l: verso della sinistra guardando in quel verso.
+                    const F = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[facing] || [0, -1];
+                    const fx = F[0], fz = F[1], lx = fz, lz = -fx;
+                    const forma = (v.props && v.props.shape) || "straight";
+                    const quarto = (cx, cz) => {
+                        const q = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), mat);
+                        q.position.set(cx, stepY, cz);
+                        stairGroup.add(q);
+                    };
+                    const lato = forma.endsWith("left") ? 1 : -1;
+                    if (forma.startsWith("outer")) {
+                        quarto(0.25 * fx + 0.25 * lato * lx, 0.25 * fz + 0.25 * lato * lz);
+                    } else {
+                        const topStep = new THREE.Mesh(new THREE.BoxGeometry(fx ? 0.5 : 1, 0.5, fz ? 0.5 : 1), mat);
+                        topStep.position.set(0.25 * fx, stepY, 0.25 * fz);
+                        stairGroup.add(topStep);
+                        if (forma.startsWith("inner")) quarto(-0.25 * fx + 0.25 * lato * lx, -0.25 * fz + 0.25 * lato * lz);
                     }
-                    stairGroup.add(topStep);
 
                     stairGroup.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     registraVoxelMesh(stairGroup, v, vIdx);
