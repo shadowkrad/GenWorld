@@ -1282,6 +1282,14 @@
             const tagliaX = parseInt(document.getElementById("cut-x").value, 10) || 0;
             const tagliaZ = parseInt(document.getElementById("cut-z").value, 10) || 0;
 
+            const mappaVoxel = new Map(voxels.map(w => [w.x + "," + w.y + "," + w.z, w]));
+            // un blocco "pieno" regge una staccionata; gli altri (scale, lastre, piante, lanterne...) no
+            const NON_PIENI = new Set(["air", "stairs", "slab", "torch", "lantern", "soul_lantern", "flower_pot", "chain", "door", "trapdoor", "ladder",
+                "banner", "wall_banner", "bars", "glass_pane", "stained_glass_pane", "carpet", "candle", "campfire", "bed", "water", "lava",
+                "poppy", "dandelion", "short_grass", "plant", "double_plant", "kelp", "seagrass", "vine", "rail", "lever", "pressure_plate",
+                "tripwire", "tripwire_hook", "head", "button", "sign", "wall_sign", "decorated_pot", "cauldron", "chest", "trapped_chest",
+                "anvil", "bell", "lectern", "grindstone", "lightning_rod", "cactus", "bamboo", "wall", "fence", "fence_gate"]);
+            const BLOCCO_PIENO = w => !NON_PIENI.has(w.name);
             voxels.forEach((v, vIdx) => {
                 if (v.y > maxSlice) return;
                 if (invX ? (tagliaX > 0 && v.x > tagliaX) : v.x < tagliaX) return;
@@ -1499,10 +1507,55 @@
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 0.85), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.02, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
-                } else if (n === "fence" || n === "fence_gate") {
-                    mesh = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), mat);
-                    mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
-                    registraVoxelMesh(mesh, v, vIdx);
+                } else if (n === "fence") {
+                    // il palo e, verso ogni vicino che regge una staccionata (un'altra staccionata, un cancelletto o un blocco
+                    // pieno), due traverse: in gioco il motore ne ricalcola le connessioni, qui si deducono dai vicini
+                    const g = new THREE.Group();
+                    const palo = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1, 0.25), mat);
+                    palo.position.y = 0.5;
+                    g.add(palo);
+                    for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) {
+                        const w = mappaVoxel.get((v.x + dx) + "," + v.y + "," + (v.z + dz));
+                        if (!w || !(w.name === "fence" || w.name === "fence_gate" || BLOCCO_PIENO(w))) continue;
+                        if (w.name === "fence_gate") {          // il cancelletto regge solo se e' girato lungo la staccionata
+                            const fg = (w.props && w.props.facing) || "north";
+                            if ((fg === "north" || fg === "south") !== (dx !== 0)) continue;
+                        }
+                        for (const yy of [0.375, 0.75]) {
+                            const tr = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 0.1, 0.17, dz ? 0.5 : 0.1), mat);
+                            tr.position.set(dx * 0.25, yy, dz * 0.25);
+                            g.add(tr);
+                        }
+                    }
+                    g.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(g, v, vIdx);
+                } else if (n === "fence_gate") {
+                    // il cancelletto: due montanti ai lati; chiuso, due traverse fra l'uno e l'altro; aperto, le traverse
+                    // si ripiegano a fianco dei montanti, in verso perpendicolare al cancello
+                    const g = new THREE.Group();
+                    const fg = (v.props && v.props.facing) || "north";
+                    const lungoX = (fg === "north" || fg === "south");        // il piano del cancello corre lungo x
+                    const aperto = v.props && String(v.props.open) === "true";
+                    for (const lato of [-0.4, 0.4]) {
+                        const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 0.2), mat);
+                        m.position.set(lungoX ? lato : 0, 0.55, lungoX ? 0 : lato);
+                        g.add(m);
+                    }
+                    for (const yy of [0.45, 0.8]) {
+                        if (!aperto) {
+                            const tr = new THREE.Mesh(new THREE.BoxGeometry(lungoX ? 0.6 : 0.1, 0.17, lungoX ? 0.1 : 0.6), mat);
+                            tr.position.y = yy;
+                            g.add(tr);
+                        } else {
+                            for (const lato of [-0.4, 0.4]) {
+                                const tr = new THREE.Mesh(new THREE.BoxGeometry(lungoX ? 0.1 : 0.45, 0.17, lungoX ? 0.45 : 0.1), mat);
+                                tr.position.set(lungoX ? lato : 0.22, yy, lungoX ? 0.22 : lato);
+                                g.add(tr);
+                            }
+                        }
+                    }
+                    g.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(g, v, vIdx);
                 } else {
                     mesh = new THREE.Mesh(cubeGeo, mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
