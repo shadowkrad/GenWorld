@@ -359,7 +359,7 @@ class TestPianificazione(unittest.TestCase):
         self.assertEqual(len(banchi), 4, "mercato non aperto")
         pz, px = citta[0].piazza
         for b in banchi:
-            self.assertLess(np.hypot(b.z + 1 - pz, b.x + 1 - px), 12)
+            self.assertLess(np.hypot((b.z + b.z1) / 2 - pz, (b.x + b.x1) / 2 - px), 12)
 
     def test_i_banchi_non_stanno_dentro_le_case(self):
         ed, _, _, _, _, banchi, *_ = piano([(180, 180, 55)])

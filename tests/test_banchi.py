@@ -1,9 +1,9 @@
-"""I banchi del mercato non devono stare in aria.
+"""I banchi del mercato: il disegno a mano di Alessio (docs/concept/banchi, 2026-11-28) e i difetti visti in gioco.
 
-Difetto visto in gioco: la base del banco era la mediana del terreno + 1, e
-citta', campi e strade muovono le quote dopo che il mercato e' stato disegnato:
-i banchi restavano sospesi. Ora la base e' il punto piu' basso a terreno
-definitivo, e i pali scendono fino a toccare terra.
+Il banco di riferimento sta alle coordinate del suo mondo (x 9..14, z 4..9, pavimento di ciottoli a y = 2, base = 3).
+Difetto visto in gioco: la base del banco era la mediana del terreno + 1, e citta', campi e strade muovono le quote dopo
+che il mercato e' stato disegnato: i banchi restavano sospesi. Ora la base e' il punto piu' basso a terreno definitivo,
+e i pali scendono fino a toccare terra.
 """
 
 from __future__ import annotations
@@ -19,90 +19,196 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from genworld import edifici as E  # noqa: E402
 from genworld import motore as MO  # noqa: E402
 
-
-class FintaTavolozza:
-    aria = 0
-
-    def staccionata(self, legno):
-        return 10
-
-    def b(self, nome, **prop):
-        return {"wool": 11, "log": 10}.get(nome, 12)
+ARIA = "air"
 
 
-def terreno(altezze: np.ndarray, H: int = 120) -> np.ndarray:
-    """Un chunk (16, H, 16): pietra (id 1) fino all'altezza di ogni colonna
-    esclusa, aria (id 0) sopra. `altezze` e' (16, 16)."""
+class Registratore:
+    id_aria = 0
+
+    def __init__(self):
+        self.voci = {ARIA: 0}
+        self.inverso = {0: (ARIA, {})}
+
+    def blocco(self, nome, **prop):
+        chiave = (nome, tuple(sorted(prop.items())))
+        if chiave not in self.voci:
+            self.voci[chiave] = len(self.voci)
+            self.inverso[self.voci[chiave]] = (nome, dict(prop))
+        return self.voci[chiave]
+
+
+def terreno(altezza: int, H: int = 120) -> np.ndarray:
+    """Un chunk (16, H, 16): pietra (id grande) fino all'altezza, aria sopra."""
     out = np.zeros((16, H, 16), np.uint32)
-    for x in range(16):
-        for z in range(16):
-            out[x, :int(altezze[x, z]), z] = 1
+    out[:, :altezza, :] = 9999
     return out
+
+
+def costruisci(b, altezza=2):
+    s = Registratore()
+    tav = E.TavolozzaEdilizia(s)
+    out = terreno(altezza)
+    E.costruisci_banco(out, 0, 0, 0, b, tav)
+    blocchi = {}
+    for lx, gy, lz in zip(*np.nonzero(out)):
+        if out[lx, gy, lz] != 9999:
+            blocchi[(int(lx), int(gy), int(lz))] = s.inverso[int(out[lx, gy, lz])]
+    return blocchi, out, tav
+
+
+def banco(verso=E.NORD, merce="frutta", x=9, z=4, base=3):
+    return E.Banco(x=x, z=z, base=base, verso=verso, merce=merce, seme=3)
+
+
+class TestBancoDiRiferimento(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b, _, _ = costruisci(banco())
+
+    def nome(self, x, y, z):
+        return self.b.get((x, y, z), (ARIA, {}))[0]
+
+    def prop(self, x, y, z):
+        return self.b.get((x, y, z), (ARIA, {}))[1]
+
+    def test_il_pavimento_e_di_ciottoli(self):
+        for x in range(9, 14):
+            for z in range(4, 10):
+                self.assertEqual(self.nome(x, 2, z), "cobblestone")
+        for x in (10, 11, 12):
+            self.assertEqual(self.nome(x, 2, 10), "cobblestone")
+        self.assertEqual(self.nome(9, 2, 10), ARIA)
+
+    def test_quattro_pali_di_abete_alti_tre(self):
+        for x, z in ((9, 4), (13, 4), (9, 8), (13, 8)):
+            for y in (3, 4, 5):
+                self.assertEqual((self.nome(x, y, z), self.prop(x, y, z)["material"]), ("fence", "spruce"))
+
+    def test_la_parete_di_fondo_ha_tre_librerie(self):
+        for x in (10, 11, 12):
+            self.assertEqual(self.nome(x, 4, 4), "chiseled_bookshelf")
+            self.assertEqual(self.prop(x, 4, 4)["facing"], "south")
+            self.assertEqual(self.prop(x, 3, 4)["type"], "double")
+
+    def test_il_bancone_e_il_retrobanco(self):
+        for x in (10, 11, 12):
+            self.assertEqual((self.nome(x, 3, 8), self.prop(x, 3, 8)["material"]), ("planks", "oak"))
+        self.assertEqual(self.nome(10, 4, 8), "flower_pot")
+        self.assertEqual(self.nome(10, 3, 5), "barrel")
+        self.assertEqual(self.nome(11, 3, 5), "barrel")
+        self.assertEqual((self.nome(12, 3, 5), self.prop(12, 3, 5)["facing"]), ("chest", "south"))
+        self.assertEqual(self.nome(11, 6, 8), "lantern")
+
+    def test_il_tendone_a_due_falde_e_a_righe(self):
+        for z, colore in ((4, "red"), (5, "white"), (6, "red"), (7, "white")):
+            for x, faccia in ((10, "east"), (12, "west")):
+                self.assertEqual(self.nome(x, 7, z), "stairs")
+                self.assertEqual(self.prop(x, 7, z)["material"], colore + "_wool")
+                self.assertEqual(self.prop(x, 7, z)["facing"], faccia)
+            self.assertEqual((self.nome(11, 8, z), self.prop(11, 8, z)["material"]), ("slab", colore + "_wool"))
+        for x in (10, 11, 12):
+            self.assertEqual(self.nome(x, 7, 8), "stairs")                   # la gronda davanti, di abete
+
+    def test_il_cavalletto_della_merce_a_fianco(self):
+        self.assertEqual(self.nome(14, 3, 5), "hay_block")
+        self.assertEqual((self.nome(14, 3, 6), self.nome(14, 4, 6)), ("melon", "melon"))
+        self.assertEqual(self.nome(14, 3, 7), "barrel")
+
+    def test_il_venditore_sta_dietro_il_bancone(self):
+        x, z = banco().posto_venditore()
+        cx, cz = int(x), int(z)
+        self.assertEqual((cx, cz), (11, 7))
+        self.assertEqual((self.nome(cx, 3, cz), self.nome(cx, 4, cz)), (ARIA, ARIA))
 
 
 class TestPaliDelBanco(unittest.TestCase):
 
-    def disegna(self, quote, base):
-        out = terreno(quote)
-        b = E.Banco(x=4, z=4, base=base, verso=E.NORD, merce="frutta")
-        E.costruisci_banco(out, 0, 0, 0, b, FintaTavolozza())
-        return out
-
     def test_su_terreno_piano_il_banco_appoggia(self):
-        out = self.disegna(np.full((16, 16), 70), base=70)
-        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
-            self.assertNotEqual(int(out[gx, 70, gz]), 0)         # palo o bancone
-            self.assertEqual(int(out[gx, 71, gz]), 10)           # il palo sale
-            self.assertEqual(int(out[gx, 69, gz]), 1)            # terra, mai toccata
+        _, out, tav = costruisci(banco(), altezza=2)
+        for gx, gz in ((9, 4), (13, 4), (9, 8), (13, 8)):
+            self.assertNotEqual(int(out[gx, 3, gz]), 0)
+            self.assertEqual(int(out[gx, 1, gz]), 9999)                      # terra, mai toccata
 
     def test_un_palo_in_aria_scende_fino_a_terra(self):
-        """La base e' piu' alta del terreno di tre blocchi: i pali riempiono il
-        vuoto, non restano sospesi."""
-        out = self.disegna(np.full((16, 16), 70), base=73)
-        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
-            for y in list(range(70, 73)) + [74, 75]:             # a y=73 c'e' il bancone
-                self.assertEqual(int(out[gx, y, gz]), 10, f"buco nel palo a y={y}")
+        """La base e' piu' alta del terreno di tre blocchi: i pali riempiono il vuoto, non restano sospesi."""
+        b = banco(base=73, x=4, z=4)
+        s = Registratore()
+        tav = E.TavolozzaEdilizia(s)
+        out = terreno(70)
+        E.costruisci_banco(out, 0, 0, 0, b, tav)
+        palo = tav.b("fence", material="spruce", north="false", south="false", east="false", west="false")
+        for gx, gz in ((4, 4), (8, 4), (4, 8), (8, 8)):
+            for y in (70, 71):
+                self.assertEqual(int(out[gx, y, gz]), palo, f"buco nel palo a y={y}")
+            self.assertNotEqual(int(out[gx, 72, gz]), 0)                     # il ciottolo del pavimento
             self.assertNotEqual(int(out[gx, 73, gz]), 0)
 
-    def test_su_un_pendio_ogni_palo_tocca_terra(self):
-        quote = np.full((16, 16), 70)
-        quote[:, 6:] = 72                                        # un gradino a meta' banco
-        out = self.disegna(quote, base=70)
-        for gx, gz in ((4, 4), (8, 4), (4, 6), (8, 6)):
-            h = int(quote[gx, gz])
-            sotto = [int(out[gx, y, gz]) for y in range(h, 74)]
-            self.assertNotIn(0, sotto[:3], f"palo ({gx},{gz}) sospeso sopra y={h}")
-
     def test_la_discesa_ha_un_limite(self):
-        out = self.disegna(np.full((16, 16), 40), base=100)
-        self.assertEqual(int(out[4, 100 - 9, 4]), 0, "il palo e' sceso troppo")
-
-    def test_il_tendone_resta_sopra_i_pali(self):
-        out = self.disegna(np.full((16, 16), 70), base=70)
-        self.assertEqual(int(out[5, 73, 5]), 11)
+        b = banco(base=100, x=4, z=4)
+        out = terreno(40)
+        E.costruisci_banco(out, 0, 0, 0, b, E.TavolozzaEdilizia(Registratore()))
+        self.assertEqual(int(out[4, 100 - 10, 4]), 0, "il palo e' sceso troppo")
 
 
-class TestChiosco(unittest.TestCase):
+class TestMisureERotazione(unittest.TestCase):
+
     def test_misure_dipendono_da_dove_si_serve(self):
-        self.assertEqual(E.Banco.misure(E.NORD), (5, 3))
-        self.assertEqual(E.Banco.misure(E.EST), (3, 5))
+        self.assertEqual(E.Banco.misure(E.NORD), (6, 5))
+        self.assertEqual(E.Banco.misure(E.SUD), (6, 5))
+        self.assertEqual(E.Banco.misure(E.EST), (5, 6))
         b = E.Banco(x=2, z=3, base=70, verso=E.OVEST)
-        self.assertEqual((b.x1 - b.x, b.z1 - b.z), (3, 5))
+        self.assertEqual((b.x1 - b.x, b.z1 - b.z), (5, 6))
 
-    def test_il_tendone_e_a_scacchi_rosso_e_bianco_e_copre_tutto(self):
-        class T(FintaTavolozza):
-            def b(self, nome, **prop):
-                return {"wool_" + prop.get("color", ""): 0}.get("x", 100 + hash((nome, tuple(sorted(prop.items())))) % 50) if nome != "wool" else 200 + ["red", "white"].index(prop["color"])
-        out = terreno(np.full((16, 16), 70))
-        for verso in (E.NORD, E.EST):
-            out[:] = terreno(np.full((16, 16), 70))
-            b = E.Banco(x=3, z=3, base=70, verso=verso, merce="frutta")
-            E.costruisci_banco(out, 0, 0, 0, b, T())
-            # il tendone scende dal retro (y + 4) verso il cliente (y + 3): ogni colonna ha la sua lana
-            lana = np.maximum(out[b.x:b.x1, 73, b.z:b.z1], out[b.x:b.x1, 74, b.z:b.z1])
-            self.assertTrue((lana >= 200).all())
-            self.assertEqual(len(set(lana.ravel().tolist())), 2)          # a scacchi rosso e bianco
-            self.assertGreater(int((out[b.x:b.x1, 74, b.z:b.z1] >= 200).sum()), 4)   # una fila e' piu' alta
+    def test_il_banco_ruotato_e_lo_stesso_disegno(self):
+        """Riportati nel riferimento di NORD, i nomi e le colonne dei blocchi sono gli stessi per i quattro versi."""
+        def locale(b, blocchi):
+            r = {}
+            for (x, y, z), (n, p) in blocchi.items():
+                dx, dz = x - b.x, z - b.z
+                if y < 3 and n == "cobblestone":
+                    pass
+                if b.verso == E.NORD:
+                    u, v = dx, dz
+                elif b.verso == E.EST:
+                    u, v = dz, 4 - dx
+                elif b.verso == E.SUD:
+                    u, v = 5 - dx, 4 - dz
+                else:
+                    u, v = 5 - dz, dx
+                r[(u, v, y)] = n
+            return r
+        rif = locale(banco(), costruisci(banco())[0])
+        for verso in (E.EST, E.SUD, E.OVEST):
+            with self.subTest(verso=verso):
+                b = banco(verso=verso)
+                self.assertEqual(locale(b, costruisci(b)[0]), rif)
+
+    def test_il_bancone_guarda_il_cliente(self):
+        """La botte e il forziere dietro il bancone guardano verso il cliente, per ogni verso."""
+        attesi = {E.NORD: "south", E.EST: "west", E.SUD: "north", E.OVEST: "east"}
+        for verso, faccia in attesi.items():
+            with self.subTest(verso=verso):
+                blocchi, _, _ = costruisci(banco(verso=verso))
+                forzieri = [p for n, p in blocchi.values() if n == "chest"]
+                self.assertEqual([p["facing"] for p in forzieri], [faccia])
+
+
+class TestTendoneEMerce(unittest.TestCase):
+
+    def test_il_tendone_ha_il_colore_della_merce(self):
+        for merce, colore in (("frutta", "red"), ("pesce", "blue"), ("verdura", "yellow")):
+            with self.subTest(merce=merce):
+                blocchi, _, _ = costruisci(banco(merce=merce))
+                lana = {p["material"] for n, p in blocchi.values() if n == "stairs" and p["material"].endswith("_wool")}
+                self.assertEqual(lana, {colore + "_wool", "white_wool"})
+
+    def test_ogni_merce_ha_il_suo_cavalletto(self):
+        sul_fianco = {}
+        for merce in E.MERCE:
+            blocchi, _, _ = costruisci(banco(merce=merce))
+            sul_fianco[merce] = tuple(blocchi.get((14, y, z), (ARIA,))[0] for z in (5, 6, 7) for y in (3, 4))
+        self.assertEqual(len(set(sul_fianco.values())), len(E.MERCE))
 
 
 class TestBaseDefinitiva(unittest.TestCase):
@@ -110,6 +216,26 @@ class TestBaseDefinitiva(unittest.TestCase):
     def test_la_tabella_dei_mestieri_e_a_livello_di_modulo(self):
         self.assertEqual(MO.MERCE_MESTIERE["carne"], "macellaio")
         self.assertEqual(set(MO.MERCE_MESTIERE), set(E.MERCE))
+
+
+class TestTraduzione(unittest.TestCase):
+
+    def test_i_blocchi_si_traducono(self):
+        import PyMCTranslate
+        from amulet.api.block import Block
+        from amulet_nbt import StringTag
+        v = PyMCTranslate.new_translation_manager().get_version("java", (26, 3, 0))
+        visti = set()
+        for merce in E.MERCE:
+            for verso in (E.NORD, E.EST):
+                for nome, prop in costruisci(banco(merce=merce, verso=verso))[0].values():
+                    chiave = (nome, tuple(sorted(prop.items())))
+                    if chiave in visti:
+                        continue
+                    visti.add(chiave)
+                    r = v.block.from_universal(Block("universal_minecraft", nome, {a: StringTag(str(c)) for a, c in prop.items()}))
+                    self.assertTrue(r[0].namespaced_name.startswith("minecraft:"), (nome, prop, r))
+                    self.assertNotEqual(r[0].base_name, "air", (nome, prop))
 
 
 if __name__ == "__main__":

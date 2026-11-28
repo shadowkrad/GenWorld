@@ -1558,7 +1558,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     for b in banchi:
         b.base = int(h[b.z:b.z1, b.x:b.x1].min())
     abitanti = abitanti + [
-        EN.Abitante(x=b.x + 1.5, y=float(b.base), z=b.z + 1.5,
+        EN.Abitante(x=b.posto_venditore()[0], y=float(b.base), z=b.posto_venditore()[1],
                     mestiere=MERCE_MESTIERE.get(b.merce, "fruttivendolo"), seme=b.seme)
         for b in banchi]
 
