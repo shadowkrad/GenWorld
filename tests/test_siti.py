@@ -61,13 +61,53 @@ class TestPianifica(unittest.TestCase):
     def test_il_santuario_e_una_cappella_chiusa_col_baule_dove_lo_cerca_il_libro(self):
         x = SI.Sito("santuario", 100, 100, 70, 1, "S")
         d = SI.disegna(x)
-        self.assertEqual([(a, b, c, t) for a, b, c, t in d.forzieri], [(100, 71, 99, "santuario")])
-        nomi = {p[7] for p in d.prim if p[0] == "B"}
-        for n in ("ciottoli_m", "tegole", "scala_tegole:east", "campana_app", "leggio:south", "porta_ds:south:lower"):
-            self.assertIn(n, nomi, n)
-        # le pareti sono chiuse: dietro e sui fianchi non c'e' un varco (a parte le finestre)
-        muro_fondo = [p for p in d.prim if p[0] == "B" and p[7] in ("mattoni", "mattoni_m") and p[3] == 97]
-        self.assertGreater(len(muro_fondo), 15)
+        self.assertEqual([(a, b, c, t) for a, b, c, t in d.forzieri], [(96, 71, 96, "santuario")])
+        blocchi = self.blocchi(d)
+        # la cappella di Alessio: porta doppia sulla facciata a sud, due campane, tappeto rosso, due leggii, tetto d'ardesia
+        for dx in (-1, 0):
+            self.assertEqual((blocchi[(100 + dx, 71, 103)][0], blocchi[(100 + dx, 72, 103)][0]), ("door", "door"))
+        self.assertEqual([blocchi[(100 + dx, 80, 103)][0] for dx in (-1, 0)], ["bell", "bell"])
+        self.assertEqual([blocchi[(100 + dx, 71, 97)][0] for dx in (-1, 0)], ["lectern", "lectern"])
+        self.assertEqual(blocchi[(99, 71, 100)], ("carpet", {"color": "red"}))
+        self.assertEqual(blocchi[(95, 75, 100)][1]["material"], "deepslate_tile")
+        self.assertEqual(blocchi[(96, 71, 96)][0], "chest")
+        # le pareti sono chiuse: dietro e sui fianchi non c'e' un varco a parte le finestre e le inferriate
+        for dx in range(-4, 4):
+            self.assertIn(blocchi[(100 + dx, 73, 95)][0], ("stone_bricks", "stained_glass_pane", "bars"), dx)
+        for dz in range(-4, 4):
+            for lato in (-5, 4):
+                self.assertNotEqual(blocchi.get((100 + lato, 72, 100 + dz), ("air",))[0], "air", (lato, dz))
+
+    @staticmethod
+    def blocchi(d):
+        """Le primitive di un disegno come {(x, y, z): (nome, proprieta')}, l'ultima vince."""
+        r = {}
+        for p in d.prim:
+            if p[0] != "B":
+                continue
+            _, x0, y0, z0, x1, y1, z1, k, _v = p
+            info = SI.BLOCCHI.get(k)
+            for x in range(x0, x1 + 1):
+                for y in range(y0, y1 + 1):
+                    for z in range(z0, z1 + 1):
+                        r[(x, y, z)] = info
+        return r
+
+    def test_il_santuario_si_traduce_e_sta_nel_suo_ingombro(self):
+        import PyMCTranslate
+        from amulet.api.block import Block
+        from amulet_nbt import StringTag
+        v = PyMCTranslate.new_translation_manager().get_version("java", (26, 3, 0))
+        x = SI.Sito("santuario", 100, 100, 70, 1, "S")
+        blocchi = self.blocchi(SI.disegna(x))
+        m = SI.TIPI["santuario"]["mezzo"]
+        for (bx, by, bz), (nome, prop) in blocchi.items():
+            self.assertLessEqual(abs(bx - 100), m)
+            self.assertLessEqual(abs(bz - 100), m)
+        for nome, prop in {(n, tuple(sorted(p.items()))) for n, p in blocchi.values() if n != "air"}:
+            r = v.block.from_universal(Block("universal_minecraft", nome, {a: StringTag(str(c)) for a, c in prop}))
+            self.assertTrue(r[0].namespaced_name.startswith("minecraft:"), (nome, prop))
+            self.assertNotEqual(r[0].base_name, "air", (nome, prop))
 
     def test_le_case_isolate_del_concept_si_disegnano_con_i_loro_elementi(self):
         attesi = {
@@ -314,7 +354,7 @@ class TestAltro(unittest.TestCase):
         self.assertEqual(len(ultimi), 1)
         # le posizioni sono quelle del forziere del santuario
         for x in sant:
-            self.assertIn((x.x - LATO // 2, x.y + 1, x.z - 1 - LATO // 2), libri)
+            self.assertIn((x.x - 4 - LATO // 2, x.y + 1, x.z - 4 - LATO // 2), libri)
 
     def test_nessun_libro_con_un_solo_santuario(self):
         cls, h = mondo()

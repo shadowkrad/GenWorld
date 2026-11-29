@@ -30,3 +30,13 @@ Confrontati `concept.jpg`, `retro.jpg` e `interno.jpg` con `viste_costruito/pian
 - quattro panche d'abete in navata (due per lato, rivolte alla navata) e due lanterne appese in fondo;
 - finestra stretta alta tre sulla parete posteriore.
 Restano: gradino rialzato dell'altare (il baule deve restare in `(x, y + 1, z - 1)` per i libri), porta ad arco, fontana di mattoni.
+
+## Modifica dal gioco, 2026-11-29
+Il proprietario ha rifatto il santuario nella mini mappa "Santuario dei Pellegrini" e l'ho riportato nel codice: ora ha un disegno a mano, `genworld/santuari.py` (richiamato da `siti.disegna_santuario`), con test in `tests/test_siti.py`. Il codice riproduce il suo mondo blocco per blocco (1643 uguali, 0 aggiunti, 0 tolti, 0 cambiati). E' un edificio nuovo, piu' grande del concept:
+
+- **Cappella 10 x 9** di mattoni di pietra (non piu' 7 x 7), alta e chiusa, piede di ciottoli muschiosi, finestre a vetri e inferriate, tetto a capanna d'ardesia con la cresta lungo nord-sud.
+- **Campanile a vela** sulla facciata con **due campane** e la croce di muretti; porta doppia di abete.
+- **Dentro:** navata col tappeto rosso largo due, **due leggii** affiancati sull'altare con le candele, panche di scale, lanterne alle pareti; il baule dei pellegrini e' in un angolo in fondo (non piu' dietro l'altare).
+- **Sagrato** di ciottoli davanti, piu' profondo (fino a 9 blocchi dal centro), con panche di ciottoli, lampioni a braccio e candele.
+
+**Cosa cambia nel codice:** il baule dei pellegrini ora sta a `(x - 4, y + 1, z - 4)` (`santuari.BAULE`) e `libri_pellegrini` lo cerca li'; l'ingombro (`mezzo`) sale da 6 a 9 e la maschera del terreno chiede un'area piatta piu' larga (6), quindi i santuari nascono su meno posti. Lo `_spazio` pulito attorno e' 19 x 19. **Aperta:** prova in gioco; il disegno non si gira (la facciata guarda sempre a sud).
