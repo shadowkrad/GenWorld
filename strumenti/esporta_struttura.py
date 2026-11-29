@@ -177,6 +177,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     else:
         casa_x = 7                      # margine per la gronda (fino a 3 blocchi), lo sbalzo, i balconi, il pozzo, il recinto
         casa_z = 7
+        if tipologia == "fucina":       # dove l'ha messa Alessio nel suo mondo (x 6..17, z 7..18)
+            casa_x = 6
         dx = larghezza + 14
         dz = profondita + 14
     base = 4
@@ -194,6 +196,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 12)            # il comignolo arriva a base + 10
     if tipologia == "bottega":
         dy = max(dy, base + 19)            # il camino arriva a base + 17
+    if tipologia == "fucina":
+        dy = max(dy, base + 12)            # il camino arriva a base + 10
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
     # 1. Diorama di terreno naturale a quota terra (y < base)
@@ -238,6 +242,11 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             for z in range(casa_z - 3, casa_z + profondita + 3):
                 if not (casa_x <= x < casa_x + larghezza and casa_z <= z < casa_z + profondita):
                     out[x, base - 1, z] = andesite
+
+    # la ghiaia del vialetto che arriva alla fucina dalla strada (fuori dal lotto, due blocchi davanti alla facciata)
+    if tipologia == "fucina":
+        for x in (casa_x + 6, casa_x + 7):
+            out[x, base - 1, casa_z - 1] = tav.b("gravel")
 
     # 2. Dettagli ambientali per il diorama rurale: quelli di Alessio (sentiero, alberelli, erba alta), rifatti a mano
     #    in gioco il 2026-11-27 e riportati da `ambiente_rurale`
@@ -743,7 +752,7 @@ def genera_tutto():
         ("bottega", "prato", 9, 9, 2),
         ("graticcio", "bosco", 9, 10, 2),
         ("locanda", "bosco", 12, 12, 2),
-        ("fucina", "montagna", 10, 10, 1),
+        ("fucina", "montagna", 12, 12, 1),
         ("mulino", "prato", 14, 12, 2),
         ("ranch", "prato", 14, 12, 1),
         ("patrizio", "nobile", 13, 20, 2),

@@ -484,6 +484,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         from .botteghe import costruisci_bottega
         if costruisci_bottega(posa, tav, ed):
             return
+    if getattr(ed, "tipologia", "") == "fucina":
+        from .fucine import posa_fucina
+        if posa_fucina(posa, tav, ed):
+            return
     if getattr(ed, "tipologia", "") == "rurale":
         from .casette import costruisci_rurale
         costruisci_rurale(posa, vuota, tav, pal, ed)

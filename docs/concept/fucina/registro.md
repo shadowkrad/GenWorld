@@ -36,3 +36,17 @@ Nel codice ora: barili del carbone (uno impilato), banco da lavoro con la lanter
 di fondo (o sul fianco, quando la forgia sta gia' sul fondo), pozzetto di lava a filo del pavimento con orlo di mattoni di pietra.
 **Ancora diverso dal concept:** la forgia sta accanto al camino (sul fianco), non al centro del muro di fondo; mancano i manichini
 (`armor_stand` e' un'entita') e la scaffalatura degli attrezzi.
+
+
+## Modifica dal gioco, 2026-11-29
+Il proprietario ha rifatto la fucina nella mini mappa "Fucina del Fabbro (montagna)" e l'ho riportata nel codice: ora la fucina ha un disegno a mano, `genworld/fucine.py` (`posa_fucina`), con test in `tests/test_fucine.py`. Il codice riproduce il suo mondo blocco per blocco (2423 uguali, 0 aggiunti, 0 tolti, 0 cambiati). E' un edificio nuovo, non un ritocco:
+
+- **Tettoia 12 x 12:** pali d'angolo e di mezzeria di abete, retro e lato destro di mattoni di pietra (qualcuno crepato), staccionate di abete a sinistra e sul davanti, travi di abete sotto il tetto con lanterne appese a catene.
+- **Tetto a L d'ardesia:** scale di ardesia a mattoni su tre file (quota 10..12), due falde che si incrociano, lunga una verso il fondo e una verso destra.
+- **Camino:** una canna di mattoni rossi lungo il muro di destra, dal focolare fino a 10 blocchi sopra il pavimento, con sei botole di abete e un fuoco da campo in cima.
+- **Forgia e officina:** altoforno e forno nel muro di destra, incudine al centro del cortile coperto, vasca di tempra, mola, banco da lavoro, due forzieri e quattro barili, legnaia di barili contro la staccionata di sinistra, vaso di fiori.
+- **Cortile:** terra battuta (terra grossolana), terra e ghiaia a chiazze e un vialetto di ghiaia che arriva dalla strada; il resto e' erba.
+
+**Come si adatta:** e' un disegno di 12 x 12, non si stira. Nel lotto la facciata e' centrata sul lato della strada e la porta guarda `ed.porta`; un lotto piu' piccolo di 12 usa ancora la fucina parametrica di prima (10 x 10 con altoforno, lava e ceppo). Il disegno non ha nessuna entita': i manichini della scheda non ci sono.
+
+**Differenze note con la scheda:** niente pozzetto di lava, niente manichini, niente armature in mostra; i pali non sono di quercia scura ma di abete. **Aperta:** prova in gioco; la scheda va rivista da Gemini con il nuovo disegno.
