@@ -630,6 +630,7 @@
             "polished_andesite": 0x848486,
             "granite": 0x956756,
             "diorite": 0xbfbfbf,
+            "polished_diorite": 0xc9c6c0,
             "gravel": 0x837f7f,
             "sand": 0xd9cb9e,
             "red_sand": 0xbe6721,
@@ -1073,7 +1074,7 @@
                 MATERIAL_CACHE[key] = arr;
                 return arr;
             }
-            if (n === "glass" || n === "glass_pane") return getSingleMat("glass", col, true, 0.75);
+            if (n === "glass" || n === "glass_pane" || n === "stained_glass" || n === "stained_glass_pane") return getSingleMat("glass", col, true, 0.75);
             if (n === "bars") return getSingleMat("bars", col, true, 0.9);
             if (n === "water") return getSingleMat("water", col, true, 0.65);
             if (n === "trapdoor") return getSingleMat("trapdoor", col);
@@ -1098,6 +1099,9 @@
             if (n.includes("brick") || mprop.includes("brick")) {
                 if (vprop === "cracked") return getSingleMat("stone_bricks_cracked", col);
                 return getSingleMat("stone_bricks", col);
+            }
+            if ((n === "stairs" || n === "slab" || n === "wall") && /stone|cobble|brick|diorite|andesite|granite|deepslate|sandstone|quartz|prismarine|blackstone|tuff|basalt/.test(mprop)) {
+                return getSingleMat(mprop.includes("cobble") ? "cobblestone" : mprop.includes("brick") ? "stone_bricks" : "stone", col);
             }
             if (n === "planks" || n === "stairs" || n === "slab" || n === "fence" || n === "fence_gate" || n === "ladder") return getSingleMat("planks", col);
             if (n === "farmland") return getSingleMat("farmland", col);
@@ -1128,6 +1132,10 @@
                 if (color && COLORI_BLOCCHI[color + "_wool"]) return COLORI_BLOCCHI[color + "_wool"];
                 if (COLORI_BLOCCHI[n]) return COLORI_BLOCCHI[n];
                 return COLORI_BLOCCHI["white_wool"];
+            }
+            if (n === "stained_glass" || n === "stained_glass_pane") {
+                if (color && COLORI_BLOCCHI[color + "_wool"]) return COLORI_BLOCCHI[color + "_wool"];
+                return COLORI_BLOCCHI["glass_pane"];
             }
             if (n === "terracotta" || n === "stained_terracotta") {
                 if (color && COLORI_BLOCCHI[color + "_terracotta"]) return COLORI_BLOCCHI[color + "_terracotta"];
@@ -1297,7 +1305,7 @@
 
                 const col = risolviColore(v);
                 const n = v.name;
-                const isTransp = (n === "glass" || n === "glass_pane" || n === "water" || n === "bars");
+                const isTransp = (n === "glass" || n === "glass_pane" || n === "stained_glass" || n === "stained_glass_pane" || n === "water" || n === "bars");
 
                 // Geometria e materiale texturizzato
                 let mesh;
@@ -1454,7 +1462,26 @@
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, sh, 1.0), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + sh / 2, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
-                } else if (n === "wall" || (n.includes("wall") && n !== "wall_banner")) {
+                } else if (n === "wall") {
+                    // il muretto: un pilastrino e, verso ogni vicino che lo regge (un altro muretto, un cancelletto, un blocco
+                    // pieno), un braccio piu' basso e largo come in gioco
+                    const g = new THREE.Group();
+                    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 0.5), mat);
+                    pil.position.y = 0.5;
+                    g.add(pil);
+                    let quanti = 0, lungoX = false, lungoZ = false;
+                    for (const [dx, dz] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) {
+                        const w = mappaVoxel.get((v.x + dx) + "," + v.y + "," + (v.z + dz));
+                        if (!w || !(w.name === "wall" || w.name === "fence_gate" || BLOCCO_PIENO(w))) continue;
+                        quanti++;
+                        if (dx) lungoX = true; else lungoZ = true;
+                        const br = new THREE.Mesh(new THREE.BoxGeometry(dx ? 0.5 : 0.375, 0.875, dz ? 0.5 : 0.375), mat);
+                        br.position.set(dx * 0.25, 0.4375, dz * 0.25);
+                        g.add(br);
+                    }
+                    g.position.set(v.x - ox + 0.5, v.y, v.z - oz + 0.5);
+                    registraVoxelMesh(g, v, vIdx);
+                } else if (n.includes("wall") && n !== "wall_banner") {
                     mesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.0, 0.55), mat);
                     mesh.position.set(v.x - ox + 0.5, v.y + 0.5, v.z - oz + 0.5);
                     registraVoxelMesh(mesh, v, vIdx);
