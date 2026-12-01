@@ -183,6 +183,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
+        if tipologia == "pescatore":    # la palafitta di Alessio: x 1..17, z 10..21, in un diorama di 23 x 27
+            casa_x, casa_z, dx, dz = 1, 10, 23, 27
     base = 4
     
     ed = E.Edificio(
@@ -192,12 +194,16 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         tipologia=tipologia,
         porta=porta_ed
     )
+    if tipologia == "pescatore":        # sul lago: il pelo dell'acqua e' a y = 3, la palafitta due blocchi sopra
+        ed.base, ed.palafitta, ed.fondale = base + 1, True, base - 3
 
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
     if tipologia == "rurale":
         dy = max(dy, base + 12)            # il comignolo arriva a base + 10
     if tipologia == "bottega":
         dy = max(dy, base + 19)            # il camino arriva a base + 17
+    if tipologia == "pescatore":
+        dy = max(dy, base + 12)            # il tetto arriva a base + 10
     if tipologia == "ranch":
         dy = max(dy, base + 12)            # il camino arriva a base + 9
     if tipologia == "fucina":
@@ -226,7 +232,7 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     if tipologia == "pescatore":
         sabbia = tav.b("sand")
         for x in range(0, dx):
-            for z in range(casa_z + 4, dz):
+            for z in range(11 if dz == 27 else casa_z + 4, dz):      # la palafitta di Alessio: riva a z = 10
                 out[x, base - 3, z] = sabbia
                 out[x, base - 2, z] = water_id
                 out[x, base - 1, z] = water_id
@@ -762,7 +768,7 @@ def genera_tutto():
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 9, 9, 1),
         ("deserto", "deserto", 9, 9, 1),
-        ("pescatore", "prato", 9, 13, 1),
+        ("pescatore", "prato", 17, 12, 1),
         ("giungla", "giungla", 9, 9, 1),
         ("palude", "palude", 9, 10, 1),
         ("savana", "savana", 9, 11, 1),

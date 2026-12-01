@@ -438,6 +438,11 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     x0, z0 = ed.x, ed.z
     x1, z1 = ed.x1 - 1, ed.z1 - 1
 
+    if getattr(ed, "tipologia", "") == "pescatore":
+        from .pescatori import posa_pescatore
+        if posa_pescatore(posa, tav, ed):          # la palafitta di Alessio ha i suoi pali e il suo tavolato
+            return
+
     # --- palafitta: pali dal fondale e piattaforma -----------------------
     if ed.palafitta:
         for gx in range(x0 - 1, x1 + 2):

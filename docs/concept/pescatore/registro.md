@@ -34,3 +34,14 @@ Il visualizzatore ora mostra il capanno su un laghetto (modifica a `esporta_stru
 6. **Tettoia sopra la porta** (la falda frontale che si allunga di 1-2 blocchi): non fatta.
 7. **Lampione sulla riva** (palo con lanterna): non fatto.
 
+
+## Modifica dal gioco, 2026-12-01
+Il proprietario ha rifatto la capanna nella mini mappa "Capanna Pescatore" e l'ho riportata nel codice: ora la palafitta ha un disegno a mano, `genworld/pescatori.py` (`posa_pescatore`), con test in `tests/test_pescatori.py`. Il codice riproduce il suo mondo (2312 blocchi uguali; le uniche differenze sono quattro blocchi di due pali di tronco sepolti sotto la riva, a 4 e 5 blocchi sotto l'erba, che non servono a niente e non si vedono). E' un edificio nuovo, non un ritocco:
+
+- **Palafitta 17 x 12 sul lago:** un molo basso di lastre di abete (un blocco sopra il pelo dell'acqua) che parte dalla riva, una piattaforma alta con la capanna di assi d'abete (tetto di scale di quercia scura, porta di quercia scura) e una scala che sale dal molo.
+- **Dentro e intorno:** barili, calderone, banco del cartografo, banco da lavoro, libreria incisa, un forziere e un forziere con trappola, ragnatele, lanterne e torce, impalcature, catene.
+- **Pali:** diciannove pali di tronco che scendono nel lago. Non hanno una profondita' fissa: partono dal fondale vero del lotto, qualunque profondita' abbia il lago.
+
+**Come si adatta:** e' un disegno di 17 x 12 con la riva a un lato. Il pianificatore dei villaggi (`_progetta_palafitta`) prova i quattro orientamenti, sceglie quello con piu' terraferma subito oltre la riva e vuole almeno il 60% del lotto sull'acqua di un lago (non mare aperto); la palafitta sta due blocchi sopra il pelo dell'acqua. Prima il ramo della palafitta in `_progetta_lotto` dava un errore (`classe` non assegnata) e le capanne sul lago non nascevano mai: ora nascono. Fuori da una palafitta da 17 x 12 resta il capanno di prima (7 x 7).
+
+**Differenze note con la scheda:** niente barchetta, reti, scalinata ad L, cappelli dei pali, tettoia sopra la porta; il tetto e' di quercia scura, non d'abete. **Aperta:** prova in gioco.

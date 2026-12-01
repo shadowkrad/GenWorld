@@ -140,6 +140,7 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
 
     acqua = np.isin(fetta_c, ACQUA)
     quota_acqua = float(np.max(livello[z0:z0 + prof, x0:x0 + larg]))
+    classe = int(np.bincount(fetta_c.ravel()).argmax())     # prima c'era solo nel ramo di terra: la palafitta dava errore
 
     if acqua.mean() > 0.6:
         # sedime sull'acqua: palafitta. Il generatore di edifici non sapra'
@@ -161,7 +162,6 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
             return None
         fondale = base
         palafitta = False
-        classe = int(np.bincount(fetta_c.ravel()).argmax())
         if classe == MONTAGNA and dislivello > 4:
             return None
         stile = E.PALETTE_PER_CLASSE.get(classe, "prato")
@@ -170,6 +170,9 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
     porta = int(rng.integers(0, 4))
     tipo = E.scegli_tipologia(classe=classe, piani=piani, larghezza=larg,
                               profondita=prof, palafitta=palafitta, in_citta=False, rng=rng)
+    if palafitta and tipo == "pescatore":
+        # la capanna sul lago di Alessio e' un disegno di 17 x 12 con la riva da un lato: si cerca l'orientamento giusto
+        return _progetta_palafitta(cls, h, livello, cz, cx, livello_mare, rng, piani)
     if tipo == "ranch" and not ranch and not palafitta:
         # il ranch vuole il suo lotto: si riprogetta, con gli stessi controlli (acqua, pendio) su un'area piu' grande
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch=True)
@@ -183,6 +186,48 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
         stile=stile, palafitta=palafitta, fondale=fondale,
         seme=int(rng.integers(0, 2 ** 31 - 1)),
         tipologia=tipo,
+    )
+
+
+def _progetta_palafitta(cls, h, livello, cz, cx, livello_mare, rng, piani) -> E.Edificio | None:
+    """La capanna del pescatore (`pescatori.py`): una palafitta di 17 x 12 con la riva da un lato. Si prova ognuno dei
+    quattro orientamenti e si sceglie quello che ha piu' terraferma subito davanti alla riva (il molo parte da li');
+    niente se il lotto non sta per il 60% nell'acqua di un lago, o se la riva non e' terra."""
+    from . import pescatori as PE
+    H, W = cls.shape
+    migliore = None
+    for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+        larg, prof = (PE.LUNGO, PE.FONDO) if porta in (E.NORD, E.SUD) else (PE.FONDO, PE.LUNGO)
+        x0, z0 = cx - larg // 2, cz - prof // 2
+        if x0 < 6 or z0 < 6 or x0 + larg >= W - 6 or z0 + prof >= H - 6:
+            continue
+        fetta_c = cls[z0:z0 + prof, x0:x0 + larg]
+        acqua = np.isin(fetta_c, ACQUA)
+        if acqua.mean() <= 0.6 or int(np.max(fetta_c[acqua], initial=OCEANO)) == OCEANO:
+            continue                                  # poca acqua, o mare aperto
+        # la fascia di 4 blocchi oltre il lato della riva (v = 0): NORD -> z0, EST -> x1, SUD -> z1, OVEST -> x0
+        if porta == E.NORD:
+            banda = cls[max(z0 - 4, 0):z0, x0:x0 + larg]
+        elif porta == E.SUD:
+            banda = cls[z0 + prof:z0 + prof + 4, x0:x0 + larg]
+        elif porta == E.EST:
+            banda = cls[z0:z0 + prof, x0 + larg:x0 + larg + 4]
+        else:
+            banda = cls[z0:z0 + prof, max(x0 - 4, 0):x0]
+        if banda.size == 0:
+            continue
+        terra = float((~np.isin(banda, ACQUA)).mean())
+        if terra >= 0.5 and (migliore is None or terra > migliore[0]):
+            migliore = (terra, porta, larg, prof, x0, z0)
+    if migliore is None:
+        return None
+    _, porta, larg, prof, x0, z0 = migliore
+    fetta_h = h[z0:z0 + prof, x0:x0 + larg]
+    quota_acqua = float(np.max(livello[z0:z0 + prof, x0:x0 + larg]))
+    return E.Edificio(
+        x=x0, z=z0, larghezza=larg, profondita=prof, base=int(round(quota_acqua)) + 2,
+        piani=1, porta=porta, stile="prato", palafitta=True, fondale=int(np.min(fetta_h)),
+        seme=int(rng.integers(0, 2 ** 31 - 1)), tipologia="pescatore",
     )
 
 
