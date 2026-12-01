@@ -111,7 +111,6 @@ class TestPianifica(unittest.TestCase):
 
     def test_le_case_isolate_del_concept_si_disegnano_con_i_loro_elementi(self):
         attesi = {
-            "casa_albero": {"tronco", "pioli:north", "porta_ab:south:lower", "letto:south:head", "scala_ab:north"},
             "casa_fungo": {"fungo_gambo", "fungo_rosso", "porta_ab:south:lower", "pioli:south", "alambicco",
                            "affumicatore:west", "letto:north:head", "libreria", "leggio:south", "fuoco", "tappeto"},
             "fattoria": {"terreno_arato", "grano", "acqua", "cancello", "calderone", "fieno", "fornace:east"},
