@@ -221,6 +221,8 @@ def _tavola() -> dict[str, tuple[str, dict]]:
 
 
 BLOCCHI = _tavola()
+from .santuari import registra as _registra_santuario  # noqa: E402
+_registra_santuario(BLOCCHI)
 
 
 class Tavolozza:

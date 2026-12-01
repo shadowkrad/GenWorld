@@ -484,6 +484,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         from .botteghe import costruisci_bottega
         if costruisci_bottega(posa, tav, ed):
             return
+    if getattr(ed, "tipologia", "") == "ranch":
+        from .tenute import posa_ranch
+        if posa_ranch(posa, tav, ed):
+            return
     if getattr(ed, "tipologia", "") == "fucina":
         from .fucine import posa_fucina
         if posa_fucina(posa, tav, ed):
@@ -951,7 +955,11 @@ def _cancello(tav, mat: str, verso: int) -> int:
 
 def recinto_ranch(ed: Edificio) -> tuple[int, int, int, int, bool]:
     """Il recinto cavalli del ranch: (rx0, rx1, rz0, rz1, lungo_x). Largo 8 e profondo 5 (interno 6 x 3),
-    sul fianco lungo della casa, dalla parte opposta alla porta. Lo usano anche i cavalli (`fauna`)."""
+    sul fianco lungo della casa, dalla parte opposta alla porta. Lo usano anche i cavalli (`fauna`). Nel disegno a mano
+    di Alessio (lotto da 17 in su, `tenute.py`) e' il suo recinto."""
+    from .tenute import disegno_ranch, recinto_disegno
+    if disegno_ranch(ed):
+        return (*recinto_disegno(ed), True)
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
     if ed.larghezza >= ed.profondita:
         rz0 = z1 + 1 if ed.porta != SUD else z0 - 5

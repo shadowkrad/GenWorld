@@ -179,6 +179,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         casa_z = 7
         if tipologia == "fucina":       # dove l'ha messa Alessio nel suo mondo (x 6..17, z 7..18)
             casa_x = 6
+        if tipologia == "ranch":        # dove l'ha messa Alessio nel suo mondo (x 5..21, z 3..19)
+            casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
     base = 4
@@ -196,6 +198,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 12)            # il comignolo arriva a base + 10
     if tipologia == "bottega":
         dy = max(dy, base + 19)            # il camino arriva a base + 17
+    if tipologia == "ranch":
+        dy = max(dy, base + 12)            # il camino arriva a base + 9
     if tipologia == "fucina":
         dy = max(dy, base + 12)            # il camino arriva a base + 10
     out = np.zeros((dx, dy, dz), dtype=np.int32)
@@ -754,7 +758,7 @@ def genera_tutto():
         ("locanda", "bosco", 12, 12, 2),
         ("fucina", "montagna", 12, 12, 1),
         ("mulino", "prato", 14, 12, 2),
-        ("ranch", "prato", 14, 12, 1),
+        ("ranch", "prato", 17, 17, 1),
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 9, 9, 1),
         ("deserto", "deserto", 9, 9, 1),

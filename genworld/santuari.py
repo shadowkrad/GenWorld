@@ -415,10 +415,17 @@ _RUN = (
 )
 
 
-def disegna(d, s, blocchi: dict) -> None:
-    """Posa il santuario di `s` in `d`; registra i suoi blocchi in `blocchi` (la tavola degli alias di `siti.py`)."""
+def registra(blocchi: dict) -> None:
+    """Mette i blocchi del santuario (`san:k`) nella tavola degli alias di `siti.py`. Va fatto subito, all'importazione:
+    i processi che scrivono il mondo costruiscono la loro tavola da zero e non vedono quello che il piano ha aggiunto
+    dopo."""
     for i, (nome, prop) in enumerate(_BLOCCHI):
         blocchi.setdefault(f"san:{i}", (nome, prop))
+
+
+def disegna(d, s, blocchi: dict) -> None:
+    """Posa il santuario di `s` in `d` (i suoi blocchi sono gia' nella tavola degli alias: vedi `registra`)."""
+    registra(blocchi)
     for dx0, dx1, dz, dy, k in _RUN:
         d.b(s.x + dx0, s.y + dy, s.z + dz, s.x + dx1, s.y + dy, s.z + dz, f"san:{k}")
     d.forziere(s.x + BAULE[0], s.y + 1, s.z + BAULE[1], "santuario", "south")

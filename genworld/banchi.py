@@ -155,8 +155,8 @@ def disegna(posa, vuoto, tav, b, colori: tuple[str, str], merce: str) -> None:
 # --------------------------------------------------------------------------
 
 _MERCE_IN_CORNICE = {"frutta": "wheat", "carne": "beef", "pesce": "cod", "verdura": "carrot"}
-_FACCIA = {"north": 2, "south": 3, "west": 4, "east": 5}
-_VERSO = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+_FACCIA = {"up": 1, "north": 2, "south": 3, "west": 4, "east": 5}
+_VERSO = {"up": (0, 0), "north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
 
 from dataclasses import dataclass  # noqa: E402
@@ -186,7 +186,7 @@ class Cornice:
             "id": StringTag("minecraft:item_frame"),
             "Pos": ListTag([DoubleTag(self.x), DoubleTag(self.y), DoubleTag(self.z)]),
             "Motion": ListTag([DoubleTag(0.0), DoubleTag(0.0), DoubleTag(0.0)]),
-            "Rotation": ListTag([FloatTag(0.0), FloatTag(0.0)]),
+            "Rotation": ListTag([FloatTag(0.0), FloatTag(-90.0 if self.faccia == "up" else 0.0)]),
             "UUID": _uuid(self.seme),
             "Facing": ByteTag(_FACCIA[self.faccia]),
             "block_pos": IntArrayTag([cx, math.floor(self.y), cz]),

@@ -39,5 +39,27 @@ class TestIndicePerChunk(unittest.TestCase):
         self.assertEqual(indice_per_chunk([]), {})
 
 
+class TestPianificaTenute(unittest.TestCase):
+
+    def test_le_tenute_hanno_il_lotto_del_disegno_e_nessun_lotto_si_sovrappone(self):
+        import numpy as np
+        from genworld.insediamenti import pianifica
+        from genworld.mappa import PIANURA
+        cls = np.full((400, 400), PIANURA, np.uint8)
+        h = np.full((400, 400), 70, np.int32)
+        livello = np.zeros((400, 400), np.int32)
+        visti = 0
+        for seme in range(4):
+            edifici, _, _ = pianifica(cls, h, livello, 62, seed=seme)
+            occ = np.zeros((400, 400), int)
+            for ed in edifici:
+                occ[ed.z:ed.z1, ed.x:ed.x1] += 1
+                if ed.tipologia == "ranch":
+                    visti += 1
+                    self.assertEqual((ed.larghezza, ed.profondita), (17, 17))
+            self.assertLessEqual(int(occ.max()), 1)
+        self.assertGreater(visti, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

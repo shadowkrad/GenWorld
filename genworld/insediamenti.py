@@ -16,6 +16,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 from . import edifici as E
+from . import tenute as TE
 from .mappa import (ACQUA, FORESTA, MONTAGNA, OCEANO, PIANURA,
                     PRATERIA, SPIAGGIA)
 
@@ -100,6 +101,7 @@ def pianifica(
                        celle_per_villaggio=int(45_000 / max(scala, 1e-3)),
                        seed=seed)
     fuori: list[E.Edificio] = []
+    occupato = np.zeros((H, W), bool)       # i lotti gia' piantati: la tenuta (17 x 17) non deve sovrapporsi a nessuno
 
     for nz, nx, raggio in siti:
         # griglia di lotti dentro il raggio, sfalsata
@@ -113,15 +115,20 @@ def pianifica(
                     continue                      # piazza libera al centro
                 ed = _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng)
                 if ed is not None:
+                    if occupato[ed.z:ed.z1, ed.x:ed.x1].any():
+                        continue                  # sopra un altro lotto (succede solo con la tenuta, che e' piu' larga)
+                    occupato[ed.z:ed.z1, ed.x:ed.x1] = True
                     _terrazza(h, ed)
                     fuori.append(ed)
     return fuori, h, len(siti)
 
 
-def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng) -> E.Edificio | None:
+def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = False) -> E.Edificio | None:
     H, W = cls.shape
     larg = int(rng.integers(7, 11))
     prof = int(rng.integers(7, 11))
+    if ranch:
+        larg = prof = TE.LATO           # la tenuta di Alessio e' un disegno di 17 x 17: il lotto non si stira
     x0, z0 = cx - larg // 2, cz - prof // 2
     if x0 < 2 or z0 < 2 or x0 + larg >= W - 2 or z0 + prof >= H - 2:
         return None
@@ -163,6 +170,13 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng) -> E.Edificio | 
     porta = int(rng.integers(0, 4))
     tipo = E.scegli_tipologia(classe=classe, piani=piani, larghezza=larg,
                               profondita=prof, palafitta=palafitta, in_citta=False, rng=rng)
+    if tipo == "ranch" and not ranch and not palafitta:
+        # il ranch vuole il suo lotto: si riprogetta, con gli stessi controlli (acqua, pendio) su un'area piu' grande
+        return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch=True)
+    if ranch:
+        if palafitta:
+            return None                 # niente tenuta sui pali
+        tipo = "ranch"
     return E.Edificio(
         x=x0, z=z0, larghezza=larg, profondita=prof, base=base,
         piani=piani, porta=porta,

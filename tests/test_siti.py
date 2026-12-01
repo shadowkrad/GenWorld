@@ -385,6 +385,16 @@ class TestAltro(unittest.TestCase):
         self.assertLessEqual(vele_z, tetto_z - 3)
 
 
+class TestTavolaNeiProcessi(unittest.TestCase):
+    def test_i_blocchi_del_santuario_ci_sono_in_una_tavolozza_nuova(self):
+        """Chi scrive il mondo in parallelo costruisce la tavolozza da zero, senza aver disegnato nessun sito: i blocchi
+        `san:k` devono esserci gia' (prima il piano li aggiungeva a meta' strada e i processi davano KeyError)."""
+        from genworld import santuari
+        tav = SI.Tavolozza(Finto())
+        for i in range(len(santuari._BLOCCHI)):
+            self.assertIn(f"san:{i}", tav.id)
+
+
 class TestPosa(unittest.TestCase):
     def posa(self, x, quota=60):
         s = Finto()
