@@ -70,6 +70,7 @@ _BLOCCHI = (
     ('stairs', {'facing': 'east', 'half': 'bottom', 'material': 'stone_brick', 'shape': 'straight'}),
     ('wall', {'east': 'tall', 'material': 'stone_brick', 'north': 'none', 'south': 'none', 'up': 'false', 'west': 'tall'}),
     ('stairs', {'facing': 'west', 'half': 'bottom', 'material': 'stone_brick', 'shape': 'straight'}),
+    ('water', {}),          # 55: l'acqua del pozzo nel cortile (la prima lettura dal gioco scartava l'acqua)
 )
 
 # (dx0, dx1, dz, dy, blocco): file di blocchi uguali lungo x
@@ -412,6 +413,7 @@ _RUN = (
     (1, 1, 3, 11, 54),
     (-1, -1, 3, 12, 52),
     (0, 0, 3, 12, 54),
+    (4, 4, 6, 0, 55),       # l'acqua del pozzo, fra i quattro gradini di ciottoli muschiosi
 )
 
 

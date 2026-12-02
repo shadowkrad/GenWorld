@@ -71,6 +71,10 @@ class TestPianifica(unittest.TestCase):
         self.assertEqual(blocchi[(99, 71, 100)], ("carpet", {"color": "red"}))
         self.assertEqual(blocchi[(95, 75, 100)][1]["material"], "deepslate_tile")
         self.assertEqual(blocchi[(96, 71, 96)][0], "chest")
+        # il pozzo nel cortile ha l'acqua, fra i quattro gradini di ciottoli muschiosi
+        self.assertEqual(blocchi[(104, 70, 106)][0], "water")
+        for x, z in ((103, 106), (105, 106), (104, 105), (104, 107)):
+            self.assertEqual(blocchi[(x, 70, z)][1].get("material"), "mossy_cobblestone", (x, z))
         # le pareti sono chiuse: dietro e sui fianchi non c'e' un varco a parte le finestre e le inferriate
         for dx in range(-4, 4):
             self.assertIn(blocchi[(100 + dx, 73, 95)][0], ("stone_bricks", "stained_glass_pane", "bars"), dx)

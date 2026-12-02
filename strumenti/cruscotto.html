@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruscotto GenWorld</title>
+<style>
+  :root { --sfondo:#f4f1ea; --carta:#fffdf8; --testo:#2b2620; --tenue:#7a7064; --linea:#ddd5c7;
+          --verde:#4f7a3a; --ambra:#b7791f; --rosso:#a33a2b; --barra:#e6dfd1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --sfondo:#1c1a17; --carta:#262320; --testo:#ece6da; --tenue:#a39a8c; --linea:#3a3530;
+            --verde:#7db35f; --ambra:#e0a84a; --rosso:#e07563; --barra:#34302b; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--sfondo); color:var(--testo);
+         font:15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sotto { color: var(--tenue); font-size: 13px; }
+  section { background: var(--carta); border: 1px solid var(--linea); border-radius: 10px;
+            padding: 16px; margin-top: 16px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--tenue);
+       margin: 0 0 10px; font-weight: 600; }
+  .fase { font-size: 18px; font-weight: 600; }
+  .stato { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px;
+           background: var(--tenue); vertical-align: middle; }
+  .stato.va { background: var(--verde); } .stato.pausa { background: var(--ambra); }
+  .barra { height: 22px; background: var(--barra); border-radius: 6px; overflow: hidden; margin: 12px 0 8px; }
+  .barra > div { height: 100%; background: var(--verde); width: 0; transition: width .6s; }
+  .pausa .barra > div { background: var(--ambra); }
+  .numeri { display: flex; flex-wrap: wrap; gap: 8px 24px; font-variant-numeric: tabular-nums; }
+  .numeri b { font-size: 22px; display: block; }
+  .numeri span { color: var(--tenue); font-size: 12px; }
+  button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--linea);
+           background: var(--sfondo); color: var(--testo); cursor: pointer; margin-top: 12px; }
+  button:hover { border-color: var(--tenue); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); }
+  th { color: var(--tenue); font-weight: 500; font-size: 12px; }
+  td.n, th.n { text-align: right; }
+  pre { margin: 0; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap;
+        word-break: break-word; max-height: 360px; overflow: auto; }
+  .err pre { color: var(--rosso); }
+  .vuoto { color: var(--tenue); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cruscotto della generazione</h1>
+  <div class="sotto" id="sotto">collegamento…</div>
+
+  <section id="avanzamento">
+    <h2>Avanzamento</h2>
+    <div class="fase"><span class="stato" id="luce"></span><span id="fase">—</span></div>
+    <div class="barra" id="barraBox" hidden><div id="barra"></div></div>
+    <div class="numeri" id="numeri"></div>
+    <button id="pulsante" hidden></button>
+  </section>
+
+  <section>
+    <h2>Processi attivi</h2>
+    <table><thead><tr><th>PID</th><th>Ruolo</th><th class="n">CPU</th><th class="n">Memoria</th><th>Stato</th></tr></thead>
+      <tbody id="processi"></tbody></table>
+  </section>
+
+  <section>
+    <h2 id="logTitolo">Log</h2>
+    <pre id="log"></pre>
+  </section>
+
+  <section class="err" id="erroriBox" hidden>
+    <h2>Avvisi ed errori</h2>
+    <pre id="errori"></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function durata(min) {
+  if (min == null) return "calcolo…";
+  const h = Math.floor(min / 60), m = min % 60;
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+function numero(n) { return n.toLocaleString("it-IT"); }
+let pausa = false;
+
+async function aggiorna() {
+  let s;
+  try { s = await (await fetch("/stato")).json(); }
+  catch { $("sotto").textContent = "cruscotto non raggiungibile: il programma è chiuso?"; return; }
+  pausa = !!s.in_pausa;
+  $("sotto").textContent = (s.mondo ? `mondo ${s.mondo}` + (s.lato ? ` · lato ${numero(s.lato)} blocchi` : "") + " · " : "")
+                           + `aggiornato alle ${s.ora}`;
+  $("fase").textContent = pausa ? `in pausa (processi sospesi: ${s.sospesi.join(", ")}) — ${s.fase}`
+                        : s.fermo_min ? `ferma da ${s.fermo_min} min: nessun chunk nuovo — ${s.fase}` : s.fase;
+  $("luce").className = "stato" + (s.attiva ? (pausa || s.fermo_min ? " pausa" : " va") : "");
+  $("avanzamento").className = pausa ? "pausa" : "";
+
+  const conBarra = s.percento != null;
+  $("barraBox").hidden = !conBarra;
+  if (conBarra) $("barra").style.width = s.percento + "%";
+  $("numeri").innerHTML = conBarra ? `
+    <div><b>${s.percento.toLocaleString("it-IT")}%</b><span>completato</span></div>
+    <div><b>${numero(s.fatti)}</b><span>chunk su ${numero(s.totale)}</span></div>
+    <div><b>${pausa ? "—" : durata(s.mancano_min)}</b><span>tempo che manca (stima)</span></div>
+    <div><b>${s.chunk_al_minuto != null ? numero(s.chunk_al_minuto) : "…"}</b><span>chunk al minuto</span></div>` : "";
+
+  $("pulsante").hidden = !s.attiva;
+  $("pulsante").textContent = pausa ? "Riprendi (togli tutte le pause)" : "Metti in pausa";
+
+  $("processi").innerHTML = s.processi.length ? s.processi.map(p => `<tr>
+    <td>${p.pid}</td><td>${p.ruolo}</td>
+    <td class="n">${p.cpu == null ? "…" : p.cpu + "%"}</td>
+    <td class="n">${numero(p.ram_mb)} MB</td>
+    <td>${p.pausa ? "in pausa" : (p.cpu === 0 ? "in attesa" : "lavora")}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="vuoto">nessun processo di generazione</td></tr>`;
+
+  $("logTitolo").textContent = s.log_nome ? `Log — ${s.log_nome}` : "Log";
+  const log = $("log"), inFondo = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.textContent = (s.log || []).join("\n") || "—";
+  if (inFondo) log.scrollTop = log.scrollHeight;
+  $("erroriBox").hidden = !(s.errori && s.errori.length);
+  $("errori").textContent = (s.errori || []).join("\n");
+}
+
+$("pulsante").onclick = async () => {
+  if (!pausa && !confirm("Mettere in pausa la generazione? Il computer deve restare acceso.")) return;
+  await fetch(pausa ? "/riprendi" : "/pausa", { method: "POST" });
+  aggiorna();
+};
+aggiorna();
+setInterval(aggiorna, 5000);
+</script>
+</body>
+</html>

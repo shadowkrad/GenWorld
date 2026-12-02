@@ -28,3 +28,8 @@ Il proprietario ha rifatto la casetta nella mini mappa "Casetta Rurale (prato)" 
 - **Il viewer:** il diorama e' piu' grande (scarto 3, 4) per far posto a due querce dietro la casa, al sentiero e all'erba alta che ha disegnato; i dati dell'ambiente sono in `strumenti/esporta_struttura.py` (`_AMB_*`). Il `genworld_mini.json` del suo mondo e' stato corretto di conseguenza (`x0`, `z0`), cosi' si puo' ancora rileggere.
 
 **Differenze note:** le misure diverse da 9 x 9 si adattano (finestre ogni tre blocchi, loft solo se la larghezza e' >= 9, colmo piu' basso nelle case strette, un gradino in piu' sul lato lungo se la larghezza e' pari): sono scelte mie, non disegnate a mano. Il cancello dell'orto nel suo mondo e' rimasto aperto e rivolto a nord: l'ho tenuto chiuso a sud. Le zolle di sentiero e gli alberi sono solo nel diorama del viewer, non nel mondo vero. **Aperta:** prova in gioco.
+
+
+### Correzione, 2026-12-02: il laghetto
+
+La prima lettura dal mondo di Alessio scartava l'acqua: mancava il laghetto di 7 blocchi a ovest della casa, fra l'erba alta. E' tornato nel diorama del viewer (`_AMB_ACQUA`); come il sentiero e le querce non va nel mondo vero. Ritorno: 0 blocchi aggiunti o tolti (restano solo proprieta' di foglie e staccionate che il gioco ricalcola).

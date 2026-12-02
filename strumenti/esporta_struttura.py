@@ -130,6 +130,10 @@ _AMB_FIORI = (
 _AMB_ERBA_ALTA = (
     (-1, 4, -1), (-1, 4, 0), (0, 4, 0), (0, 4, 3), (0, 4, 4), (1, 4, -1), (1, 4, 4),
 )
+# (x, z) del laghetto a ovest della casa, a quota del terreno (la prima lettura dal gioco scartava l'acqua)
+_AMB_ACQUA = (
+    (-1, 1), (0, 1), (-2, 2), (-1, 2), (0, 2), (-2, 3), (-1, 3),
+)
 
 
 def ambiente_rurale(out, tav, base: int) -> None:
@@ -145,6 +149,9 @@ def ambiente_rurale(out, tav, base: int) -> None:
     sentiero = tav.b("grass_path")
     for x, z in _AMB_SENTIERO:
         metti(x, base - 1, z, sentiero)
+    acqua = tav.b("water")
+    for x, z in _AMB_ACQUA:
+        metti(x, base - 1, z, acqua)
     tronco = tav.trave("oak", "y")
     for x, y, z in _AMB_TRONCHI:
         metti(x, y, z, tronco)

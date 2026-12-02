@@ -40,3 +40,8 @@ Il proprietario ha rifatto il santuario nella mini mappa "Santuario dei Pellegri
 - **Sagrato** di ciottoli davanti, piu' profondo (fino a 9 blocchi dal centro), con panche di ciottoli, lampioni a braccio e candele.
 
 **Cosa cambia nel codice:** il baule dei pellegrini ora sta a `(x - 4, y + 1, z - 4)` (`santuari.BAULE`) e `libri_pellegrini` lo cerca li'; l'ingombro (`mezzo`) sale da 6 a 9 e la maschera del terreno chiede un'area piatta piu' larga (6), quindi i santuari nascono su meno posti. Lo `_spazio` pulito attorno e' 19 x 19. **Aperta:** prova in gioco; il disegno non si gira (la facciata guarda sempre a sud).
+
+
+### Correzione, 2026-12-02: l'acqua del pozzo
+
+Segnalata da Alessio dopo Italia v5: il pozzo nel cortile era asciutto. La prima lettura dal suo mondo scartava l'acqua insieme al terreno; ora c'e' la sorgente a `(x + 4, y, z + 6)` fra i quattro gradini di ciottoli muschiosi. Il ritorno dal suo mondo e' di nuovo a 0 differenze (1644 blocchi uguali).
