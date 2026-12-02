@@ -293,6 +293,17 @@ class TestPianificazione(unittest.TestCase):
                              and a.z < e.z + e.profondita and a.z + a.profondita > e.z,
                              f"{a.tipo} sopra una casa")
 
+    def test_con_i_lotti_liberi_le_case_nostre_restano_senza_giardino(self):
+        """Ogni lotto di `edifici` ha una casa (template o nostra): con `liberi` gli arredi vanno solo li'. Prima
+        un giardino finiva sotto la tettoia della fucina, con zucche e bacche (Italia v5, 2026-12-02)."""
+        libero = _edificio(60, 80, 10, 9)
+        ris, s = self.piano(liberi=[libero])
+        nei_lotti = [a for a in ris.arredi if a.tipo in ("giardino", "piazzetta", "recinto")]
+        self.assertEqual([(a.x, a.z) for a in nei_lotti], [(libero.x, libero.z)])
+        for e in s["edifici"]:
+            for b in ris.banchi:
+                self.assertFalse(b.x < e.x + e.larghezza and b.x1 > e.x and b.z < e.z + e.profondita and b.z1 > e.z)
+
     def test_il_paese_ha_degli_stendardi_e_non_sulla_campana(self):
         ris, _ = self.piano()
         stendardi = [a for a in ris.arredi if a.tipo == "stendardo"]

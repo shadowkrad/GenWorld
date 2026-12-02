@@ -532,7 +532,8 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
               vie: np.ndarray | None, tipo_strada: np.ndarray | None,
               muro: np.ndarray | None, campi: np.ndarray | None, banchi: list,
               seed: int = 0, densita: float = 1.0, versione=(1, 21, 4),
-              evita: np.ndarray | None = None, legno=None) -> Risultato:
+              evita: np.ndarray | None = None, legno=None,
+              liberi: list | None = None) -> Risultato:
     """Arreda i lotti rimasti senza casa e gli spazi civici dei paesi.
 
     `scelte` e' `{indice edificio: (modello, rotazione)}` (vedi
@@ -647,11 +648,17 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
                 posa("stendardo", q[0], q[1], 1, 3,
                      indice(f"stendardo_{colore}", lambda col=colore: stendardo(col)))
 
-    # 2) lotti senza casa
+    # 2) lotti senza casa. Con `liberi` (i lotti interni delle citta', `Citta.liberi`) sono solo quelli: ogni
+    # lotto di `edifici` ha la sua casa, del template o nostra, e un giardino posato li' riempiva i vuoti della
+    # casa (zucche e bacche sotto la tettoia della fucina, Italia v5). Senza `liberi`, come prima: i lotti
+    # che non hanno un template.
     banchi_nuovi = 0
-    for i, e in enumerate(edifici):
-        if i in scelte or e.palafitta:
+    vuoti = (list(liberi) if liberi is not None
+             else [e for i, e in enumerate(edifici) if i not in scelte])
+    for e in vuoti:
+        if e.palafitta:
             continue
+        interno = liberi is not None             # un lotto interno non da' sulla strada: niente banco
         w, d = e.larghezza, e.profondita
         # dove passa una strada o c'e' acqua l'arredio non si disegna (verrebbe
         # posato sopra la carreggiata): si tolgono quelle celle. Se mancano
@@ -668,7 +675,8 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
         r = rng.random()
         base = e.base
         bdx, bdz = E.Banco.misure(e.porta)
-        if w >= bdx and d >= bdz and t < 0.6 and r < 0.4 * min(densita, 1.0) and banchi_nuovi < 6:
+        if (not interno and w >= bdx and d >= bdz and t < 0.6 and r < 0.4 * min(densita, 1.0)
+                and banchi_nuovi < 6):
             bx, bz = e.x + (w - bdx) // 2, e.z + (d - bdz) // 2
             q = h[bz:bz + bdz, bx:bx + bdx]
             ris.banchi.append(E.Banco(x=bx, z=bz, base=int(q.min()),

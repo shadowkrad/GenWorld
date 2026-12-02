@@ -951,7 +951,9 @@ def _pianifica_arredi(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
         evita=zona_vulcanica(a, DISTANZA_MIN_VULCANO) | (
             a.riservato if a.riservato is not None else False),
         legno=((lambda x, z: B.legno_di(a.biomi[z, x]))
-               if a.biomi is not None else None))
+               if a.biomi is not None else None),
+        # i lotti senza casa sono quelli interni delle citta': gli altri hanno tutti una casa (template o nostra)
+        liberi=[l for c in citta for l in getattr(c, "liberi", [])])
     # pietre miliari, santelle e carovane lungo le strade di campagna
     if tipo_strada is not None:
         bordo = BS.pianifica(arredi_r, tipo_strada, citta, h, a.cls, protetto,

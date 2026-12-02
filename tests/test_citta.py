@@ -71,9 +71,35 @@ class TestLotti(unittest.TestCase):
         return C.lotti(cls, h, liv, (150, 150), lato, murata, MARE_LIV,
                        np.random.default_rng(1))
 
-    def test_una_citta_ha_sedici_lotti_un_villaggio_dodici(self):
-        self.assertEqual(len(self.lotti(46, True)), 16)
-        self.assertEqual(len(self.lotti(38, False)), 12)
+    def test_una_citta_grande_ha_piu_case_di_misure_diverse(self):
+        """Dal 2026-12-02 (Alessio) gli isolati si dividono in lotti da 9 a 15: una citta' grande ha il doppio
+        delle case di prima (16) e non tutte della stessa misura."""
+        ed = self.lotti(C.LATI_CITTA[0], True)
+        self.assertGreaterEqual(len(ed), 28)
+        self.assertGreaterEqual(len({(e.larghezza, e.profondita) for e in ed}), 8)
+        self.assertGreaterEqual(len(self.lotti(38, False)), 12)
+
+    def test_i_lotti_interni_restano_liberi_e_non_toccano_strade(self):
+        lato = C.LATI_CITTA[0]
+        cls, h, liv = pianura(300)
+        D, dz, dx = C._distanza(cls.shape, 150, 150)
+        rango, _ = C._strade(D, dz, dx, lato, True)
+        liberi = []
+        case = C.lotti(cls, h, liv, (150, 150), lato, True, MARE_LIV, np.random.default_rng(1), None, liberi)
+        self.assertTrue(liberi)
+        for e in liberi:
+            attorno = rango[e.z - 1:e.z1 + 1, e.x - 1:e.x1 + 1]
+            self.assertFalse((attorno > 0).any(), f"il lotto libero {e} tocca una strada")
+            for c in case:
+                self.assertTrue(e.x >= c.x1 or c.x >= e.x1 or e.z >= c.z1 or c.z >= e.z1, f"{e} sopra {c}")
+
+    def test_i_banchi_stanno_in_piazza_fuori_dai_lotti(self):
+        lato = C.LATI_CITTA[0]
+        cls, h, liv = pianura(300)
+        case = C.lotti(cls, h, liv, (150, 150), lato, True, MARE_LIV, np.random.default_rng(1))
+        for b in C.mercato((150, 150), lato, True, h, np.random.default_rng(1)):
+            for c in case:
+                self.assertTrue(b.x >= c.x1 or c.x >= b.x1 or b.z >= c.z1 or c.z >= b.z1, f"{b} sopra {c}")
 
     def test_un_isolato_piccolo_regge_una_casa_per_quadrante(self):
         self.assertEqual(len(self.lotti(20, False)), 4)
@@ -244,10 +270,11 @@ class TestTerreno(unittest.TestCase):
         """Il terreno che scende di 15 blocchi a ridosso della piana non resta
         uno strapiombo: la scarpata e' larga quanto serve."""
         cls, h, liv = pianura(360, 80)
-        h[:, 206:] = 65
+        R = C._raggio_piana(C.LATI_CITTA[0], True)          # il dirupo comincia due celle fuori dalla piana
+        h[:, 150 + R + 2:] = 65
         _, h2, *_ = piano([(180, 150, 55)], cls, h, liv)
         salto = np.abs(np.diff(h2[180, :].astype(int)))
-        self.assertLessEqual(int(salto[204:300].max()), 1)
+        self.assertLessEqual(int(salto[150 + R:300].max()), 1)
 
     def test_una_costa_alta_diventa_riva_non_parete(self):
         """Mare accanto a una piana alta 20 blocchi sul pelo dell'acqua: il
@@ -317,8 +344,9 @@ class TestFosso(unittest.TestCase):
 
     def test_il_ponte_attraversa_il_fosso_a_ogni_porta(self):
         fosso = self.cls == FIUME
-        for z, x in ((180, 180 - 46 - 7), (180, 180 + 46 + 7),
-                     (180 - 46 - 7, 180), (180 + 46 + 7, 180)):
+        L = C.LATI_CITTA[0]
+        for z, x in ((180, 180 - L - 7), (180, 180 + L + 7),
+                     (180 - L - 7, 180), (180 + L + 7, 180)):
             self.assertTrue(fosso[z, x] and self.vie[z, x] > 0,
                             f"nessun ponte sul fosso in {(z, x)}")
 
@@ -359,7 +387,9 @@ class TestPianificazione(unittest.TestCase):
         self.assertEqual(len(banchi), 4, "mercato non aperto")
         pz, px = citta[0].piazza
         for b in banchi:
-            self.assertLess(np.hypot((b.z + b.z1) / 2 - pz, (b.x + b.x1) / 2 - px), 12)
+            # in diagonale, a dati_piazza()[2] celle per asse dal centro (piu' una di arrotondamento)
+            d = C.dati_piazza(citta[0].lato, True)[2]
+            self.assertLess(np.hypot((b.z + b.z1) / 2 - pz, (b.x + b.x1) / 2 - px), d * 1.42 + 1)
 
     def test_i_banchi_non_stanno_dentro_le_case(self):
         ed, _, _, _, _, banchi, *_ = piano([(180, 180, 55)])
@@ -467,7 +497,8 @@ class TestFossoIrregolare(unittest.TestCase):
                 larghezze.add(int(len(xs)))
         self.assertGreaterEqual(len(larghezze), 2, f"larghezza sempre uguale: {larghezze}")
         self.assertGreaterEqual(len(inizi), 2, f"stessa distanza dal muro: {inizi}")
-        self.assertLessEqual(max(larghezze), C.LARGHEZZA_FOSSO)
+        # dove la linea ondulata fa un gradino, in quella riga il fossato tocca una cella in piu'
+        self.assertLessEqual(max(larghezze), C.LARGHEZZA_FOSSO + 1)
 
     def test_il_fossato_resta_dentro_la_piana_e_non_tocca_il_muro(self):
         cls, h, liv = pianura()

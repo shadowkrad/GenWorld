@@ -104,7 +104,7 @@ class TestPianta(unittest.TestCase):
         ed, h, vie, muro, citta, *_ = piana(forme="quadrato")
         self.assertEqual(citta[0].forma, "quadrato")
         self.assertEqual((citta[0].lz, citta[0].lx), (citta[0].lato, citta[0].lato))
-        self.assertEqual(len(ed), 16)
+        self.assertGreaterEqual(len(ed), 28)            # lotti di misure diverse: il doppio delle case di prima (16)
 
     def test_ogni_forma_produce_una_citta_murata_con_case_strade_e_porte(self):
         for forma in ("rettangolo", "ovale", "tondo"):

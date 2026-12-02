@@ -83,6 +83,8 @@ class Citta:
     forma: str = "quadrato"
     lz: int = 0
     lx: int = 0
+    # i lotti interni, che non toccano nessuna strada: niente casa, ci vanno giardini, orti, recinti e piazzette (`arredi`)
+    liberi: list = field(default_factory=list)
 
     @property
     def raggio_piazza(self) -> int:
@@ -139,7 +141,7 @@ MIN_LOTTI_CITTA = 4
 
 
 LATI_VILLAGGIO = (38, 30, 24, 20)
-LATI_CITTA = (46, 38, 30)
+LATI_CITTA = (52, 44, 36)       # 6 in piu' del 2026-12-02 (Alessio): piazza piu' larga e piu' case di misure diverse
 
 
 # --------------------------------------------------------------------------
@@ -598,18 +600,56 @@ def dati_piazza(lato: int, murata: bool = False) -> tuple[int, int, int]:
     che restano liberi. Nei borghi piccoli un pozzo e poco altro.
     """
     if lato >= LATO_PIAZZA_GRANDE:
-        return 9, 10, 7
+        # piu' larga di due blocchi per lato (Alessio, Italia v5): i banchi stanno piu' lontani dalla fontana
+        return 11, 12, 9
     return (5 if lato >= 30 else 4), 7, 3
 
 STACCO = 2             # fra due lotti
 LOTTO_MINIMO = 11      # sotto questa misura l'isolato non si divide
+LOTTO_MIN, LOTTO_MAX = 9, 15     # misure dei lotti di un isolato diviso: varie, non tutte uguali
+LOTTO_MEDIO = 12
+
+
+def _dividi(estensione: int, primo_min: int, rng: np.random.Generator) -> list[tuple[int, int]]:
+    """Divide una fascia lunga `estensione` (dal marciapiede) in lotti di misure diverse fra LOTTO_MIN e
+    LOTTO_MAX, con STACCO fra l'uno e l'altro, che la riempiono tutta: [(inizio, larghezza)]. Il primo
+    lotto e' largo almeno `primo_min` (quello d'angolo cede spazio alla piazza). Se non ce ne stanno due
+    resta un lotto solo, largo quanto la fascia."""
+    for n in range(max(1, round((estensione + STACCO) / (LOTTO_MEDIO + STACCO))), 0, -1):
+        utile = estensione - (n - 1) * STACCO
+        minimi = [primo_min] + [LOTTO_MIN] * (n - 1)
+        if n == 1:
+            return [(0, estensione)]
+        if sum(minimi) > utile:
+            continue
+        # il resto si distribuisce a caso, senza superare LOTTO_MAX (il primo puo' superarlo di quanto serve)
+        larghe = list(minimi)
+        tetti = [max(LOTTO_MAX, primo_min + 2)] + [LOTTO_MAX] * (n - 1)
+        resto = utile - sum(larghe)
+        if resto > sum(t - m for t, m in zip(tetti, larghe)):
+            continue                     # troppo spazio per n lotti: ne servirebbe uno in piu'
+        while resto > 0:
+            i = int(rng.integers(0, n))
+            if larghe[i] < tetti[i]:
+                larghe[i] += 1
+                resto -= 1
+        fuori, u = [], 0
+        for w in larghe:
+            fuori.append((u, w))
+            u += w + STACCO
+        return fuori
+    return [(0, estensione)]
 
 
 def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
           centro: tuple[int, int], lato: int, murata: bool, livello_mare: int,
-          rng: np.random.Generator, forma: Forma | None = None) -> list[E.Edificio]:
-    """Quattro lotti per quadrante (tre in un villaggio: l'ultimo non
-    toccherebbe nessuna strada), con la facciata verso la strada vicina.
+          rng: np.random.Generator, forma: Forma | None = None,
+          liberi: list | None = None) -> list[E.Edificio]:
+    """I lotti degli isolati, con la facciata verso la strada vicina.
+
+    Ogni quadrante e' diviso in file di lotti di misure diverse (da 9 a 15, vedi `_dividi`): quelli lungo
+    un asse guardano l'asse, quelli in fondo guardano la circonvallazione (solo nelle citta' murate). I
+    lotti che non toccano nessuna strada non hanno casa: finiscono in `liberi` (giardini, orti, recinti).
 
     Con una forma diversa dal quadrato i quadranti hanno due misure (est-ovest e
     nord-sud) e, in un ovale o in un cerchio, un lotto il cui angolo esterno
@@ -617,29 +657,31 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     sparisce se non resta una casa."""
     cz, cx = centro
     forma = forma or forma_quadrata(lato)
+    sgombro = dati_piazza(lato, murata)[1]
 
-    def misure(semi: int) -> tuple[int, tuple[int, ...]]:
+    def misure(semi: int, primo_min: int) -> list[tuple[int, int]]:
         w = (semi - 9 - STACCO) // 2
-        # un isolato troppo piccolo per quattro case ne regge una sola
+        # un isolato troppo piccolo per piu' case ne regge una sola
         if w < LOTTO_MINIMO:
-            return semi - 9, (0,)
-        return w, (0, 1)
+            return [(0, semi - 9)]
+        return _dividi(2 * w + STACCO, primo_min, rng)
 
-    wu, div_a = misure(forma.lx)         # lungo x
-    wv, div_b = misure(forma.lz)         # lungo z
     curva = forma.tipo in ("ovale", "tondo")
     fuori: list[E.Edificio] = []
     for sv in (1, -1):
         for su in (1, -1):
-            for b in div_b:
-                for a in div_a:
-                    if a == 1 and b == 1 and not murata:
-                        continue
-                    u0 = MARCIAPIEDE + a * (wu + STACCO)
-                    v0 = MARCIAPIEDE + b * (wv + STACCO)
+            # ogni quadrante ha la sua divisione: le file non si ripetono uguali nei quattro
+            div_a = misure(forma.lx, sgombro - MARCIAPIEDE + LOTTO_MIN)       # lungo x
+            div_b = misure(forma.lz, LOTTO_MIN)                               # lungo z
+            ultimo_a, ultimo_b = len(div_a) - 1, len(div_b) - 1
+            for b, (dv, wv) in enumerate(div_b):
+                for a, (du, wu) in enumerate(div_a):
+                    sull_asse = a == 0 or b == 0
+                    in_fondo = murata and (a == ultimo_a or b == ultimo_b)
+                    u0 = MARCIAPIEDE + du
+                    v0 = MARCIAPIEDE + dv
                     ul, vl = wu, wv
                     if a == 0 and b == 0:
-                        sgombro = dati_piazza(lato, murata)[1]
                         u0, ul = sgombro, wu - (sgombro - MARCIAPIEDE)
                     if curva:
                         # l'angolo esterno deve stare dentro la circonvallazione
@@ -652,15 +694,24 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
                                 vl -= 1
                         if ul < 9 or vl < 9:
                             continue
-                    if a == 1 and b == 1:
-                        verso = E.EST if su > 0 else E.OVEST
-                    elif b == 0:
-                        verso = E.NORD if sv > 0 else E.SUD
+                    if b == 0:
+                        verso = E.NORD if sv > 0 else E.SUD          # verso l'asse est-ovest
+                    elif a == 0:
+                        verso = E.OVEST if su > 0 else E.EST         # verso l'asse nord-sud
+                    elif a == ultimo_a:
+                        verso = E.EST if su > 0 else E.OVEST         # verso la circonvallazione
                     else:
-                        verso = E.OVEST if su > 0 else E.EST
+                        verso = E.SUD if sv > 0 else E.NORD
                     x0 = cx + u0 if su > 0 else cx - u0 - ul + 1
                     z0 = cz + v0 if sv > 0 else cz - v0 - vl + 1
                     t = float(np.hypot(u0 + ul / 2, v0 + vl / 2)) / (lato * 1.25)
+                    if not (sull_asse or in_fondo):
+                        # non tocca nessuna strada: niente casa, un lotto libero per gli arredi
+                        if liberi is not None:
+                            ed = _fabbrica(cls, h, livello, x0, z0, ul, vl, verso, t, livello_mare, rng, 1, "")
+                            if ed is not None:
+                                liberi.append(ed)
+                        continue
                     ed = _fabbrica(cls, h, livello, x0, z0, ul, vl, verso, t,
                                    livello_mare, rng, 1, _mestiere(t, False, rng))
                     if ed is not None:
@@ -828,7 +879,8 @@ def pianifica(
             h_t, cls_t, liv_t = h.copy(), cls.copy(), livello.copy()
             _spiana(h_t, cls_t, liv_t, cls, D, lato, murata, base, livello_mare, fissa)
             rango, esterno = _strade(D, dz, dx, lato, murata, C)
-            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare, rng, contorno)
+            liberi: list[E.Edificio] = []
+            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare, rng, contorno, liberi)
             if len(ed) >= (MIN_LOTTI_CITTA if murata else MIN_LOTTI_VILLAGGIO):
                 break
         else:
@@ -859,7 +911,7 @@ def pianifica(
             z=sz, x=sx, raggio=_raggio_piana(lato, murata), piazza=(sz, sx),
             porte=_porte_esterne(sz, sx, lato, murata, (H, W), contorno),
             murata=murata, edifici=len(ed), lato=lato,
-            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx))
+            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx, liberi=liberi))
 
     return fuori, h, vie, muro, citta, banchi, urbano, cls, livello
 
