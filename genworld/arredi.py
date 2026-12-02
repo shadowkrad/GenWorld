@@ -108,6 +108,11 @@ class Disegno:
         indice = {k: i for i, k in enumerate(chiavi)}
         tavolozza: list[tuple[str, dict]] = []
         for nome, prop in chiavi:
+            if nome.startswith("u:"):
+                # gia' un nome universale (gradini e lastre di lana, che in Java hanno solo il nome universale):
+                # lo scrittore del mondo li traduce come quelli del banco del mercato
+                tavolozza.append((nome[2:], dict(prop)))
+                continue
             # `_traduci_o_ripara`: la catena si chiama `chain` fino alla 1.21.x e `iron_chain` dopo
             base, p, tradotto = TM._traduci_o_ripara(ver, nome, dict(prop))
             if not tradotto:

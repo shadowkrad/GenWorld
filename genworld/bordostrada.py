@@ -26,78 +26,121 @@ DISTANZA_CAROVANE = 220
 MARGINE_PAESE = 10
 
 
-def miliare() -> Disegno:
-    """La pietra miliare del concept (docs/concept/bordostrada): un pilastrino 1 x 4 x 1, il piede di mattoni muschiosi,
-    due corsi di mattoni di pietra e in cima una lanterna accesa (il cartello di quercia del concept non sta in
-    una cella sola: vedi `registro.md`)."""
-    d = Disegno("miliare", 1, 4, 1)
-    d.metti(0, 0, 0, "mossy_stone_bricks")
-    d.metti(0, 1, 0, "stone_bricks")
-    d.metti(0, 2, 0, "stone_bricks")
-    d.metti(0, 3, 0, "lantern", hanging="false", waterlogged="false")
+# I tre pezzi sono disegni a mano di Alessio (2026-12-02), scritti in un riferimento fisso e girati con `_gira`:
+# (x, y, z, blocco, proprieta'). La miliare e la santella sono disegnate rivolte a +z (la strada a sud), la carovana
+# a +x. I gradini e le lastre di lana hanno solo il nome universale (`u:`, vedi `arredi.Disegno.modello`).
+
+_QUARTI = {"+z": 0, "-x": 1, "-z": 2, "+x": 3}       # giri in senso orario da +z (sud -> ovest -> nord -> est)
+
+
+def _gira(nome: str, larghezza: int, profondita: int, alto: int, pezzi, quarti: int) -> Disegno:
+    """Un `Disegno` dai `pezzi` (x, y, z, blocco, proprieta') di un riferimento largo `larghezza` (x) e profondo
+    `profondita` (z), girato di `quarti` giri in senso orario: celle e proprieta' (facing, axis)."""
+    from .botteghe import _ruota
+    W, D = larghezza, profondita
+    for _ in range(quarti % 4):
+        pezzi = [(D - 1 - z, y, x, n, p) for x, y, z, n, p in pezzi]
+        W, D = D, W
+    d = Disegno(nome, W, alto, D)
+    for x, y, z, n, p in pezzi:
+        d.metti(x, y, z, n, **_ruota(n, dict(p), quarti % 4))
     return d
 
 
-def _frame(verso: str):
-    """(fx, fz): dove guarda la facciata. Mappa (u, v) -> cella nel 3 x 3:
-    u va dal fondo (0) alla facciata (2), v e' laterale."""
-    fx, fz = DIREZIONI[verso]
+def _gradino(_mat: str, verso: str, meta: str = "bottom", forma: str = "straight") -> dict:
+    """Le proprieta' di un gradino (`_mat` e' gia' nel nome del blocco: resta qui solo per leggere il disegno)."""
+    return {"facing": verso, "half": meta, "shape": forma, "waterlogged": "false"}
 
-    def cella(u: int, v: int) -> tuple[int, int]:
-        du, dv = u - 1, v - 1
-        return 1 + fx * du - fz * dv, 1 + fz * du + fx * dv
-    return cella
+
+_BOTOLA = {"open": "true", "powered": "false", "waterlogged": "false"}
+
+_MILIARE = (
+    (0, 0, 0, "mossy_stone_bricks", {}),
+    (0, 1, 0, "stone_bricks", {}),
+    (0, 2, 0, "lantern", {"hanging": "false", "waterlogged": "false"}),
+    (0, 1, 1, "oak_wall_sign", {"facing": "south", "waterlogged": "false"}),     # il cartello verso la strada
+)
+
+
+def miliare(verso: str = "+z") -> Disegno:
+    """La pietra miliare di Alessio (2026-12-02): un pilastrino col piede di mattoni muschiosi, un corso di mattoni e la
+    lanterna accesa in cima, e sul lato della strada (`verso`) un cartello di quercia. 1 x 3 x 2 (il cartello davanti)."""
+    return _gira(f"miliare{verso}", 1, 2, 3, _MILIARE, _QUARTI[verso])
+
+
+_SANTELLA = (
+    # lo zoccolo: il fondo di mattoni, il piano di ciottoli coi gradini ai lati, i gradini davanti e il vaso
+    (2, 0, 0, "stone_bricks", {}),
+    (0, 0, 1, "cobblestone_stairs", _gradino("cobblestone", "east")),
+    (1, 0, 1, "cobblestone", {}), (2, 0, 1, "cobblestone", {}), (3, 0, 1, "cobblestone", {}),
+    (4, 0, 1, "cobblestone_stairs", _gradino("cobblestone", "west")),
+    (0, 0, 2, "potted_poppy", {}),
+    (1, 0, 2, "cobblestone_stairs", _gradino("cobblestone", "north")),
+    (2, 0, 2, "cobblestone_stairs", _gradino("cobblestone", "north")),
+    (3, 0, 2, "cobblestone_stairs", _gradino("cobblestone", "north")),
+    # la nicchia: fondo e fianchi di mattoni alti due, la candela in mezzo
+    (2, 1, 0, "stone_bricks", {}), (2, 2, 0, "stone_bricks", {}),
+    (1, 1, 1, "stone_bricks", {}), (1, 2, 1, "stone_bricks", {}),
+    (3, 1, 1, "stone_bricks", {}), (3, 2, 1, "stone_bricks", {}),
+    (2, 1, 1, "candle", {"candles": "2", "lit": "true", "waterlogged": "false"}),
+    # il tetto di gradini di mattoni e la lastra d'abete in cima
+    (1, 3, 0, "stone_brick_stairs", _gradino("stone_brick", "east", forma="outer_right")),
+    (2, 3, 0, "stone_brick_stairs", _gradino("stone_brick", "south")),
+    (3, 3, 0, "stone_brick_stairs", _gradino("stone_brick", "west", forma="outer_left")),
+    (1, 3, 1, "stone_brick_stairs", _gradino("stone_brick", "east")),
+    (2, 3, 1, "stone_brick_stairs", _gradino("stone_brick", "north", "top")),
+    (3, 3, 1, "stone_brick_stairs", _gradino("stone_brick", "west")),
+    (2, 4, 1, "spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+)
 
 
 def santella(verso: str = "+z") -> Disegno:
-    """La santella votiva del concept: un'edicola 3 x 5 x 3, aperta verso `verso` (la strada). Una fila di gradini di
-    ciottoli davanti, lo zoccolo di ciottoli muschiosi, tre lati di mattoni di pietra con la nicchia davanti
-    (due candele accese) e un vaso di papaveri sul fianco, il tetto a due livelli di gradini di pietra con la lastra
-    d'abete in cima e una lanterna appesa davanti."""
-    d = Disegno(f"santella{verso}", 3, 5, 3)
-    cella = _frame(verso)
-    for u in range(3):
-        for v in range(3):
-            x, z = cella(u, v)
-            d.metti(x, 0, z, "cobblestone" if u == 2 else "mossy_cobblestone")
-            d.metti(x, 3, z, "stone_brick_slab", type="bottom", waterlogged="false")
-    for v in range(3):                                   # il fondo
-        for y in (1, 2):
-            d.metti(*_xyz(cella(0, v), y), "stone_bricks")
-    for u in (1, 2):                                     # i fianchi (la facciata resta aperta)
-        for v in (0, 2):
-            for y in (1, 2):
-                d.metti(*_xyz(cella(u, v), y), "stone_bricks")
-    x, z = cella(1, 1)
-    d.metti(x, 1, z, "chiseled_stone_bricks")            # l'altare scolpito
-    d.metti(x, 2, z, "candle", candles="2", lit="true", waterlogged="false")
-    x, z = cella(2, 1)
-    d.metti(x, 2, z, "lantern", hanging="true", waterlogged="false")
-    for v in (0, 2):                                     # i vasi di papaveri sui gradini dei lati
-        x, z = cella(2, v)
-        d.metti(x, 1, z, "potted_poppy")
-    for u in range(3):                                   # il tetto: un secondo livello di lastre e il colmo d'abete
-        x, z = cella(u, 1)
-        d.metti(x, 4, z, "spruce_slab", type="bottom", waterlogged="false")
-    return d
+    """La santella votiva di Alessio (2026-12-02): un'edicola bassa aperta verso `verso` (la strada), la nicchia di
+    mattoni di pietra con una candela accesa, il piano di ciottoli con gradini davanti e ai lati, un vaso di papaveri
+    sul fianco, il tetto a gradini di mattoni con la lastra d'abete in cima. 5 x 5 x 3 (largo 5 lungo la strada)."""
+    return _gira(f"santella{verso}", 5, 3, 5, _SANTELLA, _QUARTI[verso])
 
 
-def _xyz(xz: tuple[int, int], y: int) -> tuple[int, int, int]:
-    return xz[0], y, xz[1]
+LUNGHEZZA_CAROVANA, LARGHEZZA_CAROVANA = 7, 4     # dal retro (x = 0) al davanti (x = 6, libero per il mercante)
 
 
-LUNGHEZZA_CAROVANA, LARGHEZZA_CAROVANA = 7, 4
+def _carovana_pezzi():
+    p = []
+    for x in (1, 4):                                    # le ruote: botole di quercia, i mozzi di staccionata
+        p.append((x, 0, 0, "oak_trapdoor", {"facing": "north", "half": "bottom", **_BOTOLA}))
+        p.append((x, 0, 3, "oak_trapdoor", {"facing": "south", "half": "bottom", **_BOTOLA}))
+        for z in (1, 2):
+            p.append((x, 0, z, "spruce_fence", {}))
+    for x in range(1, 5):                               # il pianale di lastre con le sponde di botole d'abete
+        p.append((x, 1, 0, "spruce_trapdoor", {"facing": "north", "half": "bottom", **_BOTOLA}))
+        p.append((x, 1, 3, "spruce_trapdoor", {"facing": "south", "half": "bottom", **_BOTOLA}))
+        for z in (1, 2):
+            p.append((x, 1, z, "spruce_slab", {"type": "bottom", "waterlogged": "false"}))
+    for z in (1, 2):
+        p.append((0, 1, z, "spruce_trapdoor", {"facing": "west", "half": "bottom", **_BOTOLA}))
+        p.append((5, 1, z, "spruce_trapdoor", {"facing": "east", "half": "bottom", **_BOTOLA}))
+        p.append((1, 2, z, "spruce_stairs", _gradino("spruce", "east")))     # la panca del carrettiere
+    for x, z in ((1, 0), (4, 0), (1, 3), (4, 3), (5, 3)):                    # i montanti e il braccio della lanterna
+        p.append((x, 2, z, "spruce_fence", {}))
+    p.append((5, 1, 3, "lantern", {"hanging": "true", "waterlogged": "false"}))
+    # il carico
+    p.append((2, 2, 1, "chest", {"facing": "west", "type": "single", "waterlogged": "false"}))
+    p.append((2, 2, 2, "barrel", {"facing": "west", "open": "false"}))
+    p.append((3, 2, 1, "hay_block", {"axis": "z"}))
+    p.append((3, 2, 2, "hay_block", {"axis": "x"}))
+    p.append((4, 2, 1, "hay_block", {"axis": "y"}))
+    p.append((4, 2, 2, "hay_block", {"axis": "y"}))
+    # il tendone a righe bianche e gialle: gradini di lana ai lati, lastre alte in mezzo
+    for x in range(1, 5):
+        lana = "white_wool" if x % 2 else "yellow_wool"
+        p.append((x, 3, 0, "u:stairs", {"material": lana, "facing": "south", "half": "bottom", "shape": "straight"}))
+        p.append((x, 3, 3, "u:stairs", {"material": lana, "facing": "north", "half": "bottom", "shape": "straight"}))
+        for z in (1, 2):
+            p.append((x, 3, z, "u:slab", {"material": lana, "type": "top"}))
+    return tuple(p)
 
 
-def _cella_carovana(verso: str, u: int, v: int) -> tuple[int, int]:
-    W, D = LUNGHEZZA_CAROVANA, LARGHEZZA_CAROVANA
-    if verso == "+x":
-        return u, v
-    if verso == "-x":
-        return W - 1 - u, D - 1 - v
-    if verso == "+z":
-        return v, u
-    return D - 1 - v, W - 1 - u
+_CAROVANA = _carovana_pezzi()
 
 
 def dimensioni_carovana(verso: str) -> tuple[int, int]:
@@ -106,63 +149,21 @@ def dimensioni_carovana(verso: str) -> tuple[int, int]:
 
 
 def carovana(verso: str = "+x") -> Disegno:
-    """La carovana del concept: il campo di un mercante con un carro coperto (pianale d'abete, ruote di botole di quercia,
-    carico di baule, fieno e botte, tendone a botte di lana bianca e gialla con la lanterna sotto) e davanti un
-    fuoco con due ceppi. 7 x 5 x 4. `verso` e' dove guarda il fuoco (la strada)."""
-    dx, dz = dimensioni_carovana(verso)
-    d = Disegno(f"carovana{verso}", dx, 5, dz)
-    lato = "north" if verso in ("+x", "-x") else "east"          # il piano delle ruote corre lungo il carro
-
-    def metti(u, v, y, nome, **prop):
-        x, z = _cella_carovana(verso, u, v)
-        d.metti(x, y, z, nome, **prop)
-
-    for u in range(4):                                   # il pianale 4 x 2
-        for v in (1, 2):
-            metti(u, v, 0, "spruce_planks")
-    for u in (0, 3):                                     # i montanti del tendone ai quattro capi
-        for v in (1, 2):
-            metti(u, v, 1, "oak_fence", waterlogged="false")
-            metti(u, v, 2, "oak_fence", waterlogged="false")
-    metti(1, 1, 1, "chest", facing="south", type="single", waterlogged="false")
-    metti(1, 2, 1, "hay_block", axis="y")
-    metti(2, 2, 1, "hay_block", axis="y")
-    metti(2, 1, 1, "barrel", facing="up", open="false")
-    for u in (1, 2):                                     # le ruote: botole di quercia in piedi sui due lati
-        for v in (0, 3):
-            metti(u, v, 0, "oak_trapdoor", facing=lato, half="bottom", open="true", powered="false",
-                  waterlogged="false")
-            metti(u, v, 1, "oak_trapdoor", facing=lato, half="top", open="true", powered="false",
-                  waterlogged="false")
-    for u in range(4):                                   # il tendone a botte: ai lati scende, in mezzo e' alto
-        colore = "white" if u % 2 == 0 else "yellow"
-        for v in (1, 2):
-            metti(u, v, 3, f"{colore}_wool")
-        for v in (0, 3):
-            metti(u, v, 2, f"{colore}_wool")
-    metti(2, 1, 2, "lantern", hanging="true", waterlogged="false")      # la lanterna sotto il tendone
-    metti(5, 1, 0, "campfire", facing="north", lit="true", signal_fire="false", waterlogged="false")
-    metti(5, 0, 0, "stripped_oak_log", axis="y")         # i ceppi
-    metti(5, 2, 0, "stripped_oak_log", axis="y")
-    return d
+    """La carovana di Alessio (2026-12-02): un carro coperto con le ruote di botole di quercia, il pianale di lastre
+    d'abete con le sponde di botole, la panca del carrettiere, il carico (baule, botte, fieno), il tendone a righe di
+    lana bianca e gialla e una lanterna appesa al braccio davanti. 7 x 4 x 4: il davanti (x = 6, dove sta il mercante)
+    guarda `verso`, la strada."""
+    return _gira(f"carovana{verso}", LUNGHEZZA_CAROVANA, LARGHEZZA_CAROVANA, 4, _CAROVANA, _QUARTI[verso] - 3)
 
 
 def posti_carovana(verso: str, x0: int, z0: int) -> list[tuple[float, float]]:
-    """Dove stanno il mercante e i due lama (coordinate di mappa)."""
-    celle = [(4.0, 1.5), (3.0, -0.6), (1.5, -0.6)]
-    dx, dz = dimensioni_carovana(verso)
+    """Dove stanno il mercante (davanti al carro) e i due lama (sul fianco), coordinate di mappa."""
     fuori = []
-    for u, v in celle:
-        # stessa mappa di `_cella_carovana`, in coordinate continue
-        W, D = LUNGHEZZA_CAROVANA, LARGHEZZA_CAROVANA
-        if verso == "+x":
-            x, z = u, v
-        elif verso == "-x":
-            x, z = W - 1 - u, D - 1 - v
-        elif verso == "+z":
-            x, z = v, u
-        else:
-            x, z = D - 1 - v, W - 1 - u
+    for x, z in ((6.0, 1.5), (4.0, -0.6), (2.0, -0.6)):
+        D = LARGHEZZA_CAROVANA
+        for _ in range((_QUARTI[verso] - 3) % 4):    # come `_gira`, in coordinate continue (centri di cella)
+            x, z = D - 1 - z, x
+            D = LUNGHEZZA_CAROVANA if D == LARGHEZZA_CAROVANA else LARGHEZZA_CAROVANA
         fuori.append((x0 + x + 0.5, z0 + z + 0.5))
     return fuori
 
@@ -234,9 +235,11 @@ def pianifica(ris, tipo_strada: np.ndarray | None, citta: list, h: np.ndarray,
             toward_road = {"+x": "-x", "-x": "+x", "+z": "-z", "-z": "+z"}[verso_str]
             # santella: a 3 celle dalla strada, aperta verso di essa
             if lontano(p, santelle, DISTANZA_SANTELLE) and lontano(p, miliari, 12):
+                # 5 lungo la strada e 3 di profondita': il centro a 3 celle, i gradini davanti a 2
                 cx, cz = x + dx * 3, z + dz * 3
-                if libero(cx - 1, cz - 1, 3, 3):
-                    posa("santella", cx - 1, cz - 1, 3, 3,
+                ex, ez = (3, 5) if dx else (5, 3)
+                if libero(cx - ex // 2, cz - ez // 2, ex, ez):
+                    posa("santella", cx - ex // 2, cz - ez // 2, ex, ez,
                          indice(f"santella{toward_road}", lambda v=toward_road: santella(v)))
                     santelle.append(p)
                     conteggio["santella"] += 1
@@ -260,9 +263,14 @@ def pianifica(ris, tipo_strada: np.ndarray | None, citta: list, h: np.ndarray,
                     break
             # miliare: a due celle, un pilastrino
             if lontano(p, miliari, DISTANZA_MILIARI) and lontano(p, santelle, 12):
-                cx, cz = x + dx * 2, z + dz * 2
-                if libero(cx, cz, 1, 1):
-                    posa("miliare", cx, cz, 1, 1, indice("miliare", miliare))
+                # il pilastrino a tre celle dalla strada, il cartello a due, rivolto verso di lei
+                ax, az = x + dx * 2, z + dz * 2
+                bx, bz = x + dx * 3, z + dz * 3
+                mx, mz = min(ax, bx), min(az, bz)
+                ex, ez = abs(bx - ax) + 1, abs(bz - az) + 1
+                if libero(mx, mz, ex, ez):
+                    posa("miliare", mx, mz, ex, ez,
+                         indice(f"miliare{toward_road}", lambda v=toward_road: miliare(v)))
                     miliari.append(p)
                     conteggio["miliare"] += 1
                     break

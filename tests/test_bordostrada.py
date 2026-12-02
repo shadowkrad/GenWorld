@@ -22,42 +22,58 @@ def nome_a(m, x, y, z):
 
 
 class TestDisegni(unittest.TestCase):
+    def _proprio(self, m, x, y, z):
+        i = int(m.celle[x, y, z])
+        return {} if i < 0 else dict(m.tavolozza[i][1])
+
     def test_il_miliare(self):
-        m = BS.miliare().modello(VER)
-        self.assertEqual(m.celle.shape, (1, 4, 1))
-        self.assertTrue((m.celle >= 0).all())
-        self.assertEqual(nome_a(m, 0, 3, 0), "lantern")                # la lanterna in cima, come nel concept
+        """Il miliare di Alessio (2026-12-02): pilastrino di due, lanterna in cima, cartello dalla parte della strada."""
+        for verso, (fx, fz) in BS.DIREZIONI.items():
+            m = BS.miliare(verso).modello(VER)
+            self.assertEqual(m.celle.shape, (2, 3, 1) if fx else (1, 3, 2), verso)
+            cartello = [(x, z) for x in range(m.dx) for z in range(m.dz) if nome_a(m, x, 1, z) == "wall_sign"]
+            pilastro = [(x, z) for x in range(m.dx) for z in range(m.dz) if nome_a(m, x, 0, z) == "stone_bricks"]
+            self.assertEqual(len(cartello), 1)
+            (sx, sz), (px, pz) = cartello[0], pilastro[0]
+            self.assertEqual((sx - px, sz - pz), (fx, fz), verso)                  # il cartello sta verso la strada
+            self.assertEqual(self._proprio(m, sx, 1, sz)["facing"],
+                             {"+x": "east", "-x": "west", "+z": "south", "-z": "north"}[verso])
+            self.assertEqual(nome_a(m, px, 2, pz), "lantern")
 
     def test_la_santella_e_aperta_verso_la_strada(self):
+        """La santella di Alessio: 5 lungo la strada e 3 di profondita', i gradini davanti salgono dalla strada,
+        la candela nella nicchia, la lastra d'abete in cima."""
+        dietro = {"+x": "west", "-x": "east", "+z": "north", "-z": "south"}
         for verso, (fx, fz) in BS.DIREZIONI.items():
             m = BS.santella(verso).modello(VER)
-            self.assertEqual(m.celle.shape, (3, 5, 3))
-            cx, cz = 1 + fx, 1 + fz                       # la cella di facciata
-            self.assertEqual(int(m.celle[cx, 1, cz]), -1, verso)          # aperta
-            self.assertEqual(nome_a(m, cx, 2, cz), "lantern", verso)       # la lanterna appesa
-            bx, bz = 1 - fx, 1 - fz                       # il fondo e' chiuso
-            self.assertEqual(nome_a(m, bx, 1, bz), "stone_bricks")
-            self.assertEqual(nome_a(m, 1, 2, 1), "candle")                 # la candela sull'altare
-            self.assertEqual(nome_a(m, 1, 1, 1), "stone_bricks")          # l'altare scolpito
-            # il tetto copre tutto, col colmo d'abete in mezzo
-            self.assertTrue((m.celle[:, 3, :] >= 0).all())
-            self.assertEqual(nome_a(m, 1, 4, 1), "slab")
+            self.assertEqual(m.celle.shape, (3, 5, 5) if fx else (5, 5, 3), verso)
+            cx, cz = m.dx // 2, m.dz // 2                         # il centro: la candela
+            self.assertEqual(nome_a(m, cx, 1, cz), "candle", verso)
+            self.assertEqual(nome_a(m, cx, 4, cz), "slab", verso)
+            ax, az = cx + fx, cz + fz                             # davanti: un gradino che guarda indietro
+            self.assertEqual(nome_a(m, ax, 0, az), "stairs", verso)
+            self.assertEqual(self._proprio(m, ax, 0, az)["facing"], dietro[verso])
+            self.assertEqual(int(m.celle[ax, 1, az]), -1)        # aperta
+            self.assertEqual(nome_a(m, cx - fx, 1, cz - fz), "stone_bricks", verso)   # il fondo e' chiuso
 
-    def test_la_carovana_ha_fuoco_carro_e_dimensioni_girate(self):
+    def test_la_carovana_ha_carro_tendone_e_dimensioni_girate(self):
+        """La carovana di Alessio: carro con ruote di botole, pianale di lastre, carico, tendone di lana a righe e la
+        lanterna appesa davanti, dalla parte della strada."""
         for verso in BS.DIREZIONI:
             m = BS.carovana(verso).modello(VER)
             dx, dz = BS.dimensioni_carovana(verso)
-            self.assertEqual(m.celle.shape, (dx, 5, dz))
+            self.assertEqual(m.celle.shape, (dx, 4, dz))
             nomi = {n for n, _ in m.tavolozza}
-            self.assertTrue({"campfire", "planks", "hay_block", "barrel", "chest", "wool", "trapdoor"} <= nomi, verso)
-            # il fuoco sta dalla parte della strada
+            self.assertTrue({"slab", "hay_block", "barrel", "chest", "stairs", "trapdoor", "fence", "lantern"} <= nomi,
+                            verso)
+            self.assertNotIn("campfire", nomi)
+            lana = {dict(p).get("material") for n, p in m.tavolozza if n in ("stairs", "slab")}
+            self.assertTrue({"white_wool", "yellow_wool"} <= lana)
             fx, fz = BS.DIREZIONI[verso]
-            f = [(x, z) for x in range(dx) for z in range(dz)
-                 if nome_a(m, x, 0, z) == "campfire"][0]
-            c = [(x, z) for x in range(dx) for z in range(dz) if nome_a(m, x, 0, z) == "planks"]
+            f = [(x, z) for x in range(dx) for z in range(dz) if nome_a(m, x, 1, z) == "lantern"][0]
+            c = [(x, z) for x in range(dx) for z in range(dz) if nome_a(m, x, 1, z) == "slab"]
             cx, cz = np.mean([p[0] for p in c]), np.mean([p[1] for p in c])
             self.assertGreater((f[0] - cx) * fx + (f[1] - cz) * fz, 0, verso)
-
     def test_i_posti_degli_animali_sono_dentro_o_accanto(self):
         for verso in BS.DIREZIONI:
             dx, dz = BS.dimensioni_carovana(verso)
@@ -121,7 +137,7 @@ class TestPianifica(unittest.TestCase):
 
     def test_i_modelli_si_riusano(self):
         ris, c, *_ = self.esegui()
-        self.assertLessEqual(len(ris.modelli), 1 + 4 + 4)          # miliare + santelle + carovane
+        self.assertLessEqual(len(ris.modelli), 4 + 4 + 4)          # miliari, santelle e carovane: una per verso
         for a in ris.arredi:
             self.assertTrue(0 <= a.modello < len(ris.modelli))
 

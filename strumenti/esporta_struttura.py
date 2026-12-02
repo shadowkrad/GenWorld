@@ -577,7 +577,9 @@ def esporta_bordostrada() -> dict:
     out[:, 1, :] = tav.b("dirt")
     out[:, 2, :] = tav.b("grass_block")
     out[:, 2, 5:9] = tav.b("cobblestone")                      # la strada
-    pezzi = [(BS.miliare(), 3, 3), (BS.santella("+z"), 10, 2), (BS.carovana("+x"), 22, 9)]
+    # le origini sono quelle del mondo di Alessio (2026-12-02): la santella e' larga 5 (un blocco in piu' per parte),
+    # la carovana comincia un blocco prima (la sponda di dietro) e non ha piu' il fuoco davanti
+    pezzi = [(BS.miliare("+z"), 3, 3), (BS.santella("+z"), 9, 2), (BS.carovana("+x"), 21, 9)]
     for d, x0, z0 in pezzi:
         m = d.modello(ver)
         ids = {i: tav._registra(nome, **{k: str(v) for k, v in dict(prop).items()})
