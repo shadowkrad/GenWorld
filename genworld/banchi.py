@@ -103,14 +103,21 @@ def misure(verso: int) -> tuple[int, int]:
     return (LARGHEZZA, PROFONDITA) if verso in (0, 2) else (PROFONDITA, LARGHEZZA)
 
 
+def _quarti(b) -> int:
+    """I giri del disegno (bancone a sud) per il banco `b`: `verso` e' il lato del cliente (`Banco`), quindi con verso NORD
+    il bancone guarda a nord e il disegno fa mezzo giro. Prima si girava di `verso` e basta: i banchi davano le spalle
+    alla piazza (segnalato da Alessio in Italia v5, 2026-12-02)."""
+    return (b.verso + 2) % 4
+
+
 def _cella(b, u: int, v: int) -> tuple[int, int]:
-    """La cella del mondo del punto (u, v) del disegno: con verso NORD il bancone e' a sud (z massimo); gli altri versi sono
-    il disegno ruotato in senso orario (est: bancone a ovest)."""
-    if b.verso == 0:
+    """La cella del mondo del punto (u, v) del disegno, girato di `_quarti(b)` in senso orario: con verso SUD (zero giri)
+    il bancone e' a sud (z massimo), con verso NORD a nord, con verso EST a est."""
+    if _quarti(b) == 0:
         return b.x + u, b.z + v
-    if b.verso == 1:
+    if _quarti(b) == 1:
         return b.x + PROFONDITA - 1 - v, b.z + u
-    if b.verso == 2:
+    if _quarti(b) == 2:
         return b.x + LARGHEZZA - 1 - u, b.z + PROFONDITA - 1 - v
     return b.x + v, b.z + LARGHEZZA - 1 - u
 
@@ -123,7 +130,7 @@ def posto_venditore(b) -> tuple[float, float]:
 
 def disegna(posa, vuoto, tav, b, colori: tuple[str, str], merce: str) -> None:
     """Posa il banco `b` (`Banco`) con `posa(gx, gy, gz, blocco)`; `vuoto(gx, gy, gz)` dice se la cella e' libera."""
-    quarti = b.verso
+    quarti = _quarti(b)
     y = b.base
 
     def blocco(nome, prop):
@@ -205,7 +212,7 @@ class Cornice:
 def cornice(b) -> Cornice:
     """La cornice del banco `b`: davanti al bancone, al centro, rivolta verso il cliente."""
     gx, gz = _cella(b, 2, PROFONDITA)                     # la cella davanti al bancone, a meta'
-    faccia = _ruota("", {"facing": "south"}, b.verso)["facing"]
+    faccia = _ruota("", {"facing": "south"}, _quarti(b))["facing"]
     fx, fz = _VERSO[faccia]
     return Cornice(x=gx + 0.5 - fx * 0.46875, y=b.base + 0.5, z=gz + 0.5 - fz * 0.46875, faccia=faccia,
                    oggetto=_MERCE_IN_CORNICE.get(b.merce, "wheat"), seme=b.seme)

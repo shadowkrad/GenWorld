@@ -56,7 +56,7 @@ def costruisci(b, altezza=2):
     return blocchi, out, tav
 
 
-def banco(verso=E.NORD, merce="frutta", x=9, z=4, base=3):
+def banco(verso=E.SUD, merce="frutta", x=9, z=4, base=3):
     return E.Banco(x=x, z=z, base=base, verso=verso, merce=merce, seme=3)
 
 
@@ -161,32 +161,33 @@ class TestMisureERotazione(unittest.TestCase):
         self.assertEqual((b.x1 - b.x, b.z1 - b.z), (5, 6))
 
     def test_il_banco_ruotato_e_lo_stesso_disegno(self):
-        """Riportati nel riferimento di NORD, i nomi e le colonne dei blocchi sono gli stessi per i quattro versi."""
+        """Riportati nel riferimento del disegno (verso SUD), i nomi e le colonne dei blocchi sono gli stessi per i quattro versi."""
         def locale(b, blocchi):
             r = {}
             for (x, y, z), (n, p) in blocchi.items():
                 dx, dz = x - b.x, z - b.z
                 if y < 3 and n == "cobblestone":
                     pass
-                if b.verso == E.NORD:
+                q = (b.verso + 2) % 4          # giri del disegno: verso e' il lato del cliente
+                if q == 0:
                     u, v = dx, dz
-                elif b.verso == E.EST:
+                elif q == 1:
                     u, v = dz, 4 - dx
-                elif b.verso == E.SUD:
+                elif q == 2:
                     u, v = 5 - dx, 4 - dz
                 else:
                     u, v = 5 - dz, dx
                 r[(u, v, y)] = n
             return r
         rif = locale(banco(), costruisci(banco())[0])
-        for verso in (E.EST, E.SUD, E.OVEST):
+        for verso in (E.EST, E.NORD, E.OVEST):
             with self.subTest(verso=verso):
                 b = banco(verso=verso)
                 self.assertEqual(locale(b, costruisci(b)[0]), rif)
 
     def test_il_bancone_guarda_il_cliente(self):
         """La botte e il forziere dietro il bancone guardano verso il cliente, per ogni verso."""
-        attesi = {E.NORD: "south", E.EST: "west", E.SUD: "north", E.OVEST: "east"}
+        attesi = {E.NORD: "north", E.EST: "east", E.SUD: "south", E.OVEST: "west"}
         for verso, faccia in attesi.items():
             with self.subTest(verso=verso):
                 blocchi, _, _ = costruisci(banco(verso=verso))
@@ -224,7 +225,7 @@ class TestCornice(unittest.TestCase):
         self.assertEqual(str(t["Item"]["id"]), "minecraft:wheat")
 
     def test_la_cornice_sta_davanti_al_bancone_per_ogni_verso(self):
-        attese = {E.NORD: ("south", 4), E.EST: ("west", 5), E.SUD: ("north", 2), E.OVEST: ("east", 3)}
+        attese = {E.NORD: ("north", 2), E.EST: ("east", 5), E.SUD: ("south", 3), E.OVEST: ("west", 4)}
         for verso, (faccia, byte) in attese.items():
             with self.subTest(verso=verso):
                 b = banco(verso=verso)

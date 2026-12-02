@@ -593,7 +593,7 @@ def esporta_banco() -> dict:
     out[:, 0, :] = tav.b("stone")
     out[:, 1, :] = tav.b("dirt")
     out[:, 2, :] = tav.b("grass_block")
-    b = E.Banco(x=9, z=4, base=3, verso=E.NORD, merce="frutta", seme=3)
+    b = E.Banco(x=9, z=4, base=3, verso=E.SUD, merce="frutta", seme=3)     # cliente a sud: il disegno senza giri
     sub = np.zeros((16, dy, 16), dtype=out.dtype)
     sub[:, :, :] = out[:16, :, :16]
     E.costruisci_banco(sub, 0, 0, 0, b, tav)

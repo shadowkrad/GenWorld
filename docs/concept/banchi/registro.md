@@ -21,3 +21,8 @@ Il proprietario ha rifatto il banco nella mini mappa "Banco del mercato" e l'ho 
 
 **Adattamento:** il disegno non si stira, si gira (i quattro versi). Il banco piu' grande occupa piu' spazio: nei lotti e sulla piazza ne entrano di meno nei posti stretti. **Aperta:** prova in gioco.
 - **Cornice con la merce:** sul davanti del bancone, al centro, c'e' una cornice (`item_frame`) con la merce dentro: grano per la frutta, carne cruda, merluzzo, carota. E' un'entita', non un blocco: l'ho letta dai file delle entita' del tuo mondo e la scrivo con gli abitanti (`banchi.Cornice`). **Nel viewer non si vede** (il catalogo ha solo blocchi).
+
+
+### Correzione, 2026-12-02: il bancone verso il cliente
+
+Segnalato da Alessio in Italia v5: i chioschi della piazza davano le spalle al centro. `Banco.verso` e' il lato del cliente, ma il disegno veniva girato di `verso` giri a partire dal bancone a sud, cioe' al contrario. Ora si gira di `verso + 2` (`banchi._quarti`): in piazza i banconi guardano la fontana, nei lotti vuoti guardano la strada.
