@@ -45,7 +45,7 @@ class TestDisegni(unittest.TestCase):
     def test_gli_arredi_fissi_si_costruiscono_e_si_traducono(self):
         for fabbrica, dim in ((A.lampione, (1, 5, 1)), (A.campana, (3, 4, 1)),
                               (A.fontana, (9, 9, 9)), (A.fontana_piccola, (3, 3, 3)), (A.pozzo, (3, 4, 3)),
-                              (A.panchina, (3, 1, 1))):
+                              (A.panchina, (5, 1, 1))):
             m = self.modello(fabbrica())
             self.assertEqual(m.celle.shape, dim)
             self.assertGreater(int((m.celle >= 0).sum()), 0)
@@ -56,7 +56,7 @@ class TestDisegni(unittest.TestCase):
         n, _ = m.tavolozza[int(m.celle[0, 4, 0])]
         self.assertEqual(n, "lantern")
         base, _ = m.tavolozza[int(m.celle[0, 0, 0])]
-        self.assertEqual(base, "stone_bricks")                    # lo zoccolo di mattoni del concept
+        self.assertEqual(base, "wall")                            # lo zoccolo di muretto (Alessio, 2026-12-02)
 
     def test_i_lampioni_di_rame_si_traducono_in_tutte_le_ossidazioni(self):
         visti = set()
@@ -131,21 +131,42 @@ class TestDisegni(unittest.TestCase):
         m = self.modello(A.piazzetta(9, 9, 0, np.random.default_rng(1)))
         self.assertIn("candle", self.nomi(m))
 
+    def test_la_piazzetta_e_un_selciato_a_filo_del_terreno(self):
+        """Il selciato di Alessio (2026-12-02): bordo di mattoni, ciottoli dentro, felci agli angoli; sta nello strato
+        del terreno (`affondo` 1), sopra il pozzo e le panchine solo se il lotto e' almeno 7 x 7."""
+        import numpy as np
+        for w, d in ((4, 4), (9, 8)):
+            m = self.modello(A.piazzetta(w, d, 0, np.random.default_rng(1)))
+            self.assertEqual(m.meta.get("affondo"), 1)
+            nome = lambda x, y, z: m.tavolozza[int(m.celle[x, y, z])][0] if m.celle[x, y, z] >= 0 else None
+            self.assertEqual(nome(0, 0, 0), "stone_bricks")
+            self.assertEqual(nome(w - 1, 0, d // 2), "stone_bricks")
+            self.assertEqual(nome(1, 0, 1), "cobblestone")
+            for x, z in ((0, 0), (w - 1, 0), (0, d - 1), (w - 1, d - 1)):
+                self.assertEqual(nome(x, 1, z), "flower_pot")
+            self.assertEqual("water" in self.nomi(m), w >= 7)
+
     def test_il_braciere_ha_un_fuoco_acceso_in_una_gabbia_su_un_basamento(self):
+        # rifatto da Alessio (2026-12-02): 5 x 5, fuoco incassato nel basamento, recinto di sbarre, quattro botole
         m = self.modello(A.braciere())
-        self.assertEqual(m.celle.shape, (3, 3, 3))
+        self.assertEqual(m.celle.shape, (5, 2, 5))
         self.assertEqual(m.tavolozza[int(m.celle[1, 0, 1])][0], "cobblestone")
-        n, p = m.tavolozza[int(m.celle[1, 1, 1])]
+        n, p = m.tavolozza[int(m.celle[2, 0, 2])]
         self.assertEqual(n, "campfire")
         self.assertEqual(dict(p).get("lit"), "true")
-        self.assertEqual(m.tavolozza[int(m.celle[0, 1, 0])][0], "bars")     # la gabbia agli angoli
+        self.assertEqual(m.celle[2, 1, 2], -1)                               # sopra il fuoco e' aperto
+        for x, z in ((1, 1), (2, 1), (3, 1), (1, 2), (3, 2), (1, 3), (2, 3), (3, 3)):
+            self.assertEqual(m.tavolozza[int(m.celle[x, 1, z])][0], "bars")
+        for x, z in ((2, 0), (0, 2), (4, 2), (2, 4)):
+            self.assertEqual(m.tavolozza[int(m.celle[x, 0, z])][0], "trapdoor")
 
     def test_la_campana_c_e(self):
         self.assertIn("bell", self.nomi(self.modello(A.campana())))
 
     def test_la_campana_ha_pilastri_di_mattoni_architrave_e_lastra_sul_colmo(self):
         m = self.modello(A.campana())
-        self.assertEqual(m.tavolozza[int(m.celle[0, 0, 0])][0], "stone_bricks")
+        self.assertEqual(m.tavolozza[int(m.celle[0, 0, 0])][0], "wall")
+        self.assertEqual(m.tavolozza[int(m.celle[1, 2, 0])][0], "fence")       # la trave di staccionata
         self.assertEqual(m.tavolozza[int(m.celle[1, 1, 0])][0], "bell")
         self.assertEqual(m.tavolozza[int(m.celle[1, 3, 0])][0], "slab")
 
@@ -154,10 +175,17 @@ class TestDisegni(unittest.TestCase):
         m = self.modello(d)
         self.assertIn("water", self.nomi(m))
         acqua = [i for i, (n, _) in enumerate(m.tavolozza) if n == "water"][0]
-        for x, _, z in zip(*np.nonzero(m.celle == acqua)):
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                vicino = m.celle[x + dx, 0, z + dz]
+        # il fondo (nel terreno) e' di ciottoli muschiosi; sui lati mattoni o gradini con la parte alta verso l'acqua
+        verso_acqua = {(1, 0): "west", (-1, 0): "east", (0, 1): "north", (0, -1): "south"}
+        for x, y, z in zip(*np.nonzero(m.celle == acqua)):
+            self.assertEqual(m.tavolozza[int(m.celle[x, y - 1, z])][0], "mossy_cobblestone")
+            for (dx, dz), verso in verso_acqua.items():
+                vicino = m.celle[x + dx, y, z + dz]
                 self.assertNotEqual(vicino, -1, "l'acqua ha un lato scoperto e scorrerebbe via")
+                n, p = m.tavolozza[int(vicino)]
+                if n == "stairs":
+                    self.assertEqual(dict(p)["facing"], verso, (dx, dz))
+        self.assertEqual(m.meta.get("affondo"), 1)                         # uno strato nel terreno
 
     def test_la_fontana_grande_ha_l_acqua_sigillata_in_ogni_piatto(self):
         """Bacino e piatti: ogni cella d'acqua ha un solido sotto e sui
@@ -292,6 +320,12 @@ class TestPianificazione(unittest.TestCase):
             self.assertFalse(a.x < e.x + e.larghezza and a.x + a.larghezza > e.x
                              and a.z < e.z + e.profondita and a.z + a.profondita > e.z,
                              f"{a.tipo} sopra una casa")
+
+    def test_gli_arredi_con_uno_strato_nel_terreno_si_posano_un_blocco_piu_giu(self):
+        ris, s = self.piano()
+        for a in ris.arredi:
+            sotto = int(ris.modelli[a.modello].meta.get("affondo", 0))
+            self.assertEqual(a.base, 70 - sotto, a.tipo)          # il prato e' a 70: il primo strato libero
 
     def test_con_i_lotti_liberi_le_case_nostre_restano_senza_giardino(self):
         """Ogni lotto di `edifici` ha una casa (template o nostra): con `liberi` gli arredi vanno solo li'. Prima

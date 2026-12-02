@@ -47,10 +47,13 @@ class Disegno:
     """Celle (x, y, z) -> (blocco di gioco, proprieta'). y=0 e' il primo strato
     sopra il terreno. Il resto della scatola resta -1: non si tocca."""
 
-    def __init__(self, nome: str, dx: int, dy: int, dz: int):
+    def __init__(self, nome: str, dx: int, dy: int, dz: int, sotto: int = 0):
         self.nome = nome
         self.dim = (dx, dy, dz)
         self.blocchi: dict[tuple[int, int, int], tuple[str, tuple]] = {}
+        # strati del disegno che stanno NEL terreno (il selciato di una piazzetta, il fondo di una vasca): il
+        # primo strato sopra il terreno e' y = `sotto`, e chi posa abbassa la base di tanto (`Modello.meta["affondo"]`)
+        self.sotto = sotto
 
     def metti(self, x: int, y: int, z: int, nome: str, **prop: str) -> None:
         dx, dy, dz = self.dim
@@ -68,7 +71,7 @@ class Disegno:
         """Una copia col legno cambiato: `oak_*`, `spruce_*` e `dark_oak_*` diventano
         `<materiale>_*` (steccati, assi, gradini, cancelli, foglie). Con None
         ritorna la copia intatta."""
-        nuovo = Disegno(self.nome, *self.dim)
+        nuovo = Disegno(self.nome, *self.dim, sotto=self.sotto)
         for pos, (nome, prop) in self.blocchi.items():
             if materiale:
                 for vecchio in ("dark_oak_", "spruce_", "oak_"):
@@ -115,7 +118,8 @@ class Disegno:
         celle = np.full((dx, dy, dz), -1, np.int32)
         for pos, v in self.blocchi.items():
             celle[pos] = indice[v]
-        return TM.Modello(nome=self.nome, celle=celle, tavolozza=tavolozza)
+        return TM.Modello(nome=self.nome, celle=celle, tavolozza=tavolozza,
+                          meta={"affondo": self.sotto} if self.sotto else {})
 
 
 _FOGLIE = {"distance": "1", "persistent": "true", "waterlogged": "false"}
@@ -138,10 +142,10 @@ PASSO_LAMPIONI_CAMPAGNA = 15     # e fuori, lungo le strade fra i paesi
 
 
 def lampione() -> Disegno:
-    """Il lampione del concept (docs/concept/arredi): zoccolo di mattoni, palo d'abete, un cappello di assi e la lanterna
-    sopra. 1 x 5 x 1."""
+    """Il lampione del concept (docs/concept/arredi): zoccolo di muretto di mattoni di pietra (Alessio, 2026-12-02),
+    palo d'abete, un cappello di assi e la lanterna sopra. 1 x 5 x 1."""
     d = Disegno("lampione", 1, 5, 1)
-    d.metti(0, 0, 0, "stone_bricks")
+    d.metti(0, 0, 0, "stone_brick_wall", **_MURETTO)
     d.metti(0, 1, 0, "spruce_fence")
     d.metti(0, 2, 0, "spruce_fence")
     d.metti(0, 3, 0, "spruce_planks")
@@ -185,7 +189,8 @@ def lampione_a_braccio(verso: str = "+x", rame: int = -1, rame_vero: bool = Fals
     def cella(i: int, y: int) -> tuple[int, int, int]:
         return (i, y, 0) if lungo_x else (0, y, i)
 
-    for y in range(5):
+    d.metti(*cella(pal, 0), "stone_brick_wall", **_MURETTO)       # lo zoccolo di muretto (Alessio, 2026-12-02)
+    for y in range(1, 5):
         d.metti(*cella(pal, y), "dark_oak_fence")
     d.metti(*cella(arm, 4), "dark_oak_fence")
     if rame < 0:
@@ -200,20 +205,22 @@ def lampione_a_braccio(verso: str = "+x", rame: int = -1, rame_vero: bool = Fals
 
 
 def campana() -> Disegno:
-    """La campana di piazza del concept: due pilastri di mattoni di pietra con un palo d'abete sopra ciascuno,
-    un architrave d'assi e una lastra di pietra sul colmo, la campana appesa in mezzo. 3 x 4 x 1.
+    """La campana di piazza come l'ha rifatta Alessio (2026-12-02): due zoccoli di muretto di mattoni di pietra con un
+    palo d'abete sopra ciascuno, una trave di staccionata d'abete da cui pende la campana, e sopra due lastre d'abete ai
+    lati e una lastra di pietra (alta) in mezzo. 3 x 4 x 1.
 
     Qualunque campana e' un punto d'incontro per gli abitanti in Minecraft;
     e' anche il segnale d'allarme di un paese.
     """
     d = Disegno("campana", 3, 4, 1)
     for x in (0, 2):
-        d.metti(x, 0, 0, "stone_bricks")
+        d.metti(x, 0, 0, "stone_brick_wall", **_MURETTO)
         d.metti(x, 1, 0, "spruce_fence")
+        d.metti(x, 3, 0, "spruce_slab", type="bottom", waterlogged="false")
     for x in range(3):
-        d.metti(x, 2, 0, "spruce_planks")
+        d.metti(x, 2, 0, "spruce_fence")
     d.metti(1, 1, 0, "bell", attachment="ceiling", facing="north", powered="false")
-    d.metti(1, 3, 0, "stone_brick_slab", type="bottom", waterlogged="false")
+    d.metti(1, 3, 0, "stone_brick_slab", type="top", waterlogged="false")
     return d
 
 
@@ -299,39 +306,49 @@ def fontana() -> Disegno:
 
 
 def fontana_piccola() -> Disegno:
-    """L'abbeveratoio del concept: una vasca 3 x 3 di mattoni di pietra con l'acqua al centro, chiusa da un anello
-    pieno (sorgente che non scorre via), e sul lato posteriore una colonna con il becco da cui l'acqua cade. 3 x 3 x 3."""
-    d = Disegno("fontana_piccola", 3, 3, 3)
+    """L'abbeveratoio come l'ha rifatto Alessio (2026-12-02): l'acqua al centro con il fondo di ciottoli muschiosi
+    (nel terreno), dietro una fila di mattoni di pietra con la colonna e un pulsante di pietra sul davanti, ai lati e
+    davanti gradini di ciottoli muschiosi rivolti verso la vasca. 3 x 2 x 3 sopra il terreno, uno strato sotto."""
+    d = Disegno("fontana_piccola", 3, 3, 3, sotto=1)
     nome, prop = _acqua()
+    d.metti(1, 0, 1, "mossy_cobblestone")
     for x in range(3):
-        for z in range(3):
-            if (x, z) == (1, 1):
-                d.metti(x, 0, z, nome, **prop)
-            else:
-                d.metti(x, 0, z, "stone_bricks")
-    d.metti(1, 1, 0, "stone_bricks")
-    d.metti(1, 2, 0, "stone_brick_slab", type="bottom", waterlogged="false")
+        d.metti(x, 1, 0, "stone_bricks")
+    d.metti(1, 1, 1, nome, **prop)
+
+    def gradino(x, z, verso, forma="straight"):
+        d.metti(x, 1, z, "mossy_cobblestone_stairs", facing=verso, half="bottom", shape=forma, waterlogged="false")
+    gradino(0, 1, "east")
+    gradino(2, 1, "west")
+    gradino(0, 2, "north", "outer_right")
+    gradino(1, 2, "north")
+    gradino(2, 2, "north", "outer_left")
+    d.metti(1, 2, 0, "stone_bricks")
+    d.metti(1, 2, 1, "stone_button", face="wall", facing="south", powered="false")
     return d
 
 
 def pozzo() -> Disegno:
-    """Il pozzo pubblico del concept: anello di ciottoli, acqua al centro, quattro pali d'abete e un tetto di lastre
-    d'abete con la lanterna appesa sopra l'acqua. 3 x 4 x 3. E' la fontana dei borghi."""
+    """Il pozzo pubblico come l'ha rifatto Alessio (2026-12-02): ciottoli agli angoli, sui lati quattro gradini di
+    mattoni di pietra muschiosi rivolti verso l'acqua al centro, quattro pali d'abete e un tetto di lastre d'abete con
+    due lanterne appese, davanti e dietro. 3 x 4 x 3. E' la fontana dei borghi."""
     d = Disegno("pozzo", 3, 4, 3)
     nome, prop = _acqua()
-    for x in range(3):
-        for z in range(3):
-            if (x, z) == (1, 1):
-                d.metti(x, 0, z, nome, **prop)
-            else:
-                d.metti(x, 0, z, "cobblestone")
+    for x, z in ((0, 0), (2, 0), (0, 2), (2, 2)):
+        d.metti(x, 0, z, "cobblestone")
+    for x, z, verso in ((1, 0, "south"), (0, 1, "east"), (2, 1, "west"), (1, 2, "north")):
+        d.metti(x, 0, z, "mossy_stone_brick_stairs", facing=verso, half="bottom", shape="straight",
+                waterlogged="false")
+    d.metti(1, 0, 1, nome, **prop)
     for x, z in ((0, 0), (2, 0), (0, 2), (2, 2)):
         d.metti(x, 1, z, "spruce_fence")
         d.metti(x, 2, z, "spruce_fence")
     for x in range(3):
         for z in range(3):
-            d.metti(x, 3, z, "spruce_slab", type="bottom", waterlogged="false")
-    d.metti(1, 2, 1, "lantern", hanging="true", waterlogged="false")
+            # al centro la lastra e' doppia, come nel mondo di Alessio
+            d.metti(x, 3, z, "spruce_slab", type="double" if (x, z) == (1, 1) else "bottom", waterlogged="false")
+    for z in (0, 2):
+        d.metti(1, 2, z, "lantern", hanging="true", waterlogged="false")
     return d
 
 
@@ -354,30 +371,35 @@ def stendardo(colore: str = "red") -> Disegno:
 
 
 def braciere() -> Disegno:
-    """Il braciere di piazza del concept: un basamento di ciottoli 3 x 3, una gabbia di sbarre di ferro agli angoli con
-    gli sportelli d'abete sui lati e il fuoco acceso in mezzo. 3 x 3 x 3 - di notte la piazza si legge da lontano."""
-    d = Disegno("braciere", 3, 3, 3)
-    for x in range(3):
-        for z in range(3):
+    """Il braciere di piazza come l'ha rifatto Alessio (2026-12-02): un basamento di ciottoli 3 x 3 col fuoco acceso
+    incassato in mezzo, sopra un recinto basso di sbarre di ferro tutt'intorno, e a terra quattro botole di quercia
+    aperte sui quattro lati, come sportelli. 5 x 2 x 5 (il basamento e' il 3 x 3 centrale) - di notte la piazza si
+    legge da lontano."""
+    d = Disegno("braciere", 5, 2, 5)
+    for x in range(1, 4):
+        for z in range(1, 4):
             d.metti(x, 0, z, "cobblestone")
-    for x, z in ((0, 0), (2, 0), (0, 2), (2, 2)):
-        d.metti(x, 1, z, "iron_bars", east="false", west="false", north="false", south="false",
-                waterlogged="false")
-        d.metti(x, 2, z, "iron_bars", east="false", west="false", north="false", south="false",
-                waterlogged="false")
-    for x, z, f in ((1, 0, "north"), (1, 2, "south"), (0, 1, "west"), (2, 1, "east")):
-        d.metti(x, 1, z, "spruce_trapdoor", facing=f, half="bottom", open="true", powered="false",
-                waterlogged="false")
-    d.metti(1, 1, 1, "campfire", facing="north", lit="true", signal_fire="false", waterlogged="false")
+    d.metti(2, 0, 2, "campfire", facing="east", lit="true", signal_fire="false", waterlogged="false")
+    anello = {(x, z) for x in range(1, 4) for z in range(1, 4)} - {(2, 2)}
+    for x, z in anello:
+        d.metti(x, 1, z, "iron_bars", waterlogged="false",
+                **{lato: str((x + a, z + b) in anello).lower()
+                   for lato, (a, b) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1)))})
+    for x, z, verso, meta in ((2, 0, "north", "top"), (0, 2, "west", "bottom"), (4, 2, "east", "bottom"),
+                              (2, 4, "south", "top")):
+        d.metti(x, 0, z, "oak_trapdoor", facing=verso, half=meta, open="true", powered="false", waterlogged="false")
     return d
 
 
 def panchina() -> Disegno:
-    """La panchina del concept: tre gradini d'abete affiancati, lo schienale a nord. 3 x 1 x 1."""
-    d = Disegno("panchina", 3, 1, 1)
-    for x in range(3):
+    """La panchina come l'ha rifatta Alessio (2026-12-02): tre gradini d'abete affiancati, lo schienale a nord, e ai due
+    capi una botola di quercia aperta per bracciolo. 5 x 1 x 1 (il sedile e' da x = 1 a 3)."""
+    d = Disegno("panchina", 5, 1, 1)
+    for x in range(1, 4):
         d.metti(x, 0, 0, "spruce_stairs", facing="north", half="bottom", shape="straight",
                 waterlogged="false")
+    d.metti(0, 0, 0, "oak_trapdoor", facing="west", half="bottom", open="true", powered="false", waterlogged="false")
+    d.metti(4, 0, 0, "oak_trapdoor", facing="east", half="bottom", open="true", powered="false", waterlogged="false")
     return d
 
 
@@ -464,17 +486,21 @@ def recinto(w: int, d: int, verso: int, rng: np.random.Generator
 
 
 def piazzetta(w: int, d: int, verso: int, rng: np.random.Generator) -> Disegno:
-    """Un pozzo al centro, due panchine e una siepe agli angoli. Per lotti di
-    almeno 7 x 7: le due righe delle panchine restano fuori dal pozzo."""
-    g = Disegno("piazzetta", w, 4, d)
-    g.incolla(pozzo(), (w - 3) // 2, 0, (d - 3) // 2)
-    for z in (1, d - 2):
-        g.incolla(panchina(), (w - 3) // 2, 0, z)
-        # una candela sul sedile di mezzo
-        g.metti((w - 3) // 2 + 1, 1, z, "candle", candles="2", lit="true",
-                waterlogged="false")
+    """Il selciato di Alessio (2026-12-02): il lotto lastricato a filo del terreno, bordo di mattoni di pietra e
+    ciottoli dentro, una felce in vaso a ogni angolo. Su un lotto di almeno 7 x 7 ci stanno sopra il pozzo al centro e
+    due panchine, una per parte, con una candela sul sedile di mezzo."""
+    g = Disegno("piazzetta", w, 5, d, sotto=1)
+    for x in range(w):
+        for z in range(d):
+            bordo = x in (0, w - 1) or z in (0, d - 1)
+            g.metti(x, 0, z, "stone_bricks" if bordo else "cobblestone")
+    if w >= 7 and d >= 7:
+        g.incolla(pozzo(), (w - 3) // 2, 1, (d - 3) // 2)
+        for z in (1, d - 2):
+            g.incolla(panchina(), (w - 5) // 2, 1, z)
+            g.metti((w - 5) // 2 + 2, 2, z, "candle", candles="2", lit="true", waterlogged="false")
     for x, z in ((0, 0), (w - 1, 0), (0, d - 1), (w - 1, d - 1)):
-        g.metti(x, 0, z, "potted_fern")
+        g.metti(x, 1, z, "potted_fern")
     return g
 
 
@@ -593,10 +619,15 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
         q = h[z0:z0 + dz, x0:x0 + dx]
         return int(q.max() - q.min()) <= 1
 
+    def _sotto(modello: int) -> int:
+        """Gli strati del modello che vanno nel terreno (`Disegno.sotto`): la base si abbassa di tanto."""
+        return int(ris.modelli[modello].meta.get("affondo", 0))
+
     def posa(tipo: str, x0: int, z0: int, dx: int, dz: int, modello: int,
              base: int | None = None) -> None:
         if base is None:
             base = int(np.median(h[z0:z0 + dz, x0:x0 + dx]))
+        base -= _sotto(modello)
         ris.arredi.append(Arredo(tipo, x0, z0, dx, dz, base, modello))
         occ[max(0, z0 - 1):z0 + dz + 1, max(0, x0 - 1):x0 + dx + 1] = True
 
@@ -637,9 +668,10 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
                  indice("campana", campana, materiale(px, pz)))
         # due bracieri accesi attorno alla piazza
         for _ in range(2):
-            q = cerca(px, pz, 1, 1, r_campana, 12)
+            # il braciere di Alessio e' 5 x 5 con le botole attorno: prima si cercava una cella sola
+            q = cerca(px, pz, 5, 5, r_campana, 12)
             if q is not None:
-                posa("braciere", q[0], q[1], 1, 1, indice("braciere", braciere))
+                posa("braciere", q[0], q[1], 5, 5, indice("braciere", braciere))
         # due stendardi nei colori della citta' ai lati della piazza
         colore = COLORI_STENDARDI[(c.x * 31 + c.z * 17) % len(COLORI_STENDARDI)]
         for _ in range(2):
@@ -699,7 +731,7 @@ def pianifica(edifici: list, scelte: dict, citta: list, h: np.ndarray, cls: np.n
             modello.celle = np.where(inutile.T[:, None, :], -1, modello.celle)
             bestie = [(lx, lz) for lx, lz in bestie if not inutile[int(lz), int(lx)]]
         ris.modelli.append(modello)
-        ris.arredi.append(Arredo(tipo, e.x, e.z, w, d, base, len(ris.modelli) - 1))
+        ris.arredi.append(Arredo(tipo, e.x, e.z, w, d, base - _sotto(len(ris.modelli) - 1), len(ris.modelli) - 1))
         if bestie:
             specie = CORTILE[int(rng.integers(0, len(CORTILE)))]
             for (lx, lz) in bestie:

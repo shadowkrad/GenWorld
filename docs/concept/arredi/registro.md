@@ -23,3 +23,17 @@ sostituisce anche `spruce_*`. Voce "Arredi urbani (10 pezzi)" nel viewer (`espor
 - **Fontana grande** 9x9x9 (riferimento di Alessio): canonica e intoccabile; il concept 5x5 resta come modulo secondario se serve.
 - **Lampione a braccio** (quercia scura + rame) e **giardino** (siepe con varco): varianti volute, confermate.
 - Quindi restano come sono; nessuna sostituzione.
+
+
+## Modifica dal gioco, 2026-12-02
+
+Alessio ha rifatto gli arredi nel suo mondo; riportati in `genworld/arredi.py` (ritorno: 0 blocchi aggiunti o tolti, restano solo le distanze delle foglie che il gioco ricalcola).
+
+- **Lampione, lampione a braccio, campana:** lo zoccolo e' un muretto di mattoni di pietra. La campana ha la trave di staccionata d'abete, due lastre d'abete ai lati e una lastra di pietra alta in mezzo.
+- **Fontana piccola:** gradini di ciottoli muschiosi ai lati e davanti, rivolti verso l'acqua, fondo di ciottoli muschiosi (nel terreno), pulsante di pietra sulla colonna, niente lastra in cima.
+- **Braciere:** 5 x 5. Fuoco incassato nel basamento di ciottoli, recinto di sbarre attorno, quattro botole di quercia aperte a terra.
+- **Pozzo:** gradini di mattoni muschiosi sui lati, due lanterne appese (davanti e dietro), lastra doppia al centro del tetto.
+- **Panchina:** braccioli di botola di quercia ai due capi (5 x 1).
+- **Piazzetta:** un selciato a filo del terreno (bordo di mattoni, ciottoli dentro) con le felci in vaso agli angoli; nei lotti di almeno 7 x 7 sopra ci restano il pozzo e le panchine (scelta mia: nel diorama 4 x 4 non ci stanno).
+
+**Nel codice:** un disegno puo' avere strati nel terreno (`Disegno.sotto`, `Modello.meta['affondo']`) e la posa abbassa la base di tanto; il braciere in piazza cerca un posto 5 x 5.

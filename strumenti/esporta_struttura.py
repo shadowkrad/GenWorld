@@ -543,22 +543,25 @@ def esporta_arredi() -> dict:
     ver = TM.traduttore()
     rng = np.random.default_rng(1)
     pezzi = [A.lampione(), A.lampione_a_braccio("+x"), A.campana(), A.fontana_piccola(), A.braciere(),
-             A.fontana(), A.pozzo(), A.panchina(), A.piazzetta(5, 5, 0, rng), A.giardino(5, 5, 0, rng)]
+             A.fontana(), A.pozzo(), A.panchina(), A.piazzetta(4, 4, 0, rng), A.giardino(5, 5, 0, rng)]
     dx, dy, dz = 46, 14, 28
     out = np.zeros((dx, dy, dz), dtype=np.int32)
     out[:, 0, :] = tav.b("stone")
     out[:, 1, :] = tav.b("dirt")
     out[:, 2, :] = tav.b("grass_block")
-    ox = [2, 10, 16, 24, 32, 2, 14, 26, 32, 40]
-    oz = [4, 4, 4, 4, 4, 16, 16, 18, 18, 18]
+    # le origini sono quelle del mondo di Alessio (2026-12-02): il braciere (5 x 5) e la panchina (5 x 1) sono cresciuti
+    # di un blocco per parte, la piazzetta e' il suo selciato 4 x 4
+    ox = [2, 10, 16, 24, 31, 2, 14, 25, 32, 40]
+    oz = [4, 4, 4, 4, 3, 16, 16, 18, 19, 18]
     for d, x0, z0 in zip(pezzi, ox, oz):
         m = d.modello(ver)
+        y0 = 3 - d.sotto                     # gli strati nel terreno scendono sotto l'erba
         ids = {}
         for i, (nome, prop) in enumerate(m.tavolozza):
             ids[i] = tav._registra(nome, **{k: str(v) for k, v in dict(prop).items()})
         for (x, y, z), v in np.ndenumerate(m.celle):
-            if v >= 0 and 0 <= x0 + x < dx and 0 <= 3 + y < dy and 0 <= z0 + z < dz:
-                out[x0 + x, 3 + y, z0 + z] = ids[int(v)]
+            if v >= 0 and 0 <= x0 + x < dx and 0 <= y0 + y < dy and 0 <= z0 + z < dz:
+                out[x0 + x, y0 + y, z0 + z] = ids[int(v)]
     return _griglia_a_json(out, tav, nome="Arredi urbani (10 pezzi)", dx=dx, dy=dy, dz=dz)
 
 
