@@ -1331,12 +1331,13 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
         forme=op.forme_citta)
     siti = [tuple(s_[:3]) for s_ in siti]             # le tolleranze servivano solo alla scelta del sito
     nomi_citta: dict = {}
-    for c_ in citta:                                   # a ogni citta' il nome vero piu' vicino
-        liberi = [r_ for r_ in reali if r_[3] not in nomi_citta.values()]
-        if liberi:
-            r_ = min(liberi, key=lambda q: (q[0] - c_.z) ** 2 + (q[1] - c_.x) ** 2)
-            if (r_[0] - c_.z) ** 2 + (r_[1] - c_.x) ** 2 <= 90 ** 2:
-                nomi_citta[(c_.x, c_.z)] = r_[3]
+    # a ogni citta' il nome del sito da cui e' nata (le citta' vere sono i primi
+    # siti). Con molti capoluoghi vicini il "nome vero piu' vicino" scambiava i
+    # nomi: una citta' spostata per far posto prendeva quello della vicina.
+    # Un sito vero che non trova posto resta senza citta' (e il nome non c'e').
+    for c_ in citta:
+        if 0 <= c_.sito < len(reali):
+            nomi_citta[(c_.x, c_.z)] = reali[c_.sito][3]
     if reali:
         note.append(f"citta' vere piazzate: {len(nomi_citta)} su {len(reali)}")
     # Le citta' cambiano la mappa (il terreno si adatta a loro: fiumi interrati,

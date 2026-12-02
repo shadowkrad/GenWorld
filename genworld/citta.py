@@ -85,6 +85,8 @@ class Citta:
     lx: int = 0
     # i lotti interni, che non toccano nessuna strada: niente casa, ci vanno giardini, orti, recinti e piazzette (`arredi`)
     liberi: list = field(default_factory=list)
+    # indice del sito (in `siti` di `pianifica`) da cui e' nata: serve a darle il nome giusto
+    sito: int = -1
 
     @property
     def raggio_piazza(self) -> int:
@@ -911,7 +913,7 @@ def pianifica(
             z=sz, x=sx, raggio=_raggio_piana(lato, murata), piazza=(sz, sx),
             porte=_porte_esterne(sz, sx, lato, murata, (H, W), contorno),
             murata=murata, edifici=len(ed), lato=lato,
-            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx, liberi=liberi))
+            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx, liberi=liberi, sito=n))
 
     return fuori, h, vie, muro, citta, banchi, urbano, cls, livello
 

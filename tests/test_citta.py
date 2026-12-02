@@ -43,6 +43,21 @@ def nel_riquadro(e, z, x, lato):
     return (abs((e.z + e.z1) / 2 - z) <= lato and abs((e.x + e.x1) / 2 - x) <= lato)
 
 
+class TestSitoDiOrigine(unittest.TestCase):
+    """Ogni citta' sa da quale sito e' nata: il nome vero si prende da li',
+    non dal sito piu' vicino (con tanti capoluoghi vicini i nomi si scambiavano)."""
+
+    def test_ogni_citta_ricorda_il_suo_sito(self):
+        siti = [(90, 90, 30), (110, 110, 30), (270, 270, 30)]
+        citta = piano(siti)[4]
+        indici = [c.sito for c in citta]
+        self.assertEqual(len(set(indici)), len(indici))
+        for c in citta:
+            sz, sx, _ = siti[c.sito]
+            self.assertLessEqual(max(abs(c.z - sz), abs(c.x - sx)), C.SPOSTAMENTO_MASSIMO)
+        self.assertIn(2, indici)
+
+
 class TestPiante(unittest.TestCase):
 
     def test_una_citta_prova_prima_le_misure_da_citta(self):
