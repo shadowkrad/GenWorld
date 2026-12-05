@@ -610,6 +610,7 @@ STACCO = 2             # fra due lotti
 LOTTO_MINIMO = 11      # sotto questa misura l'isolato non si divide
 LOTTO_MIN, LOTTO_MAX = 9, 15     # misure dei lotti di un isolato diviso: varie, non tutte uguali
 LOTTO_MEDIO = 12
+LOTTO_GRANDE = (17, 19)  # (minimo, massimo) dell'ultimo lotto di una fila, quando ci sta
 
 
 def _dividi(estensione: int, primo_min: int, rng: np.random.Generator) -> list[tuple[int, int]]:
@@ -617,16 +618,21 @@ def _dividi(estensione: int, primo_min: int, rng: np.random.Generator) -> list[t
     LOTTO_MAX, con STACCO fra l'uno e l'altro, che la riempiono tutta: [(inizio, larghezza)]. Il primo
     lotto e' largo almeno `primo_min` (quello d'angolo cede spazio alla piazza). Se non ce ne stanno due
     resta un lotto solo, largo quanto la fascia."""
-    for n in range(max(1, round((estensione + STACCO) / (LOTTO_MEDIO + STACCO))), 0, -1):
+    for n, grande in ((n, g) for n in range(max(1, round((estensione + STACCO) / (LOTTO_MEDIO + STACCO))), 0, -1)
+                      for g in (True, False)):
         utile = estensione - (n - 1) * STACCO
         minimi = [primo_min] + [LOTTO_MIN] * (n - 1)
         if n == 1:
             return [(0, estensione)]
+        # l'ultimo lotto della fila (quello che guarda la circonvallazione) e' grande se ci sta: e' li' che va
+        # la casa a graticcio di Alessio, che chiede 16 x 17 (vedi `graticci.py`)
+        tetti = [max(LOTTO_MAX, primo_min + 2)] + [LOTTO_MAX] * (n - 1)
+        if grande:
+            minimi[-1], tetti[-1] = LOTTO_GRANDE
         if sum(minimi) > utile:
             continue
         # il resto si distribuisce a caso, senza superare LOTTO_MAX (il primo puo' superarlo di quanto serve)
         larghe = list(minimi)
-        tetti = [max(LOTTO_MAX, primo_min + 2)] + [LOTTO_MAX] * (n - 1)
         resto = utile - sum(larghe)
         if resto > sum(t - m for t, m in zip(tetti, larghe)):
             continue                     # troppo spazio per n lotti: ne servirebbe uno in piu'

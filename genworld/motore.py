@@ -31,6 +31,7 @@ from . import batimetria as BAT
 from . import biomi as B
 from . import bauli as BA
 from . import tenute as TE
+from . import graticci as GR
 from . import citta as CT
 from . import edifici as E
 from . import dungeon as DG
@@ -1564,7 +1565,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     abitanti = abitanti + [
         EN.Abitante(x=b.posto_venditore()[0], y=float(b.base), z=b.posto_venditore()[1],
                     mestiere=MERCE_MESTIERE.get(b.merce, "fruttivendolo"), seme=b.seme)
-        for b in banchi] + [b.cornice() for b in banchi] + [c for ed in edifici for c in TE.cornici(ed)]
+        for b in banchi] + [b.cornice() for b in banchi] + [c for ed in edifici for c in TE.cornici(ed)] + [m for ed in edifici for m in GR.manichini(ed)]
 
     # CASE ISOLATE. Vanno dopo tutto il resto perche' il loro criterio e'
     # negativo: dove NON c'e' niente (vedi `_pianifica_isolate`).

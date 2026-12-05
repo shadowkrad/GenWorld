@@ -167,6 +167,53 @@ def ambiente_rurale(out, tav, base: int) -> None:
         metti(x, y + 1, z, tav.b("double_plant", half="upper", plant_type="tall_grass"))
 
 
+# la vegetazione attorno alla casa a graticcio nel mondo di Alessio (erba, fiori, la quercia davanti al vialetto):
+# solo per il diorama del catalogo, la casa nel mondo la prende dal bioma
+_AMB_GRATICCIO_TIPI = (
+    ('plant', {'plant_type': 'grass'}), ('plant', {'plant_type': 'dandelion'}), ('plant', {'plant_type':
+    'oxeye_daisy'}), ('double_plant', {'half': 'lower', 'plant_type': 'tall_grass'}), ('plant', {'plant_type':
+    'poppy'}), ('plant', {'plant_type': 'azure_bluet'}), ('log', {'axis': 'y', 'material': 'oak', 'stripped':
+    'false'}), ('double_plant', {'half': 'upper', 'plant_type': 'tall_grass'}), ('leaves', {'check_decay': 'false',
+    'distance': '3', 'material': 'oak', 'persistent': 'false'}), ('leaves', {'check_decay': 'false', 'distance':
+    '2', 'material': 'oak', 'persistent': 'false'}), ('leaves', {'check_decay': 'false', 'distance': '4',
+    'material': 'oak', 'persistent': 'false'}), ('leaves', {'check_decay': 'false', 'distance': '1', 'material':
+    'oak', 'persistent': 'false'}), ('plant', {'plant_type': 'orange_tulip'}),
+)
+_AMB_GRATICCIO = (
+    (4, 4, 3, 0), (5, 4, 3, 0), (2, 4, 4, 0), (3, 4, 4, 0), (4, 4, 4, 1), (-1, 4, 5, 0), (3, 4, 5, 2), (4, 4, 5, 0),
+    (5, 4, 5, 0), (6, 4, 5, 0), (-2, 4, 6, 0), (-1, 4, 6, 3), (0, 4, 6, 0), (1, 4, 6, 0), (3, 4, 6, 3), (4, 4, 6,
+    3), (5, 4, 6, 0), (-2, 4, 7, 0), (-1, 4, 7, 0), (0, 4, 7, 1), (1, 4, 7, 3), (3, 4, 7, 0), (4, 4, 7, 0), (5, 4,
+    7, 1), (6, 4, 7, 0), (-3, 4, 8, 0), (-2, 4, 8, 1), (-1, 4, 8, 0), (0, 4, 8, 3), (1, 4, 8, 0), (5, 4, 8, 3), (6,
+    4, 8, 0), (-4, 4, 9, 0), (-1, 4, 9, 0), (0, 4, 9, 0), (1, 4, 9, 3), (5, 4, 9, 0), (6, 4, 9, 1), (-2, 4, 10, 0),
+    (-1, 4, 10, 0), (0, 4, 10, 4), (1, 4, 10, 0), (5, 4, 10, 0), (6, 4, 10, 0), (-3, 4, 11, 0), (-2, 4, 11, 0), (-1,
+    4, 11, 0), (0, 4, 11, 3), (1, 4, 11, 0), (2, 4, 11, 0), (5, 4, 11, 0), (6, 4, 11, 0), (-3, 4, 12, 0), (-2, 4,
+    12, 5), (-1, 4, 12, 0), (0, 4, 12, 0), (1, 4, 12, 1), (2, 4, 12, 0), (5, 4, 12, 3), (6, 4, 12, 3), (-3, 4, 13,
+    0), (-2, 4, 13, 0), (1, 4, 13, 0), (4, 4, 13, 0), (5, 4, 13, 0), (6, 4, 13, 3), (5, 4, 14, 3), (6, 4, 14, 3),
+    (5, 4, 15, 3), (6, 4, 15, 3), (1, 4, 16, 0), (2, 4, 16, 0), (5, 4, 16, 1), (6, 4, 16, 0), (17, 4, 16, 0), (2, 4,
+    17, 1), (3, 4, 17, 0), (15, 4, 17, 0), (16, 4, 17, 1), (1, 4, 18, 0), (3, 4, 18, 3), (15, 4, 18, 0), (17, 4, 18,
+    0), (18, 4, 18, 0), (2, 4, 19, 0), (3, 4, 19, 3), (4, 4, 19, 3), (13, 4, 19, 0), (14, 4, 19, 3), (15, 4, 19, 3),
+    (16, 4, 19, 0), (18, 4, 19, 4), (3, 4, 20, 0), (13, 4, 20, 4), (14, 4, 20, 0), (15, 4, 20, 3), (16, 4, 20, 0),
+    (18, 4, 20, 0), (0, 4, 21, 0), (4, 4, 21, 0), (14, 4, 21, 4), (15, 4, 21, 6), (16, 4, 21, 0), (17, 4, 21, 0),
+    (19, 4, 21, 0), (14, 4, 22, 0), (15, 4, 22, 0), (16, 4, 22, 3), (17, 4, 22, 0), (18, 4, 22, 1), (20, 4, 22, 1),
+    (13, 4, 23, 0), (15, 4, 23, 0), (16, 4, 23, 0), (17, 4, 23, 3), (18, 4, 23, 0), (20, 4, 23, 0), (14, 4, 24, 0),
+    (15, 4, 24, 0), (18, 4, 24, 0), (19, 4, 24, 0), (15, 4, 25, 0), (17, 4, 25, 0), (-1, 5, 6, 7), (3, 5, 6, 7), (4,
+    5, 6, 7), (1, 5, 7, 7), (0, 5, 8, 7), (5, 5, 8, 7), (1, 5, 9, 7), (0, 5, 11, 7), (5, 5, 12, 7), (6, 5, 12, 7),
+    (6, 5, 13, 7), (5, 5, 14, 7), (6, 5, 14, 7), (5, 5, 15, 7), (6, 5, 15, 7), (3, 5, 18, 7), (3, 5, 19, 7), (4, 5,
+    19, 7), (14, 5, 19, 7), (15, 5, 19, 7), (15, 5, 20, 7), (15, 5, 21, 6), (16, 5, 22, 7), (17, 5, 23, 7), (15, 6,
+    21, 6), (14, 7, 19, 8), (15, 7, 19, 9), (16, 7, 19, 8), (17, 7, 19, 10), (13, 7, 20, 8), (14, 7, 20, 9), (15, 7,
+    20, 11), (16, 7, 20, 9), (17, 7, 20, 8), (13, 7, 21, 9), (14, 7, 21, 11), (15, 7, 21, 6), (16, 7, 21, 11), (17,
+    7, 21, 9), (13, 7, 22, 8), (14, 7, 22, 9), (15, 7, 22, 11), (16, 7, 22, 9), (17, 7, 22, 8), (14, 7, 23, 8), (15,
+    7, 23, 9), (16, 7, 23, 8), (14, 8, 19, 8), (15, 8, 19, 9), (16, 8, 19, 8), (13, 8, 20, 8), (14, 8, 20, 9), (15,
+    8, 20, 11), (16, 8, 20, 9), (17, 8, 20, 8), (13, 8, 21, 9), (14, 8, 21, 11), (15, 8, 21, 6), (16, 8, 21, 11),
+    (17, 8, 21, 9), (13, 8, 22, 8), (14, 8, 22, 9), (15, 8, 22, 11), (16, 8, 22, 9), (17, 8, 22, 8), (13, 8, 23,
+    10), (14, 8, 23, 8), (15, 8, 23, 9), (16, 8, 23, 8), (14, 9, 20, 9), (15, 9, 20, 11), (16, 9, 20, 9), (14, 9,
+    21, 11), (15, 9, 21, 6), (16, 9, 21, 11), (14, 9, 22, 9), (15, 9, 22, 11), (15, 10, 20, 9), (14, 10, 21, 9),
+    (15, 10, 21, 11), (16, 10, 21, 9), (15, 10, 22, 9), (9, 11, 4, 1), (10, 11, 4, 12), (13, 11, 4, 4), (14, 11, 4,
+    1), (5, 11, 8, 4), (18, 11, 8, 12), (5, 11, 9, 1), (18, 11, 9, 2), (5, 11, 13, 4), (18, 11, 13, 2), (5, 11, 14,
+    12), (18, 11, 14, 4), (9, 11, 18, 1), (10, 11, 18, 2), (13, 11, 18, 12), (14, 11, 18, 4),
+)
+
+
 def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                      profondita: int = 9, piani: int = 1, seme: int = 42) -> dict:
     """Costruisce un edificio procedurale e il suo diorama per il viewer."""
@@ -174,6 +221,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     
     # Per la casetta rurale la porta è a OVEST, sotto il timpano triangolare
     porta_ed = E.OVEST if tipologia == "rurale" else E.NORD
+    if tipologia == "graticcio":         # la casa di Alessio guarda a sud, verso il vialetto
+        porta_ed = E.SUD
     
     # Dimensioni diorama
     if tipologia == "rurale":
@@ -190,6 +239,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
+        if tipologia == "graticcio":    # dove l'ha messa Alessio nel suo mondo (x 2..19, z 3..21), in 23 x 24
+            casa_x, casa_z, dx, dz = 2, 3, 23, 24
         if tipologia == "pescatore":    # la palafitta di Alessio: x 1..17, z 10..21, in un diorama di 23 x 27
             casa_x, casa_z, dx, dz = 1, 10, 23, 27
     base = 4
@@ -215,6 +266,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 12)            # il camino arriva a base + 9
     if tipologia == "fucina":
         dy = max(dy, base + 12)            # il camino arriva a base + 10
+    if tipologia == "graticcio":
+        dy = max(dy, base + 20)            # il colmo arriva a base + 18
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
     # 1. Diorama di terreno naturale a quota terra (y < base)
@@ -281,6 +334,12 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             sub[:w, :, :d] = out[cx:cx + w, :, cz:cz + d]
             E.costruisci(sub, y0=0, ox=cx, oz=cz, ed=ed, tav=tav)
             out[cx:cx + w, :, cz:cz + d] = sub[:w, :, :d]
+
+    if tipologia == "graticcio":
+        ids = [tav.b(n, **p) for n, p in _AMB_GRATICCIO_TIPI]
+        for x, y, z, k in _AMB_GRATICCIO:
+            if 0 <= x < dx and 0 <= z < dz and y < dy and out[x, y, z] == 0:
+                out[x, y, z] = ids[k]
 
     return _griglia_a_json(out, tav, nome=f"{tipologia} ({stile})", dx=dx, dy=dy, dz=dz)
 
@@ -772,7 +831,7 @@ def genera_tutto():
     tipologie = [
         ("rurale", "prato", 9, 9, 1),
         ("bottega", "prato", 9, 9, 2),
-        ("graticcio", "bosco", 9, 10, 2),
+        ("graticcio", "bosco", 18, 19, 2),
         ("locanda", "bosco", 12, 12, 2),
         ("fucina", "montagna", 12, 12, 1),
         ("mulino", "prato", 14, 12, 2),

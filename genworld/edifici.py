@@ -153,6 +153,8 @@ PALETTE_PER_BIOMA = {
 
 # il lotto minimo del palazzo patrizio: (fronte, profondita'), compresa la piazzetta con la fontana
 LOTTO_PATRIZIO = (13, 20)
+# il lotto minimo della casa a graticcio disegnata a mano (graticci.LOTTO_CASA): (fronte, profondita')
+LOTTO_GRATICCIO = (16, 17)
 
 
 def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = None,
@@ -195,6 +197,9 @@ def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = N
             return "patrizio"
         if mestiere:
             return "bottega"
+        # nei lotti grandi la casa a graticcio disegnata da Alessio (graticci.py: almeno 16 x 17)
+        if min(larghezza, profondita) >= LOTTO_GRATICCIO[0] and max(larghezza, profondita) >= LOTTO_GRATICCIO[1]:
+            return "graticcio"
         if piani >= 2:
             return "graticcio"
         return "bottega" if (rng and rng.random() < 0.4) else "graticcio"
@@ -492,6 +497,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
     if getattr(ed, "tipologia", "") == "ranch":
         from .tenute import posa_ranch
         if posa_ranch(posa, tav, ed):
+            return
+    if getattr(ed, "tipologia", "") == "graticcio":
+        from .graticci import posa_graticcio
+        if posa_graticcio(posa, tav, ed):
             return
     if getattr(ed, "tipologia", "") == "fucina":
         from .fucine import posa_fucina
