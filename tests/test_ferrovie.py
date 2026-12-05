@@ -138,23 +138,54 @@ class TestPiano(unittest.TestCase):
 
 
 class TestStazione(unittest.TestCase):
-    def test_la_stazione_ha_locomotiva_carrelli_e_il_binario_morto(self):
+    """La stazione disegnata a mano da Alessio (`stazioni.py`, 2026-12-05): ancora senza treno."""
+
+    def blocchi(self, asse):
+        s = SI.Sito(tipo="stazione", x=100, z=100, y=70, seme=3, extra={"asse": asse})
+        d = SI._disegna_stazione_a_blocchi(s)
+        celle = {}
+        for p in d.prim:
+            if p[0] == "B":
+                for x in range(p[1], p[4] + 1):
+                    for y in range(p[2], p[5] + 1):
+                        for z in range(p[3], p[6] + 1):
+                            celle[(x, y, z)] = SI.BLOCCHI.get(p[7], ("air", {}))
+        return s, d, celle
+
+    def test_banchina_binari_e_niente_treno(self):
         for asse in ("x", "z"):
-            s = SI.Sito(tipo="stazione", x=100, z=100, y=70, seme=3, extra={"asse": asse})
-            d = SI._disegna_stazione_a_blocchi(s)
-            chiavi = {p[7] for p in d.prim}
-            self.assertIn("carbone", chiavi)
-            self.assertIn("fuoco", chiavi)
-            self.assertIn("ru" if False else ("rotaia:ew" if asse == "x" else "rotaia:ns"), chiavi)
-            self.assertEqual(len(d.carrelli), 2)
-            bb = s.bbox()
-            for p in d.prim:                              # il disegno resta nel suo ingombro
-                if p[0] == "B":
-                    self.assertGreaterEqual(p[1], bb[0] - 1, (asse, p))
-                    self.assertLessEqual(p[4], bb[2] + 1, (asse, p))
-                    self.assertGreaterEqual(p[3], bb[1] - 1, (asse, p))
-                    self.assertLessEqual(p[6], bb[3] + 1, (asse, p))
-        self.assertEqual(len(SI.carrelli([s], 50)), 0 if SI.modello_stazione() is not None else 2)
+            s, d, celle = self.blocchi(asse)
+            rotaie = [k for k, v in celle.items() if v[0] == "rail"]
+            self.assertEqual(len(rotaie), 34, asse)
+            forma = "east_west" if asse == "x" else "north_south"
+            self.assertTrue(all(celle[k][1]["shape"] == forma for k in rotaie), asse)
+            self.assertEqual(sum(1 for v in celle.values() if v[0] == "door"), 2)
+            self.assertEqual(d.carrelli, [])
+            self.assertEqual(SI.carrelli([s], 50), [])
+
+    def test_il_binario_di_corsa_passa_per_il_centro(self):
+        _, _, celle = self.blocchi("x")
+        self.assertEqual(celle[(100, 70, 100)][0], "rail")
+        _, _, celle = self.blocchi("z")
+        self.assertEqual(celle[(100, 70, 100)][0], "rail")
+
+    def test_la_linea_nord_sud_e_la_stessa_stazione_girata(self):
+        _, _, cx = self.blocchi("x")
+        _, _, cz = self.blocchi("z")
+        self.assertEqual(sorted(v[0] for v in cx.values()), sorted(v[0] for v in cz.values()))
+        # u -> -z, v -> +x: il blocco a (u, v) = (3, -6) sulla linea est-ovest sta a (x + 3, z - 6),
+        # sulla nord-sud a (x - 6, z - 3)
+        for h in range(-1, 7):
+            self.assertEqual(cx.get((103, 70 + h, 94), ("air",))[0], cz.get((94, 70 + h, 97), ("air",))[0], h)
+
+    def test_il_disegno_resta_nell_ingombro_che_la_ferrovia_lascia_libero(self):
+        for asse in ("x", "z"):
+            _, _, celle = self.blocchi(asse)
+            for (x, y, z), v in celle.items():
+                if v[0] == "air":
+                    continue
+                du, dv = (x - 100, z - 100) if asse == "x" else (100 - z, x - 100)
+                self.assertTrue(-12 <= du <= 12 and -10 <= dv <= 8, (asse, x, z))
 
 
 class TestStazioneDalModello(unittest.TestCase):

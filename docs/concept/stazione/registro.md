@@ -32,3 +32,16 @@ Registro di conformità tecnica e geometrica tra concept, scheda tecnica e codic
 ## 3. Note Costruttive
 - La stazione ferroviaria è una delle strutture procedurali più dettagliate e ricche di GenWorld: combina architettura rurale in abete con ingegneria meccanica a blocchi per la locomotiva a vapore.
 - Risolve l'orientamento parametricamente tramite le coordinate locali $(u, v)$ mappate su $x$ o $z$ secondo la direzione della linea ferrata.
+
+
+## Modifica dal gioco, 2026-12-05
+Il proprietario ha rifatto la stazione nella mini mappa "Stazione con locomotiva", per ora **senza il treno**, e l'ho riportata nel codice: ora la stazione e' un disegno a mano, `genworld/stazioni.py` (registrato in `siti.py` come gli alias `sta:<n>`), con test in `tests/test_ferrovie.py` (`TestStazione`). Rileggendo il suo mondo: 4221 blocchi uguali, 0 aggiunti, 0 tolti, 0 cambiati.
+
+- **Sala d'attesa** di ciottoli e assi (8 x 4) con i pali d'angolo scortecciati, la porta di quercia, finestre e inferriate.
+- **Banchina** con la pensilina di lastre e le staccionate, le lanterne e le scale di quercia.
+- **Binario di corsa** al centro del sito (v = 0) e **binario morto** a v = 4 con il respingente di lastre e scale; tutto su un letto di ghiaia.
+- **Il treno non c'e':** niente locomotiva, tender e carrelli (la locomotiva parametrica di prima e' stata tolta: era sul binario morto a v = 5 e non combaciava col nuovo). Anche il forziere dei bagagli non c'e' piu'.
+
+**Orientamento:** con la linea est-ovest il disegno sta com'e' nel suo mondo (u lungo x, v lungo z); con la linea nord-sud gira di tre quarti (u verso -z, v verso +x), una rotazione vera e non uno specchio, e resta dentro l'ingombro che `ferrovie._stazione` lascia libero (u -12..12, v -10..8).
+
+**Aperta:** il treno, quando Alessio lo rifa'; prova in gioco.

@@ -223,6 +223,8 @@ def _tavola() -> dict[str, tuple[str, dict]]:
 BLOCCHI = _tavola()
 from .santuari import registra as _registra_santuario  # noqa: E402
 _registra_santuario(BLOCCHI)
+from .stazioni import registra as _registra_stazione  # noqa: E402
+_registra_stazione(BLOCCHI)
 from .case_albero import registra as _registra_casa_albero  # noqa: E402
 _registra_casa_albero(BLOCCHI)
 
@@ -1034,92 +1036,12 @@ def disegna_stazione(s: Sito) -> Disegno:
 
 
 def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
-    """Il binario corre lungo `extra["asse"]` ("x" o "z") per il centro del sito. Dal lato -v
-    (a nord / a ovest) c'e' la banchina con la sala d'attesa; dal lato +v un binario morto con la
-    locomotiva, il tender e due carrelli. Coordinate locali: u lungo il binario, v di traverso."""
+    """La stazione disegnata a mano da Alessio (`stazioni.py`). Il binario di corsa sta a v = 0 lungo `extra["asse"]`;
+    il treno non c'e' ancora, quindi niente carrelli."""
+    from .stazioni import disegna
     d = Disegno()
     d.carrelli = []
-    asse = s.extra.get("asse", "x")
-    x, z, y = s.x, s.z, s.y            # y = il binario; la superficie della strada sta in y - 1
-
-    def P(u, v):
-        return (x + u, z + v) if asse == "x" else (x + v, z + u)
-
-    def box(u0, v0, h0, u1, v1, h1, k, vuoto=False):
-        (xa, za), (xb, zb) = P(u0, v0), P(u1, v1)
-        d.b(xa, y + h0, za, xb, y + h1, zb, k, vuoto)
-
-    def pt(u, v, h, k):
-        box(u, v, h, u, v, h, k)
-
-    ru = "rotaia:ns" if asse == "z" else "rotaia:ew"
-    dietro = "east" if asse == "x" else "south"
-    # spazio libero sopra tutto il sito
-    box(-12, -10, 0, 12, 8, 9, "aria")
-    # --- banchina su palafitte, raso la sede del binario
-    box(-9, -4, -1, 9, -2, -1, "assi_ab")
-    for u in range(-8, 9, 4):
-        box(u, -4, -6, u, -4, -2, "tronco_ab", True)
-        box(u, -2, -6, u, -2, -2, "tronco_ab", True)
-    for u in range(-9, 10):
-        if abs(u) > 1:                                            # la porta della sala resta libera
-            pt(u, -4, 0, "recinto_ab")
-    # --- sala d'attesa (u -6..6, v -9..-5)
-    box(-6, -9, -1, 6, -5, -1, "assi_ab")
-    box(-6, -9, 0, 6, -5, 4, "assi_ab")
-    box(-5, -8, 0, 5, -6, 3, "aria")
-    box(-7, -10, 5, 7, -4, 5, "lastra_ab")
-    for u in (-6, 6):
-        for v in (-9, -5):
-            box(u, v, 0, u, v, 4, "tronco_ab_s")
-    box(-1, -5, 0, 1, -5, 2, "aria")                             # la porta verso la banchina
-    for u in (-4, 4):
-        pt(u, -5, 2, "vetro")
-        pt(u, -9, 2, "vetro")
-    pt(0, -7, 4, "lanterna_app")
-    box(-4, -8, 0, -3, -8, 0, "barile")
-    pt(4, -8, 0, "banco")
-    fx, fz = P(1, -8)                                              # il forziere dei bagagli, accanto ai barili
-    d.forziere(fx, y, fz, "stazione_bagagli", "south" if asse == "x" else "east")
-    # --- tettoia sopra la banchina
-    box(-9, -4, 4, 9, -2, 4, "lastra_ab")
-    for u in (-9, -4, 4, 9):
-        box(u, -4, 1, u, -4, 3, "recinto_ab")
-        pt(u, -3, 3, "lanterna_app")
-    # --- binario morto con la locomotiva
-    box(-11, 5, 0, 12, 5, 0, "aria")
-    for u in range(-11, 13):
-        pt(u, 5, 0, ru)
-    box(-11, 5, -1, 12, 5, -1, "assi_ab", True)
-    pt(-12, 5, 0, "tronco_ab_s")                                  # il respingente
-    pt(-12, 5, 1, "lanterna")
-    # locomotiva: u -9..0, v 4..6 (asse del binario v = 5)
-    box(-9, 4, 1, -1, 6, 3, "carbone")                            # caldaia
-    box(-9, 4, 2, -1, 6, 2, "ferro")                              # fascia di ferro
-    box(-9, 5, 4, -1, 5, 4, "ferro")                              # cupola superiore
-    box(-8, 5, 4, -8, 5, 7, "carbone")                            # ciminiera
-    pt(-8, 5, 8, "fuoco")                                         # il fumo
-    pt(-9, 5, 2, "lanterna")                                      # il faro
-    for u in (-7, -5, -3, 0, 2):                                  # le ruote
-        pt(u, 3, 0, "ferro")
-        pt(u, 7, 0, "ferro")
-    box(-10, 4, 0, -10, 6, 0, f"scala_ab:{dietro}")               # il cacciapietre
-    box(0, 4, 1, 3, 6, 4, "assi_ab")                              # cabina
-    box(1, 5, 1, 2, 5, 3, "aria")
-    box(0, 4, 5, 3, 6, 5, "lastra_ab")
-    for v in (4, 6):
-        pt(1, v, 2, "vetro")
-        pt(2, v, 2, "vetro")
-    pt(1, 5, 3, "lanterna_app")
-    box(4, 4, 1, 7, 6, 2, "assi_ab")                              # il tender: cassone d'assi (concept)
-    box(5, 5, 2, 6, 5, 3, "carbone")                              # col carbone a mucchio
-    pt(5, 5, 4, "carbone")
-    for v in (3, 7):                                              # il pianale a fianco della caldaia
-        box(-8, v, 1, -1, v, 1, "lastra_ab")
-    # due carrelli attaccati dietro
-    for u in (10, 12):
-        px, pz = P(u, 5)
-        d.carrelli.append((px, y, pz))
+    disegna(d, s, BLOCCHI)
     return d
 
 
@@ -1351,7 +1273,7 @@ TIPI: dict[str, dict] = {
                   "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 6, 2), "disegno": disegna_mulino,
                   "nota": "mulino a vento, con le pale rivolte a nord"},
     "stazione":  {"mezzo": 18, "celle_per": 0, "maschera": None, "disegno": disegna_stazione,
-                  "nota": "stazione di legno con la locomotiva a vapore sul binario morto"},
+                  "nota": "stazione con la banchina coperta e il binario morto (il treno non c'e' ancora)"},
     "piramide": {"mezzo": 12, "celle_per": 700_000, "maschera": _m_piatto((M.DESERTO,), 12, 3),
                  "disegno": disegna_piramide, "nota": "piramide del deserto con trappole, scheletri e una cripta"},
     "tempio_giungla": {"mezzo": 12, "celle_per": 650_000, "maschera": _m_piatto((M.FORESTA,), 12, 4),
