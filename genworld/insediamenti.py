@@ -124,7 +124,8 @@ def pianifica(
 
 
 def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = False,
-                    locanda: bool = False) -> E.Edificio | None:
+                    locanda: bool = False, baita: bool = False) -> E.Edificio | None:
+    from . import baite as BA
     from . import locande as LO
     H, W = cls.shape
     larg = int(rng.integers(7, 11))
@@ -133,6 +134,8 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
         larg = prof = TE.LATO           # la tenuta di Alessio e' un disegno di 17 x 17: il lotto non si stira
     if locanda:
         larg = prof = LO.LATO           # la locanda di Alessio e' un disegno di 18 x 18
+    if baita:
+        larg = prof = max(BA.LUNGO, BA.FONDO)   # la baita di Alessio e' 12 x 11: quadrato, per ogni orientamento
     x0, z0 = cx - larg // 2, cz - prof // 2
     if x0 < 2 or z0 < 2 or x0 + larg >= W - 2 or z0 + prof >= H - 2:
         return None
@@ -177,10 +180,13 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
     if palafitta and tipo == "pescatore":
         # la capanna sul lago di Alessio e' un disegno di 17 x 12 con la riva da un lato: si cerca l'orientamento giusto
         return _progetta_palafitta(cls, h, livello, cz, cx, livello_mare, rng, piani)
-    if tipo == "ranch" and not ranch and not locanda and not palafitta:
+    if tipo == "baita" and not (ranch or locanda or baita or palafitta):
+        # anche la baita vuole il suo lotto, come il ranch e la locanda
+        return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, baita=True)
+    if tipo == "ranch" and not ranch and not locanda and not baita and not palafitta:
         # il ranch vuole il suo lotto: si riprogetta, con gli stessi controlli (acqua, pendio) su un'area piu' grande
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch=True)
-    if tipo == "locanda" and not locanda and not ranch and not palafitta:
+    if tipo == "locanda" and not locanda and not ranch and not baita and not palafitta:
         # anche la locanda vuole il suo lotto, come il ranch
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, locanda=True)
     if ranch:
@@ -191,6 +197,10 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
         if palafitta:
             return None                 # niente locanda sui pali
         tipo = "locanda"
+    if baita:
+        if palafitta:
+            return None                 # niente baita sui pali
+        tipo = "baita"
     return E.Edificio(
         x=x0, z=z0, larghezza=larg, profondita=prof, base=base,
         piani=piani, porta=porta,

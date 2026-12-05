@@ -498,6 +498,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         from .tenute import posa_ranch
         if posa_ranch(posa, tav, ed):
             return
+    if getattr(ed, "tipologia", "") == "baita":
+        from .baite import posa_baita
+        if posa_baita(posa, tav, ed):
+            return
     if getattr(ed, "tipologia", "") == "locanda":
         from .locande import posa_locanda
         if posa_locanda(posa, tav, ed):

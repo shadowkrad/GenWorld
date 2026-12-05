@@ -50,3 +50,16 @@ la larghezza del fronte. Cosi' la porta sta sotto la *testata* (il triangolo del
 libera; le due falde basse scendono sui fianchi come in uno chalet. Test: `test_la_porta_non_e_coperta_dal_tetto`
 (tre blocchi davanti alla porta, fino all'architrave, nessun tetto; per 4 porte e 3 piante). Con il codice vecchio fallisce.
 
+
+
+## Modifica dal gioco, 2026-12-05
+Il proprietario ha rifatto la baita nella mini mappa "Baita Montana (spiovente)" e l'ho riportata nel codice: ora la baita ha un disegno a mano, `genworld/baite.py` (`posa_baita`), con test in `tests/test_baite.py`. Rileggendo il suo mondo: 2293 blocchi uguali, 0 tolti; i 30 "cambiati" sono l'erba del bordo che il gioco segna innevata o no da se', i 167 "aggiunti" sono neve fuori dal diorama.
+
+- **12 x 11, porta sul lato dei gradini:** zoccolo di ciottoli, pareti di tronchi e assi, finestre, tetto spiovente di scale, camino con due fuochi in cima.
+- **Interni:** fumatoio, banco da lavoro, barili, tre forzieri, scaffali, vaso decorato, tappeti, lanterne; al piano del sottotetto due letti arancioni.
+- **La neve** attorno e sul tetto non fa parte del disegno: nel mondo la mette il clima; nel diorama del catalogo e' quella del suo mondo.
+- **Non riportati:** le due cornici vuote a terra e i quattro pupazzi di neve (`snow_golem`).
+
+**Come si adatta:** il disegno non si stira; la facciata guarda la strada (`ed.porta`). Nei villaggi il lotto della baita si progetta di 12 x 12 come gia' per il ranch e la locanda; nelle citta' di montagna va dove il lotto e' almeno 12 x 11, altrove resta la baita parametrica di prima.
+
+**Aperta:** prova in gioco; la scheda va rivista da Gemini con il nuovo disegno.
