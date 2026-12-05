@@ -239,6 +239,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
+        if tipologia == "locanda":      # dove l'ha messa Alessio nel suo mondo (x 3..20, z -1..16), in 26 x 26: la prima
+            casa_x, casa_z, dx, dz = 3, -1, 26, 26      # fila del cortile (z = -1) cade fuori dal diorama
         if tipologia == "graticcio":    # dove l'ha messa Alessio nel suo mondo (x 2..19, z 3..21), in 23 x 24
             casa_x, casa_z, dx, dz = 2, 3, 23, 24
         if tipologia == "pescatore":    # la palafitta di Alessio: x 1..17, z 10..21, in un diorama di 23 x 27
@@ -266,6 +268,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 12)            # il camino arriva a base + 9
     if tipologia == "fucina":
         dy = max(dy, base + 12)            # il camino arriva a base + 10
+    if tipologia == "locanda":
+        dy = max(dy, base + 18)            # il camino arriva a base + 16
     if tipologia == "graticcio":
         dy = max(dy, base + 20)            # il colmo arriva a base + 18
     out = np.zeros((dx, dy, dz), dtype=np.int32)
@@ -832,7 +836,7 @@ def genera_tutto():
         ("rurale", "prato", 9, 9, 1),
         ("bottega", "prato", 9, 9, 2),
         ("graticcio", "bosco", 18, 19, 2),
-        ("locanda", "bosco", 12, 12, 2),
+        ("locanda", "bosco", 18, 18, 2),
         ("fucina", "montagna", 12, 12, 1),
         ("mulino", "prato", 14, 12, 2),
         ("ranch", "prato", 17, 17, 1),

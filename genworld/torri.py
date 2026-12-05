@@ -169,9 +169,9 @@ class Manichino:
     z: float
     rotazione: float = 0.0
     seme: int = 0
-    # un'armatura scelta a mano: ((posto, oggetto), ...), es. (("chest", "golden_chestplate"),); vuoto = quella
-    # arrugginita delle torri, a caso dal seme
-    pezzi: tuple = ()
+    # un'armatura scelta a mano: ((posto, oggetto), ...), es. (("chest", "golden_chestplate"),); () = nessuna
+    # (un manichino spoglio); None = quella arrugginita delle torri, a caso dal seme
+    pezzi: tuple | None = None
 
     def nbt_tag(self):
         from amulet_nbt import (ByteTag, CompoundTag, DoubleTag, FloatTag, IntTag,
@@ -182,7 +182,7 @@ class Manichino:
                  "mainhand": _pila("iron_sword" if self.seme % 2 else "stone_axe")}
         if self.seme % 3 == 0:
             equip["legs"] = _pila("chainmail_leggings")
-        if self.pezzi:
+        if self.pezzi is not None:
             equip = {posto: _pila(oggetto) for posto, oggetto in self.pezzi}
         return CompoundTag({
             "id": StringTag("minecraft:armor_stand"),
@@ -195,7 +195,7 @@ class Manichino:
             "FallDistance": FloatTag(0.0),
             "Invulnerable": ByteTag(0),
             "OnGround": ByteTag(1),
-            "ShowArms": ByteTag(0 if self.pezzi else 1),
+            "ShowArms": ByteTag(1 if self.pezzi is None else 0),
             "NoBasePlate": ByteTag(0),
             "equipment": CompoundTag(equip),
         })

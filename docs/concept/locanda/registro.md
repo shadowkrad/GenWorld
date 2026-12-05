@@ -34,3 +34,16 @@ lanterna e scaffale di botti sul fondo, due tavoli di lastre con candele e panch
 muro nord (il primo a livello del solaio, vano aperto sopra i gradini), al primo piano **tre camere** con letto bianco, forziere,
 banco con lanterna e pareti divisorie. Tutto e' relativo alla porta (u laterale, v profondita').
 Restano: la ringhiera della scala (c'e' solo il montante), i comodini con i fiori, la porta delle camere.
+
+
+## Modifica dal gioco, 2026-12-05
+Il proprietario ha rifatto la locanda nella mini mappa "Locanda del Borgo (2 piani)" e l'ho riportata nel codice: ora la locanda ha un disegno a mano, `genworld/locande.py` (`posa_locanda`), con test in `tests/test_locande.py`. Rileggendo il suo mondo: 3258 blocchi uguali, 0 tolti, 0 cambiati; i 6 "aggiunti" sono la prima fila di ghiaia del cortile, che cade fuori dal bordo del diorama.
+
+- **Edificio 14 x 8 a due piani:** piano terra di pietra (mattoni di pietra, ciottoli anche muschiosi), piano alto di legno con i tronchi a vista, finestre di vetro, tetto di scale con il camino che finisce in due fuochi da campo.
+- **Interni:** sala con barili, forzieri, due alambicchi, il calderone, vasi decorati, librerie intagliate; al piano alto le stanze con 6 letti, porte e scale a pioli.
+- **Fuori:** il cortile di ghiaia davanti all'ingresso (con la torcia) e il sentiero di lato.
+- **Due manichini spogli**, senza armatura: entita' (`locande.manichini`).
+
+**Come si adatta:** un disegno di 18 x 18 che non si stira; la facciata (il cortile) guarda la strada (`ed.porta`). Nei villaggi, quando esce la locanda, il lotto si riprogetta di 18 x 18 come gia' per il ranch (`insediamenti._progetta_lotto`); un lotto piu' piccolo (per esempio nel diorama di prima, 12 x 12) usa ancora la locanda parametrica.
+
+**Aperta:** prova in gioco; la scheda va rivista da Gemini con il nuovo disegno. Nelle citta' vere d'Italia la locanda non c'e' (esce solo nei villaggi di campagna).
