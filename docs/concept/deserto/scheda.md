@@ -1,44 +1,47 @@
-# Scheda: dimora del deserto
+# Scheda Tecnica Metodo v3: Dimora del Deserto — Riad / Casbah Arabo-Moresco
 
-Immagine: `concept.jpg` (in questa cartella).
-Ingombro consigliato: 9 x 10 x 1 piano (con terrazza a gradoni e scaletta esterna).
-Palette: **canonica = quella dell'immagine**. Nessuna sostituzione automatica per bioma.
+Immagini di riferimento: `concept.jpg` (vista isometrica esterna 3/4) e `interno.jpg` (spaccato 1:1 degli interni su due livelli e della corte).
+Ingombro raccomandato: **14 × 12** blocchi, altezza massima **H = 11** al pinnacolo della torretta del vento (*Badgir*); per lotti piccoli (`< 14 × 12`) si può mantenere la variante compatta parametrica, analogamente a `baita`, `locanda` e `graticcio`.
+Palette: **canonica = quella dell'immagine** (arenaria chiara, mattoni di fango caldi, travi scure d'abete sporgenti, dettagli in terracotta turchese; **eliminato** il vecchio tendone rosso-giallo).
 
-## Misure e Quote Geometriche di Dettaglio
-- **Sedime e Inviluppo:** Pianta **9 x 10** a terra, 1 piano abitabile con terrazza praticabile sul tetto.
-- **Pareti e Struttura:**
-  - Quota: da `base` a `base + 4` (altezza utile 4 blocchi).
-  - Muratura principale: arenaria liscia `sandstone variant=smooth`.
-  - Cantonali e fasce decorative: `sandstone variant=cut` e `sandstone variant=chiseled`.
-  - Portale d'ingresso: con scalino d'accesso e porta in legno chiaro `door material=birch`.
-- **Terrazza Sul Tetto (Tetto Piano Praticabile):**
-  - Quota pavimento terrazza: `base + 4`, calpestabile in `sandstone variant=smooth`.
-  - Parapetto perimetrale: alto 1 blocco (a quota `base + 5`), sagomato a gradoni con `stairs material=sandstone` e `slab material=sandstone`, con piccoli merletti decorativi agli angoli.
-- **Scaletta Esterna a Giorno:**
-  - Posizione: appoggiata a una parete laterale, larga 1 blocco, sale da quota `base` fino a quota `base + 4`.
-  - Gradini: in `stairs material=sandstone` con muretto o corrimano di protezione.
-- **Baldacchino Parasole Sulla Terrazza:**
-  - Ingombro: **3 x 4** blocchi sulla terrazza.
-  - Montanti: 4 paletti di staccionata chiara `fence material=birch` alti 2 blocchi (da quota `base + 5` a `base + 6`).
-  - Copertura: tendalino a strisce alternate in lana rossa e gialla `wool color=red` e `wool color=yellow`.
-- **Arredi e Dettagli Esterni:**
-  - Vasi in terracotta con cactus `flower_pot plant=cactus` (tradotto in Java come `minecraft:potted_cactus`) posizionati agli angoli della terrazza e a lato dell'ingresso.
-  - Finestre con scuri aperti in `trapdoor material=birch open=true`.
-  - Terreno circostante in sabbia `sand` con arbusti secchi `plant plant_type=dead_bush`.
+## 1. Descrizione Architettonica e Articolazione dei Volumi
+Dimora desertica articolata a **L** attorno a un **cortiletto murato ombreggiato (Riad)**, ispirata alle *Casbah* maghrebine e alle case con torre del vento (*Badgir*):
+1. **Ala Ovest — Sala Principale del Riad (`8 × 12`, `x = 0..7`, `z = 0..11`, `H = 5` + merlatura a `y + 6`)**:
+   - **Zoccolo basamentale (`y + 1`)**: corso continuo in mattoni di fango (`mud_bricks`) che radica l'edificio sulla sabbia.
+   - **Muratura (`y + 2 .. y + 4`)**: pareti in `smooth_sandstone` con cantonali in `cut_sandstone` e fascia marcapiano superiore in `sandstone` / `chiseled_sandstone`.
+   - **Travi lignee sporgenti**: teste di travi scure (`log material=spruce` o `log material=dark_oak`) che sporgono di `1 blocco` fuori dal filo facciata a quota `y + 4`.
+   - **Aperture moresche**: ingresso secondario/principale ad arco ribassato (`stairs material=sandstone` capovolte) con porta `door material=spruce`, affiancato da finestre ad arco moresco chiuse da griglie *mashrabiya* in `trapdoor material=spruce`.
+   - **Terrazza anteriore e Pergola in legno (`8 × 6`, pavimento a `y + 5`)**: parapetto merlato in `sandstone` / `slab material=sandstone` (`y + 6`) e **pergola d'ombra traforata** (`4 × 4`, alta `2` blocchi) in `fence material=spruce` e copertura a graticcio di `trapdoor material=spruce` (senza lane rosse/gialle), arredata con tappeto `carpet color=cyan`, vaso decorato (`decorated_pot`) e `lantern` sospesa.
+2. **Torretta del Vento / *Badgir* (`6 × 6`, `x = 1..6`, `z = 0..5`, `2° piano` da `y + 5` a `y + 11`)**:
+   - Si innesta sul retro dell'ala Ovest salendo fino a quota `y + 8`, con feritoie verticali di captazione della brezza su tutti i lati (`sandstone_wall` / `fence material=spruce` incassate tra lesene d'arenaria) e posatoi/travi in legno scuro sporgenti agli angoli.
+   - **Cupoletta a gradoni (`y + 9 .. y + 11`)**: copertura piramidale ribassata in `stairs material=spruce` / `slab material=spruce` su cornice `smooth_sandstone_slab`, coronata al vertice da `1` blocco di `terracotta color=cyan` (`minecraft:cyan_terracotta`) e pinnacolo in `wall material=sandstone` (`minecraft:sandstone_wall`).
+3. **Ala Bassa Est — Cucina e Dispensa (`6 × 6`, `x = 8..13`, `z = 0..5`, `H = 4`)**:
+   - Volume più basso costruito interamente in `mud_bricks` con fila di travi scure `log material=spruce` sporgenti sotto il cordolo sommitale in `smooth_sandstone` (`y + 4`).
+   - Sul fronte verso il cortile si appoggia un **portico a 2 archi** in `sandstone` / `stairs material=sandstone` e una **rampa esterna di `stairs material=sandstone`** larga `2` blocchi che sale dal cortile alle terrazze superiori.
+4. **Cortiletto Murato del Riad (`6 × 6`, `x = 8..13`, `z = 6..11`)**:
+   - Cinta perimetrale alta `2` blocchi in `mud_bricks` coronata da `slab material=smooth_sandstone`, interrotta sul fronte da un **portale d'ingresso ad arco moresco** (`stairs material=sandstone` e `cut_sandstone`).
+   - Pavimentazione fresca in `smooth_sandstone` con **vasca/fontana quadrata incassata `3 × 3`** al centro (`stairs material=sandstone` perimetrali, `water` e colonnina centrale d'arenaria), vasi con cactus (`potted_cactus`), cespugli fioriti (`flowering_azalea` / vasi) e anfore.
 
-| Regione dell'immagine | Blocco universale (nome nel codice) | Nome Java | Note e Misure |
+## 2. Spaccato Interno su Due Livelli (`interno.jpg`)
+1. **Sala del Riad al Piano Terra (Ala Ovest)**:
+   - Pavimento in `smooth_sandstone` con tappeto/mosaico geometrico centrale (`glazed_terracotta color=cyan` / `carpet color=cyan` e `carpet color=orange`).
+   - Alcova ad arco con letto turchese (`bed color=cyan`), libreria `bookshelf`, leggio `lectern`, `2` forzieri `chest`, anfora `decorated_pot`, `lantern` a parete e `ladder` di salita alla terrazza e alla torretta.
+2. **Camera Ventilata nella Torretta *Badgir* (2° Piano)**:
+   - Loggia fresca sotto le feritoie del vento con tappeto `carpet color=cyan`, `2` forzieri `chest` e `lantern` posata.
+3. **Ala Cucina e Dispensa (Ala Est in `mud_bricks`)**:
+   - Zona cottura e provviste con `smoker`, `furnace`, `crafting_table`, `cauldron` d'acqua e catasta di `barrel`.
+
+## 3. Tabella Universale dei Materiali (Minecraft Java 1.20.4)
+
+| Regione / Elemento | Blocco universale (codice) | ID Java 1.20.4 | Ruolo |
 |---|---|---|---|
-| Pareti principali | `sandstone variant=smooth` | `minecraft:smooth_sandstone` | arenaria liscia chiara |
-| Cantonali e rilievi | `sandstone variant=cut`, `sandstone variant=chiseled` | `minecraft:cut_sandstone`, `minecraft:chiseled_sandstone` | modanature e rilievi cesellati |
-| Terrazza sul tetto | `sandstone variant=smooth` | `minecraft:smooth_sandstone` | pavimento piano praticabile a quota base+4 |
-| Parapetto a gradoni | `stairs material=sandstone`, `slab material=sandstone` | `minecraft:sandstone_stairs`, `minecraft:sandstone_slab` | parapetto sagomato alto 1 blocco |
-| Scaletta esterna | `stairs material=sandstone` | `minecraft:sandstone_stairs` | scala 1 blocco su parete laterale |
-| Montanti baldacchino | `fence material=birch` | `minecraft:birch_fence` | 4 montanti alti 2 blocchi |
-| Tendalino parasole | `wool color=red`, `wool color=yellow` | `minecraft:red_wool`, `minecraft:yellow_wool` | telo a strisce 3x4 |
-| Porta e scuri finestre | `door material=birch`, `trapdoor material=birch` | `minecraft:birch_door`, `minecraft:birch_trapdoor` | infissi in legno chiaro |
-| Vasi con cactus | `flower_pot plant=cactus` | `minecraft:potted_cactus` | decorazioni desertiche (vaso con cactus) |
-| Lanterna d'ingresso | `lantern hanging=true` | `minecraft:lantern` | sopra o a lato della porta |
+| Pareti principali, archi e merli | `sandstone variant=smooth`, `sandstone variant=cut`, `sandstone variant=chiseled`, `stairs material=sandstone`, `slab material=sandstone` | `minecraft:smooth_sandstone`, `minecraft:cut_sandstone`, `minecraft:chiseled_sandstone`, `minecraft:sandstone_stairs`, `minecraft:sandstone_slab` | Muratura chiara, archi moreschi, scalinata esterna e parapetti |
+| Zoccolo, ala Est e muro corte | `mud_bricks`, `stairs material=mud_brick`, `slab material=mud_brick` | `minecraft:mud_bricks`, `minecraft:mud_brick_stairs`, `minecraft:mud_brick_slab` | Basamento caldo in mattoni di fango, ala bassa e cinta del Riad |
+| Travi sporgenti, pergola e cupola | `log material=spruce`, `fence material=spruce`, `trapdoor material=spruce`, `stairs material=spruce`, `slab material=spruce`, `door material=spruce` | `minecraft:spruce_log`, `minecraft:spruce_fence`, `minecraft:spruce_trapdoor`, `minecraft:spruce_stairs`, `minecraft:spruce_slab`, `minecraft:spruce_door` | Teste di travi *Casbah*, griglie *mashrabiya*, pergola d'ombra e tetto della torretta |
+| Pinnacolo e accenti cromatici | `terracotta color=cyan`, `wall material=sandstone`, `glazed_terracotta color=cyan`, `carpet color=cyan` | `minecraft:cyan_terracotta`, `minecraft:sandstone_wall`, `minecraft:cyan_glazed_terracotta`, `minecraft:cyan_carpet` | Cupolino turchese del *Badgir*, mosaico interno e tappeti freschi |
+| Fontana e verde della corte | `water`, `decorated_pot`, `flower_pot plant=cactus`, `flowering_azalea` | `minecraft:water`, `minecraft:decorated_pot`, `minecraft:potted_cactus`, `minecraft:flowering_azalea` | Vasca d'acqua centrale del Riad, anfore e piante da oasi |
+| Arredi interni e illuminazione | `bed color=cyan`, `bookshelf`, `lectern`, `chest`, `barrel`, `smoker`, `furnace`, `crafting_table`, `cauldron`, `ladder`, `lantern` | `minecraft:cyan_bed`, `minecraft:bookshelf`, `minecraft:lectern`, `minecraft:chest`, `minecraft:barrel`, `minecraft:smoker`, `minecraft:furnace`, `minecraft:crafting_table`, `minecraft:water_cauldron`, `minecraft:ladder`, `minecraft:lantern` | Sala Riad, studio nel *Badgir* e cucina nell'ala Est |
 
-## Decisioni
-- 2026-11-13 (proposta di Gemini, in attesa di revisione di Alessio): stile orientale desertico in arenaria liscia e intagliata, baldacchino rosso/giallo.
-- 2026-11-14: specificate quote della terrazza, scaletta esterna a giorno, misure baldacchino (3x4 su pali di betulla) e parapetto sagomato.
+## 4. Storico Decisioni
+- **2026-11-13 / 2026-11-18**: prima versione compatta `9 × 10` a cubo singolo con baldacchino rosso-giallo (`_terrazza_deserto`).
+- **2026-12-06 (richiesta di Alessio)**: scartato il vecchio cubo col tendone rosso-giallo e riprogettata da zero la dimora del deserto come **Riad / Casbah arabo-moresco `14 × 12`** su volumi sfalsati (`mud_bricks` + `smooth_sandstone`), travi in abete sporgenti, pergola lignea traforata, torretta del vento (*Badgir*) con pinnacolo turchese e cortiletto murato con fontana.
