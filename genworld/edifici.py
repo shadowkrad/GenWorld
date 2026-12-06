@@ -502,6 +502,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         from .baite import posa_baita
         if posa_baita(posa, tav, ed):
             return
+    if getattr(ed, "tipologia", "") == "deserto":
+        from .deserti import posa_riad
+        if posa_riad(posa, tav, ed):
+            return
     if getattr(ed, "tipologia", "") == "locanda":
         from .locande import posa_locanda
         if posa_locanda(posa, tav, ed):

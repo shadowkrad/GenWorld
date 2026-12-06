@@ -273,7 +273,7 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     
     # Per la casetta rurale la porta è a OVEST, sotto il timpano triangolare
     porta_ed = E.OVEST if tipologia == "rurale" else E.NORD
-    if tipologia in ("graticcio", "baita"):     # le case di Alessio guardano a sud
+    if tipologia in ("graticcio", "baita", "deserto"):     # le case di Alessio e il Riad guardano a sud
         porta_ed = E.SUD
     
     # Dimensioni diorama
@@ -297,6 +297,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z, dx, dz = 3, -1, 26, 26      # fila del cortile (z = -1) cade fuori dal diorama
         if tipologia == "graticcio":    # dove l'ha messa Alessio nel suo mondo (x 2..19, z 3..21), in 23 x 24
             casa_x, casa_z, dx, dz = 2, 3, 23, 24
+        if tipologia == "deserto":      # il Riad 14 x 12 del concept, con un margine di 4 blocchi di sabbia
+            casa_x, casa_z, dx, dz = 4, 4, 22, 20
         if tipologia == "pescatore":    # la palafitta di Alessio: x 1..17, z 10..21, in un diorama di 23 x 27
             casa_x, casa_z, dx, dz = 1, 10, 23, 27
     base = 4
@@ -328,6 +330,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 18)            # il camino arriva a base + 16
     if tipologia == "graticcio":
         dy = max(dy, base + 20)            # il colmo arriva a base + 18
+    if tipologia == "deserto":
+        dy = max(dy, base + 18)            # il pinnacolo della torretta arriva a base + 15
     out = np.zeros((dx, dy, dz), dtype=np.int32)
 
     # 1. Diorama di terreno naturale a quota terra (y < base)
@@ -347,6 +351,14 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             out[x, base - 3, z] = stone_id
             out[x, base - 2, z] = dirt_id
             out[x, base - 1, z] = grass_id
+
+    # il Riad sta nella sabbia del deserto
+    if tipologia == "deserto":
+        sabbia = tav.b("sand", variant="normal")
+        for x in range(dx):
+            for z in range(dz):
+                out[x, base - 2, z] = sabbia
+                out[x, base - 1, z] = sabbia
 
     # il capanno del pescatore sta sull'acqua: dal fronte della piattaforma in la' il diorama e' un laghetto
     if tipologia == "pescatore":
@@ -903,7 +915,7 @@ def genera_tutto():
         ("ranch", "prato", 17, 17, 1),
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 12, 11, 1),
-        ("deserto", "deserto", 9, 9, 1),
+        ("deserto", "deserto", 14, 12, 1),
         ("pescatore", "prato", 17, 12, 1),
         ("giungla", "giungla", 9, 9, 1),
         ("palude", "palude", 9, 10, 1),

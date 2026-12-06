@@ -124,8 +124,9 @@ def pianifica(
 
 
 def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = False,
-                    locanda: bool = False, baita: bool = False) -> E.Edificio | None:
+                    locanda: bool = False, baita: bool = False, deserto: bool = False) -> E.Edificio | None:
     from . import baite as BA
+    from . import deserti as DE
     from . import locande as LO
     H, W = cls.shape
     larg = int(rng.integers(7, 11))
@@ -136,6 +137,8 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
         larg = prof = LO.LATO           # la locanda di Alessio e' un disegno di 18 x 18
     if baita:
         larg = prof = max(BA.LUNGO, BA.FONDO)   # la baita di Alessio e' 12 x 11: quadrato, per ogni orientamento
+    if deserto:
+        larg = prof = max(DE.LUNGO, DE.FONDO)   # il Riad e' 14 x 12: quadrato 14, per ogni orientamento
     x0, z0 = cx - larg // 2, cz - prof // 2
     if x0 < 2 or z0 < 2 or x0 + larg >= W - 2 or z0 + prof >= H - 2:
         return None
@@ -180,13 +183,20 @@ def _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch: bool = Fa
     if palafitta and tipo == "pescatore":
         # la capanna sul lago di Alessio e' un disegno di 17 x 12 con la riva da un lato: si cerca l'orientamento giusto
         return _progetta_palafitta(cls, h, livello, cz, cx, livello_mare, rng, piani)
-    if tipo == "baita" and not (ranch or locanda or baita or palafitta):
+    if tipo == "baita" and not (ranch or locanda or baita or deserto or palafitta):
         # anche la baita vuole il suo lotto, come il ranch e la locanda
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, baita=True)
-    if tipo == "ranch" and not ranch and not locanda and not baita and not palafitta:
+    if tipo == "deserto" and not (ranch or locanda or baita or deserto or palafitta):
+        # e il Riad del deserto (14 x 12)
+        return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, deserto=True)
+    if deserto:
+        if palafitta:
+            return None
+        tipo = "deserto"
+    if tipo == "ranch" and not ranch and not locanda and not baita and not deserto and not palafitta:
         # il ranch vuole il suo lotto: si riprogetta, con gli stessi controlli (acqua, pendio) su un'area piu' grande
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, ranch=True)
-    if tipo == "locanda" and not locanda and not ranch and not baita and not palafitta:
+    if tipo == "locanda" and not locanda and not ranch and not baita and not deserto and not palafitta:
         # anche la locanda vuole il suo lotto, come il ranch
         return _progetta_lotto(cls, h, livello, cz, cx, livello_mare, rng, locanda=True)
     if ranch:

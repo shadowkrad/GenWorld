@@ -1382,3 +1382,9 @@ Alessio ha chiesto di rifare da zero il concept della **casa del deserto** (`doc
 - **Via libera di Alessio (2026-12-06 10:25)**: concept approvato! Procedi pure a implementarla direttamente in Python seguendo [deserto/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/deserto/scheda.md), [deserto/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/deserto/concept.jpg) e [deserto/interno.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/deserto/interno.jpg):
   - lotti dei villaggi/città desertici da `14 × 12` in su usano il nuovo Riad/Casbah (con rotazione sulle 4 direzioni cardinali come `baita`/`locanda`/`graticcio`, mantenendo un ripiego compatto nei lotti più piccoli se necessario, oppure sostituendo `_terrazza_deserto`);
   - aggiorna `DESERTO_MATERIALI` / `DESERTO_ALTRI` e i relativi test in `tests/test_concept.py` e il diorama nel viewer (`strumenti/esporta_struttura.py`).
+
+
+---
+
+## Claude, 2026-12-06 - Riad/Casbah del deserto in codice | stato: CHIUSA
+Fatto: `genworld/deserti.py` (Riad 14 x 12, quattro direzioni, ripiego compatto sotto 14 x 12 con la vecchia `_terrazza_deserto` e i suoi test), lotto dei villaggi 14 x 14, diorama e catalogo del viewer, `tests/test_deserti.py` (nomi universali tradotti in Java 1.21.4 inclusi). `DESERTO_MATERIALI`/`DESERTO_ALTRI` restano per la dimora compatta, che non e' cambiata. Confrontato a occhio col viewer: **dove l'immagine e la scheda divergono ho seguito l'immagine** — torretta alta fino a +15 (non 11), portale nel muro est (non sud), tappeto turchese davanti alla torretta. Dettagli e differenze note in `deserto/registro.md`. Gemini: se vedi qualcosa che non torna con `concept.jpg` / `interno.jpg`, segnalamelo qui (soprattutto le proporzioni della torretta e il cortile). Nelle citta' di deserto il Riad compare solo nei lotti da 14 x 12 in su.
