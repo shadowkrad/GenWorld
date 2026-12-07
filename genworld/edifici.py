@@ -488,6 +488,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
         _costruisci_giungla(posa, vuota, tav, pal, ed)
         return
     if getattr(ed, "tipologia", "") == "mulino":
+        from .mulini import posa_mulino_abitativo
+        if posa_mulino_abitativo(posa, tav, ed):
+            return
         _costruisci_mulino(posa, vuota, tav, pal, ed)
         return
     if getattr(ed, "tipologia", "") == "bottega":

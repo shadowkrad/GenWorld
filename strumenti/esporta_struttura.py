@@ -266,6 +266,32 @@ _AMB_BAITA = (
     (15, 5, 11, 1), (6, 5, 15, 1), (7, 5, 15, 1), (8, 5, 15, 1), (9, 5, 15, 1), (10, 5, 15, 1), (14, 6, 8, 1),
 )
 
+# l'erba alta, i fiori e l'albero del mulino nel mondo di Alessio: solo per il diorama del catalogo
+_AMB_MULINO_TIPI = (
+    ('plant', {'plant_type': 'grass'}), ('log', {'axis': 'y', 'material': 'oak', 'stripped': 'false'}),
+    ('double_plant', {'half': 'lower', 'plant_type': 'tall_grass'}), ('plant', {'plant_type': 'dandelion'}),
+    ('plant', {'plant_type': 'oxeye_daisy'}), ('plant', {'plant_type': 'azure_bluet'}), ('leaves', {'check_decay':
+    'false', 'distance': '3', 'material': 'oak', 'persistent': 'false'}), ('leaves', {'check_decay': 'false',
+    'distance': '2', 'material': 'oak', 'persistent': 'false'}), ('leaves', {'check_decay': 'false', 'distance':
+    '1', 'material': 'oak', 'persistent': 'false'}), ('double_plant', {'half': 'upper', 'plant_type':
+    'tall_grass'}), ('leaves', {'check_decay': 'false', 'distance': '4', 'material': 'oak', 'persistent': 'false'}),
+)
+_AMB_MULINO = (
+    (-3, 4, 4, 0), (-1, 4, 4, 0), (2, 4, 4, 0), (17, 4, 4, 1), (1, 4, 5, 0), (-1, 4, 6, 0), (1, 4, 6, 0), (2, 4, 6,
+    2), (3, 4, 6, 0), (-2, 4, 7, 0), (2, 4, 7, 0), (3, 4, 7, 0), (-2, 4, 8, 0), (-1, 4, 8, 0), (0, 4, 8, 0), (1, 4,
+    8, 0), (2, 4, 8, 3), (16, 4, 8, 0), (-2, 4, 9, 0), (8, 4, 9, 4), (9, 4, 9, 0), (13, 4, 9, 0), (14, 4, 9, 5),
+    (15, 4, 9, 0), (16, 4, 9, 0), (-2, 4, 10, 0), (8, 4, 10, 0), (13, 4, 10, 0), (14, 4, 10, 0), (15, 4, 10, 0), (0,
+    4, 11, 0), (1, 4, 11, 3), (2, 4, 11, 2), (3, 4, 11, 0), (7, 4, 11, 0), (14, 4, 11, 0), (-2, 4, 12, 0), (1, 4,
+    12, 0), (2, 4, 12, 2), (3, 4, 12, 2), (1, 4, 13, 0), (2, 4, 13, 0), (3, 4, 13, 0), (16, 4, 13, 0), (16, 5, 2,
+    6), (17, 5, 2, 7), (18, 5, 2, 6), (16, 5, 3, 7), (17, 5, 3, 8), (18, 5, 3, 7), (19, 5, 3, 6), (16, 5, 4, 8),
+    (17, 5, 4, 1), (18, 5, 4, 8), (19, 5, 4, 7), (16, 5, 5, 7), (17, 5, 5, 8), (18, 5, 5, 7), (19, 5, 5, 6), (2, 5,
+    6, 9), (16, 5, 6, 6), (17, 5, 6, 7), (18, 5, 6, 6), (2, 5, 11, 9), (2, 5, 12, 9), (3, 5, 12, 9), (17, 6, 2, 7),
+    (18, 6, 2, 6), (19, 6, 2, 10), (16, 6, 3, 7), (17, 6, 3, 8), (18, 6, 3, 7), (19, 6, 3, 6), (16, 6, 4, 8), (17,
+    6, 4, 1), (18, 6, 4, 8), (19, 6, 4, 7), (16, 6, 5, 7), (17, 6, 5, 8), (18, 6, 5, 7), (19, 6, 5, 6), (17, 6, 6,
+    7), (18, 6, 6, 6), (19, 6, 6, 10), (16, 7, 3, 7), (17, 7, 3, 8), (16, 7, 4, 8), (17, 7, 4, 1), (18, 7, 4, 8),
+    (17, 7, 5, 8), (18, 7, 5, 7), (17, 8, 3, 7), (16, 8, 4, 7), (17, 8, 4, 8), (18, 8, 4, 7), (17, 8, 5, 7),
+)
+
 def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
                      profondita: int = 9, piani: int = 1, seme: int = 42) -> dict:
     """Costruisce un edificio procedurale e il suo diorama per il viewer."""
@@ -291,6 +317,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
+        if tipologia == "mulino":       # il disegno di Alessio (nel suo mondo x -1..18, z 3..19), spostato di (5, 1) per stare tutto in 30 x 26
+            casa_x, casa_z, dx, dz = 4, 4, 30, 26
         if tipologia == "baita":        # dove l'ha messa Alessio nel suo mondo (x 4..15, z 6..16), in 23 x 23
             casa_x, casa_z, dx, dz = 4, 6, 23, 23
         if tipologia == "locanda":      # dove l'ha messa Alessio nel suo mondo (x 3..20, z -1..16), in 26 x 26: la prima
@@ -328,6 +356,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         dy = max(dy, base + 14)            # il comignolo arriva a base + 12
     if tipologia == "locanda":
         dy = max(dy, base + 18)            # il camino arriva a base + 16
+    if tipologia == "mulino":
+        dy = max(dy, base + 22)            # le pale arrivano a base + 20
     if tipologia == "graticcio":
         dy = max(dy, base + 20)            # il colmo arriva a base + 18
     if tipologia == "deserto":
@@ -412,6 +442,15 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         for x, y, z, k in _AMB_BAITA:
             if 0 <= x < dx and 0 <= z < dz and y < dy and (out[x, y, z] == 0 or y < base):
                 out[x, y, z] = ids[k]
+    if tipologia == "mulino":
+        ids = [tav.b(n, **p) for n, p in _AMB_MULINO_TIPI]
+        for x, y, z, k in _AMB_MULINO:
+            x, z = x + 5, z + 1
+            if 0 <= x < dx and 0 <= z < dz and y < dy and out[x, y, z] == 0:
+                out[x, y, z] = ids[k]
+        tronco = tav.trave("oak", "y")
+        for y in range(base, base + 4):
+            out[22, y, 5] = tronco                      # l'albero accanto al campo
     if tipologia == "graticcio":
         ids = [tav.b(n, **p) for n, p in _AMB_GRATICCIO_TIPI]
         for x, y, z, k in _AMB_GRATICCIO:
@@ -911,7 +950,7 @@ def genera_tutto():
         ("graticcio", "bosco", 18, 19, 2),
         ("locanda", "bosco", 18, 18, 2),
         ("fucina", "montagna", 12, 12, 1),
-        ("mulino", "prato", 14, 12, 2),
+        ("mulino", "prato", 20, 17, 2),
         ("ranch", "prato", 17, 17, 1),
         ("patrizio", "nobile", 13, 20, 2),
         ("baita", "montagna", 12, 11, 1),
