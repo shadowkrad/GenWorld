@@ -360,8 +360,10 @@ class TestTipologieProcedurali(unittest.TestCase):
         self.assertEqual(E.scegli_tipologia(bioma="snowy_taiga"), "baita")
 
     def test_scegli_tipologia_citta(self):
-        self.assertEqual(E.scegli_tipologia(in_citta=True, larghezza=14, profondita=21, piani=2), "patrizio")
-        # un lotto troppo corto per la piazzetta con la fontana non diventa un palazzo
+        self.assertEqual(E.scegli_tipologia(in_citta=True, larghezza=15, profondita=13, piani=1), "patrizio")
+        # un lotto troppo stretto sul fronte non diventa un palazzo, e nemmeno una bottega
+        self.assertNotEqual(E.scegli_tipologia(in_citta=True, larghezza=13, profondita=20, piani=2), "patrizio")
+        self.assertEqual(E.scegli_tipologia(in_citta=True, mestiere="falegname", larghezza=17, profondita=15), "bottega")
         self.assertNotEqual(E.scegli_tipologia(in_citta=True, larghezza=12, profondita=10, piani=2), "patrizio")
         self.assertEqual(E.scegli_tipologia(in_citta=True, mestiere="falegname", piani=2), "bottega")
         self.assertEqual(E.scegli_tipologia(in_citta=True, piani=2), "graticcio")

@@ -299,7 +299,7 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
     
     # Per la casetta rurale la porta è a OVEST, sotto il timpano triangolare
     porta_ed = E.OVEST if tipologia == "rurale" else E.NORD
-    if tipologia in ("graticcio", "baita", "deserto"):     # le case di Alessio e il Riad guardano a sud
+    if tipologia in ("graticcio", "baita", "deserto", "patrizio"):     # le case di Alessio e il Riad guardano a sud
         porta_ed = E.SUD
     
     # Dimensioni diorama
@@ -317,6 +317,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
             casa_x, casa_z = 5, 3
         dx = larghezza + 14
         dz = profondita + 14
+        if tipologia == "patrizio":     # dove l'ha messo Alessio nel suo mondo (x 5..19, z 14..26), in 27 x 34
+            casa_x, casa_z, dx, dz = 5, 14, 27, 34
         if tipologia == "mulino":       # il disegno di Alessio (nel suo mondo x -1..18, z 3..19), spostato di (5, 1) per stare tutto in 30 x 26
             casa_x, casa_z, dx, dz = 4, 4, 30, 26
         if tipologia == "baita":        # dove l'ha messa Alessio nel suo mondo (x 4..15, z 6..16), in 23 x 23
@@ -342,6 +344,8 @@ def esporta_edificio(tipologia: str, stile: str = "prato", larghezza: int = 9,
         ed.base, ed.palafitta, ed.fondale = base + 1, True, base - 3
 
     dy = ed.base + piani * ed.altezza_piano + ed.falde + 6
+    if tipologia == "patrizio":
+        dy = max(dy, base + 19)            # il comignolo arriva a base + 16
     if tipologia == "rurale":
         dy = max(dy, base + 12)            # il comignolo arriva a base + 10
     if tipologia == "bottega":
@@ -952,7 +956,7 @@ def genera_tutto():
         ("fucina", "montagna", 12, 12, 1),
         ("mulino", "prato", 20, 17, 2),
         ("ranch", "prato", 17, 17, 1),
-        ("patrizio", "nobile", 13, 20, 2),
+        ("patrizio", "nobile", 15, 13, 2),
         ("baita", "montagna", 12, 11, 1),
         ("deserto", "deserto", 14, 12, 1),
         ("pescatore", "prato", 17, 12, 1),

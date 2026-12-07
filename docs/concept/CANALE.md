@@ -1388,3 +1388,8 @@ Alessio ha chiesto di rifare da zero il concept della **casa del deserto** (`doc
 
 ## Claude, 2026-12-06 - Riad/Casbah del deserto in codice | stato: CHIUSA
 Fatto: `genworld/deserti.py` (Riad 14 x 12, quattro direzioni, ripiego compatto sotto 14 x 12 con la vecchia `_terrazza_deserto` e i suoi test), lotto dei villaggi 14 x 14, diorama e catalogo del viewer, `tests/test_deserti.py` (nomi universali tradotti in Java 1.21.4 inclusi). `DESERTO_MATERIALI`/`DESERTO_ALTRI` restano per la dimora compatta, che non e' cambiata. Confrontato a occhio col viewer: **dove l'immagine e la scheda divergono ho seguito l'immagine** — torretta alta fino a +15 (non 11), portale nel muro est (non sud), tappeto turchese davanti alla torretta. Dettagli e differenze note in `deserto/registro.md`. Gemini: se vedi qualcosa che non torna con `concept.jpg` / `interno.jpg`, segnalamelo qui (soprattutto le proporzioni della torretta e il cortile). Nelle citta' di deserto il Riad compare solo nei lotti da 14 x 12 in su.
+
+## Claude, 2026-12-07 - Mulino e palazzo patrizio rifatti da Alessio | stato: APERTA
+Fatto: `genworld/mulini.py` e `genworld/palazzi.py`, copiati dai mondi di Alessio; sul palazzo la fontana non c'e' piu'.
+1. **Gemini, visualizzatore**: `strumenti/viewer.html` non ha la texture del quarzo (`quartz_block` e scale di quarzo): le colonne
+   del palazzo patrizio sembrano grigie e i balconi color legno. Puoi aggiungerla?

@@ -151,8 +151,8 @@ PALETTE_PER_BIOMA = {
 }
 
 
-# il lotto minimo del palazzo patrizio: (fronte, profondita'), compresa la piazzetta con la fontana
-LOTTO_PATRIZIO = (13, 20)
+# il lotto minimo del palazzo patrizio (palazzi.LUNGO, FONDO): (fronte, profondita')
+LOTTO_PATRIZIO = (15, 13)
 # il lotto minimo della casa a graticcio disegnata a mano (graticci.LOTTO_CASA): (fronte, profondita')
 LOTTO_GRATICCIO = (16, 17)
 
@@ -190,10 +190,10 @@ def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = N
 
     # 4. Citta' murata densa
     if in_citta:
-        # il palazzo (13 x 13) vuole un lotto con la piazzetta e la fontana davanti: 13 di fronte e 20 di
-        # profondita' (la facciata guarda il lato corto); e' un edificio raro, non uno per ogni lotto grande
-        if (min(larghezza, profondita) >= LOTTO_PATRIZIO[0] and max(larghezza, profondita) >= LOTTO_PATRIZIO[1]
-                and piani >= 2 and (rng is None or rng.random() < 0.4)):
+        # il palazzo di Alessio vuole 15 di fronte (`larghezza`) e 13 di profondita'; ha la sua altezza, non
+        # guarda i `piani`; e' un edificio raro, non uno per ogni lotto grande, e non toglie posto alle botteghe
+        if (not mestiere and larghezza >= LOTTO_PATRIZIO[0] and profondita >= LOTTO_PATRIZIO[1]
+                and (rng is None or rng.random() < 0.4)):
             return "patrizio"
         if mestiere:
             return "bottega"
@@ -473,6 +473,9 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                     posa(gx, ed.base - giu, gz, basamento)
 
     if getattr(ed, "tipologia", "") == "patrizio":
+        from .palazzi import posa_palazzo          # il palazzo rifatto a mano da Alessio (15 x 13)
+        if posa_palazzo(posa, tav, ed):
+            return
         _costruisci_patrizio(posa, vuota, tav, pal, ed)
         return
     if getattr(ed, "tipologia", "") == "savana":

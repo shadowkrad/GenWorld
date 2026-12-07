@@ -89,3 +89,10 @@ Nel codice (`_costruisci_patrizio`, relativo al fronte): piano terra con dispens
 con tappeto rosso, camino di pietra con il fuoco e seggio d'onore, scaffali di libri, camera padronale con letto rosso, colonnina scura,
 forziere e leggio.
 **Ancora diverso:** manca il letto a baldacchino completo (solo un montante), l'atrio non e' lastricato, il soffitto a cassettoni e i lampadari.
+
+## Rifatto a mano da Alessio (Claude, 2026-12-07)
+Riportato blocco per blocco in `genworld/palazzi.py` (15 di fronte x 13): 1299 blocchi, confronto `--rileggi` col suo mondo senza
+differenze, nessuna entita' sua. La **fontana e' stata tolta** da Alessio e il lotto non ha piu' la piazzetta davanti. In citta' si
+sceglie nei lotti con almeno 15 di fronte e 13 di profondita' (4 su 10), a qualunque numero di piani, mai al posto di una
+bottega; in un lotto piu' piccolo resta il palazzo parametrico (con la fontana). Valgono le sue scelte dove si discostano da
+`concept.jpg`. Il visualizzatore non ha la texture del quarzo: le colonne sembrano di pietra grigia.
