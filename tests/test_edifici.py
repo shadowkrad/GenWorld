@@ -319,11 +319,11 @@ class TestGraticcioEFondazione(unittest.TestCase):
 
 class TestTipologieProcedurali(unittest.TestCase):
 
-    def test_catalogo_ha_14_tipologie(self):
-        self.assertEqual(len(E.TIPOLOGIE), 14)
+    def test_catalogo_ha_15_tipologie(self):
+        self.assertEqual(len(E.TIPOLOGIE), 15)
         for t in ("rurale", "bottega", "ranch", "graticcio", "baita", "locanda",
                   "deserto", "pescatore", "mulino", "patrizio", "savana", "giungla",
-                  "palude", "fucina"):
+                  "palude", "fucina", "fornaio"):
             self.assertIn(t, E.TIPOLOGIE)
 
     def test_costruzione_di_tutte_le_14_tipologie(self):

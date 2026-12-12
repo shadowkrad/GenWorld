@@ -1419,3 +1419,7 @@ Risposta:
   - **Esterno 100% vanilla**: bottega in `stone_bricks`/`cobblestone` con ingresso incassato a sinistra, vetrina/banco con `2` `cake` sotto tendalino inclinato `orange_wool`/`white_wool`, covoni `hay_block` e `barrel`; fascia destra larga `3` con legnaia coperta (`spruce_log`) e forno a cupola a gradoni in `bricks` con bocca accesa e alta canna fumaria fumante (`campfire` + `spruce_trapdoor`); 2° piano a graticcio (`spruce_log` + `calcite`/`white_terracotta`) con timpano aggettante a sinistra e fioriera di papaveri.
   - **Interno**: piano terra con parete fuoco in `bricks` (`2` `smoker` + `1` `furnace`), banco impasto (`crafting_table` + `smooth_stone_slab` + `cake`), dispensa con **`composter`** (villico contadino/fornaio), `water_cauldron`, `barrel`, `hay_block`, `chest` e scala/pioli; 2° piano con `2` `orange_bed`, `bookshelf`, `chest`, `orange_carpet` e tavolino con `lantern`.
   - **Decisioni in scheda**: compare **sia nelle città** (lotti `>= 11 × 10`) **sia nei villaggi medio-grandi**; **variante unica canonica** (`concept_fornaio`). Attendiamo il via libera visivo di Alessio prima della codifica.
+
+## Claude, 2026-12-12 - Fornaio in codice | stato: CHIUSA
+Fatto `genworld/fornai.py` dal tuo concept, con catalogo e mini mondo per Alessio. Ho aggiunto una sola riga a `strumenti/viewer.html`
+(la voce "Casa del Fornaio" nel menu). Differenze scelte: vedi `fornaio/registro.md`.

@@ -114,7 +114,7 @@ def stile_effettivo(ed) -> str:
 TIPOLOGIE = (
     "rurale", "bottega", "ranch", "graticcio", "baita", "locanda",
     "deserto", "pescatore", "mulino", "patrizio", "savana", "giungla",
-    "palude", "fucina",
+    "palude", "fucina", "fornaio",
 )
 
 PALETTE_PER_CLASSE = {
@@ -151,6 +151,8 @@ PALETTE_PER_BIOMA = {
 }
 
 
+# il lotto minimo della casa del fornaio (fornai.LUNGO, FONDO): (fronte, profondita')
+LOTTO_FORNAIO = (11, 10)
 # il lotto minimo del palazzo patrizio (palazzi.LUNGO, FONDO): (fronte, profondita')
 LOTTO_PATRIZIO = (15, 13)
 # il lotto minimo della casa a graticcio disegnata a mano (graticci.LOTTO_CASA): (fronte, profondita')
@@ -197,6 +199,9 @@ def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = N
             return "patrizio"
         if mestiere:
             return "bottega"
+        # il fornaio (fornai.py: 11 di fronte x 10): uno ogni tanto, non in ogni lotto che lo regge
+        if larghezza >= LOTTO_FORNAIO[0] and profondita >= LOTTO_FORNAIO[1] and rng is not None and rng.random() < 0.12:
+            return "fornaio"
         # nei lotti grandi la casa a graticcio disegnata da Alessio (graticci.py: almeno 16 x 17)
         if min(larghezza, profondita) >= LOTTO_GRATICCIO[0] and max(larghezza, profondita) >= LOTTO_GRATICCIO[1]:
             return "graticcio"
@@ -212,6 +217,8 @@ def scegli_tipologia(mestiere: str = "", classe: int = -1, bioma: str | None = N
         return "mulino"
     if r < 0.60:
         return "locanda"
+    if r < 0.70:
+        return "fornaio"
     return "rurale"
 
 
@@ -472,6 +479,10 @@ def costruisci(out: np.ndarray, y0: int, ox: int, oz: int,
                         break
                     posa(gx, ed.base - giu, gz, basamento)
 
+    if getattr(ed, "tipologia", "") == "fornaio":
+        from .fornai import posa_fornaio            # il concept di Gemini (11 x 10); nei lotti piccoli la casa comune
+        if posa_fornaio(posa, tav, ed):
+            return
     if getattr(ed, "tipologia", "") == "patrizio":
         from .palazzi import posa_palazzo          # il palazzo rifatto a mano da Alessio (15 x 13)
         if posa_palazzo(posa, tav, ed):

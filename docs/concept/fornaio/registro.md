@@ -5,3 +5,9 @@
 
 ## Cronologia
 - **2026-12-12 (richiesta di Alessio tramite Claude in `CANALE.md`)**: progettato il pacchetto completo v3 della casa del fornaio (`11 × 10`, città + villaggi medio-grandi, palette unica canonica `concept_fornaio`).
+
+- **2026-12-12 (Claude, approvato da Alessio)**: in codice in `genworld/fornai.py` (11 x 10, quattro direzioni, sotto 11 x 10 resta la
+  casa comune), diorama e mini mondo "Casa del Fornaio". Scelte dove immagine e scheda divergono (ha deciso l'immagine): portone
+  **doppio**; tetto col colmo est-ovest e senza gronda sul retro (il muro sta sul bordo del lotto); canna fumaria di 1 x 1; bocca del
+  forno (falo' e affumicatoio) sul fianco destro. In citta' circa 12 lotti adatti su 100 senza mestiere; nei villaggi 1 casa su 10.
+  Confrontato col visualizzatore su due angolazioni; **non provato in un insediamento generato**.
