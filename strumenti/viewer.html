@@ -611,6 +611,12 @@
             "deepslate_bricks": 0x2b2b30,
             "deepslate_brick": 0x2b2b30,
             "calcite": 0xe2ded5,
+            "quartz": 0xebe6df,
+            "quartz_block": 0xebe6df,
+            "smooth_quartz": 0xede9e2,
+            "quartz_pillar": 0xe8e3db,
+            "chiseled_quartz_block": 0xe7e2da,
+            "quartz_bricks": 0xe9e4dc,
             "bricks": 0x9e4337,
             "brick": 0x9e4337,
             "brick_block": 0x9e4337,
@@ -909,6 +915,18 @@
                         f = 0.94 + h * 0.16;
                         if (h > 0.78) f *= 1.14;
                         else if (h < 0.22) f *= 0.86;
+                    } else if (tipo === "quartz") {
+                        f = 0.97 + h * 0.05;
+                        if (x === 0 || x === 15 || y === 0 || y === 15) f *= 0.91;
+                    } else if (tipo === "quartz_pillar") {
+                        if (x % 4 === 1) f = 0.86 + h * 0.04;
+                        else if (x % 4 === 2) f = 1.03;
+                        else f = 0.96 + h * 0.04;
+                        if (y === 0 || y === 15) f *= 0.92;
+                    } else if (tipo === "quartz_chiseled") {
+                        f = 0.96 + h * 0.05;
+                        const isCarved = (x >= 2 && x <= 13 && (y === 2 || y === 13)) || (y >= 2 && y <= 13 && (x === 2 || x === 13)) || (x >= 5 && x <= 10 && (y === 5 || y === 10)) || (y >= 5 && y <= 10 && (x === 5 || x === 10));
+                        if (isCarved) f *= 0.86;
                     } else if (tipo === "sandstone_smooth") {
                         f = 0.96 + h * 0.08;
                         if (x === 0 || x === 15 || y === 0 || y === 15) f *= 0.88;
@@ -1082,6 +1100,16 @@
             if (n.includes("deepslate_tile") || mprop.includes("deepslate_tile")) return getSingleMat("deepslate_tile", col);
             if (n.includes("deepslate_brick") || mprop.includes("deepslate_brick")) return getSingleMat("deepslate_brick", col);
             if (n === "calcite") return getSingleMat("calcite", col);
+            if (n === "quartz_block" || n === "smooth_quartz" || n === "quartz_pillar" || n === "chiseled_quartz_block" || n === "quartz_bricks") {
+                const hasAxis = v.props && v.props.axis;
+                if (n === "quartz_pillar" || vprop === "lines" || vprop === "pillar" || hasAxis) return getSingleMat("quartz_pillar", col);
+                if (n === "chiseled_quartz_block" || vprop === "chiseled") return getSingleMat("quartz_chiseled", col);
+                if (n === "quartz_bricks" || vprop === "bricks") return getSingleMat("stone_bricks", col);
+                return getSingleMat("quartz", col);
+            }
+            if ((n === "stairs" || n === "slab" || n === "wall") && mprop.includes("quartz")) {
+                return getSingleMat("quartz", col);
+            }
             if (n === "sandstone") {
                 if (vprop === "smooth") return getSingleMat("sandstone_smooth", col);
                 if (vprop === "cut") return getSingleMat("sandstone_cut", col);
