@@ -24,9 +24,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from scipy.ndimage import binary_dilation
+
 from . import edifici as E
+from . import ingombri as IG
 from .mappa import (ACQUA, CRATERE, FIUME, FORESTA, MARINO, MONTAGNA, NEVE,
-                    PIANURA, PRATERIA, SPIAGGIA, VULCANO)
+                    PIANURA, PRATERIA, SPIAGGIA, VULCANO, DESERTO)
 
 ABITABILI = (PIANURA, PRATERIA, FORESTA, SPIAGGIA)
 
@@ -649,129 +652,215 @@ def _dividi(estensione: int, primo_min: int, rng: np.random.Generator) -> list[t
     return [(0, estensione)]
 
 
+# --------------------------------------------------------------------------
+# Le case possibili
+# --------------------------------------------------------------------------
+#
+# Dal 2026-12-13 (Alessio, Italia v6: case che si fondevano, passaggi di un blocco) non si tagliano piu' i lotti per
+# poi scegliere la casa: si sceglie la casa e le si trova posto su una griglia. Ognuna prenota TUTTO il suo ingombro
+# (tetto, scuri, pozzo, bancarella, orto: `ingombri.margini`); dove non entra non si mette. Le case ruotano: a ogni
+# posto si prova prima quella usata meno in quell'abitato.
+
+@dataclass(frozen=True)
+class Casa:
+    nome: str                       # la voce della rotazione
+    tipologia: str
+    fronte: tuple[int, int]         # (minimo, massimo) del lotto lungo la strada
+    fondo: tuple[int, int]
+    varia: bool = False             # il disegno cambia col seme (casa parametrica): va misurata ogni volta
+    massimo: int = 0                # quante al piu' in un abitato (0 = senza limite)
+
+
+BOTTEGA_C = Casa("bottega", "bottega", (9, 9), (9, 9))
+FUCINA_C = Casa("fucina", "fucina", (12, 12), (12, 12))
+FORNAIO_C = Casa("fornaio", "fornaio", (11, 11), (10, 10))
+LOCANDA_C = Casa("locanda", "locanda", (18, 18), (18, 18), massimo=1)
+PALAZZO_C = Casa("patrizio", "patrizio", (15, 15), (13, 13), massimo=1)
+GRATICCIO_C = Casa("graticcio_grande", "graticcio", (18, 18), (19, 19), massimo=2)
+CASA_C = Casa("graticcio", "graticcio", (9, 11), (9, 11), True)
+RURALE_C = Casa("rurale", "rurale", (9, 10), (9, 10), True)
+RANCH_C = Casa("ranch", "ranch", (17, 17), (17, 17), massimo=1)
+MULINO_C = Casa("mulino", "mulino", (20, 20), (17, 17), massimo=1)
+RIAD_C = Casa("riad", "deserto", (14, 14), (12, 12))
+DIMORA_C = Casa("dimora", "deserto", (9, 11), (9, 11), True)
+BAITA_C = Casa("baita", "baita", (12, 12), (11, 11))
+CAPANNA_C = Casa("baita_piccola", "baita", (9, 10), (9, 10), True)
+
+# l'ordine vale a parita' di uso: le botteghe per prime, cosi' finiscono in centro
+CASE_CITTA = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, PALAZZO_C, GRATICCIO_C, CASA_C)
+CASE_VILLAGGIO = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, MULINO_C, RANCH_C, RURALE_C, GRATICCIO_C, CASA_C)
+CASE_DESERTO = (FUCINA_C, RIAD_C, DIMORA_C)
+CASE_MONTAGNA = (FUCINA_C, BAITA_C, CAPANNA_C)
+
+
+def case_possibili(classe: int, murata: bool) -> tuple[Casa, ...]:
+    if classe in (DESERTO, SPIAGGIA):
+        return CASE_DESERTO
+    if classe in (MONTAGNA, NEVE):
+        return CASE_MONTAGNA
+    return CASE_CITTA if murata else CASE_VILLAGGIO
+
+
+def _mestiere_di(casa: Casa, t: float, rng: np.random.Generator) -> str:
+    if casa.tipologia == "fucina":
+        return ("fabbro", "armaiolo", "corazzaio")[int(rng.integers(0, 3))]
+    if casa.tipologia != "bottega":
+        return ""
+    elenco = BOTTEGHE_CENTRO if t < 0.3 else BOTTEGHE_MEDIO if t < 0.65 else BOTTEGHE_BORDO
+    elenco = [m for m in elenco if m not in ("fabbro", "armaiolo", "corazzaio")]
+    return elenco[int(rng.integers(0, len(elenco)))]
+
+
 def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
           centro: tuple[int, int], lato: int, murata: bool, livello_mare: int,
           rng: np.random.Generator, forma: Forma | None = None,
           liberi: list | None = None) -> list[E.Edificio]:
-    """I lotti degli isolati, con la facciata verso la strada vicina.
-
-    Ogni quadrante e' diviso in file di lotti di misure diverse (da 9 a 15, vedi `_dividi`): quelli lungo
-    un asse guardano l'asse, quelli in fondo guardano la circonvallazione (solo nelle citta' murate). I
-    lotti che non toccano nessuna strada non hanno casa: finiscono in `liberi` (giardini, orti, recinti).
-
-    Con una forma diversa dal quadrato i quadranti hanno due misure (est-ovest e
-    nord-sud) e, in un ovale o in un cerchio, un lotto il cui angolo esterno
-    sbordasse dalla circonvallazione si rimpicciolisce verso il centro, o
-    sparisce se non resta una casa."""
+    """Le case di un abitato, posate una alla volta lungo le strade: i due assi e, nelle citta' murate, la
+    circonvallazione. Fra un ingombro e l'altro restano almeno `STACCO` blocchi; strade, piazza e banchi non si
+    toccano. Lo spazio che resta finisce in `liberi` (giardini, orti, recinti)."""
     cz, cx = centro
     forma = forma or forma_quadrata(lato)
-    sgombro = dati_piazza(lato, murata)[1]
+    H, W = cls.shape
+    raggio = lato + 2
+    ox, oz = cx - raggio, cz - raggio
+    n = 2 * raggio + 1
+    zz, xx = np.ogrid[:n, :n]
+    dz, dx = np.broadcast_to(zz - raggio, (n, n)), np.broadcast_to(xx - raggio, (n, n))
+    libero = _metrica(forma, lato, dz, dx) <= (lato - 6 if murata else lato)
+    libero = libero & (np.abs(dz) >= MARCIAPIEDE) & (np.abs(dx) >= MARCIAPIEDE)          # gli assi col marciapiede
+    libero &= np.hypot(dz, dx) > dati_piazza(lato, murata)[0] + 4                        # respiro attorno alla piazza
+    for b in mercato(centro, lato, murata, h, np.random.default_rng(0)):                 # ...e attorno ai banchi
+        libero[max(0, b.z - oz - 3):max(0, b.z1 - oz + 3), max(0, b.x - ox - 3):max(0, b.x1 - ox + 3)] = False
+    # l'acqua (e il suo filo) e il bordo della mappa
+    finestra = np.ones((n, n), bool)
+    z0m, z1m, x0m, x1m = max(0, oz), min(H, oz + n), max(0, ox), min(W, ox + n)
+    finestra[z0m - oz:z1m - oz, x0m - ox:x1m - ox] = np.isin(cls[z0m:z1m, x0m:x1m], ACQUA)
+    libero &= ~binary_dilation(finestra, iterations=1)
 
-    def misure(semi: int, primo_min: int) -> list[tuple[int, int]]:
-        w = (semi - 9 - STACCO) // 2
-        # un isolato troppo piccolo per piu' case ne regge una sola
-        if w < LOTTO_MINIMO:
-            return [(0, semi - 9)]
-        return _dividi(2 * w + STACCO, primo_min, rng)
-
-    curva = forma.tipo in ("ovale", "tondo")
+    classe = int(np.bincount(cls[max(0, cz - 8):cz + 9, max(0, cx - 8):cx + 9].ravel()).argmax())
+    catalogo = case_possibili(classe, murata)
+    usi = {c.nome: 0 for c in catalogo}
+    prossima: dict[str, tuple[int, int, int]] = {}      # (fronte, fondo, seme) della prossima casa parametrica
     fuori: list[E.Edificio] = []
-    for sv in (1, -1):
-        for su in (1, -1):
-            # ogni quadrante ha la sua divisione: le file non si ripetono uguali nei quattro
-            div_a = misure(forma.lx, sgombro - MARCIAPIEDE + LOTTO_MIN)       # lungo x
-            div_b = misure(forma.lz, LOTTO_MIN)                               # lungo z
-            ultimo_a, ultimo_b = len(div_a) - 1, len(div_b) - 1
-            for b, (dv, wv) in enumerate(div_b):
-                for a, (du, wu) in enumerate(div_a):
-                    sull_asse = a == 0 or b == 0
-                    in_fondo = murata and (a == ultimo_a or b == ultimo_b)
-                    u0 = MARCIAPIEDE + du
-                    v0 = MARCIAPIEDE + dv
-                    ul, vl = wu, wv
-                    if a == 0 and b == 0:
-                        u0, ul = sgombro, wu - (sgombro - MARCIAPIEDE)
-                    if curva:
-                        # l'angolo esterno deve stare dentro la circonvallazione
-                        while ul >= 9 and vl >= 9 and int(_metrica(
-                                forma, lato, np.array(v0 + vl - 1),
-                                np.array(u0 + ul - 1))) > lato - 5:
-                            if ul >= vl:
-                                ul -= 1
-                            else:
-                                vl -= 1
-                        if ul < 9 or vl < 9:
-                            continue
-                    if b == 0:
-                        verso = E.NORD if sv > 0 else E.SUD          # verso l'asse est-ovest
-                    elif a == 0:
-                        verso = E.OVEST if su > 0 else E.EST         # verso l'asse nord-sud
-                    elif a == ultimo_a:
-                        verso = E.EST if su > 0 else E.OVEST         # verso la circonvallazione
-                    else:
-                        verso = E.SUD if sv > 0 else E.NORD
-                    x0 = cx + u0 if su > 0 else cx - u0 - ul + 1
-                    z0 = cz + v0 if sv > 0 else cz - v0 - vl + 1
-                    t = float(np.hypot(u0 + ul / 2, v0 + vl / 2)) / (lato * 1.25)
-                    if not (sull_asse or in_fondo):
-                        # non tocca nessuna strada: niente casa, un lotto libero per gli arredi
-                        if liberi is not None:
-                            ed = _fabbrica(cls, h, livello, x0, z0, ul, vl, verso, t, livello_mare, rng, 1, "")
-                            if ed is not None:
-                                liberi.append(ed)
+
+    def nuova(casa: Casa) -> None:
+        prossima[casa.nome] = (int(rng.integers(casa.fronte[0], casa.fronte[1] + 1)),
+                               int(rng.integers(casa.fondo[0], casa.fondo[1] + 1)),
+                               int(rng.integers(0, 2 ** 31 - 1)))
+
+    for casa in catalogo:
+        nuova(casa)
+
+    def vuole(casa: Casa, porta: int, piani: int):
+        """(lotto x, lotto z, margini): quanto chiede questa casa girata verso `porta`."""
+        fronte, fondo, seme = prossima[casa.nome]
+        larg, prof = (fronte, fondo) if porta in (E.NORD, E.SUD) else (fondo, fronte)
+        stile = "nobile" if casa.tipologia == "patrizio" else E.PALETTE_PER_CLASSE.get(classe, "prato")
+        m = IG.margini(casa.tipologia, larg, prof, piani if casa.varia else 2, porta,
+                       seme if casa.varia else 0, stile)
+        return larg, prof, m, stile
+
+    def posa(x0: int, z0: int, w: int, d: int) -> bool:
+        """Il rettangolo (in coordinate della finestra) e' tutto libero?"""
+        return x0 >= 0 and z0 >= 0 and x0 + w <= n and z0 + d <= n and bool(libero[z0:z0 + d, x0:x0 + w].all())
+
+    def prova(fronte_: tuple, s: int):
+        """Posa al passo `s` di questa fila la prima casa (dalla meno usata) che ci sta; ritorna il suo lungo."""
+        tipo, su, sv = fronte_
+        lungo_x = tipo in ("asse_x", "giro_x")
+        if tipo in ("asse_x", "giro_x"):
+            porta = (E.NORD if sv > 0 else E.SUD) if tipo == "asse_x" else (E.SUD if sv > 0 else E.NORD)
+        else:
+            porta = (E.OVEST if su > 0 else E.EST) if tipo == "asse_z" else (E.EST if su > 0 else E.OVEST)
+        t = float(np.hypot(s + 6, MARCIAPIEDE + 6 if tipo.startswith("asse") else lato - 10)) / (lato * 1.25)
+        piani = 2 if t < 0.55 else 1
+        ordine = sorted(range(len(catalogo)), key=lambda i: (usi[catalogo[i].nome], i))
+        for i in ordine:
+            casa = catalogo[i]
+            if casa.massimo and usi[casa.nome] >= casa.massimo:
+                continue
+            larg, prof, (mo, mn, me, ms), stile = vuole(casa, porta, piani)
+            w, d = larg + mo + me, prof + mn + ms
+            lungo, fondo = (w, d) if lungo_x else (d, w)
+            if tipo.startswith("asse"):
+                profondita_ = [MARCIAPIEDE]                            # il fronte sta sul filo del marciapiede
+            else:
+                semi = forma.lz if tipo == "giro_x" else forma.lx      # il fronte il piu' vicino possibile al giro
+                profondita_ = [semi - 6 - k - fondo + 1 for k in range(0, 9)]
+            for v in profondita_:
+                if v < MARCIAPIEDE:
+                    continue
+                a, b_ = (s, v) if lungo_x else (v, s)                   # distanza dal centro lungo x e lungo z
+                rx = raggio + a if su > 0 else raggio - a - w + 1
+                rz = raggio + b_ if sv > 0 else raggio - b_ - d + 1
+                if not posa(rx, rz, w, d):
+                    continue
+                x0, z0 = ox + rx + mo, oz + rz + mn
+                base = _quota_lotto(cls, h, x0, z0, larg, prof, livello_mare)
+                if base is None:
+                    continue
+                libero[max(0, rz - STACCO):rz + d + STACCO, max(0, rx - STACCO):rx + w + STACCO] = False
+                fuori.append(E.Edificio(
+                    x=x0, z=z0, larghezza=larg, profondita=prof, base=base, piani=piani, porta=porta,
+                    stile=stile, palafitta=False, fondale=base, gronda=1, mestiere=_mestiere_di(casa, t, rng),
+                    seme=prossima[casa.nome][2], tipologia=casa.tipologia,
+                    riserva=(ox + rx, oz + rz, ox + rx + w, oz + rz + d)))
+                usi[casa.nome] += 1
+                nuova(casa)
+                return lungo
+        return 0
+
+    tipi = ["asse_x", "asse_z"] + (["giro_x", "giro_z"] if murata else [])
+    file_ = [[(tipo, su, sv), MARCIAPIEDE] for tipo in tipi for sv in (1, -1) for su in (1, -1)]
+    # una casa per fila a turno: la rotazione si spande su tutto l'abitato invece di riempire un lato alla volta
+    attive = list(file_)
+    while attive:
+        for fila in list(attive):
+            chi, s = fila
+            while s <= lato:
+                lungo = prova(chi, s)
+                if lungo:
+                    s += lungo + STACCO
+                    break
+                s += 1
+            fila[1] = s
+            if s > lato:
+                attive.remove(fila)
+
+    if liberi is not None:
+        for misura in (12, 9):
+            for rz in range(0, n - misura):
+                for rx in range(0, n - misura):
+                    if not posa(rx, rz, misura, misura):
                         continue
-                    ed = _fabbrica(cls, h, livello, x0, z0, ul, vl, verso, t,
-                                   livello_mare, rng, 1, _mestiere(t, False, rng))
-                    if ed is not None:
-                        fuori.append(ed)
+                    base = _quota_lotto(cls, h, ox + rx, oz + rz, misura, misura, livello_mare)
+                    if base is None:
+                        continue
+                    libero[max(0, rz - STACCO):rz + misura + STACCO, max(0, rx - STACCO):rx + misura + STACCO] = False
+                    liberi.append(E.Edificio(
+                        x=ox + rx, z=oz + rz, larghezza=misura, profondita=misura, base=base, piani=1,
+                        porta=(E.NORD if oz + rz > cz else E.SUD), stile=E.PALETTE_PER_CLASSE.get(classe, "prato"),
+                        fondale=base, gronda=1, seme=int(rng.integers(0, 2 ** 31 - 1)), tipologia="rurale"))
     return fuori
 
 
-def _fabbrica(cls, h, livello, x0, z0, larg, prof, verso, t,
-              livello_mare, rng, gronda: int = 1,
-              mestiere: str = "") -> E.Edificio | None:
+def _quota_lotto(cls, h, x0, z0, larg, prof, livello_mare) -> int | None:
+    """La quota del pavimento, o None se il terreno non si presta."""
     fetta_c = cls[z0:z0 + prof, x0:x0 + larg]
     fetta_h = h[z0:z0 + prof, x0:x0 + larg]
-    if fetta_c.size == 0 or np.isin(fetta_c, ACQUA).any():
+    if fetta_c.size != larg * prof:
         return None
-    # ...e nemmeno proprio sul filo dell'acqua. Una cella di rispetto basta:
-    # il raccordo del lotto arriva piu' in la', ma le sponde sono nella
-    # maschera `intoccabile` e il raccordo non le tocca. Pretenderne tre
-    # faceva sparire un terzo delle case di una citta' di fiume.
-    if np.isin(cls[max(0, z0 - 1):z0 + prof + 1,
-                   max(0, x0 - 1):x0 + larg + 1], ACQUA).any():
-        return None
-    # Dislivello ROBUSTO, non massimo meno minimo: il terreno porta addosso
-    # il dettaglio frattale, e un solo pixel fuori posto bocciava il lotto.
-    # Il sedime viene spianato comunque; quello che va evitato e' la casa sul
-    # dirupo, non la casa sul dosso.
+    # Dislivello ROBUSTO, non massimo meno minimo: il terreno porta addosso il dettaglio frattale, e un solo pixel
+    # fuori posto bocciava il lotto.
     lo, hi = np.percentile(fetta_h, (10, 90))
-    dislivello = float(hi - lo)
-    if dislivello > 7:
+    if float(hi - lo) > 7:
         return None
     base = int(np.median(fetta_h))
     if base <= livello_mare:
         return None
-    classe = int(np.bincount(fetta_c.ravel()).argmax())
-    if classe in (MONTAGNA, NEVE) and dislivello > 5:
+    if int(np.bincount(fetta_c.ravel()).argmax()) in (MONTAGNA, NEVE) and hi - lo > 5:
         return None
-    # In centro si costruisce alto, in periferia no. Il terzo piano e' raro:
-    # in una citta' medievale e' un'eccezione, e messo a meta' delle case del
-    # centro trasformava i vicoli in trincee.
-    piani = 3 if t < 0.18 and rng.random() < 0.3 else (2 if t < 0.55 else 1)
-    # a `scegli_tipologia` il lotto va detto come lo vede la strada: fronte, poi profondita'
-    fronte, fondo = (larg, prof) if verso in (E.NORD, E.SUD) else (prof, larg)
-    tipo = E.scegli_tipologia(mestiere=mestiere, classe=classe, piani=piani,
-                              larghezza=fronte, profondita=fondo, in_citta=True, rng=rng)
-    stile = "nobile" if tipo == "patrizio" else E.PALETTE_PER_CLASSE.get(classe, "prato")
-    return E.Edificio(
-        x=x0, z=z0, larghezza=larg, profondita=prof, base=base,
-        piani=piani, porta=verso,
-        stile=stile,
-        palafitta=False, fondale=base, gronda=gronda, mestiere=mestiere,
-        seme=int(rng.integers(0, 2 ** 31 - 1)),
-        tipologia=tipo,
-    )
+    return base
 
 
 # --------------------------------------------------------------------------

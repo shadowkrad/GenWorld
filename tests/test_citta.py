@@ -43,6 +43,13 @@ def nel_riquadro(e, z, x, lato):
     return (abs((e.z + e.z1) / 2 - z) <= lato and abs((e.x + e.x1) / 2 - x) <= lato)
 
 
+from collections import Counter  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_botteghe import costruisci  # noqa: E402
+from genworld.mappa import PRATERIA  # noqa: E402
+
+
 class TestSitoDiOrigine(unittest.TestCase):
     """Ogni citta' sa da quale sito e' nata: il nome vero si prende da li',
     non dal sito piu' vicino (con tanti capoluoghi vicini i nomi si scambiavano)."""
@@ -86,13 +93,47 @@ class TestLotti(unittest.TestCase):
         return C.lotti(cls, h, liv, (150, 150), lato, murata, MARE_LIV,
                        np.random.default_rng(1))
 
-    def test_una_citta_grande_ha_piu_case_di_misure_diverse(self):
-        """Dal 2026-12-02 (Alessio) gli isolati si dividono in lotti da 9 a 15: una citta' grande ha il doppio
-        delle case di prima (16) e non tutte della stessa misura."""
+    def test_una_citta_grande_ha_molte_case_di_tipi_diversi(self):
+        """Dal 2026-12-13 ogni casa prenota tutto il suo ingombro: ci stanno meno case di quando i lotti si
+        tagliavano a fette (28), ma di tipi diversi e senza fondersi."""
         ed = self.lotti(C.LATI_CITTA[0], True)
-        self.assertGreaterEqual(len(ed), 28)
-        self.assertGreaterEqual(len({(e.larghezza, e.profondita) for e in ed}), 8)
-        self.assertGreaterEqual(len(self.lotti(38, False)), 12)
+        self.assertGreaterEqual(len(ed), 20)
+        self.assertGreaterEqual(len({(e.tipologia, e.larghezza, e.profondita) for e in ed}), 7)
+        self.assertGreaterEqual(len(self.lotti(38, False)), 8)
+
+    def test_le_case_ruotano_e_quelle_grandi_hanno_un_tetto(self):
+        citta_ = Counter(e.tipologia for e in self.lotti(C.LATI_CITTA[0], True))
+        self.assertEqual(set(citta_), {c.tipologia for c in C.case_possibili(PRATERIA, True)})   # il giro e' completo
+        villaggio = Counter(e.tipologia for e in self.lotti(38, False))
+        self.assertGreaterEqual(len(villaggio), 6)          # in un villaggio non tutto ci sta
+        self.assertTrue({"mulino", "ranch"} & set(villaggio))
+        for usi in (citta_, villaggio):
+            for t in ("locanda", "patrizio", "ranch", "mulino"):
+                self.assertLessEqual(usi[t], 1, t)
+
+    def test_ogni_casa_sta_nella_sua_riserva_e_le_riserve_non_si_toccano(self):
+        for lato, murata in ((C.LATI_CITTA[0], True), (38, False), (24, False)):
+            case = self.lotti(lato, murata)
+            for i, a in enumerate(case):
+                x0, z0, x1, z1 = a.riserva
+                for (x, y, z) in costruisci(a):
+                    if y >= a.base - 1:
+                        self.assertTrue(x0 <= x < x1 and z0 <= z < z1, (a.tipologia, x, y, z, a.riserva))
+                for b in case[i + 1:]:
+                    u0, v0, u1, v1 = b.riserva
+                    self.assertGreaterEqual(max(u0 - x1, x0 - u1, v0 - z1, z0 - v1), C.STACCO, (a, b))
+
+    def test_la_piazza_e_i_banchi_hanno_respiro(self):
+        lato = C.LATI_CITTA[0]
+        cls, h, liv = pianura(300)
+        case = self.lotti(lato, True)
+        raggio = C.dati_piazza(lato, True)[0]
+        for e in case:
+            x0, z0, x1, z1 = e.riserva
+            vicino = np.hypot(max(x0 - 150, 0, 150 - (x1 - 1)), max(z0 - 150, 0, 150 - (z1 - 1)))
+            self.assertGreater(vicino, raggio + 4, e.tipologia)
+            for b in C.mercato((150, 150), lato, True, h, np.random.default_rng(1)):
+                self.assertGreaterEqual(max(b.x - x1, x0 - b.x1, b.z - z1, z0 - b.z1), 3, e.tipologia)
 
     def test_i_lotti_interni_restano_liberi_e_non_toccano_strade(self):
         lato = C.LATI_CITTA[0]

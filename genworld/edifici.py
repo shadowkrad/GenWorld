@@ -242,6 +242,8 @@ class Edificio:
     villaggio: int = -1    # a quale insediamento appartiene (indice del sito)
     tipologia: str = "rurale"  # una delle 14 tipologie procedurali
     usa_template_concept: bool = False  # se True, posa il template esatto .nbt da templates/concept/ se disponibile
+    # (x0, z0, x1, z1) di TUTTO quello che la casa posa, pozzo e bancarella compresi (vedi `ingombri.margini`)
+    riserva: tuple | None = None
 
     @property
     def gronda_tetto(self) -> int:
@@ -291,6 +293,8 @@ class Edificio:
         dall'alto - ed e' quello che va tenuto libero quando se ne mette
         un'altra accanto.
         """
+        if self.riserva is not None:
+            return self.riserva
         g = self.gronda_tetto + self.sbalzo
         return (self.x - g, self.z - g, self.x1 + g, self.z1 + g)
 
@@ -2968,4 +2972,8 @@ def punto_lavoro(ed: Edificio) -> tuple[float, float, float]:
 def ingombro(ed: Edificio, margine: int = 2) -> tuple[int, int, int, int]:
     """Riquadro (x0, z0, x1, z1) che l'edificio puo' toccare, gronda inclusa."""
     m = margine + ed.gronda_tetto
-    return (ed.x - m, ed.z - m, ed.x1 + m, ed.z1 + m)
+    x0, z0, x1, z1 = ed.x - m, ed.z - m, ed.x1 + m, ed.z1 + m
+    if ed.riserva is not None:          # un pozzo o un orto oltre la gronda non deve uscire tagliato dal chunk
+        x0, z0 = min(x0, ed.riserva[0]), min(z0, ed.riserva[1])
+        x1, z1 = max(x1, ed.riserva[2]), max(z1, ed.riserva[3])
+    return (x0, z0, x1, z1)
