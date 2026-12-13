@@ -31,7 +31,7 @@ _BLOCCHI = (
     'material': 'spruce', 'shape': 'straight'}), ('door', {'facing': 'north', 'half': 'upper', 'hinge': 'left',
     'material': 'spruce', 'open': 'false', 'powered': 'false'}), ('door', {'facing': 'north', 'half': 'upper',
     'hinge': 'right', 'material': 'spruce', 'open': 'true', 'powered': 'false'}), ('flower_pot', {'plant':
-    'none', 'update': 'false'}), ('cobblestone', {}), ('fence', {'east': 'false', 'material': 'spruce', 'north':
+    'poppy', 'update': 'false'}), ('cobblestone', {}), ('fence', {'east': 'false', 'material': 'spruce', 'north':
     'false', 'south': 'false', 'west': 'true'}), ('slab', {'material': 'white_wool', 'type': 'bottom'}),
     ('slab', {'material': 'red_wool', 'type': 'bottom'}), ('trapdoor', {'facing': 'north', 'half': 'top',
     'material': 'oak', 'open': 'false', 'powered': 'false'}), ('stairs', {'facing': 'east', 'half': 'top',
@@ -236,6 +236,14 @@ def costruisci_bottega(posa, tav, ed) -> bool:
                 posa(gx, ed.base - 1, gz, andesite)
 
     ids = [tav.b(nome, **_ruota(nome, prop, quarti)) for nome, prop in _BLOCCHI]
+    # La terra delle fioriere: nel mini mondo c'e', ma l'importazione scarta la terra come terreno e restavano i fiori
+    # sospesi (segnalato da Alessio, 2026-12-13).
+    terra = tav.b("dirt", snowy="false")
+    for ua, ub, v, yy, k in _RUN:
+        if _BLOCCHI[k][0] == "plant":
+            for u in range(ua, ub + 1):
+                gx, gz = mondo(u, v)
+                posa(gx, ed.base + yy - 1, gz, terra)
     banco = None
     if ed.mestiere in BOTTEGA:
         banco = _arredo(tav, BOTTEGA[ed.mestiere][0], NORD)

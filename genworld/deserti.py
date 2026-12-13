@@ -178,7 +178,7 @@ def _disegna() -> dict:
     for x in (5, 6):                                                      # il tappeto turchese davanti alla torretta
         for z in range(6, 10):
             d.p(x, 5, z, tappeto("cyan"))
-    d.p(6, 5, 6, _b("flower_pot", plant="none", update="false"))
+    d.p(6, 5, 6, _b("flower_pot", plant="dead_bush", update="false"))
     d.p(3, 6, 8, LANTERNA_APPESA)
     d.p(1, 5, 7, _b("decorated_pot"))
     d.p(1, 5, 8, _b("flower_pot", plant="cactus", update="false"))
@@ -199,7 +199,7 @@ def _disegna() -> dict:
     d.p(5, 2, 1, LANTERNA)
     for x, z, col, f in ((3, 6, "cyan", "south"), (4, 6, "orange", "west"), (3, 7, "orange", "east"), (4, 7, "cyan", "north")):
         d.p(x, -1, z, _b("glazed_terracotta", color=col, facing=f))      # il mosaico a terracotta smaltata
-    d.p(2, 0, 1, _b("flower_pot", plant="none", update="false"))
+    d.p(2, 0, 1, _b("flower_pot", plant="dead_bush", update="false"))
 
     # ===== la torretta del vento (x 1..6, z 0..5): pareti y 5..10, cornice y 11, cupola y 12..13, pinnacolo y 14..15 =====
     d.guscio(1, 6, 5, 10, 0, 5, ARENARIA)

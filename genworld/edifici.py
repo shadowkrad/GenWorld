@@ -2444,7 +2444,7 @@ def _allestisci_deserto(posa, ed: Edificio, tav: TavolozzaEdilizia,
                         pal: Palette, rng: np.random.Generator) -> None:
     """Deserto: terrazza in arenaria con muretti e vasi d'ombra."""
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1 - 1, ed.z1 - 1
-    posa(x0 + 1, ed.base, z0 + 1, tav.b("flower_pot"))
+    posa(x0 + 1, ed.base, z0 + 1, tav.b("flower_pot", plant="cactus", update="false"))
 
 
 def _allestisci_bottega(posa, ed: Edificio, tav: TavolozzaEdilizia,

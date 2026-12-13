@@ -36,7 +36,7 @@ _BLOCCHI = (
     'north', 'half': 'top', 'shape': 'straight'}), ('slab', {'material': 'brick', 'type': 'top'}), ('stairs',
     {'material': 'brick', 'facing': 'south', 'half': 'top', 'shape': 'straight'}), ('blast_furnace', {'facing':
     'west', 'lit': 'false'}), ('fence', {'material': 'spruce', 'east': 'true', 'north': 'true', 'south': 'true',
-    'west': 'false'}), ('barrel', {'facing': 'north', 'open': 'false'}), ('flower_pot', {'plant': 'none', 'update':
+    'west': 'false'}), ('barrel', {'facing': 'north', 'open': 'false'}), ('flower_pot', {'plant': 'dandelion', 'update':
     'false'}), ('furnace', {'facing': 'west', 'lit': 'false'}), ('fence', {'material': 'spruce', 'east': 'true',
     'north': 'true', 'south': 'false', 'west': 'true'}), ('stairs', {'material': 'stone_brick', 'facing': 'east',
     'half': 'bottom', 'shape': 'outer_right'}), ('stairs', {'material': 'stone_brick', 'facing': 'east', 'half':

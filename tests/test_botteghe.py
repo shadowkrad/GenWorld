@@ -149,6 +149,16 @@ class TestPorteELotti(unittest.TestCase):
 
 class TestTraduzione(unittest.TestCase):
 
+    def test_le_fioriere_hanno_la_terra_e_il_vaso_il_fiore(self):
+        b = costruisci(bottega())
+        fiori = [(x, y, z) for (x, y, z), (nome, _) in b.items() if nome.endswith("plant")]
+        self.assertGreaterEqual(len(fiori), 8)
+        for x, y, z in fiori:
+            self.assertEqual(b[(x, y - 1, z)][0].split(":")[-1], "dirt", (x, y, z))
+        vasi = [dict(p)["plant"] for nome, p in b.values() if nome.endswith("flower_pot")]
+        self.assertTrue(vasi)
+        self.assertNotIn("none", vasi)
+
     def test_i_blocchi_si_traducono(self):
         import PyMCTranslate
         from amulet.api.block import Block

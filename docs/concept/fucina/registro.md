@@ -50,3 +50,5 @@ Il proprietario ha rifatto la fucina nella mini mappa "Fucina del Fabbro (montag
 **Come si adatta:** e' un disegno di 12 x 12, non si stira. Nel lotto la facciata e' centrata sul lato della strada e la porta guarda `ed.porta`; un lotto piu' piccolo di 12 usa ancora la fucina parametrica di prima (10 x 10 con altoforno, lava e ceppo). Il disegno non ha nessuna entita': i manichini della scheda non ci sono.
 
 **Differenze note con la scheda:** niente pozzetto di lava, niente manichini, niente armature in mostra; i pali non sono di quercia scura ma di abete. **Aperta:** prova in gioco; la scheda va rivista da Gemini con il nuovo disegno.
+
+**2026-12-13 (Alessio):** il vaso di terracotta, prima vuoto, ha un dente di leone.

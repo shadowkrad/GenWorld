@@ -18,3 +18,5 @@ Il Riad e' in codice, scritto regione per regione dalla scheda (non da un mondo 
 - Nomi universali: la terracotta turchese si chiama `stained_terracotta color=cyan` (con `terracotta color=cyan` esce quella nuda); il vaso d'azalea e' `flower_pot plant=azalea_bush` (la fiorita non ha un nome universale). Tutti i 62 blocchi diversi si traducono in Java 1.21.4 (`TestTraduzione`).
 
 **Differenze note:** rampa esterna a 4 gradini larga 2 (nella scheda 5); la cucina dell'ala Est ha un solo ingresso con porta e uno vuoto; manca il piano superiore dell'ala Est (e' un tetto con parapetto basso); mancano le vetrate di vetro e il "Voxel" delle finestre ad arco (sono botole aperte). Da guardare in gioco: l'altezza della torretta e le proporzioni del cortile.
+
+**2026-12-13 (Alessio):** i due vasi di terracotta vuoti hanno un cespuglio secco.

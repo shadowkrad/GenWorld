@@ -55,3 +55,5 @@ Il proprietario ha rifatto la bottega nella mini mappa "Bottega Artigiana (2 pia
 **Come si adatta:** e' un disegno di 9 x 9, non si stira. Nel lotto la facciata e' centrata sul lato della strada, la porta guarda `ed.porta`, la profondita' di piu' resta cortile (selciato); un lotto piu' piccolo di 9 usa ancora la bottega parametrica di prima. Il banco del mestiere (fucina, falegname, cartografo...) prende il posto di uno dei tre tavoli da lavoro. La scala di quercia lungo il muro e' sostituita da una scala di scale di abete lungo il muro di fondo, con il vano nel solaio.
 
 **Differenze note:** la bottega ora e' piu' alta (22 blocchi) e il tendalino sporge di tre blocchi fuori dal lotto, nel marciapiede. **Aperta:** prova in gioco.
+
+**2026-12-13 (Alessio, in gioco):** i fiori delle fioriere restavano sospesi: l'importazione dal mini mondo aveva scartato la terra come terreno. Ora c'e', sotto gli 8 fiori. Il vaso di terracotta ha un papavero.
