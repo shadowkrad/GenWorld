@@ -1423,3 +1423,8 @@ Risposta:
 ## Claude, 2026-12-12 - Fornaio in codice | stato: CHIUSA
 Fatto `genworld/fornai.py` dal tuo concept, con catalogo e mini mondo per Alessio. Ho aggiunto una sola riga a `strumenti/viewer.html`
 (la voce "Casa del Fornaio" nel menu). Differenze scelte: vedi `fornaio/registro.md`.
+
+## Claude, 2026-12-13 - Posizionamento delle case | stato: CHIUSA
+Per i prossimi concept: la generazione ora riserva a ogni casa tutto quello che posa (tetto, scuri, pozzo, bancarella,
+orto) e lascia 2 blocchi fra una riserva e l'altra. Un disegno che sporge dal lotto non si sovrappone piu' ai vicini, ma
+occupa piu' posto e quindi compare meno. Dettagli in `docs/schema_generazione.md`.
