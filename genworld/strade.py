@@ -71,6 +71,9 @@ def griglia_costo(cls: np.ndarray, altezze: np.ndarray,
     return c.astype(np.float32)
 
 
+COSTO_ABITATO = 300.0
+
+
 def _riduci(a: np.ndarray, fattore: int) -> np.ndarray:
     H, W = a.shape
     h, w = H // fattore, W // fattore
@@ -159,10 +162,13 @@ def pianifica(
     ancore: list[list[tuple[int, int]]] | None = None,
     campi: np.ndarray | None = None,
     seed: int = 0,
+    abitato: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Traccia la rete. Ritorna (tipo, quota, altezze spianate).
 
     `tipo` vale NIENTE / STRADA / PONTE / PARAPETTO per ogni cella.
+    `ancore[i]` sono le porte del sito `siti[i]`: i due elenchi vanno di pari passo.
+    `abitato` (maschera) e' il suolo di citta' e villaggi: le strade di campagna ci girano attorno.
     """
     H, W = cls.shape
     tipo = np.zeros((H, W), np.uint8)
@@ -175,8 +181,11 @@ def pianifica(
 
     # --- collegamenti fra villaggi, su griglia ridotta ------------------
     if len(siti) > 1:
-        costo = _riduci(griglia_costo(cls, h, campi=campi),
-                        fattore).astype(np.float32)
+        fine = griglia_costo(cls, h, campi=campi)
+        if abitato is not None:
+            # non vietato ma carissimo: fra la porta ovest e quella sud la via piu' corta tagliava in mezzo alle case
+            fine = np.where(abitato, fine + COSTO_ABITATO, fine)
+        costo = _riduci(fine, fattore).astype(np.float32)
         ridotti = [(z // fattore, x // fattore) for z, x, _ in siti]
         # ogni villaggio al piu' vicino non ancora collegato (albero minimo)
         collegati = {0}

@@ -1339,7 +1339,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     # Un sito vero che non trova posto resta senza citta' (e il nome non c'e').
     for c_ in citta:
         if 0 <= c_.sito < len(reali):
-            nomi_citta[(c_.x, c_.z)] = reali[c_.sito][3]
+            c_.nome = nomi_citta[(c_.x, c_.z)] = reali[c_.sito][3]
     if reali:
         note.append(f"citta' vere piazzate: {len(nomi_citta)} su {len(reali)}")
     # Le citta' cambiano la mappa (il terreno si adatta a loro: fiumi interrati,
@@ -1453,9 +1453,12 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     if op.strade and edifici:
         avanza(0.35, "rete stradale e ponti")
         ancore = [c.porte for c in citta]
+        # i centri VERI, non i siti: un sito scartato faceva slittare l'elenco delle porte, e le strade
+        # puntavano alla porta di un'altra citta' (visto nelle tavole del collaudo, 2026-12-31)
+        centri = [(c.z, c.x, c.raggio) for c in citta]
         tipo_strada, quota_strada, h = ST.pianifica(
-            a.cls, h, a.livello, siti, edifici, livello_mare=LIVELLO_MARE,
-            vie=vie, ancore=ancore, campi=campi, seed=31)
+            a.cls, h, a.livello, centri, edifici, livello_mare=LIVELLO_MARE,
+            vie=vie, ancore=ancore, campi=campi, seed=31, abitato=urbano | (muro > 0))
         st = ST.statistiche(tipo_strada)
         note.append(f"strade: {st['strada']} celle di sede, "
                     f"{st['lastricato']} lastricate, {st['ponte']} di "

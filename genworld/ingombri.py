@@ -21,14 +21,37 @@ class _Finto:
 
     def __init__(self):
         self.voci: dict = {}
+        self.inverso: list = [("air", {})]
 
     def blocco(self, nome, **prop):
-        return self.voci.setdefault((nome, tuple(sorted(prop.items()))), len(self.voci) + 1)
+        chiave = (nome, tuple(sorted(prop.items())))
+        if chiave not in self.voci:
+            self.voci[chiave] = len(self.voci) + 1
+            self.inverso.append((nome, dict(prop)))
+        return self.voci[chiave]
 
 
 @lru_cache(maxsize=1)
 def _tavolozza() -> E.TavolozzaEdilizia:
     return E.TavolozzaEdilizia(_Finto())
+
+
+def costruzione(ed: E.Edificio) -> dict:
+    """{(x, y, z): (nome, proprieta')} di tutto quello che la casa posa, in coordinate della mappa, costruita a secco."""
+    tav = _tavolozza()
+    inverso = tav._s.inverso
+    x0, z0, x1, z1 = ed.ingombro_tetto()
+    giu = min(ed.fondale, ed.base) - 12                    # i pali di una palafitta arrivano al fondale
+    fuori: dict = {}
+    for ox in range(x0 - 4, x1 + 4, 16):
+        for oz in range(z0 - 4, z1 + 4, 16):
+            out = np.zeros((16, ed.base - giu + _ALTEZZA - _BASE, 16), np.uint32)
+            E.costruisci(out, giu, ox, oz, ed, tav)
+            for lx, ly, lz in zip(*(v.tolist() for v in np.nonzero(out))):
+                voce = inverso[int(out[lx, ly, lz])]
+                if voce[0] != "air":
+                    fuori[(ox + lx, giu + ly, oz + lz)] = voce
+    return fuori
 
 
 @lru_cache(maxsize=4096)

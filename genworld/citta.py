@@ -90,6 +90,7 @@ class Citta:
     liberi: list = field(default_factory=list)
     # indice del sito (in `siti` di `pianifica`) da cui e' nata: serve a darle il nome giusto
     sito: int = -1
+    nome: str = ""
 
     @property
     def raggio_piazza(self) -> int:
@@ -607,7 +608,10 @@ def dati_piazza(lato: int, murata: bool = False) -> tuple[int, int, int]:
     if lato >= LATO_PIAZZA_GRANDE:
         # piu' larga di due blocchi per lato (Alessio, Italia v5): i banchi stanno piu' lontani dalla fontana
         return 11, 12, 9
-    return (5 if lato >= 30 else 4), 7, 3
+    if lato >= 30:
+        # i banchi (6 x 5) a tre celle dal centro stavano sull'incrocio, uno addosso all'altro (2026-12-31)
+        return 8, 9, 7
+    return 4, 7, 3
 
 STACCO = 2             # fra due lotti
 LOTTO_MINIMO = 11      # sotto questa misura l'isolato non si divide
@@ -686,7 +690,7 @@ DIMORA_C = Casa("dimora", "deserto", (9, 11), (9, 11), True)
 BAITA_C = Casa("baita", "baita", (12, 12), (11, 11))
 CAPANNA_C = Casa("baita_piccola", "baita", (9, 10), (9, 10), True)
 
-# l'ordine vale a parita' di uso: le botteghe per prime, cosi' finiscono in centro
+NEGOZI = ("bottega", "fucina", "fornaio", "locanda")
 CASE_CITTA = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, PALAZZO_C, GRATICCIO_C, CASA_C)
 CASE_VILLAGGIO = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, MULINO_C, RANCH_C, RURALE_C, GRATICCIO_C, CASA_C)
 CASE_DESERTO = (FUCINA_C, RIAD_C, DIMORA_C)
@@ -714,10 +718,14 @@ def _mestiere_di(casa: Casa, t: float, rng: np.random.Generator) -> str:
 def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
           centro: tuple[int, int], lato: int, murata: bool, livello_mare: int,
           rng: np.random.Generator, forma: Forma | None = None,
-          liberi: list | None = None) -> list[E.Edificio]:
+          liberi: list | None = None, usi_mondo: dict | None = None) -> list[E.Edificio]:
     """Le case di un abitato, posate una alla volta lungo le strade: i due assi e, nelle citta' murate, la
     circonvallazione. Fra un ingombro e l'altro restano almeno `STACCO` blocchi; strade, piazza e banchi non si
-    toccano. Lo spazio che resta finisce in `liberi` (giardini, orti, recinti)."""
+    toccano. Lo spazio che resta finisce in `liberi` (giardini, orti, recinti).
+
+    `usi_mondo` ({(catalogo, casa): volte}) e' il conto di tutti gli abitati gia' fatti e viene aggiornato: a parita' di
+    uso qui passa la casa meno vista nel mondo. Senza, ogni villaggio ricominciava dalla stessa casa nello stesso posto e
+    uscivano tutti uguali."""
     cz, cx = centro
     forma = forma or forma_quadrata(lato)
     H, W = cls.shape
@@ -740,6 +748,9 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     classe = int(np.bincount(cls[max(0, cz - 8):cz + 9, max(0, cx - 8):cx + 9].ravel()).argmax())
     catalogo = case_possibili(classe, murata)
     usi = {c.nome: 0 for c in catalogo}
+    usi_mondo = {} if usi_mondo is None else usi_mondo
+    gruppo = tuple(c.nome for c in catalogo)
+    sorte = {c.nome: float(rng.random()) for c in catalogo}
     prossima: dict[str, tuple[int, int, int]] = {}      # (fronte, fondo, seme) della prossima casa parametrica
     fuori: list[E.Edificio] = []
 
@@ -774,7 +785,10 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
             porta = (E.OVEST if su > 0 else E.EST) if tipo == "asse_z" else (E.EST if su > 0 else E.OVEST)
         t = float(np.hypot(s + 6, MARCIAPIEDE + 6 if tipo.startswith("asse") else lato - 10)) / (lato * 1.25)
         piani = 2 if t < 0.55 else 1
-        ordine = sorted(range(len(catalogo)), key=lambda i: (usi[catalogo[i].nome], i))
+        # a parita' di uso, verso la piazza passano prima i negozi e in periferia le case
+        ordine = sorted(range(len(catalogo)), key=lambda i: (
+            usi[catalogo[i].nome] + (0.5 if (catalogo[i].tipologia in NEGOZI) != (t < 0.4) else 0.0),
+            usi_mondo.get((gruppo, catalogo[i].nome), 0), sorte[catalogo[i].nome]))
         for i in ordine:
             casa = catalogo[i]
             if casa.massimo and usi[casa.nome] >= casa.massimo:
@@ -806,6 +820,7 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
                     seme=prossima[casa.nome][2], tipologia=casa.tipologia,
                     riserva=(ox + rx, oz + rz, ox + rx + w, oz + rz + d)))
                 usi[casa.nome] += 1
+                usi_mondo[(gruppo, casa.nome)] = usi_mondo.get((gruppo, casa.nome), 0) + 1
                 nuova(casa)
                 return lungo
         return 0
@@ -813,6 +828,11 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     tipi = ["asse_x", "asse_z"] + (["giro_x", "giro_z"] if murata else [])
     file_ = [[(tipo, su, sv), MARCIAPIEDE] for tipo in tipi for sv in (1, -1) for su in (1, -1)]
     # una casa per fila a turno: la rotazione si spande su tutto l'abitato invece di riempire un lato alla volta
+    # e si comincia da una fila a sorte, con gli assi (il centro) prima della circonvallazione
+    assi_, giri_ = file_[:8], file_[8:]
+    rng.shuffle(assi_)
+    rng.shuffle(giri_)
+    file_ = assi_ + giri_
     attive = list(file_)
     while attive:
         for fila in list(attive):
@@ -943,6 +963,7 @@ def pianifica(
     fuori: list[E.Edificio] = []
     citta: list[Citta] = []
     banchi: list[E.Banco] = []
+    usi_mondo: dict = {}
 
     for n, sito in enumerate(siti):
         sz, sx, raggio = sito[:3]
@@ -979,8 +1000,10 @@ def pianifica(
             _spiana(h_t, cls_t, liv_t, cls, D, lato, murata, base, livello_mare, fissa)
             rango, esterno = _strade(D, dz, dx, lato, murata, C)
             liberi: list[E.Edificio] = []
-            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare, rng, contorno, liberi)
+            usi_t = dict(usi_mondo)
+            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare, rng, contorno, liberi, usi_t)
             if len(ed) >= (MIN_LOTTI_CITTA if murata else MIN_LOTTI_VILLAGGIO):
+                usi_mondo = usi_t
                 break
         else:
             continue

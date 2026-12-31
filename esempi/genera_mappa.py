@@ -94,6 +94,9 @@ def main() -> None:
                     help="molo, barche ormeggiate e faro per gli abitati sulla costa "
                          "(0 = nessuno). Le barche vengono dal pacchetto delle navi")
     ap.add_argument("--anteprima", action="store_true")
+    ap.add_argument("--collaudo", action="store_true",
+                    help="pianifica, controlla le case e disegna ogni abitato dall'alto (<uscita>_abitati/), senza "
+                         "scrivere il mondo. Con --cache-piano la generazione vera riparte da questo piano")
     ap.add_argument("--profilo", help="profilo JSON prodotto dal Calibratore Mappe: "
                     "rettangolo di interesse + campioni col contagocce")
     ap.add_argument("--vulcani", type=int, default=3, metavar="N",
@@ -289,6 +292,15 @@ def main() -> None:
     if primo:
         for n in piano.note:
             print(n)
+
+    if primo and not a.ripara_da:
+        from genworld import collaudo
+        for n in collaudo.controlla(piano):
+            print(n)
+    if a.collaudo:
+        for f_ in collaudo.tavole(piano, op.uscita.rstrip("/\\") + "_abitati"):
+            print("tavola:", f_)
+        return
 
     if a.ripara_da:
         from genworld.motore import carica_modelli, mappe_globali
