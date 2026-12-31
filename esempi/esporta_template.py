@@ -67,6 +67,12 @@ class TavolozzaRaccolta:
     def staccionata(self, materiale):
         return self._id("fence", dict(material=materiale, north="false",
                                       south="false", east="false", west="false"))
+    def cancello(self, materiale, verso):
+        return self._id("fence_gate", dict(material=materiale, facing=E.DIREZIONE[verso],
+                                           in_wall="false", open="false", powered="false"))
+    def botola(self, materiale, verso=E.NORD, meta="bottom", aperta=True):
+        return self._id("trapdoor", dict(material=materiale, facing=E.DIREZIONE[verso], half=meta,
+                                         open="true" if aperta else "false", powered="false"))
     def trave(self, materiale, asse):
         return self._id("log", dict(axis=asse, material=materiale,
                                     stripped="false"))

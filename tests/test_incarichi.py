@@ -90,7 +90,8 @@ def test_capo_porta_il_trofeo():
     assert off["components"]["minecraft:custom_data"]["incarico"].py_str == "inc1"
     assert tag["drop_chances"]["offhand"].py_float == 1.0
     senza = TR.Combattente(x=1.5, y=70.0, z=1.5, specie="vindicatore", capo=True, nome="A")
-    assert "offhand" not in senza.nbt_tag()["equipment"]
+    # senza trofeo nella mano sinistra c'e' lo scudo (dal 2026-11-09)
+    assert senza.nbt_tag()["equipment"]["offhand"]["id"].py_str == "minecraft:shield"
 
 
 def test_combattenti_assegna_il_trofeo_al_capo_giusto():

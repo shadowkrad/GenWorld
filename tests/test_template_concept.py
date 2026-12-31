@@ -46,12 +46,14 @@ class TestTemplateConcept(unittest.TestCase):
         non_vuoti = int((out != tav.aria).sum())
         self.assertGreater(non_vuoti, 100, "La posa del template concept deve scrivere blocchi nel chunk")
 
-    def test_tutti_i_17_template_concept_validi(self):
-        """Verifica che tutti e 17 i file .nbt in templates/concept/ siano validi e caricabili."""
+    def test_tutti_i_template_concept_sono_validi(self):
+        """Verifica che tutti i file .nbt in templates/concept/ siano validi e caricabili."""
         cartella = "templates/concept"
         self.assertTrue(os.path.isdir(cartella), f"Cartella {cartella} non trovata")
         modelli = TM.carica_cartella(cartella)
-        self.assertEqual(len(modelli), 17, f"Attesi 17 modelli in {cartella}, trovati {len(modelli)}")
+        attesi = [f for f in os.listdir(cartella) if f.endswith(".nbt")]
+        self.assertGreaterEqual(len(attesi), 17)
+        self.assertEqual(len(modelli), len(attesi), "un modello non si carica")
         for m in modelli:
             self.assertGreater(m.dx, 0)
             self.assertGreater(m.dy, 0)
