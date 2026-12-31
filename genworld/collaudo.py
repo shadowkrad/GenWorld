@@ -18,7 +18,7 @@ import numpy as np
 from . import citta as CT
 from . import edifici as E
 from . import ingombri as IG
-from .mappa import ACQUA
+from .mappa import ACQUA, DESERTO, SPIAGGIA
 from .vista_template import colore_blocco
 
 TERRA = {"dirt", "grass_block", "coarse_dirt", "rooted_dirt", "podzol", "moss_block", "farmland", "mud", "mycelium",
@@ -114,6 +114,9 @@ def controlla(piano) -> list[str]:
         if case and pianta in piante:
             guai["due abitati uguali"].append(f"{_nome(c, k)} e {piante[pianta]}")
         piante.setdefault(pianta, _nome(c, k))
+        atteso = CT.CARATTERE.get(getattr(c, "bioma", ""), "")
+        if case and atteso and not any(e.tipologia == atteso for e in case):
+            guai[f"abitato di {c.bioma} senza nemmeno una casa di tipo {atteso}"].append(_nome(c, k))
         r = riempimento(c, case)
         if r < 0.25:
             vuoti.append(f"{_nome(c, k)} {100 * r:.0f}%")
@@ -130,6 +133,7 @@ def controlla(piano) -> list[str]:
 # --------------------------------------------------------------------------
 
 _PRATO, _ACQUA_C, _VIA, _MURO, _ARREDO = (118, 160, 82), (66, 112, 190), (176, 164, 142), (112, 112, 118), (150, 186, 96)
+_SABBIA = (219, 207, 163)
 
 
 def vista(piano, c, scala: int = 4):
@@ -143,6 +147,7 @@ def vista(piano, c, scala: int = 4):
     zz, xx = np.clip(np.arange(z0, z0 + n), 0, H - 1), np.clip(np.arange(x0, x0 + n), 0, W - 1)
     qui = np.ix_(zz, xx)
     img[:] = _PRATO
+    img[np.isin(piano.cls[qui], (DESERTO, SPIAGGIA))] = _SABBIA
     img[np.isin(piano.cls[qui], ACQUA)] = _ACQUA_C
     if piano.tipo_strada is not None:
         img[piano.tipo_strada[qui] > 0] = _VIA

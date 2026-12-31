@@ -73,6 +73,14 @@ class TestCollaudo(unittest.TestCase):
                 for c in b[i + 1:]:
                     self.assertGreaterEqual(K._distanza((a.x, a.z, a.x1, a.z1), (c.x, c.z, c.x1, c.z1)), 1, lato)
 
+    def test_un_abitato_senza_la_casa_del_suo_bioma_si_vede(self):
+        """Fino al 2026-12-31 le baite non uscivano mai, e nessuno se n'era accorto."""
+        import copy
+        citta = [copy.copy(c) for c in self.p.citta]
+        citta[0].bioma = "montagna"
+        p = SimpleNamespace(**{**self.p.__dict__, "citta": citta})
+        self.assertIn("senza nemmeno una casa di tipo baita", self.righe(p))
+
     def test_le_tavole_si_disegnano(self):
         with tempfile.TemporaryDirectory() as t:
             f = K.tavole(self.p, t)

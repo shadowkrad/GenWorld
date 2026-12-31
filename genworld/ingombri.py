@@ -54,16 +54,37 @@ def costruzione(ed: E.Edificio) -> dict:
     return fuori
 
 
+def passo_porta(ed: E.Edificio) -> int:
+    """La colonna della porta lungo la facciata (x se la porta guarda nord o sud, z altrimenti), in coordinate della
+    mappa: ogni disegno ce l'ha in un punto suo. Senza porta, il mezzo della facciata."""
+    lungo_x = ed.porta in (E.NORD, E.SUD)
+    celle = [(x, z) for (x, y, z), (nome, prop) in costruzione(ed).items()
+             if nome == "door" and ed.base - 1 <= y <= ed.base + 1]
+    if not celle:
+        return ed.x + ed.larghezza // 2 if lungo_x else ed.z + ed.profondita // 2
+    # solo la porta piu' vicina alla facciata: dentro ce ne possono essere altre
+    davanti = {E.NORD: lambda c: c[1], E.SUD: lambda c: -c[1], E.OVEST: lambda c: c[0], E.EST: lambda c: -c[0]}[ed.porta]
+    prima = min(davanti(c) for c in celle)
+    fila = sorted(c[0] if lungo_x else c[1] for c in celle if davanti(c) == prima)
+    return fila[len(fila) // 2]
+
+
 @lru_cache(maxsize=4096)
 def margini(tipologia: str, larghezza: int, profondita: int, piani: int, porta: int, seme: int,
             stile: str) -> tuple[int, int, int, int]:
     """(ovest, nord, est, sud): di quanti blocchi la casa esce dal suo lotto da ogni lato."""
     ed = E.Edificio(x=_ORIGINE, z=_ORIGINE, larghezza=larghezza, profondita=profondita, base=_BASE, piani=piani,
                     porta=porta, seme=seme, stile=stile, tipologia=tipologia)
+    m = _misura(ed, 10)
+    # se qualcosa arriva all'orlo di quanto si e' guardato, la casa puo' continuare piu' in la'
+    return m if max(m) < 10 else _misura(ed, 26)
+
+
+def _misura(ed: E.Edificio, attorno: int) -> tuple[int, int, int, int]:
     tav = _tavolozza()
     x0, z0, x1, z1 = ed.x, ed.z, ed.x1, ed.z1
-    for ox in range(ed.x - 16, ed.x1 + 16, 16):
-        for oz in range(ed.z - 16, ed.z1 + 16, 16):
+    for ox in range(ed.x - attorno, ed.x1 + attorno, 16):
+        for oz in range(ed.z - attorno, ed.z1 + attorno, 16):
             out = np.zeros((16, _ALTEZZA, 16), np.uint32)
             E.costruisci(out, 0, ox, oz, ed, tav)
             # da un blocco sotto il pavimento in su: la fondazione sta nel lotto, l'orto e l'acqua contano

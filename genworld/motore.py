@@ -48,6 +48,7 @@ from . import incarichi as IC
 from . import isole as ISO
 from . import ferrovie as FE
 from . import siti as SI
+from . import capanni as CP
 from . import sottosopra as SP
 from . import fortezze as FZ
 from . import luoghi as LU
@@ -1300,6 +1301,24 @@ def _fauna(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list, muro,
     return animali
 
 
+def _famiglia_di_bioma(biomi):
+    """La funzione (z, x, lato) -> chiave di `citta.CARATTERE` o "" per `citta.pianifica`: la famiglia che copre
+    almeno un terzo del suolo dell'abitato."""
+    if biomi is None:
+        return None
+    famiglie = [E.PALETTE_PER_BIOMA.get(n, "") for n in B.BIOMI]
+
+    def di(z: int, x: int, lato: int) -> str:
+        fetta = biomi[max(0, z - lato):z + lato + 1, max(0, x - lato):x + lato + 1].ravel()
+        conta: dict[str, int] = {}
+        for i, n in enumerate(np.bincount(fetta, minlength=len(famiglie)).tolist()):
+            if n and i < len(famiglie) and famiglie[i] in CT.CARATTERE:
+                conta[famiglie[i]] = conta.get(famiglie[i], 0) + n
+        meglio = max(conta, key=conta.get, default="")
+        return meglio if meglio and conta[meglio] * 3 >= fetta.size else ""
+    return di
+
+
 def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     """Insediamenti, strade e vegetazione, in quest'ordine obbligato.
 
@@ -1330,7 +1349,13 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
                    if all((s_[0] - z_) ** 2 + (s_[1] - x_) ** 2 > 140 ** 2 for z_, x_, _, _ in reali)])
     edifici, h, vie, muro, citta, banchi, urbano, cls_c, livello_c = CT.pianifica(
         a.cls, h, a.livello, siti, livello_mare=LIVELLO_MARE, seed=31,
-        forme=op.forme_citta)
+        forme=op.forme_citta, bioma_di=_famiglia_di_bioma(a.biomi))
+    if citta:
+        capanni = CP.pianifica(cls_c, h, livello_c, urbano | (muro > 0) | zona_vulcanica(a, DISTANZA_MIN_VULCANO),
+                               livello_mare=LIVELLO_MARE, seed=op.seed)
+        edifici = edifici + capanni
+        if capanni:
+            note.append(f"palafitte del pescatore: {len(capanni)}")
     siti = [tuple(s_[:3]) for s_ in siti]             # le tolleranze servivano solo alla scelta del sito
     nomi_citta: dict = {}
     # a ogni citta' il nome del sito da cui e' nata (le citta' vere sono i primi
@@ -1456,9 +1481,13 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
         # i centri VERI, non i siti: un sito scartato faceva slittare l'elenco delle porte, e le strade
         # puntavano alla porta di un'altra citta' (visto nelle tavole del collaudo, 2026-12-31)
         centri = [(c.z, c.x, c.raggio) for c in citta]
+        abitato = urbano | (muro > 0)
+        for e in edifici:                            # le palafitte stanno fuori dagli abitati
+            x0, z0, x1, z1 = e.ingombro_tetto()
+            abitato[max(0, z0 - 2):z1 + 2, max(0, x0 - 2):x1 + 2] = True
         tipo_strada, quota_strada, h = ST.pianifica(
             a.cls, h, a.livello, centri, edifici, livello_mare=LIVELLO_MARE,
-            vie=vie, ancore=ancore, campi=campi, seed=31, abitato=urbano | (muro > 0))
+            vie=vie, ancore=ancore, campi=campi, seed=31, abitato=abitato)
         st = ST.statistiche(tipo_strada)
         note.append(f"strade: {st['strada']} celle di sede, "
                     f"{st['lastricato']} lastricate, {st['ponte']} di "

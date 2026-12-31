@@ -20,7 +20,7 @@ cambiamento.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -91,6 +91,7 @@ class Citta:
     # indice del sito (in `siti` di `pianifica`) da cui e' nata: serve a darle il nome giusto
     sito: int = -1
     nome: str = ""
+    bioma: str = ""                 # la famiglia di case del posto: una chiave di `CARATTERE`, o ""
 
     @property
     def raggio_piazza(self) -> int:
@@ -321,7 +322,7 @@ def _cerca_sito(cls, h, urbano, z, x, raggio_piana, livello_mare,
 
 
 def _spiana(h, cls, livello, cls_originale, D, lato, murata, base, livello_mare,
-            fissa=None):
+            fissa=None, suolo=PIANURA):
     """Spiana la piana a `base`, scava il fosso, raccorda con una scarpata.
 
     Opera sulle copie di lavoro `h`, `cls`, `livello`. L'acqua dentro la piana
@@ -334,11 +335,12 @@ def _spiana(h, cls, livello, cls_originale, D, lato, murata, base, livello_mare,
     il mare. Nell'acqua il fondale si alza lungo la stessa scarpata, ma mai
     oltre il pelo dell'acqua: e' una sponda che scende, non terra nuova.
     `fissa` sono le celle che un'altra citta' ha gia' spianato: non si toccano.
+    `suolo` e' la classe della piana: pianura, o deserto (niente prato quadrato in mezzo alla sabbia).
     """
     r = _raggio_piana(lato, murata)
     dentro = D <= r
     h[dentro] = base
-    cls[dentro] = PIANURA
+    cls[dentro] = suolo
     livello[dentro] = livello_mare
 
     fascia = (D > r) & (D <= r + FASCIA_RACCORDO)
@@ -371,7 +373,7 @@ def _spiana(h, cls, livello, cls_originale, D, lato, murata, base, livello_mare,
     h[fascia] = np.round(nuova).astype(h.dtype)
     if terra_nuova.any():
         idx = (zz[terra_nuova], xx[terra_nuova])
-        cls[idx] = PIANURA
+        cls[idx] = suolo
         livello[idx] = livello_mare
 
     fosso = np.zeros_like(dentro)
@@ -609,8 +611,9 @@ def dati_piazza(lato: int, murata: bool = False) -> tuple[int, int, int]:
         # piu' larga di due blocchi per lato (Alessio, Italia v5): i banchi stanno piu' lontani dalla fontana
         return 11, 12, 9
     if lato >= 30:
-        # i banchi (6 x 5) a tre celle dal centro stavano sull'incrocio, uno addosso all'altro (2026-12-31)
-        return 8, 9, 7
+        # i banchi (6 x 5) a tre celle dal centro stavano sull'incrocio, uno addosso all'altro (2026-12-31). Piu' larga
+        # di cosi' no: nella citta' tonda piccola restava posto solo per fornai e fucine
+        return 5, 7, 6
     return 4, 7, 3
 
 STACCO = 2             # fra due lotti
@@ -673,6 +676,8 @@ class Casa:
     fondo: tuple[int, int]
     varia: bool = False             # il disegno cambia col seme (casa parametrica): va misurata ogni volta
     massimo: int = 0                # quante al piu' in un abitato (0 = senza limite)
+    peso: int = 1                   # quante volte esce per ogni giro della rotazione
+    stile: str = ""                 # "" = quello del terreno
 
 
 BOTTEGA_C = Casa("bottega", "bottega", (9, 9), (9, 9))
@@ -690,19 +695,35 @@ DIMORA_C = Casa("dimora", "deserto", (9, 11), (9, 11), True)
 BAITA_C = Casa("baita", "baita", (12, 12), (11, 11))
 CAPANNA_C = Casa("baita_piccola", "baita", (9, 10), (9, 10), True)
 
+# le case dei biomi caldi: si aggiungono a quelle di sempre e ne danno il carattere (tre per ogni giro)
+CASE_BIOMA = {
+    "savana": Casa("savana", "savana", (9, 11), (9, 11), True, peso=3, stile="savana"),
+    "giungla": Casa("giungla", "giungla", (9, 11), (9, 11), True, peso=3, stile="giungla"),
+    "palude": Casa("palude", "palude", (9, 9), (10, 10), peso=3, stile="palude"),
+}
+# quanta parte dell'abitato va alle case (giardini e pozzi loro compresi): finito il fronte delle strade si costruisce
+# anche dentro gli isolati, con un vialetto fino alla porta; il resto sono orti, giardini e recinti
+PIENO_CITTA, PIENO_VILLAGGIO = 0.50, 0.40
+DISPOSIZIONI = 6                    # quante disposizioni si provano per ogni abitato, per tenere la piu' riuscita
 NEGOZI = ("bottega", "fucina", "fornaio", "locanda")
 CASE_CITTA = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, PALAZZO_C, GRATICCIO_C, CASA_C)
 CASE_VILLAGGIO = (BOTTEGA_C, FUCINA_C, FORNAIO_C, LOCANDA_C, MULINO_C, RANCH_C, RURALE_C, GRATICCIO_C, CASA_C)
 CASE_DESERTO = (FUCINA_C, RIAD_C, DIMORA_C)
-CASE_MONTAGNA = (FUCINA_C, BAITA_C, CAPANNA_C)
+# in montagna la baita di Alessio da' il carattere (due per giro), ma la citta' ha comunque le sue botteghe
+CASE_MONTAGNA = (FUCINA_C, FORNAIO_C, BOTTEGA_C, LOCANDA_C, replace(BAITA_C, peso=2), CAPANNA_C, CASA_C)
+# la casa che un abitato di quella famiglia DEVE avere (lo controlla il collaudo)
+CARATTERE = {"savana": "savana", "giungla": "giungla", "palude": "palude", "montagna": "baita", "deserto": "deserto"}
 
 
-def case_possibili(classe: int, murata: bool) -> tuple[Casa, ...]:
-    if classe in (DESERTO, SPIAGGIA):
+def case_possibili(classe: int, murata: bool, bioma: str = "") -> tuple[Casa, ...]:
+    """`bioma` e' la famiglia (una chiave di `CARATTERE`, o ""); senza, decide la classe del terreno ORIGINALE: quella
+    sotto la citta' finita e' sempre pianura, e fino al 2026-12-31 baite e case del deserto non uscivano mai."""
+    if bioma == "deserto" or (not bioma and classe == DESERTO):
         return CASE_DESERTO
-    if classe in (MONTAGNA, NEVE):
+    if bioma == "montagna" or (not bioma and classe in (MONTAGNA, NEVE)):
         return CASE_MONTAGNA
-    return CASE_CITTA if murata else CASE_VILLAGGIO
+    base = CASE_CITTA if murata else CASE_VILLAGGIO
+    return base + (CASE_BIOMA[bioma],) if bioma in CASE_BIOMA else base
 
 
 def _mestiere_di(casa: Casa, t: float, rng: np.random.Generator) -> str:
@@ -718,14 +739,18 @@ def _mestiere_di(casa: Casa, t: float, rng: np.random.Generator) -> str:
 def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
           centro: tuple[int, int], lato: int, murata: bool, livello_mare: int,
           rng: np.random.Generator, forma: Forma | None = None,
-          liberi: list | None = None, usi_mondo: dict | None = None) -> list[E.Edificio]:
+          liberi: list | None = None, usi_mondo: dict | None = None, bioma: str = "",
+          vie: np.ndarray | None = None, classe: int | None = None) -> list[E.Edificio]:
     """Le case di un abitato, posate una alla volta lungo le strade: i due assi e, nelle citta' murate, la
     circonvallazione. Fra un ingombro e l'altro restano almeno `STACCO` blocchi; strade, piazza e banchi non si
     toccano. Lo spazio che resta finisce in `liberi` (giardini, orti, recinti).
 
     `usi_mondo` ({(catalogo, casa): volte}) e' il conto di tutti gli abitati gia' fatti e viene aggiornato: a parita' di
     uso qui passa la casa meno vista nel mondo. Senza, ogni villaggio ricominciava dalla stessa casa nello stesso posto e
-    uscivano tutti uguali."""
+    uscivano tutti uguali.
+
+    `vie` (la mappa dei ranghi di `_strade`) riceve i vialetti dalle porte alla strada. `classe` e' il terreno che
+    c'era prima di spianare."""
     cz, cx = centro
     forma = forma or forma_quadrata(lato)
     H, W = cls.shape
@@ -735,6 +760,7 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     zz, xx = np.ogrid[:n, :n]
     dz, dx = np.broadcast_to(zz - raggio, (n, n)), np.broadcast_to(xx - raggio, (n, n))
     libero = _metrica(forma, lato, dz, dx) <= (lato - 6 if murata else lato)
+    area = int(libero.sum())
     libero = libero & (np.abs(dz) >= MARCIAPIEDE) & (np.abs(dx) >= MARCIAPIEDE)          # gli assi col marciapiede
     libero &= np.hypot(dz, dx) > dati_piazza(lato, murata)[0] + 4                        # respiro attorno alla piazza
     for b in mercato(centro, lato, murata, h, np.random.default_rng(0)):                 # ...e attorno ai banchi
@@ -745,8 +771,11 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     finestra[z0m - oz:z1m - oz, x0m - ox:x1m - ox] = np.isin(cls[z0m:z1m, x0m:x1m], ACQUA)
     libero &= ~binary_dilation(finestra, iterations=1)
 
-    classe = int(np.bincount(cls[max(0, cz - 8):cz + 9, max(0, cx - 8):cx + 9].ravel()).argmax())
-    catalogo = case_possibili(classe, murata)
+    if classe is None:
+        classe = _classe_prevalente(cls, cz, cx, 8)
+    stile_suolo = bioma if bioma in ("montagna", "deserto") else (
+        "prato" if classe == SPIAGGIA else E.PALETTE_PER_CLASSE.get(classe, "prato"))
+    catalogo = case_possibili(classe, murata, bioma)
     usi = {c.nome: 0 for c in catalogo}
     usi_mondo = {} if usi_mondo is None else usi_mondo
     gruppo = tuple(c.nome for c in catalogo)
@@ -766,7 +795,7 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
         """(lotto x, lotto z, margini): quanto chiede questa casa girata verso `porta`."""
         fronte, fondo, seme = prossima[casa.nome]
         larg, prof = (fronte, fondo) if porta in (E.NORD, E.SUD) else (fondo, fronte)
-        stile = "nobile" if casa.tipologia == "patrizio" else E.PALETTE_PER_CLASSE.get(classe, "prato")
+        stile = casa.stile or ("nobile" if casa.tipologia == "patrizio" else stile_suolo)
         m = IG.margini(casa.tipologia, larg, prof, piani if casa.varia else 2, porta,
                        seme if casa.varia else 0, stile)
         return larg, prof, m, stile
@@ -774,6 +803,56 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
     def posa(x0: int, z0: int, w: int, d: int) -> bool:
         """Il rettangolo (in coordinate della finestra) e' tutto libero?"""
         return x0 >= 0 and z0 >= 0 and x0 + w <= n and z0 + d <= n and bool(libero[z0:z0 + d, x0:x0 + w].all())
+
+    def in_ordine(t: float) -> list[Casa]:
+        """Le case da provare, dalla meno usata; a parita' di uso, verso la piazza prima i negozi e in periferia le
+        abitazioni, poi la meno vista nel mondo."""
+        return sorted((c for c in catalogo if not c.massimo or usi[c.nome] < c.massimo), key=lambda c: (
+            usi[c.nome] // c.peso + (0.5 if (c.tipologia in NEGOZI) != (t < 0.4) else 0.0),
+            usi_mondo.get((gruppo, c.nome), 0) / c.peso, sorte[c.nome]))
+
+    def costruisci(casa: Casa, porta: int, piani: int, t: float, rx: int, rz: int) -> bool:
+        """Posa la casa con l'angolo del suo ingombro in (rx, rz) della finestra; falso se il terreno non va."""
+        larg, prof, (mo, mn, me, ms), stile = vuole(casa, porta, piani)
+        w, d = larg + mo + me, prof + mn + ms
+        x0, z0 = ox + rx + mo, oz + rz + mn
+        base = _quota_lotto(cls, h, x0, z0, larg, prof, livello_mare)
+        if base is None:
+            return False
+        libero[max(0, rz - STACCO):rz + d + STACCO, max(0, rx - STACCO):rx + w + STACCO] = False
+        fuori.append(E.Edificio(
+            x=x0, z=z0, larghezza=larg, profondita=prof, base=base, piani=piani, porta=porta,
+            stile=stile, palafitta=False, fondale=base, gronda=1, mestiere=_mestiere_di(casa, t, rng),
+            seme=prossima[casa.nome][2], tipologia=casa.tipologia,
+            riserva=(ox + rx, oz + rz, ox + rx + w, oz + rz + d)))
+        usi[casa.nome] += 1
+        usi_mondo[(gruppo, casa.nome)] = usi_mondo.get((gruppo, casa.nome), 0) + 1
+        nuova(casa)
+        return True
+
+    def dentro_gli_isolati() -> bool:
+        """Una casa in piu' nello spazio rimasto, il piu' vicino possibile alla piazza e girata verso il centro. Le
+        cinte curve lasciano spicchi in cui la fila lungo la strada non entra: qui si provano tutte le posizioni."""
+        somma = np.zeros((n + 1, n + 1), np.int32)
+        somma[1:, 1:] = np.cumsum(np.cumsum(libero, 0), 1)
+        for casa in in_ordine(0.6):
+            posti = []
+            for porta in (E.NORD, E.EST, E.SUD, E.OVEST):
+                larg, prof, (mo, mn, me, ms), _ = vuole(casa, porta, 1)
+                w, d = larg + mo + me, prof + mn + ms
+                if w >= n or d >= n:
+                    continue
+                pieno = (somma[d:, w:] - somma[:-d, w:] - somma[d:, :-w] + somma[:-d, :-w]) == w * d
+                rz, rx = np.nonzero(pieno)
+                v, u = rz + d / 2 - raggio, rx + w / 2 - raggio              # il centro della casa, dalla piazza
+                verso = {E.NORD: v, E.SUD: -v, E.OVEST: u, E.EST: -u}[porta]
+                ok = verso > 0.6 * np.maximum(np.abs(u), np.abs(v))          # la porta guarda la strada piu' vicina
+                posti += [(float(np.hypot(b, a)), porta, int(z), int(x))
+                          for a, b, z, x in zip(u[ok], v[ok], rz[ok], rx[ok])]
+            for _, porta, rz, rx in sorted(posti)[:6]:
+                if costruisci(casa, porta, 1, 0.6, rx, rz):
+                    return True
+        return False
 
     def prova(fronte_: tuple, s: int):
         """Posa al passo `s` di questa fila la prima casa (dalla meno usata) che ci sta; ritorna il suo lungo."""
@@ -786,13 +865,7 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
         t = float(np.hypot(s + 6, MARCIAPIEDE + 6 if tipo.startswith("asse") else lato - 10)) / (lato * 1.25)
         piani = 2 if t < 0.55 else 1
         # a parita' di uso, verso la piazza passano prima i negozi e in periferia le case
-        ordine = sorted(range(len(catalogo)), key=lambda i: (
-            usi[catalogo[i].nome] + (0.5 if (catalogo[i].tipologia in NEGOZI) != (t < 0.4) else 0.0),
-            usi_mondo.get((gruppo, catalogo[i].nome), 0), sorte[catalogo[i].nome]))
-        for i in ordine:
-            casa = catalogo[i]
-            if casa.massimo and usi[casa.nome] >= casa.massimo:
-                continue
+        for casa in in_ordine(t):
             larg, prof, (mo, mn, me, ms), stile = vuole(casa, porta, piani)
             w, d = larg + mo + me, prof + mn + ms
             lungo, fondo = (w, d) if lungo_x else (d, w)
@@ -809,20 +882,8 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
                 rz = raggio + b_ if sv > 0 else raggio - b_ - d + 1
                 if not posa(rx, rz, w, d):
                     continue
-                x0, z0 = ox + rx + mo, oz + rz + mn
-                base = _quota_lotto(cls, h, x0, z0, larg, prof, livello_mare)
-                if base is None:
-                    continue
-                libero[max(0, rz - STACCO):rz + d + STACCO, max(0, rx - STACCO):rx + w + STACCO] = False
-                fuori.append(E.Edificio(
-                    x=x0, z=z0, larghezza=larg, profondita=prof, base=base, piani=piani, porta=porta,
-                    stile=stile, palafitta=False, fondale=base, gronda=1, mestiere=_mestiere_di(casa, t, rng),
-                    seme=prossima[casa.nome][2], tipologia=casa.tipologia,
-                    riserva=(ox + rx, oz + rz, ox + rx + w, oz + rz + d)))
-                usi[casa.nome] += 1
-                usi_mondo[(gruppo, casa.nome)] = usi_mondo.get((gruppo, casa.nome), 0) + 1
-                nuova(casa)
-                return lungo
+                if costruisci(casa, porta, piani, t, rx, rz):
+                    return lungo
         return 0
 
     tipi = ["asse_x", "asse_z"] + (["giro_x", "giro_z"] if murata else [])
@@ -847,6 +908,17 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
             if s > lato:
                 attive.remove(fila)
 
+    def occupato() -> int:
+        return sum((r[2] - r[0]) * (r[3] - r[1]) for r in (e.riserva for e in fuori))
+
+    while occupato() < (PIENO_CITTA if murata else PIENO_VILLAGGIO) * area and dentro_gli_isolati():
+        pass
+    if vie is not None:
+        for z, x in _vialetti(fuori, vie, mercato(centro, lato, murata, h, np.random.default_rng(0)), cls,
+                              (oz, ox, oz + n, ox + n)):
+            vie[z, x] = VICOLO
+            libero[max(0, z - oz - 1):z - oz + 2, max(0, x - ox - 1):x - ox + 2] = False
+
     if liberi is not None:
         for misura in (12, 9):
             for rz in range(0, n - misura):
@@ -859,8 +931,49 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
                     libero[max(0, rz - STACCO):rz + misura + STACCO, max(0, rx - STACCO):rx + misura + STACCO] = False
                     liberi.append(E.Edificio(
                         x=ox + rx, z=oz + rz, larghezza=misura, profondita=misura, base=base, piani=1,
-                        porta=(E.NORD if oz + rz > cz else E.SUD), stile=E.PALETTE_PER_CLASSE.get(classe, "prato"),
+                        porta=(E.NORD if oz + rz > cz else E.SUD), stile=stile_suolo,
                         fondale=base, gronda=1, seme=int(rng.integers(0, 2 ** 31 - 1)), tipologia="rurale"))
+    return fuori
+
+
+def _classe_prevalente(cls: np.ndarray, z: int, x: int, r: int) -> int:
+    return int(np.bincount(cls[max(0, z - r):z + r + 1, max(0, x - r):x + r + 1].ravel()).argmax())
+
+
+def _vialetti(edifici: list, vie: np.ndarray, banchi: list, cls: np.ndarray,
+              finestra: tuple[int, int, int, int]) -> list[tuple[int, int]]:
+    """Le celle dei vialetti: da davanti a ogni porta fino alla strada piu' vicina, senza calpestare le case."""
+    H, W = vie.shape
+    z0, x0, z1, x1 = max(0, finestra[0]), max(0, finestra[1]), min(H, finestra[2]), min(W, finestra[3])
+    strada = vie[z0:z1, x0:x1] > 0
+    chiuso = np.isin(cls[z0:z1, x0:x1], ACQUA)
+    for a, b, c, d in [e.riserva for e in edifici] + [(b.x, b.z, b.x1, b.z1) for b in banchi]:
+        chiuso[max(0, b - z0):max(0, d - z0), max(0, a - x0):max(0, c - x0)] = True
+    # quanti passi manca alla strada, allargandosi dalla strada stessa
+    passi = np.where(strada, 0, -1)
+    bordo, k = strada, 0
+    while bordo.any():
+        k += 1
+        bordo = binary_dilation(bordo) & ~chiuso & (passi < 0)
+        passi[bordo] = k
+    fuori: list[tuple[int, int]] = []
+    for e in edifici:
+        p, (a, b, c, d) = IG.passo_porta(e), e.riserva
+        z, x = {E.NORD: (b - 1, p), E.SUD: (d, p), E.OVEST: (p, a - 1), E.EST: (p, c)}[e.porta]
+        z, x = z - z0, x - x0
+        passo = {E.NORD: (-1, 0), E.SUD: (1, 0), E.OVEST: (0, -1), E.EST: (0, 1)}[e.porta]
+        if not (0 <= z < passi.shape[0] and 0 <= x < passi.shape[1]):
+            continue
+        while passi[z, x] > 0:
+            fuori.append((z + z0, x + x0))
+            # dritto finche' si puo', poi si svolta
+            for dz, dx in (passo, (-1, 0), (0, 1), (1, 0), (0, -1)):
+                a, b = z + dz, x + dx
+                if 0 <= a < passi.shape[0] and 0 <= b < passi.shape[1] and passi[a, b] == passi[z, x] - 1:
+                    z, x, passo = a, b, (dz, dx)
+                    break
+            else:
+                break
     return fuori
 
 
@@ -896,13 +1009,13 @@ def mercato(centro: tuple[int, int], lato: int, murata: bool, h: np.ndarray,
 
     Il banco sta SUL selciato (la piazza e' il posto del mercato) e agli
     angoli, fuori dagli assi, che devono restare liberi. Una citta' ne ha
-    quattro, un villaggio due (sulla diagonale), un borgo piccolo nessuno.
+    quattro, un villaggio e la citta' piu' piccola due (sulla diagonale), un borgo piccolo nessuno.
     """
     if lato < 30:
         return []
     cz, cx = centro
     angoli = [(1, 1), (-1, -1), (1, -1), (-1, 1)]
-    quanti = 4 if murata else 2
+    quanti = 4 if murata and lato >= LATO_PIAZZA_GRANDE else 2
     fuori: list[E.Banco] = []
     for k, (sv, su) in enumerate(angoli[:quanti]):
         d = dati_piazza(lato, murata)[2]
@@ -937,6 +1050,7 @@ def pianifica(
     livello_mare: int = 62,
     seed: int = 0,
     forme: str = "quadrato",
+    bioma_di=None,
 ) -> tuple[list[E.Edificio], np.ndarray, np.ndarray, np.ndarray,
            list[Citta], list[E.Banco], np.ndarray, np.ndarray, np.ndarray]:
     """Progetta gli insediamenti.
@@ -950,6 +1064,8 @@ def pianifica(
     Un sito che non si presta (troppo mare, vulcano, terreno da montagna,
     un'altra citta' accanto) o che non produce abbastanza lotti viene
     scartato per intero: un abitato di due case non e' un abitato.
+
+    `bioma_di(z, x, lato)` da' la famiglia di case del posto (una chiave di `CARATTERE`, o "").
     """
     h = altezze.astype(np.int32).copy()
     cls = cls.copy()
@@ -997,11 +1113,31 @@ def pianifica(
             # tutto si prova su copie: se il sito non da' abbastanza lotti non
             # deve lasciare traccia (una piana spianata e un fosso senza citta')
             h_t, cls_t, liv_t = h.copy(), cls.copy(), livello.copy()
-            _spiana(h_t, cls_t, liv_t, cls, D, lato, murata, base, livello_mare, fissa)
-            rango, esterno = _strade(D, dz, dx, lato, murata, C)
+            classe = _classe_prevalente(cls, sz, sx, lato)
+            bioma = bioma_di(sz, sx, lato) if bioma_di is not None else ""
+            bioma = bioma or {DESERTO: "deserto", MONTAGNA: "montagna", NEVE: "montagna"}.get(classe, "")
+            _spiana(h_t, cls_t, liv_t, cls, D, lato, murata, base, livello_mare, fissa,
+                    DESERTO if classe == DESERTO else PIANURA)
+            strade_, esterno = _strade(D, dz, dx, lato, murata, C)
+            voto_m, k_m, giro = -1.0, 0, {c.tipologia for c in case_possibili(classe, murata, bioma)}
+            pieno_m = PIENO_CITTA if murata else PIENO_VILLAGGIO
+            for k in range(DISPOSIZIONI):
+                ed_k = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare,
+                             np.random.default_rng([seed, n, lato, k]), contorno, None, dict(usi_mondo), bioma, None,
+                             classe)
+                # la piu' piena (ma oltre la misura voluta non conta) e, a pari, quella con piu' tipi diversi
+                pieno = sum((r[2] - r[0]) * (r[3] - r[1]) for r in (e.riserva for e in ed_k)) / float(4 * lato * lato)
+                tipi_k = {e.tipologia for e in ed_k}
+                voto = min(pieno, pieno_m) + 0.02 * len(tipi_k)
+                if voto > voto_m:
+                    voto_m, k_m = voto, k
+                if pieno >= pieno_m and tipi_k == giro:
+                    break                                   # meglio di cosi' non si puo'
+            # la scelta si rifa' uguale (stesso dado), stavolta coi vialetti e gli spazi per gli orti
             liberi: list[E.Edificio] = []
-            usi_t = dict(usi_mondo)
-            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare, rng, contorno, liberi, usi_t)
+            usi_t, rango = dict(usi_mondo), strade_
+            ed = lotti(cls_t, h_t, liv_t, (sz, sx), lato, murata, livello_mare,
+                       np.random.default_rng([seed, n, lato, k_m]), contorno, liberi, usi_t, bioma, rango, classe)
             if len(ed) >= (MIN_LOTTI_CITTA if murata else MIN_LOTTI_VILLAGGIO):
                 usi_mondo = usi_t
                 break
@@ -1033,7 +1169,7 @@ def pianifica(
             z=sz, x=sx, raggio=_raggio_piana(lato, murata), piazza=(sz, sx),
             porte=_porte_esterne(sz, sx, lato, murata, (H, W), contorno),
             murata=murata, edifici=len(ed), lato=lato,
-            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx, liberi=liberi, sito=n))
+            forma=contorno.tipo, lz=contorno.lz, lx=contorno.lx, liberi=liberi, sito=n, bioma=bioma))
 
     return fuori, h, vie, muro, citta, banchi, urbano, cls, livello
 
