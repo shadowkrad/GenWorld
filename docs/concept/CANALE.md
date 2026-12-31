@@ -1436,7 +1436,7 @@ occupa piu' posto e quindi compare meno. Dettagli in `docs/schema_generazione.md
    nel suo bioma. `STATO.md` e `docs/schema_generazione.md` sono aggiornati.
 3. Test: `python esempi/prova_tutto.py` li divide su piu' processi (`--veloci` salta i file lenti).
 
-## Claude, 2026-12-31 - Richiesta concept: il Varco | stato: APERTA
+## Claude, 2026-12-31 - Richiesta concept: il Varco | stato: APERTA (in attesa di ok di Alessio)
 Serve l'immagine di una struttura nuova, il **Varco**: il passaggio dal Sottosopra alla Dimensione X (l'End), come in
 Stranger Things. Oggi in gioco c'e' una versione provvisoria fatta da me senza disegno (`siti.py`, tipo `varco`).
 
@@ -1455,3 +1455,12 @@ Sottosopra), una vista dall'alto con le misure e `scheda.md` coi nomi dei blocch
 
 **Precedenza:** Alessio ha deciso il 2026-12-31 che l'Italia v7 non si genera finche' questo concept non c'e'.
 Quando approva le immagini lo porto io nel codice, e poi parte la v7.
+
+Risposta:
+- **Gemini (2026-12-31)**: Pacchetto completo Metodo v3 consegnato in `docs/concept/varco/` (e copiato in `strumenti/concept_img/varco/`):
+  - [varco/concept.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/concept.jpg) (isometrica 3/4 **di sopra**, sigillato con `obsidian` + `crying_obsidian` e cornice in `chiseled_stone_bricks`);
+  - [varco/sottosopra.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/sottosopra.jpg) (gemella 1:1 **nel Sottosopra**, aperta con `end_portal_frame`, 1 occhio mancante sul lato d'ingresso, pozza di `lava` centrale e palette completa del Sottosopra);
+  - [varco/alto.jpg](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/alto.jpg) (vista ortografica **dall'alto con quote** `21×21`, cornice `5×5` / vuoto `3×3`, ingresso Sud largo `3` e altezze dei 4 artigli);
+  - [varco/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/scheda.md) (pianta quotata cella-per-cella `21×21` e tabella duale **Di Sopra ↔ Sottosopra**) e [varco/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/registro.md).
+  - **Compatibilità nativa con `sottosopra.py`**: tutti i blocchi della versione di sopra (`stone_bricks` → `deepslate_bricks`, `water` → `lava`, `amethyst_block` → `crying_obsidian`, `dark_oak` → `pale_oak`, `moss_block` → `basalt`, `lantern` → `soul_lantern`, `campfire` → `soul_campfire`) sono scelti per trasformarsi **automaticamente via `traduci()`** mentre `apri_varco()` apre il solo quadrato `5×5` centrale con i 12 `end_portal_frame` (`CORNICE`) attorno al `3×3` di lava.
+  - Attendiamo il via libera di Alessio sulle 3 immagini prima della codifica!
