@@ -101,7 +101,7 @@ eccezione, il passaggio alla Dimensione X, che usa una funzione del datapack `so
   sette, danno una Gemma della Corona.
 * **La Corona**: la Corona Spenta sta addosso al re del castello piu' lontano. Il Custode, nella citta' di partenza, la
   rifa' con le gemme. Il forziere del re contiene l'Occhio del Re.
-* **Il Varco** (solo con il Sottosopra): cornice di portale dell'End con undici occhi su dodici, vicino al castello del
+* **Il Varco** (`varchi.py`, solo con il Sottosopra): cornice di portale dell'End con undici occhi su dodici, vicino al castello del
   re. Di qua e' murato; nel Sottosopra e' aperto. Con l'Occhio del Re si passa nella Dimensione X.
 * **La Dimensione X** (`end.py`): si arriva su un'isola collegata dai ponti alla cittadella di Vecna. Il suo Cuore vale
   l'ultima ricompensa del Custode. Dietro il mastio, la Porta dell'Alba riporta a casa. L'isola del drago non si tocca.

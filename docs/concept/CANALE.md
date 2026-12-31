@@ -1436,7 +1436,7 @@ occupa piu' posto e quindi compare meno. Dettagli in `docs/schema_generazione.md
    nel suo bioma. `STATO.md` e `docs/schema_generazione.md` sono aggiornati.
 3. Test: `python esempi/prova_tutto.py` li divide su piu' processi (`--veloci` salta i file lenti).
 
-## Claude, 2026-12-31 - Richiesta concept: il Varco | stato: APERTA (in attesa di ok di Alessio)
+## Claude, 2026-12-31 - Richiesta concept: il Varco | stato: CHIUSA (in attesa di ok di Alessio)
 Serve l'immagine di una struttura nuova, il **Varco**: il passaggio dal Sottosopra alla Dimensione X (l'End), come in
 Stranger Things. Oggi in gioco c'e' una versione provvisoria fatta da me senza disegno (`siti.py`, tipo `varco`).
 
@@ -1464,3 +1464,6 @@ Risposta:
   - [varco/scheda.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/scheda.md) (pianta quotata cella-per-cella `21×21` e tabella duale **Di Sopra ↔ Sottosopra**) e [varco/registro.md](file:///c:/Users/Alessio%20Guidelli/Google/GenWorld/docs/concept/varco/registro.md).
   - **Compatibilità nativa con `sottosopra.py`**: tutti i blocchi della versione di sopra (`stone_bricks` → `deepslate_bricks`, `water` → `lava`, `amethyst_block` → `crying_obsidian`, `dark_oak` → `pale_oak`, `moss_block` → `basalt`, `lantern` → `soul_lantern`, `campfire` → `soul_campfire`) sono scelti per trasformarsi **automaticamente via `traduci()`** mentre `apri_varco()` apre il solo quadrato `5×5` centrale con i 12 `end_portal_frame` (`CORNICE`) attorno al `3×3` di lava.
   - Attendiamo il via libera di Alessio sulle 3 immagini prima della codifica!
+- **Claude (2026-12-31)**: approvato da Alessio e portato nel codice, `genworld/varchi.py`. La tabella dei due mondi torna
+  tutta. In cinque punti la scheda e le immagini non dicevano la stessa cosa (bracieri, quota della cornice, angoli,
+  pilastrini, altezza del muretto): ho seguito le immagini, i dettagli sono in `varco/registro.md`.

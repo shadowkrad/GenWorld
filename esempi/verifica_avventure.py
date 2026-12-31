@@ -162,13 +162,13 @@ def verifica(cartella: str, piano, meta: int) -> list[str]:
     varco = next((v for v in piano.siti if v.tipo == "varco"), None)
     if varco is not None:
         x, z = varco.x - meta, varco.z - meta
-        cornici = [m.blocco("the_nether", x + dx, varco.y, z + dz) for dx in range(-2, 3) for dz in range(-2, 3)]
+        cornici = [m.blocco("the_nether", x + dx, varco.y - 1, z + dz) for dx in range(-2, 3) for dz in range(-2, 3)]
         cornici = [p for n, p in cornici if n == "end_portal_frame"]
         occhi = sum(p.get("eye") == "true" for p in cornici)
         righe.append(("ok  " if (len(cornici), occhi) == (12, 11) else "NO  ")
                      + f"Varco nel Sottosopra a ({x}, {varco.y}, {z}): {len(cornici)} cornici, {occhi} occhi")
-        sopra = {m.blocco("overworld", x + dx, varco.y, z + dz)[0] for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
-        righe.append(("ok  " if sopra == {"obsidian"} else "NO  ") + f"Varco murato di sopra: {sorted(sopra)}")
+        sopra = {m.blocco("overworld", x + dx, varco.y - 1, z + dz)[0] for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
+        righe.append(("ok  " if sopra == {"obsidian", "crying_obsidian"} else "NO  ") + f"Varco murato di sopra: {sorted(sopra)}")
         dp = os.path.join(cartella, "datapacks", "sottosopra", "data", "genworld")
         ci_sono = all(os.path.exists(os.path.join(dp, *p)) for p in (
             ("function", "dimensione_x.mcfunction"), ("advancement", "dimensione_x.json")))

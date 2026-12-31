@@ -316,9 +316,11 @@ class Specchio:
             return self.s.blocco(nome, **{k: str(v) for k, v in props.items()})
         return self.s.blocco(n2, **valide)
 
-    def specchia(self, blocchi: np.ndarray, variante: int = 0, cx: int = 0, cz: int = 0) -> np.ndarray:
+    def specchia(self, blocchi: np.ndarray, variante: int = 0, cx: int = 0, cz: int = 0,
+                 intatto: np.ndarray | None = None) -> np.ndarray:
         """Il chunk specchiato: stessi indici, blocchi del Sottosopra. `cx, cz`: il chunk, per il
-        decadimento (che dipende dal posto, non dall'ordine in cui si scrivono i chunk)."""
+        decadimento (che dipende dal posto, non dall'ordine in cui si scrivono i chunk).
+        `intatto`: le colonne (x, z) che non perdono pezzi."""
         self._aggiorna()
         lut = self._lut[variante & 1]
         massimo = int(blocchi.max()) + 1
@@ -328,7 +330,7 @@ class Specchio:
             lut = self._lut[variante & 1]
         fuori = lut[blocchi]
         if self.decadimento > 0:
-            fuori = self._decadi(blocchi, fuori, cx, cz)
+            fuori = self._decadi(blocchi, fuori, cx, cz, intatto)
         return self._fuochi(blocchi, fuori, cx, cz)
 
     def _fuochi(self, sorgente: np.ndarray, fuori: np.ndarray, cx: int, cz: int) -> np.ndarray:
@@ -357,10 +359,13 @@ class Specchio:
             fuori[pos[0], pos[1] + 1, pos[2]] = self.s.blocco("fire", age="0")
         return fuori
 
-    def _decadi(self, sorgente: np.ndarray, fuori: np.ndarray, cx: int, cz: int) -> np.ndarray:
+    def _decadi(self, sorgente: np.ndarray, fuori: np.ndarray, cx: int, cz: int,
+                intatto: np.ndarray | None = None) -> np.ndarray:
         """Le costruzioni perdono pezzi: di piu' dove il campo a macchie e' alto e sui blocchi
         scoperti (aria sopra); sotto i pezzi rimasti pendono a volte liane del Nether."""
         costr = self._costr[sorgente]
+        if intatto is not None:
+            costr = costr & ~intatto[:, None, :]
         if not costr.any():
             return fuori
         rng = np.random.default_rng((self.seme * 1000003 + cx * 7919 + cz * 104729) & 0x7FFFFFFF)

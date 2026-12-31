@@ -572,8 +572,9 @@ def esporta_mulino_vento() -> dict:
     return esporta_sito("mulino", "Mulino a Vento con Pale", 20, 22, 20)
 
 
-def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None, y0: int = 2, mare: int | None = None) -> dict:
-    """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza."""
+def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | None = None, y0: int = 2, mare: int | None = None, sottosopra: bool = False) -> dict:
+    """Costruisce un sito di `siti.py` (il suo `disegna_*`) su un diorama di prato e lo serializza. `sottosopra`: com'e'
+    dall'altra parte, coi blocchi tradotti."""
     from genworld import siti as SI
     tav = TavolozzaVoxel()
     out = np.zeros((dx, dy, dz), dtype=np.int32)
@@ -633,7 +634,36 @@ def esporta_sito(tipo: str, nome: str, dx: int, dy: int, dz: int, extra: dict | 
                         for z in range(min(z0, z1), max(z0, z1) + 1):
                             if 0 <= x < dx and 0 <= y < dy and 0 <= z < dz:
                                 out[x, y, z] = bid
+    if sottosopra:
+        out, tav = _di_la(out, tav, s)
     return _griglia_a_json(out, tav, nome=nome, dx=dx, dy=dy, dz=dz)
+
+
+def _di_la(out: np.ndarray, tav: TavolozzaVoxel, s) -> tuple:
+    """Il diorama visto nel Sottosopra: ogni blocco tradotto e, per il Varco, il portale aperto."""
+    from genworld import siti as SI
+    from genworld import sottosopra as SP
+
+    class Scrittore:
+        id_aria = 0
+
+        def __init__(self):
+            self.tav = TavolozzaVoxel()
+
+        def blocco(self, nome, **prop):
+            return 0 if nome == "air" else self.tav._registra(nome, **prop)
+
+    m = Scrittore()
+    lut = np.zeros(max(tav.blocchi) + 1, np.int32)
+    for i, b in tav.blocchi.items():
+        nome, prop = SP.traduci(b["name"], b.get("props", {}))
+        lut[i] = m.blocco(nome, **prop)
+    out = lut[out]
+    if s.tipo == "varco":
+        for ox in range(0, out.shape[0], 16):
+            for oz in range(0, out.shape[2], 16):
+                SI.apri_varco(out[ox:ox + 16, :, oz:oz + 16], s, m, ox, oz, 0, 0)
+    return out, m.tav
 
 
 def _diorama_a_chunk(modulo, oggetto, nome: str, giu: int, su: int, quota: int = 90, **posa_extra) -> dict:
@@ -1032,6 +1062,8 @@ def genera_tutto():
     catalogo["porto"] = esporta_porto()
     catalogo["fortezza"] = esporta_fortezza()
     catalogo["grotta"] = esporta_sito("grotta", "Grotta di cristalli", 40, 36, 40, {"fondo": 4})
+    catalogo["varco"] = esporta_sito("varco", "Il Varco (di sopra, murato)", 32, 20, 32, None, 6)
+    catalogo["varco_sottosopra"] = esporta_sito("varco", "Il Varco (nel Sottosopra)", 32, 20, 32, None, 6, sottosopra=True)
     catalogo["stazione"] = esporta_sito("stazione", "Stazione con locomotiva", 44, 14, 44)
 
     # le immagini di concept accanto al viewer (la finestrina "Concept"): il server serve solo `strumenti/`

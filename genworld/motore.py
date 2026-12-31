@@ -47,6 +47,7 @@ from . import entita as EN
 from . import incarichi as IC
 from . import isole as ISO
 from . import ferrovie as FE
+from . import varchi as VA
 from . import siti as SI
 from . import capanni as CP
 from . import cimeli as CI
@@ -1750,8 +1751,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
                          nomi_citta=nomi_citta, nomi=nomi)
     if ferrovia is not None:
         nomi_c = {(l_.x + meta_l, l_.z + meta_l): l_.nome for l_ in luoghi if l_.tipo == "citta"}
-        for s_ in ferrovia.stazioni:
-            s_.nome = "Stazione di " + nomi_c.get(s_.extra.get("citta"), "la Piana")
+        FE.battezza(ferrovia.stazioni, nomi_c)
     luoghi = luoghi + SI.luoghi(siti_l, meta_l)
     CI.misura(luoghi)
     strutture, sedi, nomi_capi = _luoghi_d_avventura(dungeon, torri, fortezze, castelli_rovina, isole, avamposti,
@@ -3689,7 +3689,8 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
             m.scrivi_chunk(cx, cz, blocchi, biomi=bio_c, bauli=bauli_c)
             if sp_specchio is not None:
                 # IL SOTTOSOPRA: gli stessi blocchi, con i materiali del Nether, nello stesso punto
-                blocchi_n = sp_specchio.specchia(blocchi, SP.variante_chunk(cx, cz), cx, cz)
+                blocchi_n = sp_specchio.specchia(blocchi, SP.variante_chunk(cx, cz), cx, cz,
+                                                  VA.impronta(varchi, ox, oz, meta) if varchi else None)
                 for s_ in varchi:
                     SI.apri_varco(blocchi_n, s_, m, ox, oz, -64, meta)
                 bio_n = sp_bio[fetta(a.biomi, sx, sz)] if a.biomi is not None else None

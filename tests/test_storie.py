@@ -10,6 +10,7 @@ from genworld import mappe as MP
 from genworld import siti as SI
 from genworld import sottosopra as SP
 from genworld import storie as RA
+from genworld import varchi as VA
 from genworld.citta import Citta
 from genworld.torri import Combattente
 
@@ -145,31 +146,112 @@ class _Mondo:
         return self.voci.setdefault((nome, tuple(sorted(p.items()))), len(self.voci) + 1)
 
 
-def test_il_varco_del_sottosopra_e_una_cornice_vera_a_cui_manca_un_occhio():
+def _varco_di_la():
+    """Il Varco come si scrive nel Sottosopra: (blocco(dx, dy, dz), sito)."""
     v = SI.pianifica_varco(np.full((600, 600), 70), np.zeros((600, 600), bool), (300, 300), seed=1)
-    d = np.hypot(v.x - 300, v.z - 300)
-    assert 50 <= d <= 52
-    m, meta = _Mondo(), 0
-    b = np.full((48, 384, 48), 99, np.uint32)
-    ox0, oz0 = (v.x - 16) // 16 * 16, (v.z - 16) // 16 * 16
-    for cx in range(3):
-        for cz in range(3):
-            SI.apri_varco(b[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16], v, m, ox0 + cx * 16, oz0 + cz * 16, -64, meta)
-    nome = {n: k for k, n in m.voci.items()}
-    x, y, z = v.x - ox0, v.y + 64, v.z - oz0
-    cornici = {}
-    for dx in range(-3, 4):
-        for dz in range(-3, 4):
-            k = nome.get(int(b[x + dx, y, z + dz]))
-            if k and k[0] == "end_portal_frame":
-                cornici[(dx, dz)] = dict(k[1])
-    assert len(cornici) == 12 and sum(c["eye"] == "false" for c in cornici.values()) == 1
+    m = _Mondo()
+    b = np.full((64, 384, 64), 99, np.uint32)
+    ox0, oz0 = (v.x - 24) // 16 * 16, (v.z - 24) // 16 * 16
+    for cx in range(4):
+        for cz in range(4):
+            SI.apri_varco(b[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16], v, m, ox0 + cx * 16, oz0 + cz * 16, -64, 0)
+    nome = {n: (k[0], dict(k[1])) for k, n in m.voci.items()}
+    nome.update({0: ("air", {}), 99: ("roccia", {})})
+    return (lambda dx, dy, dz: nome[int(b[v.x - ox0 + dx, v.y + 64 + dy, v.z - oz0 + dz])]), v
+
+
+def test_il_varco_del_sottosopra_e_una_cornice_vera_a_cui_manca_un_occhio():
+    blocco, v = _varco_di_la()
+    assert 50 <= np.hypot(v.x - 300, v.z - 300) <= 52
+    cornici = {(dx, dz): blocco(dx, -1, dz)[1] for dx in range(-3, 4) for dz in range(-3, 4)
+               if blocco(dx, -1, dz)[0] == "end_portal_frame"}
+    assert len(cornici) == 12
+    assert [q for q, c in cornici.items() if c["eye"] == "false"] == [VA.SENZA_OCCHIO] and VA.SENZA_OCCHIO[1] == 2
     verso = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
     for (dx, dz), c in cornici.items():                 # ognuna guarda dentro
         vx, vz = verso[c["facing"]]
         assert max(abs(dx + vx), abs(dz + vz)) == 1
-    assert (b[x - 1:x + 2, y, z - 1:z + 2] == 0).all()   # il vuoto da riempire
-    assert nome[int(b[x, y - 1, z])][0] == "lava"
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            assert [blocco(dx, dy, dz)[0] for dy in (-3, -2, -1, 0, 1)] == ["obsidian", "lava", "lava", "air", "air"]
+
+
+def test_la_lava_delle_fenditure_non_scola():
+    blocco, _ = _varco_di_la()
+    for ux, uz in VA.FENDITURE:
+        assert all(blocco(ux * t, -1, uz * t)[0] == "lava" for t in range(5, VA.MEZZO + 1))
+        assert {blocco(ux * (VA.MEZZO + 1), dy, uz * (VA.MEZZO + 1))[0] for dy in (-1, -2)} == {"cobbled_deepslate"}
+
+
+def _varco_di_qua(seme=5):
+    s = SI.Sito("varco", 100, 100, 70, seme=seme)
+    celle = {}
+    for q in SI.disegna(s).prim:
+        _, x0, y0, z0, x1, y1, z1, k, vuoto = q
+        if vuoto:
+            continue
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    celle[(x - 100, y - 70, z - 100)] = k
+    return celle
+
+
+def test_il_varco_di_sopra_e_come_nel_concept():
+    c = _varco_di_qua()
+    assert set(c.values()) <= set(SI.BLOCCHI) | {"aria"}
+    assert all(c[(dx, -1, dz)] in ("ossidiana", "var:piange") and c[(dx, -2, dz)] == "ossidiana"
+               for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+    assert sum(k == "mattoni_s" for k in c.values()) == 16              # la cornice, a filo del lastricato
+    # la punta di ogni artiglio sta a cinque blocchi dal centro, alla sua altezza
+    for sx, sz, alto, _ in VA.ARTIGLI:
+        assert c[(sx * 7, 0, sz * 7)] != "aria"
+        assert max(y for (x, y, z), k in c.items() if k != "aria" and x * sx > 3 and z * sz > 3) <= 9
+        assert any(c.get((sx * a, alto - 1, sz * a), "aria") != "aria" for a in (5, 6))
+    # l'acqua delle fenditure ha pietra o terra attorno e sotto
+    for (x, y, z), k in c.items():
+        if k == "acqua":
+            for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1), (x, y - 1, z)):
+                assert c.get(q, "aria") != "aria", (x, y, z, q)
+
+
+def test_al_varco_si_arriva_a_piedi_e_ci_si_gira_attorno():
+    for seme in range(4):
+        c = _varco_di_qua(seme)
+        molli = {"aria", "var:erba_alta", "felce", "tappeto_muschio"}
+        libera = {(x, z) for x in range(-10, 11) for z in range(-10, 11)
+                  if c[(x, -1, z)] not in ("aria", "acqua", "var:gemma") and c[(x, 0, z)] in molli and c[(x, 1, z)] in molli}
+        visti, coda = {(0, 10)}, [(0, 10)]
+        while coda:
+            x, z = coda.pop()
+            for q in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if q in libera and q not in visti:
+                    visti.add(q)
+                    coda.append(q)
+        assert {(dx, dz) for dx in range(-3, 4) for dz in range(-3, 4)} <= visti
+
+
+def test_il_varco_cerca_il_piano():
+    h = np.full((600, 600), 70)
+    h[:, 300:380:2] = 73                                # vicino e' ondulato, piu' in la' e' piano
+    v = SI.pianifica_varco(h, np.zeros((600, 600), bool), (340, 300), seed=1)
+    assert np.ptp(h[v.z - 10:v.z + 11, v.x - 10:v.x + 11]) == 0
+
+
+def test_la_piazza_del_varco_non_va_in_rovina():
+    varco = SI.Sito("varco", 8, 8, 0)
+    assert VA.impronta([varco], 160, 0, 0) is None
+    tutto = VA.impronta([varco], 0, 0, 0)
+    assert tutto.all()                                  # 21 blocchi: copre il chunk intero
+    lato = VA.impronta([varco], 16, 0, 0)
+    assert lato[:4].all() and not lato[4:].any()
+
+    from test_sottosopra import Finto
+    s = Finto()
+    pieno = np.full((16, 8, 16), s.blocco("stone_bricks", variant="normal"), np.uint32)
+    pieno[:, 4:, :] = s.id_aria
+    rotto, sano = SP.Specchio(s, 3.0).specchia(pieno), SP.Specchio(s, 3.0).specchia(pieno, intatto=tutto)
+    assert (rotto[:, :4] == s.id_aria).any() and not (sano[:, :4] == s.id_aria).any()
 
 
 def test_senza_posto_niente_varco():

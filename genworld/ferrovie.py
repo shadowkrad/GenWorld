@@ -24,7 +24,9 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.ndimage import binary_dilation, uniform_filter
 
+from . import luoghi as LU
 from . import mappa as M
+from . import nomi as NM
 from . import strade as ST
 
 PASSO_ALIMENTATO = 12
@@ -201,6 +203,19 @@ def _scegli_ancora(fin: _Finestra, c, verso, usate: list):
             if migliore is None or d < migliore[0]:
                 migliore = (d, z, x)
     return None if migliore is None else (migliore[1], migliore[2])
+
+
+def battezza(stazioni: list, nomi_citta: dict) -> None:
+    """"Stazione di Verona"; se la citta' ne ha piu' d'una, le altre prendono il punto cardinale. `nomi_citta`: {(x, z)
+    di mappa: nome}."""
+    usati: set = set()
+    for s in stazioni:
+        c = s.extra.get("citta")
+        base = f"Stazione di {nomi_citta[c]}" if nomi_citta.get(c) else "Stazione della Piana"
+        verso = LU.direzione(s.x - c[0], s.z - c[1]).title() if c else ""
+        prove = [base, f"{base} {verso}".strip()] + [f"{base} {verso} {NM.romano(k)}" for k in range(2, 20)]
+        s.nome = next(n for n in prove if n not in usati)
+        usati.add(s.nome)
 
 
 def pianifica(tipo_strada, quota_strada, h, cls, protetto, citta: list, meta: int,

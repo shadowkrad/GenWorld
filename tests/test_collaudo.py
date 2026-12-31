@@ -57,6 +57,14 @@ class TestCollaudo(unittest.TestCase):
         b[(0, e.base + 2, 0)] = ("dirt", {})
         self.assertNotIn("piante", " ".join(K.difetti_casa(e, b)))
 
+    def test_un_villaggio_minuscolo_ha_la_casa_del_suo_bioma(self):
+        cls = np.full((160, 160), PRATERIA, np.uint8)
+        h = np.full((160, 160), 75, np.int32)
+        for bioma, tipo in C.CARATTERE.items():
+            for seme in range(5):
+                ed = C.lotti(cls, h, h.astype(np.float32), (80, 80), 20, False, MARE, np.random.default_rng(seme), bioma=bioma)
+                self.assertIn(tipo, {e.tipologia for e in ed}, (bioma, seme))
+
     def test_i_villaggi_non_sono_tutti_uguali(self):
         v = [c for c in self.p.citta if not c.murata]
         self.assertEqual(len(v), 2)

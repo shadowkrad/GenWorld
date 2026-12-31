@@ -95,7 +95,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | casa_fungo | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `siti.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
 | porto | si (`concept.jpg`) | si (v3) | fatto (2026-11-27, `porti.py`): pontile a T, gru e barchette, nel viewer | **Claude**: confronto visivo col concept |
 | stonehenge | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `stonehenge.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
-| varco | si (2026-12-31: `concept.jpg`, `sottosopra.jpg`, `alto.jpg`) | si (v3) | provvisorio (2026-12-31, `siti.py`): cornice, anello di mura e quattro artigli | **Alessio**: approvare concept; poi **Claude**: codice e Italia v7 |
+| varco | si (`concept.jpg`, `sottosopra.jpg`, `alto.jpg`) | si (v3) | fatto (2026-12-31, `varchi.py`): di sopra e nel Sottosopra, nel viewer e con test | provarlo in gioco (l'apertura con l'Occhio del Re) |
 | arricchimento_bottini | specifica v3 | si (v3) | applicato (2026-11-27, commit `2ee9935`) | completata |
 
 ## Limiti noti del motore

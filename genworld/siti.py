@@ -229,6 +229,8 @@ from .stazioni import registra as _registra_stazione  # noqa: E402
 _registra_stazione(BLOCCHI)
 from .case_albero import registra as _registra_casa_albero  # noqa: E402
 _registra_casa_albero(BLOCCHI)
+from . import varchi as VA  # noqa: E402
+VA.registra(BLOCCHI)
 
 
 class Tavolozza:
@@ -1049,29 +1051,10 @@ def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
 # --- 10. Mulino a vento ---------------------------------------------------------
 
 def disegna_varco(s: Sito) -> Disegno:
-    """Di qua: un cerchio di pietre rotte, quattro artigli che si piegano verso il centro e, in mezzo, una bocca murata
-    d'ossidiana. Senza concept (chiesto in docs/concept/CANALE.md): per ora e' sobrio."""
+    """Il passaggio per la Dimensione X, murato: vedi `varchi.py`."""
     d = Disegno()
-    x, z, y = s.x, s.z, s.y
-    _spazio(d, s, 8, 10)
-    rng = _rng(s)
-    for dx in range(-8, 9):
-        for dz in range(-8, 9):
-            r2 = dx * dx + dz * dz
-            if r2 <= 30 or (r2 <= 68 and rng.random() < 0.7):
-                d.p(x + dx, y - 1, z + dz, ("mattoni", "mattoni_m", "mattoni_c", "tegole")[int(rng.integers(0, 4))])
-    d.b(x - 1, y - 1, z - 1, x + 1, y, z + 1, "ossidiana")
-    for dx, dz, _ in CORNICE:
-        d.p(x + dx, y, z + dz, "mattoni_s")
-    for k, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-        alto = (7, 5, 8, 4)[(k + s.seme) % 4]
-        for dy in range(alto):                              # l'artiglio: sale e si piega verso il centro
-            e = 6 - (dy >= 4) - (dy >= 6)
-            d.p(x + sx * e, y + dy, z + sz * e, "tegole" if (dy + k) % 3 else "mattoni_c")
-        if alto >= 7:
-            e = 6 - (alto >= 5) - (alto >= 7)
-            d.p(x + sx * e, y + alto, z + sz * e, "lanterna_anima")
-        d.p(x + sx * 7, y, z + sz * 6, "mattoni_c")
+    _spazio(d, s, VA.MEZZO, 12)
+    VA.disegna(d, s)
     return d
 
 
@@ -1321,7 +1304,7 @@ TIPI: dict[str, dict] = {
                   "disegno": disegna_fattoria, "nota": "fattoria con fienile, paddock e orto"},
     "maniero":   {"mezzo": 7, "celle_per": 520_000, "maschera": _m_piatto((M.PRATERIA, M.MONTAGNA), 7, 3, 12),
                   "disegno": disegna_maniero, "nota": "maniero rurale fortificato sul colle"},
-    "varco":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_varco,
+    "varco":     {"mezzo": VA.MEZZO, "celle_per": 0, "maschera": None, "disegno": disegna_varco,
                   "nota": "murato di qua; nel Sottosopra, nello stesso punto, gli manca un occhio solo"},
     "museo":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_museo,
                   "nota": "una sala con teche e uno scrigno; il curatore compra i reperti"},
@@ -1464,47 +1447,30 @@ def indice_per_chunk(siti: list[Sito], passo: int = 16) -> dict:
 # Il Varco: murato di qua, un portale a cui manca un occhio nel Sottosopra
 # --------------------------------------------------------------------------
 
-# le dodici celle della cornice (dx, dz) e da che parte guardano: verso il centro
-CORNICE = tuple((dx, dz, verso) for t in (-1, 0, 1)
-                for dx, dz, verso in ((t, -2, "south"), (t, 2, "north"), (-2, t, "east"), (2, t, "west")))
+CORNICE, apri_varco = VA.CORNICE, VA.apri
 
 
 def pianifica_varco(h: np.ndarray, occupato: np.ndarray, vicino: tuple, seed: int = 0) -> Sito | None:
-    """Il posto del Varco: il pianoro libero piu' vicino a `vicino` (x, z di mappa), fra 50 e 300 blocchi."""
+    """Il posto del Varco: il pianoro libero piu' vicino a `vicino` (x, z di mappa), fra 50 e 300 blocchi. Prima si
+    cerca in piano: la piazza e' larga 21 e su un pendio resterebbe una zolla sospesa."""
     H, W = h.shape
     r, (vx, vz) = TIPI["varco"]["mezzo"], vicino
     z0, z1, x0, x1 = max(0, vz - 320), min(H, vz + 321), max(0, vx - 320), min(W, vx + 321)
     qui = h[z0:z1, x0:x1]
-    ok = PI.libere(occupato[z0:z1, x0:x1], r + 3) & (_rilievo(qui, r) <= 5) & (qui >= 64) & (qui <= 230)
-    zz, xx = np.nonzero(ok)
-    d = np.hypot(zz + z0 - vz, xx + x0 - vx)
-    buoni = np.nonzero((d >= 50) & (d <= 300))[0]
-    if buoni.size == 0:
+    ok = PI.libere(occupato[z0:z1, x0:x1], r + 3) & (qui >= 64) & (qui <= 230)
+    rilievo = _rilievo(qui, r)
+    for tolto in (1, 2, 3, 5):
+        zz, xx = np.nonzero(ok & (rilievo <= tolto))
+        d = np.hypot(zz + z0 - vz, xx + x0 - vx)
+        buoni = np.nonzero((d >= 50) & (d <= 300))[0]
+        if buoni.size:
+            break
+    else:
         return None
     k = buoni[int(np.argmin(d[buoni]))]
     x, z = int(xx[k]) + x0, int(zz[k]) + z0
     return Sito("varco", x, z, int(np.median(h[z - 2:z + 3, x - 2:x + 3])),
                 seme=(seed * 7919 + x * 31 + z) & 0x7FFFFFFF, nome="Il Varco")
-
-
-def apri_varco(blocchi: np.ndarray, s: Sito, m, ox: int, oz: int, y0: int, meta: int) -> None:
-    """Nel chunk del Sottosopra, dove di qua c'e' il muro, la cornice del portale con undici occhi su dodici e la lava
-    sotto. `m`: lo `ScrittoreMondo`."""
-    def metti(dx, dy, dz, blocco):
-        x, z = s.x + dx - meta - ox, s.z + dz - meta - oz
-        if 0 <= x < 16 and 0 <= z < 16:
-            blocchi[x, s.y + dy - y0, z] = blocco
-
-    ossidiana, lava = m.blocco("obsidian"), m.blocco("lava", level="0")
-    for dx in range(-3, 4):
-        for dz in range(-3, 4):
-            dentro = max(abs(dx), abs(dz)) <= 1
-            metti(dx, -2, dz, ossidiana)
-            metti(dx, -1, dz, lava if dentro else ossidiana)
-            for dy in range(0, 5):
-                metti(dx, dy, dz, m.id_aria)
-    for k, (dx, dz, verso) in enumerate(CORNICE):
-        metti(dx, 0, dz, m.blocco("end_portal_frame", facing=verso, eye="false" if k == s.seme % 12 else "true"))
 
 
 # --------------------------------------------------------------------------

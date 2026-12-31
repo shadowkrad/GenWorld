@@ -806,8 +806,10 @@ def lotti(cls: np.ndarray, h: np.ndarray, livello: np.ndarray,
 
     def in_ordine(t: float) -> list[Casa]:
         """Le case da provare, dalla meno usata; a parita' di uso, verso la piazza prima i negozi e in periferia le
-        abitazioni, poi la meno vista nel mondo."""
+        abitazioni, poi la meno vista nel mondo. Davanti a tutte la casa tipica del posto, finche' non ce n'e' una: in un
+        villaggio di quattro case poteva non toccarle mai (Chioggia, 2026-12-31)."""
         return sorted((c for c in catalogo if not c.massimo or usi[c.nome] < c.massimo), key=lambda c: (
+            usi[c.nome] > 0 or c.tipologia != CARATTERE.get(bioma),
             usi[c.nome] // c.peso + (0.5 if (c.tipologia in NEGOZI) != (t < 0.4) else 0.0),
             usi_mondo.get((gruppo, c.nome), 0) / c.peso, sorte[c.nome]))
 

@@ -111,7 +111,8 @@ class TestPiano(unittest.TestCase):
         self.assertGreaterEqual(len(staz), 2)
         self.assertTrue(all(s.nome.startswith("Stazione di ") for s in staz))
         nomi = {s.nome for s in staz}
-        self.assertTrue(nomi <= {"Stazione di Alfa", "Stazione di Beta", "Stazione di Gamma"}, nomi)
+        self.assertEqual(len(nomi), len(staz), nomi)                 # anche due nella stessa citta'
+        self.assertTrue({n.split(" ")[2] for n in nomi} <= {"Alfa", "Beta", "Gamma"}, nomi)
 
     def test_senza_ferrovie_non_c_e_niente(self):
         p = self.piano(ferrovie=0.0)
@@ -186,6 +187,17 @@ class TestStazione(unittest.TestCase):
                     continue
                 du, dv = (x - 100, z - 100) if asse == "x" else (100 - z, x - 100)
                 self.assertTrue(-12 <= du <= 12 and -10 <= dv <= 8, (asse, x, z))
+
+
+class TestNomiDelleStazioni(unittest.TestCase):
+    def test_due_stazioni_della_stessa_citta_hanno_nomi_diversi(self):
+        def st(x, z, c):
+            return SI.Sito("stazione", x, z, 70, extra={"citta": c} if c else {})
+        verona = (500, 500)
+        s = [st(480, 440, verona), st(500, 560, verona), st(500, 570, verona), st(900, 900, (880, 900)), st(1, 1, None)]
+        FE.battezza(s, {verona: "Verona", (880, 900): "Taranto"})
+        self.assertEqual([x.nome for x in s], ["Stazione di Verona", "Stazione di Verona Sud", "Stazione di Verona Sud II",
+                                               "Stazione di Taranto", "Stazione della Piana"])
 
 
 class TestStazioneDalModello(unittest.TestCase):

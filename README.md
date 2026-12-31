@@ -1014,6 +1014,7 @@ genworld/
   storie.py       le storie di piu' tappe, la Corona e il Varco
   incarichi.py    gli incarichi delle citta'
   pianori.py      dove c'e' posto per castelli e fortezze, e il terreno spianato
+  varchi.py       il Varco: murato di sopra, aperto nel Sottosopra
   sottosopra.py   lo specchio del mondo coi materiali del Nether
   end.py          la Dimensione X: isole, ponti, la cittadella di Vecna
   collaudo.py     i controlli sul piano, prima di scrivere
