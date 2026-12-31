@@ -81,7 +81,18 @@ Fuori dalle mura non si costruiscono case: ci sono campi, strade, accampamenti, 
 * Prima della regola nuova, su 335 coppie di case vicine in 12 citta' della v6, 88 si toccavano o si compenetravano e
   39 avevano un passaggio di un blocco.
 
-## 5. Italia v6 (piano salvato, generata il 2026-12-02)
+## 5. Italia v7 (generata il 2026-12-31)
+
+143 abitati: 83 con le mura, 60 senza. 1919 case di 14 tipi: 438 del fornaio, 407 a graticcio, 281 fucine,
+214 botteghe, 106 locande, 89 baite, 79 palafitte, 71 palazzi patrizi, 64 della savana, 61 rurali, 44 ranch, 37 mulini,
+18 di pescatori, 10 della giungla. La casa del deserto non compare: nel mondo non c'e'
+deserto, solo 61 chunk su 65536 di terre aride.
+Abitati poco pieni: Siracusa, Belluno, Orvieto, Vieste. Collaudo del piano senza difetti; `verifica_avventure.py`
+sul mondo scritto: tutto a posto. Tempo di scrittura: 1 ora e 51 minuti con 3 processi, Sottosopra compreso.
+
+Mai provati in gioco: apertura del Varco con l'Occhio del Re, arrivo da Vecna, Porta dell'Alba.
+
+### La v6, per confronto (2026-12-02)
 
 143 abitati: 83 con le mura, 60 senza. 2260 case: 1151 a graticcio, 869 botteghe, 239 fucine, 1 palazzo patrizio.
 La v6 e' precedente ai disegni rifatti dal 5 dicembre in poi (graticcio, locanda, stazione, baita, riad, mulino,
