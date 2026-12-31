@@ -101,42 +101,21 @@ class TestElenco(unittest.TestCase):
                              {"citta", "miniera", "rovina", "torre", "accampamento", "cimitero"})
 
 
-class TestCatena(unittest.TestCase):
-    def test_parte_dalla_citta_piu_vicina_al_centro_e_visita_ogni_tappa_una_volta(self):
+class TestPartenza(unittest.TestCase):
+    def test_la_citta_piu_vicina_al_centro(self):
         meta, cs, ms, ds, ts, av = mondo()
         luoghi = LU.raccogli(cs, ms, ds, ts, av, meta, seed=1)
-        partenza, tappe = LU.catena(luoghi)
-        self.assertEqual((partenza.x, partenza.z), (0, 0))
-        self.assertEqual(len(tappe), 3)
-        self.assertEqual(len({(t.x, t.z) for t in tappe}), 3)
-        self.assertTrue(all(t.tipo in LU.TIPI_AVVENTURA for t in tappe))
-        # la prima tappa e' la piu' vicina alla partenza
-        self.assertEqual(LU.distanza(partenza, tappe[0]),
-                         min(LU.distanza(partenza, t) for t in tappe))
+        p = LU.citta_di_partenza(luoghi)
+        self.assertEqual((p.x, p.z), (0, 0))
+        self.assertIsNone(LU.citta_di_partenza([]))
 
-    def test_senza_citta_o_senza_tappe_nessuna_catena(self):
-        self.assertEqual(LU.catena([]), (None, []))
-        self.assertEqual(LU.indizi([LU.Luogo("A", "citta", 0, 0)])["inizio"], None)
-
-    def test_gli_indizi_puntano_alla_tappa_successiva_e_l_ultima_chiude(self):
+    def test_i_nomi_gia_presi_nel_mondo_non_si_ripetono(self):
         meta, cs, ms, ds, ts, av = mondo()
-        luoghi = LU.raccogli(cs, ms, ds, ts, av, meta, seed=1)
-        ind = LU.indizi(luoghi)
-        partenza, libro0 = ind["inizio"]
-        _, tappe = LU.catena(luoghi)
-        self.assertIn(tappe[0].nome, " ".join(libro0.pagine))
-        self.assertIn("passi", " ".join(libro0.pagine))
-        for i, t in enumerate(tappe):
-            libro = ind["tappe"][(t.tipo, t.x, t.z)]
-            testo = " ".join(libro.pagine)
-            if i + 1 < len(tappe):
-                self.assertIn(tappe[i + 1].nome, testo)
-            else:
-                self.assertIn("tesoro e' tuo", testo)
-        for libro in [libro0] + list(ind["tappe"].values()):
-            for p in libro.pagine:
-                self.assertLessEqual(len(p), 255)
-            self.assertLessEqual(len(libro.titolo), 32)
+        nomi = set(LU.ROVINE)
+        luoghi = LU.raccogli(cs, ms, ds, ts, av, meta, seed=1, nomi=nomi)
+        rovine = [l.nome for l in luoghi if l.tipo == "rovina"]
+        self.assertFalse(set(rovine) & set(LU.ROVINE))
+        self.assertTrue(set(rovine) <= nomi)
 
 
 class TestCartelli(unittest.TestCase):

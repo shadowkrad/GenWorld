@@ -235,6 +235,56 @@ class TestDimensioneX(unittest.TestCase):
         self.assertIsNotNone(r)
         self.assertGreater(int(((r[0] == self.tav.id["sculk"]) | (r[0] == self.tav.id["ds_tegole"])).sum()), 5)
 
+    def _a_piedi(self, p, da, fino):
+        """Si arriva camminando da `da` a `fino` (x, y, z)? Un gradino in su, fino a tre in giu', due blocchi d'aria."""
+        chunk = {}
+        attraversa = {int(self.tav.id[k]) for k in ("aria", "scala", "cor_pianta", "cor_fiore", "porta_alba")}
+
+        def pieno(x, y, z):
+            k = (x >> 4, z >> 4)
+            if k not in chunk:
+                r = FINE.blocchi_chunk(p, self.tav, *k, 1)
+                chunk[k] = None if r is None else r[0]
+            return chunk[k] is not None and 0 <= y < 256 and int(chunk[k][x & 15, y, z & 15]) not in attraversa
+
+        visti, coda = {da}, [da]
+        while coda:
+            x, y, z = coda.pop(0)
+            if max(abs(x - fino[0]), abs(z - fino[2])) <= 1 and abs(y - fino[1]) <= 1:
+                return True
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                for dy in (1, 0, -1, -2, -3):
+                    q = (x + dx, y + dy, z + dz)
+                    if pieno(q[0], q[1] - 1, q[2]) and not pieno(*q) and not pieno(q[0], q[1] + 1, q[2]):
+                        if q not in visti:
+                            visti.add(q)
+                            coda.append(q)
+                        break
+        return False
+
+    def test_dal_varco_si_arriva_a_piedi_da_vecna_e_alla_porta_dell_alba(self):
+        for seme in (0, 3, 11, 42):
+            p = FINE.pianifica(1000, seed=seme)
+            v = next(i for i in p.isole if i.vecna)
+            x, y, z, _ = p.arrivo
+            capo = next(c for c in p.creature if c.nome == "Vecna")
+            self.assertTrue(self._a_piedi(p, (x, y, z), (int(np.floor(capo.x)), int(capo.y), int(np.floor(capo.z)))), seme)
+            self.assertTrue(self._a_piedi(p, (x, y, z), (v.x + FINE.ALBA[0], v.y + 2, v.z + 3)), seme)
+
+    def test_vecna_porta_il_cuore_e_la_porta_dell_alba_c_e(self):
+        from genworld.storie import CUORE
+        capi = [c for c in self.p.creature if c.capo]
+        self.assertEqual(sorted(c.nome for c in capi), ["Demogorgone", "Demogorgone", "Vecna"])
+        vecna = next(c for c in capi if c.nome == "Vecna")
+        self.assertEqual((vecna.trofeo, vecna.vita), (CUORE, FINE.VITA_VECNA))
+        i, blocchi, be = self.vecna, 0, []
+        for cz in range((i.z - 24) >> 4, ((i.z + 24) >> 4) + 1):
+            for cx in range((i.x - 24) >> 4, ((i.x + 24) >> 4) + 1):
+                r = FINE.blocchi_chunk(self.p, self.tav, cx, cz, 1)[0]
+                blocchi += int((r == self.tav.id["porta_alba"]).sum())
+                be += FINE.porte_alba(self.p, cx * 16, cz * 16)
+        self.assertEqual((blocchi, len(be), len({(b.x, b.y, b.z) for b in be})), (9, 9, 9))
+
     def test_il_ponte_ha_un_pavimento_percorribile(self):
         pts = [q for q in self.p.ponti[0] if q[4] == 1]
         x, y, z = pts[len(pts) // 2][:3]

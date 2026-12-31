@@ -19,10 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 
-NOMI_PROPRI = ("Ugo", "Berta", "Ottavio", "Livia", "Remigio", "Agnese", "Tullio", "Ginevra",
-               "Osvaldo", "Perpetua", "Aldo", "Clelia", "Baldo", "Ildegarda", "Nestore",
-               "Fosca", "Gualtiero", "Lucilla", "Amerigo", "Teodora", "Rolando", "Viola",
-               "Cunibert", "Dina")
+from . import nomi as NM
 
 # mestiere -> (titolo, [richiesta facile, richiesta difficile]). Una richiesta:
 # compra = una o due pile da portare, vende = (oggetto, quanti, componenti), nome e
@@ -207,7 +204,7 @@ def offerte_acquirente(tipo: str) -> tuple:
 
 CURATORE = [("nautilus_shell", 1, 6), ("heart_of_the_sea", 1, 24), ("amethyst_shard", 8, 4),
             ("prismarine_crystals", 8, 4), ("music_disc_13", 1, 8), ("music_disc_cat", 1, 8),
-            ("echo_shard", 1, 10), ("archer_pottery_sherd", 1, 6), ("sponge", 2, 5),
+            ("music_disc_5", 1, 12), ("archer_pottery_sherd", 1, 6), ("sponge", 2, 5),
             ("ancient_debris", 1, 12), ("nether_star", 1, 36), ("totem_of_undying", 1, 14)]
 
 
@@ -223,7 +220,7 @@ def curatore(sito, seed: int = 0):
 
 
 def pianifica(citta: list, luoghi: list, strade, altezze, meta: int, occupati: set | None = None,
-              seed: int = 0, per_citta: tuple = (3, 5), acquirenti: tuple = (2, 3)) -> list:
+              seed: int = 0, per_citta: tuple = (3, 5), acquirenti: tuple = (2, 3), nomi: set | None = None) -> list:
     """Gli abitanti-commissione e gli acquirenti. `citta`: oggetti Citta (x, z, piazza,
     murata); `luoghi`: per i nomi delle citta' (coordinate di gioco); `strade`:
     tipo_strada; `occupati`: celle (x, z) di mappa gia' prese da altri abitanti.
@@ -236,7 +233,7 @@ def pianifica(citta: list, luoghi: list, strade, altezze, meta: int, occupati: s
     H, W = strade.shape
     occ = set(occupati or ())
     nomi_citta = {(l.x, l.z): l.nome for l in luoghi if l.tipo == "citta"}
-    liberi = list(NOMI_PROPRI)
+    nomi = set() if nomi is None else nomi
     mestieri = list(Q)
     for n_c, c in enumerate(citta):
         nome_citta = nomi_citta.get((c.x - meta, c.z - meta), "")
@@ -266,9 +263,8 @@ def pianifica(citta: list, luoghi: list, strade, altezze, meta: int, occupati: s
             else:
                 continue
             occ.add((x, z))
-            proprio = liberi.pop(int(rng.integers(0, len(liberi)))) if liberi else "Anonimo"
             titolo = Q[mestiere][0] if genere == "commissione" else ACQUIRENTI[chiave][1]
-            nome = f"{titolo} {proprio}"
+            nome = NM.popolano(rng, titolo, nome_citta, nomi)
             fuori.append(Abitante(
                 x=x + 0.5, y=float(altezze[z, x]), z=z + 0.5, mestiere=mestiere, livello=5,
                 seme=(seed * 6271 + n_c * 104729 + len(fuori) * 7919 + 29) & 0x7FFFFFFF,

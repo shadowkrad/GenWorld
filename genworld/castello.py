@@ -22,6 +22,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import dungeon as DG
+from . import nomi as NM
+from . import pianori as PI
 from . import torri as TR
 
 K = 19                      # mezzo lato della cinta (39 x 39)
@@ -31,6 +33,7 @@ MEZZO_MASCHIO = 7           # il maschio e' 15 x 15
 PROFONDITA = 14             # quanto scende la scala della cripta
 VC = -5                     # l'asse della cripta, lungo v
 RILIEVO_MASSIMO = 5
+RILIEVO_DA_SPIANARE = 12    # fin qui il terreno si spiana (vedi `pianori.py`)
 DISTANZA_FRA_CASTELLI = 400
 COPERTURA = 3
 
@@ -39,6 +42,7 @@ NOMI_CASTELLO = ("Castel Malvento", "Rocca dei Corvi", "Castel Cenere", "Rocca S
                  "Castel Nerofumo", "Rocca delle Ombre")
 NOMI_RE = ("Re Spettro Aldovrando", "La Regina Pallida", "Lord Vaelor il Caduto",
            "Il Cavaliere Cavo", "Il Castellano Senzavolto", "Madama Orsolina Ossa")
+CUSTODE_CAVEAU = "Il Custode del Caveau"   # un capo minore: non porta cimeli
 CAPO_PER_ZONA = ("scheletro_nero", "vindicatore", "zombie", "scheletro")
 
 # la cripta: (u0, u1) di ogni sala lungo +u (la scala occupa u da -10 a 3)
@@ -68,6 +72,7 @@ class Castello:
     capo: str = "Re Spettro Aldovrando"
     specie: str = "scheletro_nero"
     seme: int = 0
+    da_spianare: bool = False   # il terreno sotto era mosso: va portato a `ys`
 
     def punto(self, u: int, v: int) -> tuple[int, int]:
         return (self.x + self.dx * u - self.dz * v, self.z + self.dz * u + self.dx * v)
@@ -148,40 +153,49 @@ class Castello:
 # --------------------------------------------------------------------------
 
 def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None = None,
-              densita: float = 1.0, seed: int = 0, celle_per: int = 690_000) -> list[Castello]:
-    """Siti su un pianoro asciutto (rilievo <= 5 su 47 x 47), lontani da tutto, con
-    terra sufficiente sopra la cripta."""
+              densita: float = 1.0, seed: int = 0, celle_per: int = 450_000,
+              nomi: set | None = None) -> list[Castello]:
+    """Uno ogni `celle_per` celle di TERRA: prima sui pianori (rilievo <= 5 su 47 x 47), poi sul terreno mosso che
+    chi chiama spiana con `pianori.spiana`. Lontani da tutto, con terra sufficiente sopra la cripta."""
     H, W = altezze.shape
     rng = np.random.default_rng(seed + 606)
-    quanti = int(max(0, round(H * W / celle_per * densita)))
-    fuori: list[Castello] = []
-    nomi, re = list(NOMI_CASTELLO), list(NOMI_RE)
-    tentativi, limite = 0, quanti * 150 + 150
+    nomi = set() if nomi is None else nomi
+    quanti = int(max(0, round(int((~acqua).sum()) / celle_per * densita)))
     r = K + 4
     margine = U_FINE + 8
-    while len(fuori) < quanti and tentativi < limite:
-        tentativi += 1
-        x = int(rng.integers(margine, W - margine))
-        z = int(rng.integers(margine, H - margine))
-        if any((c.x - x) ** 2 + (c.z - z) ** 2 < DISTANZA_FRA_CASTELLI ** 2 for c in fuori):
-            continue
+    if quanti == 0 or min(H, W) <= 2 * margine:
+        return []
+    ril = PI.rilievo(altezze, r)
+    ok = PI.libere(acqua if evita is None else acqua | evita, r)
+    ok &= (altezze >= 66) & (altezze <= 222)
+    ok[:margine] = ok[-margine:] = False
+    ok[:, :margine] = ok[:, -margine:] = False
+
+    def prova(x: int, z: int):
         quadro = altezze[z - r:z + r + 1, x - r:x + r + 1]
-        if int(quadro.max() - quadro.min()) > RILIEVO_MASSIMO:
-            continue
-        ys = int(quadro.max())
-        if ys < 66 or ys - PROFONDITA < -40 or ys + 24 > 250:
-            continue
-        dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[int(rng.integers(0, 4))]
-        c = Castello(x=x, z=z, ys=ys, dx=dx, dz=dz,
-                     nome=nomi.pop(int(rng.integers(0, len(nomi)))) if nomi else "Castello Perduto",
-                     capo=re.pop(int(rng.integers(0, len(re)))) if re else "Il Re Senzanome",
-                     specie=CAPO_PER_ZONA[int(rng.integers(0, len(CAPO_PER_ZONA)))],
-                     seme=int(rng.integers(0, 2 ** 31 - 1)))
-        if not _valido(c, altezze, acqua, evita):
-            nomi.append(c.nome)
-            re.append(c.capo)
-            continue
-        fuori.append(c)
+        mosso = int(ril[z, x]) > RILIEVO_MASSIMO
+        ys = int(np.median(quadro) if mosso else quadro.max())
+        if ys < 66 or ys + 24 > 250:
+            return None
+        for k in rng.permutation(4):
+            dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[int(k)]
+            c = Castello(x=x, z=z, ys=ys, dx=dx, dz=dz, da_spianare=mosso)
+            if _valido(c, altezze, acqua, evita):
+                return c
+        return None
+
+    fuori = PI.piazza(rng, ok & (ril <= RILIEVO_MASSIMO), quanti, DISTANZA_FRA_CASTELLI, prova)
+    if len(fuori) < quanti:
+        asciutto = PI.libere(acqua, r + PI.FASCIA + 2)
+        if evita is not None:
+            asciutto &= PI.libere(evita, r + 4)
+        fuori += PI.piazza(rng, ok & asciutto & (ril > RILIEVO_MASSIMO) & (ril <= RILIEVO_DA_SPIANARE),
+                           quanti - len(fuori), DISTANZA_FRA_CASTELLI, prova, gia=[(c.x, c.z) for c in fuori])
+    for c in fuori:
+        c.nome = NM.luogo("castello", rng, nomi, NOMI_CASTELLO)
+        c.capo = NM.re(rng, nomi, NOMI_RE)
+        c.specie = CAPO_PER_ZONA[int(rng.integers(0, len(CAPO_PER_ZONA)))]
+        c.seme = int(rng.integers(0, 2 ** 31 - 1))
     return fuori
 
 
@@ -273,7 +287,7 @@ def combattenti(castelli: list[Castello], centri: list | None = None,
         # il luogotenente: un secondo capo, con un nome, a guardia del tesoro
         x, z = c.punto(U_CAVEAU[0] + 5, VC + 3)
         fuori.append(TR.Combattente(x=x + 0.5, y=float(yf), z=z + 0.5, specie="vindicatore",
-                                    capo=True, nome="Il Custode del Caveau", livello=0,
+                                    capo=True, nome=CUSTODE_CAVEAU, livello=0,
                                     seme=c.seme + 977))
         for k, (uu, vv, ang) in enumerate(((CENTRO_MASCHIO - 1, 5, 200.0), (CENTRO_MASCHIO + 1, -5, 90.0),
                                            (5, -4, 20.0), (8, 8, 310.0))):

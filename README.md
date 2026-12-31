@@ -172,6 +172,9 @@ python esempi/genera_mappa.py --anteprima
 python esempi/genera_mappa.py --collaudo      # controlla il piano e disegna gli abitati dall'alto, senza scrivere il mondo
 ```
 
+A mondo scritto, `python esempi/verifica_avventure.py mondi/arda` controlla su disco che libri, premi, capi e
+passaggi delle avventure ci siano davvero (vuole il piano salvato con `--cache-piano`).
+
 Produce `mondi/arda/` (832x832 blocchi, 2704 chunk, 11 MB) e
 `mondi/arda_anteprima.png`. Senza `--chunk-per-lotto` fa tutto in una volta.
 
@@ -1006,12 +1009,22 @@ genworld/
   entita.py       abitanti e scrittura a mano dei file entities/*.mca
   agricoltura.py  poderi, canali, recinti, frutteti a filari
   biomi.py        clima: freddo per quota e latitudine, tavolozza dei biomi
+  nomi.py         nomi di luoghi e persone, mai ripetuti, con l'articolo giusto
+  cimeli.py       pericolo dei luoghi, premi, armi uniche dei capi
+  storie.py       le storie di piu' tappe, la Corona e il Varco
+  incarichi.py    gli incarichi delle citta'
+  pianori.py      dove c'e' posto per castelli e fortezze, e il terreno spianato
+  sottosopra.py   lo specchio del mondo coi materiali del Nether
+  end.py          la Dimensione X: isole, ponti, la cittadella di Vecna
+  collaudo.py     i controlli sul piano, prima di scrivere
   motore.py       la pipeline: analizza, pianifica, scrivi
   gui.py          la finestra (PySide6)
-tests/            594 test
+tests/            oltre 1.800 test
 esempi/
   spike_piatto.py generazione di prova 256x256 + anteprima
   genera_mappa.py riga di comando sopra il motore, a lotti
+  prova_tutto.py  tutti i test, divisi su piu' processi
+  verifica_avventure.py le avventure ci sono davvero? confronta piano e disco
   prova_vulcani.py confronto visivo delle rugosita' del cono
   prova_citta.py  disegna la pianta urbana per guardarla
   esporta_template.py  esporta le case parametriche in .nbt

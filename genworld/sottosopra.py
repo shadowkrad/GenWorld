@@ -54,6 +54,25 @@ def scrivi_datapack(percorso_mondo: str, versione: tuple = (26, 2, 0)) -> str:
     return base
 
 
+def scrivi_varco(percorso_mondo: str, arrivo: tuple) -> None:
+    """Chi passa dal Sottosopra all'End arriva davanti al ponte per Vecna, non dal drago: nel datapack un progresso si
+    accorge del passaggio e chiama la funzione che sposta il giocatore. Da un portale trovato nel mondo di sopra si
+    arriva invece dal drago, come sempre. `arrivo`: (x, y, z, sguardo), da `end.PianoEnd`."""
+    x, y, z, sguardo = arrivo
+    dati = os.path.join(percorso_mondo, "datapacks", "sottosopra", "data", "genworld")
+    for cartella, nome, testo in (
+            ("function", "dimensione_x.mcfunction",
+             f"execute in minecraft:the_end run tp @s {x + 0.5} {y} {z + 0.5} {sguardo} 0\n"
+             "advancement revoke @s only genworld:dimensione_x\n"),
+            ("advancement", "dimensione_x.json",
+             json.dumps({"criteria": {"varco": {"trigger": "minecraft:changed_dimension", "conditions": {
+                 "from": "minecraft:the_nether", "to": "minecraft:the_end"}}},
+                 "rewards": {"function": "genworld:dimensione_x"}}, indent=2) + "\n")):
+        os.makedirs(os.path.join(dati, cartella), exist_ok=True)
+        with open(os.path.join(dati, cartella, nome), "w", encoding="utf-8", newline="\n") as f:
+            f.write(testo)
+
+
 # --------------------------------------------------------------------------
 # La tabella dei materiali
 # --------------------------------------------------------------------------
@@ -113,6 +132,11 @@ SEMPLICI = {
     "redstone_ore": "nether_quartz_ore", "deepslate_redstone_ore": "nether_quartz_ore",
     "diamond_ore": "ancient_debris", "deepslate_diamond_ore": "ancient_debris",
     "emerald_ore": "ancient_debris", "deepslate_emerald_ore": "ancient_debris",
+    # cio' che nel Nether non esiste e di qua restava com'era (trovato confrontando le due dimensioni, 2026-12-31)
+    "dripstone_block": "basalt", "hanging_roots": "air", "leaf_litter": "air", "mangrove_roots": "basalt",
+    "cave_vines": "weeping_vines", "cave_vines_plant": "weeping_vines", "amethyst_block": "crying_obsidian",
+    "budding_amethyst": "crying_obsidian", "amethyst_cluster": "air", "red_mushroom_block": "nether_wart_block",
+    "brown_mushroom_block": "nether_wart_block", "mushroom_stem": "bone_block",
     "torch": "soul_torch", "wall_torch": "soul_torch", "lantern": "soul_lantern", "campfire": "soul_campfire",
     "fire": "soul_fire", "water": "lava", "flowing_water": "lava",
 }
@@ -407,12 +431,16 @@ MOB_SPAWNER = {"minecraft:zombie": "minecraft:zombified_piglin", "minecraft:husk
 
 
 def specchia_be(be):
-    """Lo spawner di un `BlockEntity` specchiato genera i mostri del Sottosopra. Tutto il resto
-    (forzieri, cartelli) resta com'e'. Modifica e ritorna `be` (una COPIA: vedi `motore`)."""
+    """Lo spawner di un `BlockEntity` specchiato genera i mostri del Sottosopra; dai forzieri spariscono gli oggetti
+    unici (reliquie, premi, mappe: tutto cio' che ha l'etichetta d'incarico), che stanno solo di sopra. Il resto rimane
+    com'e'. Modifica e ritorna `be` (una COPIA: vedi `motore`)."""
     try:
         utags = be.nbt.compound.get("utags")
         if utags is None:
             return be
+        if "Items" in utags:
+            from amulet_nbt import ListTag
+            utags["Items"] = ListTag([v for v in utags["Items"] if not _unico(v)], 10)
         voci = []
         if "SpawnData" in utags:
             voci.append(utags["SpawnData"])
@@ -430,9 +458,16 @@ def specchia_be(be):
     return be
 
 
+def _unico(voce) -> bool:
+    """Un oggetto con l'etichetta d'incarico (`custom_data.incarico`: vedi `bauli.componenti_oggetto`)."""
+    comp = voce.get("components")
+    return comp is not None and "minecraft:custom_data" in comp
+
+
 def specchia_creature(creature: list) -> list:
     """Le creature del Sottosopra: gli abitanti e gli animali diventano piglin e hoglin; i
-    mostri restano. Chi viveva in acqua sparisce (li' c'e' lava)."""
+    mostri restano, i capi senza trofeo ne' cimelio: quelli sono unici e li portano solo i capi di sopra. Chi viveva in
+    acqua sparisce (li' c'e' lava)."""
     from .entita import Abitante
     from .fauna import Animale
     from .torri import Combattente
@@ -451,8 +486,8 @@ def specchia_creature(creature: list) -> list:
                                          seme=(c.seme * 31 + 7) & 0x7FFFFFFF))
             else:
                 fuori.append(copy.copy(c))
-        elif isinstance(c, Combattente) and c.specie in SPECIE_MOSTRI:
-            fuori.append(dataclasses.replace(c, specie=SPECIE_MOSTRI[c.specie]))
+        elif isinstance(c, Combattente):
+            fuori.append(dataclasses.replace(c, specie=SPECIE_MOSTRI.get(c.specie, c.specie), trofeo=None, cimelio=None))
         else:
             fuori.append(copy.copy(c))
     return fuori

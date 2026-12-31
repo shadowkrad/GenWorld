@@ -11,10 +11,11 @@ Letto dal codice il 2026-12-31 (`genworld/motore.py::pianifica`, `genworld/citta
 4. Strade e ponti fra un abitato e l'altro (partono dai quattro punti fuori dalle porte).
    Attorno a case, mura e palafitte costano carissimo: una strada di campagna non taglia piu' dentro un abitato.
 5. Caverne, miniere, dungeon, castelli in rovina, fortezze, torri, accampamenti, cimiteri, portali.
+   Castelli e fortezze cercano prima un posto piatto, poi una collina dolce da spianare (`pianori.py`).
 6. Arredi urbani, case isolate (solo da template), monumenti, porti.
 7. Vegetazione e fauna.
 8. Isole, ferrovia e stazioni, luoghi da scoprire (mulino a vento, fattoria, maniero, santuario...).
-9. Nomi, cartelli, indizi, incarichi.
+9. Nomi, pericolo dei luoghi, storie, Varco, incarichi, cartelli, libri, mappe e premi (sezione "Avventure").
 
 ## 2. Citta' murata e villaggio: la stessa pianta
 
@@ -85,3 +86,28 @@ Fuori dalle mura non si costruiscono case: ci sono campi, strade, accampamenti, 
 143 abitati: 83 con le mura, 60 senza. 2260 case: 1151 a graticcio, 869 botteghe, 239 fucine, 1 palazzo patrizio.
 La v6 e' precedente ai disegni rifatti dal 5 dicembre in poi (graticcio, locanda, stazione, baita, riad, mulino,
 palazzo, fornaio): li' si vedono ancora le versioni di prima.
+
+## Avventure
+
+Tutto con mezzi del gioco normale: libri scritti, scambi dei villici, mappe, oggetti addosso ai capi. Una sola
+eccezione, il passaggio alla Dimensione X, che usa una funzione del datapack `sottosopra`.
+
+* **Pericolo** (`cimeli.py`): da 1 a 5, secondo il tipo di luogo e la distanza dalla citta' di partenza (la piu' vicina
+  al centro). Da qui dipendono vita e arma unica dei capi (il "cimelio"), e quanto pagano gli incarichi.
+* **Nomi** (`nomi.py`): un solo elenco per tutto il mondo, luoghi e persone. `con("a", nome)` mette l'articolo.
+* **Incarichi** (`incarichi.py`): facili vicino alla partenza, difficili lontano; i tipi si alternano.
+* **Storie** (`storie.py`): una per castello o fortezza, 16 trame. Comincia da un cantastorie in piazza, passa per
+  quattro-sei luoghi (in ognuno un libro e la mappa per il successivo) e finisce col nemico. I piu' vicini, fino a
+  sette, danno una Gemma della Corona.
+* **La Corona**: la Corona Spenta sta addosso al re del castello piu' lontano. Il Custode, nella citta' di partenza, la
+  rifa' con le gemme. Il forziere del re contiene l'Occhio del Re.
+* **Il Varco** (solo con il Sottosopra): cornice di portale dell'End con undici occhi su dodici, vicino al castello del
+  re. Di qua e' murato; nel Sottosopra e' aperto. Con l'Occhio del Re si passa nella Dimensione X.
+* **La Dimensione X** (`end.py`): si arriva su un'isola collegata dai ponti alla cittadella di Vecna. Il suo Cuore vale
+  l'ultima ricompensa del Custode. Dietro il mastio, la Porta dell'Alba riporta a casa. L'isola del drago non si tocca.
+* **Il Sottosopra** (`sottosopra.py`): la stessa mappa, chunk per chunk, coi materiali del Nether. Gli oggetti unici
+  restano solo nel mondo di sopra.
+* **Luoghi rari** (`siti.py`): si piazzano per primi i tipi che trovano meno posto.
+
+Controlli: `--collaudo` sul piano (nomi doppi, oggetti senza un posto, storie incomplete) e, a mondo scritto,
+`python esempi/verifica_avventure.py mondi/<nome>`, che legge i file del mondo e li confronta col piano.

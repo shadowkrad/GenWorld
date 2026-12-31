@@ -352,13 +352,10 @@ class TestNomi(unittest.TestCase):
         nomi = [t.nome for t in ts]
         self.assertEqual(len(nomi), len(set(nomi)))
 
-    def test_esauriti_i_nomi_ne_compone_di_nuovi_senza_ripeterli(self):
-        rng = np.random.default_rng(1)
-        liberi = list(TR.NOMI_CAPO)
-        usati = [TR._nome_unico(rng, liberi) for _ in range(len(TR.NOMI_CAPO) + 3)]
-        self.assertEqual(len(usati[:len(TR.NOMI_CAPO)]), len(set(usati[:len(TR.NOMI_CAPO)])))
-        self.assertEqual(liberi, [])
-        self.assertTrue(all(isinstance(n, str) and n for n in usati))
+    def test_non_riusa_i_nomi_gia_presi_nel_mondo(self):
+        h, acqua = terreno()
+        ts = TR.pianifica(h, acqua, seed=2, densita=2.0, nomi=set(TR.NOMI_CAPO + TR.NOMI_MAGO))
+        self.assertFalse({t.nome for t in ts} & set(TR.NOMI_CAPO + TR.NOMI_MAGO))
 
 
 class TestCombattenti(unittest.TestCase):

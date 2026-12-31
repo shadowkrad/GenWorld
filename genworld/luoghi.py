@@ -1,15 +1,14 @@
-"""Luoghi con nome, cartelli, elenco e catena di indizi (#7, #8).
+"""Luoghi con nome, cartelli ed elenco (#7, #8).
 
 Ogni luogo generato (citta', miniera, rovina, torre, accampamento, cimitero,
-portale) ha un nome. I nomi finiscono in tre posti:
+portale...) ha un nome, che nel mondo non si ripete. I nomi finiscono in due posti:
 
 * **cartelli** davanti alle rovine, alle torri e alle miniere;
-* un **elenco** (`luoghi.md` e `luoghi.json`) accanto al mondo, con le coordinate:
-  e' la mappa dell'avventura per chi gioca (e per chi prova il mondo);
-* una **catena di indizi**: un libro in una casa della citta' di partenza indica
-  la prima rovina o torre, e il tesoro di ognuna contiene un libro che indica la
-  successiva. L'ultima chiude la pista.
+* un **elenco** (`luoghi.md` e `luoghi.json`) accanto al mondo, con le coordinate
+  e il pericolo (`cimeli.misura`): e' la mappa dell'avventura per chi gioca (e per
+  chi prova il mondo).
 
+Le storie che portano da un luogo all'altro stanno in `storie.py`.
 Tutto in coordinate di GIOCO (la mappa meno mezzo lato).
 """
 from __future__ import annotations
@@ -20,6 +19,8 @@ import os
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from . import nomi as NM
 
 CITTA = ("Monteverde", "Valdargento", "Pontealto", "Portobruno", "Roccaserena",
          "Colledoro", "Fontenera", "Borgochiaro", "Villabianca", "Casalpino",
@@ -49,8 +50,9 @@ ISOLE = ("Isola del Corvo Bianco", "Isola dei Naufraghi", "Scoglio del Capitano"
          "Isola delle Due Palme", "Secca del Tesoro")
 PORTALI = ("Portale Antico", "Il Varco Spezzato", "Portale delle Ceneri", "Arco del Confine")
 
-TIPI_AVVENTURA = ("rovina", "torre", "fortezza", "castello", "isola",
-                  "strega", "sommersa", "arena", "labirinto", "grotta")
+TIPI_AVVENTURA = ("rovina", "torre", "fortezza", "castello", "isola", "strega", "sommersa", "arena", "labirinto",
+                  "grotta", "accampamento", "segnale", "stonehenge", "relitto", "rovine_sommerse", "piramide",
+                  "tempio_giungla")
 
 # otto direzioni, a partire da est, in senso orario guardando la mappa dall'alto
 # (+x est, +z sud)
@@ -65,6 +67,7 @@ class Luogo:
     z: int
     y: int = 0
     nota: str = ""
+    pericolo: int = 0  # da 1 a 5 per i luoghi d'avventura (vedi `cimeli.misura`)
 
 
 @dataclass
@@ -85,57 +88,52 @@ def distanza(a: Luogo, b: Luogo) -> int:
     return int(round(math.hypot(a.x - b.x, a.z - b.z)))
 
 
-def _scegli(rng: np.random.Generator, elenco: tuple, usati: set) -> str:
-    liberi = [n for n in elenco if n not in usati]
-    if liberi:
-        nome = liberi[int(rng.integers(0, len(liberi)))]
-    else:
-        nome = f"{elenco[int(rng.integers(0, len(elenco)))]} {int(rng.integers(2, 9))}"
-        while nome in usati:
-            nome += "'"
-    usati.add(nome)
-    return nome
+def citta_di_partenza(luoghi: list[Luogo]) -> Luogo | None:
+    """La citta' piu' vicina al centro del mondo: li' comincia il gioco."""
+    citta = [l for l in luoghi if l.tipo == "citta"]
+    return min(citta, key=lambda c: (c.x ** 2 + c.z ** 2, c.x, c.z)) if citta else None
 
 
 def raccogli(citta: list, miniere: list, dungeon: list, torri: list, avamposti: list,
              meta: int, seed: int = 0, fortezze: list | None = None,
              castelli: list | None = None, isole: list | None = None,
-             nomi_citta: dict | None = None) -> list[Luogo]:
-    """Dà un nome a ogni luogo e lo mette in coordinate di gioco."""
+             nomi_citta: dict | None = None, nomi: set | None = None) -> list[Luogo]:
+    """Dà un nome a ogni luogo e lo mette in coordinate di gioco. `nomi`: quelli gia' presi in questo mondo."""
     rng = np.random.default_rng(seed + 8888)
-    usati: set = set()
+    usati = set() if nomi is None else nomi
+    usati.update((nomi_citta or {}).values())
     fuori: list[Luogo] = []
     for c in citta:
         nome_c = (nomi_citta or {}).get((c.x, c.z))
         if nome_c is None:
-            nome_c = _scegli(rng, CITTA, usati)
+            nome_c = NM.citta(rng, usati, CITTA)
         fuori.append(Luogo(nome_c, "citta", c.x - meta, c.z - meta,
                            nota=f"raggio {c.raggio}" + (", murata" if c.murata else "")
                            + (f", {c.forma}" if getattr(c, "forma", "quadrato") != "quadrato" else "")))
     for mn in miniere:
-        fuori.append(Luogo(_scegli(rng, MINIERE, usati), "miniera", mn.x - meta, mn.z - meta,
+        fuori.append(Luogo(NM.luogo("miniera", rng, usati, MINIERE), "miniera", mn.x - meta, mn.z - meta,
                            mn.y_superficie))
     for d in dungeon:
-        fuori.append(Luogo(_scegli(rng, ROVINE, usati), "rovina", d.x - meta, d.z - meta, d.ys,
+        fuori.append(Luogo(NM.luogo("rovina", rng, usati, ROVINE), "rovina", d.x - meta, d.z - meta, d.ys,
                            nota=f"cripta con {d.mob}"))
     for t in torri:
         mago = getattr(t, "specie", "") == "evocatore"
-        fuori.append(Luogo(f"Torre del Mago {t.nome}" if mago else f"Torre di {t.nome}", "torre",
+        fuori.append(Luogo(f"Torre del Mago {t.nome}" if mago else f"Torre {NM.di(t.nome)}", "torre",
                            t.x - meta, t.z - meta, t.ys,
                            nota=(f"mago: {t.nome}, con guardie streghe" if mago else f"capo: {t.nome}")))
     for fz in fortezze or []:
-        fuori.append(Luogo(f"Fortezza di {fz.nome}", "fortezza", fz.x - meta, fz.z - meta, fz.ys,
+        fuori.append(Luogo(f"Fortezza {NM.di(fz.nome)}", "fortezza", fz.x - meta, fz.z - meta, fz.ys,
                            nota=f"capo: {fz.nome}"))
     for cs in castelli or []:
         fuori.append(Luogo(cs.nome, "castello", cs.x - meta, cs.z - meta, cs.ys,
                            nota=f"in rovina, signore: {cs.capo}"))
     for isl in isole or []:
-        fuori.append(Luogo(_scegli(rng, ISOLE, usati), "isola", isl.x - meta, isl.z - meta, isl.cima,
+        fuori.append(Luogo(NM.luogo("isola", rng, usati, ISOLE), "isola", isl.x - meta, isl.z - meta, isl.cima,
                            nota="una croce rossa sulla sabbia: il forziere e' sotto"))
     for av in avamposti:
         tab = {"campo": ("accampamento", ACCAMPAMENTI), "cimitero": ("cimitero", CIMITERI),
                "portale": ("portale", PORTALI)}[av.tipo]
-        fuori.append(Luogo(_scegli(rng, tab[1], usati), tab[0], av.x - meta, av.z - meta, av.y))
+        fuori.append(Luogo(NM.luogo(tab[0], rng, usati, tab[1]), tab[0], av.x - meta, av.z - meta, av.y))
     return fuori
 
 
@@ -149,7 +147,7 @@ def scrivi_elenco(luoghi: list[Luogo], cartella: str, nome_mondo: str = "",
     os.makedirs(cartella, exist_ok=True)
     ordine = ("citta", "torre", "fortezza", "castello", "isola", "rovina", "miniera", "accampamento", "cimitero", "portale",
               "strega", "sommersa", "segnale", "labirinto", "arena", "santuario", "grotta", "pesca",
-              "radura", "mulino", "museo", "casa_albero", "casa_fungo", "piramide", "tempio_giungla", "relitto", "rovine_sommerse", "stonehenge", "fattoria", "maniero")
+              "radura", "mulino", "museo", "casa_albero", "casa_fungo", "piramide", "tempio_giungla", "relitto", "rovine_sommerse", "stonehenge", "fattoria", "maniero", "varco")
     titoli = {"strega": "Capanne di streghe", "sommersa": "Rovine sommerse",
               "segnale": "Torri di segnalazione", "labirinto": "Labirinti di siepi",
               "arena": "Arene", "santuario": "Santuari dei pellegrini", "grotta": "Grotte di cristalli",
@@ -157,7 +155,7 @@ def scrivi_elenco(luoghi: list[Luogo], cartella: str, nome_mondo: str = "",
               "museo": "Musei", "casa_albero": "Case sull'albero", "casa_fungo": "Case fungo", "piramide": "Piramidi", "stonehenge": "Cerchi megalitici", "relitto": "Relitti", "rovine_sommerse": "Rovine archeologiche sommerse", "tempio_giungla": "Templi della giungla", "fattoria": "Fattorie", "maniero": "Manieri rurali", "citta": "Citta'", "torre": "Torri con un capo", "fortezza": "Fortezze",
               "castello": "Castelli in rovina", "isola": "Isole del tesoro", "rovina": "Rovine con cripta",
               "miniera": "Miniere", "accampamento": "Accampamenti", "cimitero": "Cimiteri",
-              "portale": "Portali"}
+              "portale": "Portali", "varco": "Il Varco"}
     righe = [f"# Luoghi{(' di ' + nome_mondo) if nome_mondo else ''}", "",
              "Coordinate di gioco (x, z). Per andarci: `/tp @s x ~ z` in creativa.", ""]
     for tipo in ordine:
@@ -166,7 +164,7 @@ def scrivi_elenco(luoghi: list[Luogo], cartella: str, nome_mondo: str = "",
             continue
         righe += [f"## {titoli[tipo]}", ""]
         for l in del_tipo:
-            extra = f" - {l.nota}" if l.nota else ""
+            extra = (f" - {l.nota}" if l.nota else "") + (f" - pericolo {l.pericolo} su 5" if l.pericolo else "")
             y = f", y={l.y}" if l.y else ""
             righe.append(f"- **{l.nome}**: x={l.x}, z={l.z}{y}{extra}")
         righe.append("")
@@ -180,7 +178,7 @@ def scrivi_elenco(luoghi: list[Luogo], cartella: str, nome_mondo: str = "",
 
 
 # --------------------------------------------------------------------------
-# Catena di indizi
+# Libri (le storie stanno in `storie.py`)
 # --------------------------------------------------------------------------
 
 @dataclass
@@ -190,51 +188,10 @@ class Libro:
     pagine: tuple
 
 
-def catena(luoghi: list[Luogo]) -> tuple[Luogo | None, list[Luogo]]:
-    """(citta' di partenza, tappe in ordine). La partenza e' la citta' piu' vicina
-    al centro del mondo; le tappe sono rovine e torri, sempre la piu' vicina a
-    quella appena lasciata."""
-    citta = [l for l in luoghi if l.tipo == "citta"]
-    tappe = [l for l in luoghi if l.tipo in TIPI_AVVENTURA]
-    if not citta or not tappe:
-        return None, []
-    partenza = min(citta, key=lambda c: c.x ** 2 + c.z ** 2)
-    ordine: list[Luogo] = []
-    qui = partenza
-    resto = list(tappe)
-    while resto:
-        prossima = min(resto, key=lambda l: distanza(qui, l))
-        ordine.append(prossima)
-        resto.remove(prossima)
-        qui = prossima
-    return partenza, ordine
-
-
 def _passi(a: Luogo, b: Luogo) -> str:
     d = distanza(a, b)
     approx = int(round(d / 10.0)) * 10
     return f"a circa {approx} passi a {direzione(b.x - a.x, b.z - a.z)}"
-
-
-def libro_iniziale(partenza: Luogo, prima: Luogo) -> Libro:
-    return Libro(
-        "Il diario del viandante", "Un viandante",
-        (f"Ho girato a lungo le strade di {partenza.nome}. Una voce corre fra i vecchi: "
-         f"{_passi(partenza, prima)} da qui sorge {prima.nome}.",
-         "Chi ci e' andato non e' sempre tornato, ma chi e' tornato aveva le tasche piene. "
-         "Porta una buona lama e qualcosa da mangiare."))
-
-
-def libro_tappa(da: Luogo, a: Luogo | None) -> Libro:
-    if a is None:
-        return Libro("L'ultima pagina", "Il Custode",
-                     (f"Chi legge ha seguito la pista fino in fondo, a {da.nome}.",
-                      "Il tesoro e' tuo. Non lasciare che altri sappiano da dove viene."))
-    return Libro(
-        f"Carte di {da.nome}", "Il Custode",
-        (f"Quello che ho nascosto qui non e' tutto. Il resto sta in un altro luogo: "
-         f"{a.nome}, {_passi(da, a)} da questo posto.",
-         "Segui la strada con prudenza: il capo di quel posto non e' meno testardo del mio."))
 
 
 def libro_di_bottega(qui: Luogo, a: Luogo, mestiere: str = "mercante") -> Libro:
@@ -242,7 +199,12 @@ def libro_di_bottega(qui: Luogo, a: Luogo, mestiere: str = "mercante") -> Libro:
     return Libro(
         f"Voci di {qui.nome}"[:32] if qui.nome else "Voci di bottega", f"Un {mestiere}",
         (f"Chi passa di qui racconta di un posto chiamato {a.nome}, {_passi(qui, a)} da questa bottega.",
-         "Non e' un luogo per chi viaggia leggero: porta cibo, una buona lama e delle torce."))
+         _avviso(a)))
+
+
+def _avviso(l: Luogo) -> str:
+    from .cimeli import avviso
+    return avviso(l) if l.pericolo else "Porta cibo, una buona lama e delle torce."
 
 
 def offerte_bottega(abitanti: list, luoghi: list[Luogo], meta: int) -> list:
@@ -270,19 +232,6 @@ def offerte_bottega(abitanti: list, luoghi: list[Luogo], meta: int) -> list:
                        "usi": 3}
             a = dataclasses.replace(a, offerte=tuple(a.offerte) + (offerta,))
         fuori.append(a)
-    return fuori
-
-
-def indizi(luoghi: list[Luogo]) -> dict:
-    """{'inizio': (citta, Libro) | None, 'tappe': {(tipo, x, z): Libro}} - le
-    chiavi delle tappe sono tipo e coordinate di GIOCO del luogo."""
-    partenza, tappe = catena(luoghi)
-    if partenza is None:
-        return {"inizio": None, "tappe": {}}
-    fuori = {"inizio": (partenza, libro_iniziale(partenza, tappe[0])), "tappe": {}}
-    for i, l in enumerate(tappe):
-        successiva = tappe[i + 1] if i + 1 < len(tappe) else None
-        fuori["tappe"][(l.tipo, l.x, l.z)] = libro_tappa(l, successiva)
     return fuori
 
 

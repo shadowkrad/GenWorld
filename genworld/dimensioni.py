@@ -90,16 +90,20 @@ def scrivi(op) -> dict:
             if r is None:
                 continue
             blocchi, biomi, forzieri = r
-            be = BA.trova(blocchi, te.bauli, ox, oz, 0, seed=op.seed, dungeon=forzieri)
+            be = BA.trova(blocchi, te.bauli, ox, oz, 0, seed=op.seed, dungeon=forzieri) + FINE.porte_alba(pe, ox, oz)
             _sistema_creature(per_e.get((cx, cz), []), blocchi, ox, oz, te.id["aria"])
             m.scrivi_chunk(cx, cz, blocchi, y0=0, biomi=biomi, bauli=be, dimensione=END)
             scritti_e += 1
 
+    if imp.sottosopra:
+        from .sottosopra import scrivi_varco
+        scrivi_varco(op.uscita, pe.arrivo)
+
     dv = imp.data_version
-    if not getattr(op, "sottosopra", False) and op.alt == op.lato:
+    if classico:
         EN.scrivi_regioni(op.uscita, creature_n, dv, dimensione="the_nether")
     EN.scrivi_regioni(op.uscita, creature_e, dv, dimensione="the_end")
     return {"nether_chunk": scritti_n, "end_chunk": scritti_e,
             "nether_strutture": len(pn.strutture), "end_isole": len(pe.isole),
-            "creature_dimensioni": len(creature_n) + len(creature_e),
-            "md": NE.sezione_elenco(pn) + FINE.sezione_elenco(pe)}
+            "creature_dimensioni": (len(creature_n) if classico else 0) + len(creature_e),
+            "md": (NE.sezione_elenco(pn) if classico else "") + FINE.sezione_elenco(pe)}

@@ -23,7 +23,8 @@ def piano(siti, lato=500):
     h = np.full((lato, lato), 75, np.int32)
     ed, h, vie, muro, citta, banchi, urbano, cls, liv = C.pianifica(cls, h, h.astype(np.float32), siti, MARE, seed=1)
     return SimpleNamespace(h=h, cls=cls, edifici=ed, citta=citta, banchi=banchi, muro=muro, arredi=[], vie=vie,
-                           tipo_strada=vie.copy(), urbano=urbano)
+                           tipo_strada=vie.copy(), urbano=urbano, luoghi=[], abitanti=[], incarichi=[],
+                           oggetti_incarico={}, libri={}, saga=None)
 
 
 class TestCollaudo(unittest.TestCase):
@@ -80,6 +81,21 @@ class TestCollaudo(unittest.TestCase):
         citta[0].bioma = "montagna"
         p = SimpleNamespace(**{**self.p.__dict__, "citta": citta})
         self.assertIn("senza nemmeno una casa di tipo baita", self.righe(p))
+
+    def test_le_avventure_senza_un_pezzo_si_vedono(self):
+        from genworld.luoghi import Luogo
+        from genworld.torri import Combattente
+        capo = Combattente(x=0, y=70, z=0, specie="zombie", capo=True, nome="Aldric",
+                           trofeo={"id": "gold_ingot", "nome": "Sigillo", "uid": "u1"})
+        inc = [SimpleNamespace(uid="u1", tipo="uccidi", meta="Torre", committente="Ada"),
+               SimpleNamespace(uid="u2", tipo="recupera", meta="Cripta", committente="Ada")]
+        base = {**self.p.__dict__, "abitanti": [capo], "incarichi": inc, "oggetti_incarico": {(0, 60, 0): [{"uid": "u2"}]},
+                "luoghi": [Luogo("Torre", "torre", 0, 0), Luogo("Cripta", "rovina", 9, 9)]}
+        self.assertEqual(K.difetti_avventure(SimpleNamespace(**base)), {})
+        guai = K.difetti_avventure(SimpleNamespace(**{**base, "abitanti": [], "oggetti_incarico": {}}))
+        self.assertEqual(sorted(sum(guai.values(), [])), ["Cripta", "Torre"])
+        doppi = K.difetti_avventure(SimpleNamespace(**{**base, "luoghi": base["luoghi"] + [Luogo("Torre", "isola", 5, 5)]}))
+        self.assertEqual(doppi, {"due luoghi con lo stesso nome": ["Torre"]})
 
     def test_le_tavole_si_disegnano(self):
         with tempfile.TemporaryDirectory() as t:

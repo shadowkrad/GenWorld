@@ -49,7 +49,10 @@ from . import isole as ISO
 from . import ferrovie as FE
 from . import siti as SI
 from . import capanni as CP
+from . import cimeli as CI
+from . import pianori as PN
 from . import sottosopra as SP
+from . import storie as RA
 from . import fortezze as FZ
 from . import luoghi as LU
 from . import mappe as MP
@@ -717,6 +720,7 @@ class Piano:
     isole: list = field(default_factory=list)
     indice_isole: dict = field(default_factory=dict)
     libro_citta: tuple | None = None
+    saga: object = None                       # le storie del mondo (vedi `storie.py`)
     ferrovia: object = None
     avamposti: list = field(default_factory=list)
     indice_avamposti: dict = field(default_factory=dict)
@@ -817,7 +821,8 @@ def _pianifica_dungeon(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
 
 
 def _pianifica_torri(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
-                     muro, tipo_strada, miniere: list, campi, note: list[str]) -> list:
+                     muro, tipo_strada, miniere: list, campi, note: list[str],
+                     nomi: set | None = None) -> list:
     """Torri con un capo: su un pianoro, lontane da tutto il resto."""
     if op.torri <= 0:
         return []
@@ -829,7 +834,7 @@ def _pianifica_torri(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
     from scipy.ndimage import binary_dilation as _dil
     evita |= _dil(evita, iterations=10)
     acqua = np.isin(a.cls, M.ACQUA)
-    torri = TR.pianifica(h, acqua, evita=evita, densita=op.torri, seed=op.seed)
+    torri = TR.pianifica(h, acqua, evita=evita, densita=op.torri, seed=op.seed, nomi=nomi)
     if torri:
         m = TR.maschera(torri, a.cls.shape, margine=3)
         a.riservato = m if a.riservato is None else (a.riservato | m)
@@ -840,7 +845,8 @@ def _pianifica_torri(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
 
 
 def _pianifica_fortezze(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
-                        muro, tipo_strada, miniere: list, campi, note: list[str]) -> list:
+                        muro, tipo_strada, miniere: list, campi, note: list[str],
+                        nomi: set | None = None) -> list:
     """Fortezze: su un pianoro, lontane da tutto il resto."""
     if op.fortezze <= 0:
         return []
@@ -852,7 +858,8 @@ def _pianifica_fortezze(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
     from scipy.ndimage import binary_dilation as _dil
     evita |= _dil(evita, iterations=10)
     acqua = np.isin(a.cls, M.ACQUA)
-    fortezze = FZ.pianifica(h, acqua, evita=evita, densita=op.fortezze, seed=op.seed)
+    fortezze = FZ.pianifica(h, acqua, evita=evita, densita=op.fortezze, seed=op.seed, nomi=nomi)
+    PN.spiana(fortezze, h, acqua, FZ.F + 3)
     if fortezze:
         m = FZ.maschera(fortezze, a.cls.shape, margine=3)
         a.riservato = m if a.riservato is None else (a.riservato | m)
@@ -863,7 +870,8 @@ def _pianifica_fortezze(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
 
 
 def _pianifica_castelli_rovina(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
-                               muro, tipo_strada, miniere: list, campi, note: list[str]) -> list:
+                               muro, tipo_strada, miniere: list, campi, note: list[str],
+                               nomi: set | None = None) -> list:
     """Castelli in rovina: su un pianoro, lontani da tutto il resto."""
     if op.castelli_rovina <= 0:
         return []
@@ -875,7 +883,8 @@ def _pianifica_castelli_rovina(op: Opzioni, a: Analisi, h: np.ndarray, edifici: 
     from scipy.ndimage import binary_dilation as _dil
     evita |= _dil(evita, iterations=12)
     acqua = np.isin(a.cls, M.ACQUA)
-    castelli = CS.pianifica(h, acqua, evita=evita, densita=op.castelli_rovina, seed=op.seed)
+    castelli = CS.pianifica(h, acqua, evita=evita, densita=op.castelli_rovina, seed=op.seed, nomi=nomi)
+    PN.spiana(castelli, h, acqua, CS.K + 4)
     if castelli:
         m = CS.maschera(castelli, a.cls.shape, margine=3)
         a.riservato = m if a.riservato is None else (a.riservato | m)
@@ -883,6 +892,43 @@ def _pianifica_castelli_rovina(op: Opzioni, a: Analisi, h: np.ndarray, edifici: 
         note.append(f"castelli in rovina: {len(castelli)} a "
                     + ", ".join(f"({c.x - meta}, {c.z - meta})" for c in castelli))
     return castelli
+
+
+def _luoghi_d_avventura(dungeon, torri, fortezze, castelli, isole, avamposti, siti, meta: int) -> tuple:
+    """Dove si gioca, per chiave (tipo, x, z) di gioco, come nei `Luogo`:
+      strutture  (posto del capo (x, z) di mappa o None, forziere dell'incarico (x, y, z) di gioco)
+      sedi       forziere del libro di una storia
+      capi       nome del signore del luogo"""
+    strutture: dict = {}
+    sedi: dict = {}
+    capi: dict = {}
+
+    def metti(tipo, cosa, posto_capo, nome, forziere, libro=None):
+        k = (tipo, cosa.x - meta, cosa.z - meta)
+        (x, y, z), (lx, ly, lz) = forziere[:3], (libro or forziere)[:3]
+        strutture[k] = (posto_capo, (x - meta, y, z - meta))
+        sedi[k] = (lx - meta, ly, lz - meta)
+        if posto_capo is not None and nome:
+            capi[k] = nome
+
+    for d in dungeon:
+        metti("rovina", d, None, "", d.forzieri()[2])
+    for t in torri:
+        metti("torre", t, (t.x, t.z), t.nome, t.forzieri()[1])
+    for fz in fortezze:
+        m = fz.maschio()
+        metti("fortezza", fz, (m.x, m.z), fz.nome, m.forzieri()[1])
+    for cs in castelli:
+        metti("castello", cs, (cs.x, cs.z), cs.capo, cs.forzieri()[5], cs.forzieri()[6])
+    for isl in isole:
+        metti("isola", isl, None, "", isl.forzieri()[0])
+    for av in avamposti:
+        if av.tipo == "campo":
+            metti("accampamento", av, None, "", (av.x + AP.FORZIERE_CAMPO[0], av.y, av.z + AP.FORZIERE_CAMPO[1]))
+    for s in siti:
+        if s.tipo in LU.TIPI_AVVENTURA:
+            metti(s.tipo, s, (s.x, s.z) if SI.ha_capo(s) else None, s.extra.get("capo", ""), SI.disegna(s).forzieri[0])
+    return strutture, sedi, capi
 
 
 def _pianifica_avamposti(op: Opzioni, a: Analisi, h: np.ndarray, edifici: list,
@@ -1563,18 +1609,19 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
         protetto |= DG.maschera(dungeon, a.cls.shape, margine=1)
 
     avanza(0.702, "castelli in rovina")
+    nomi: set = set()                    # di luoghi e persone: in tutto il mondo non se ne ripete uno
     castelli_rovina = _pianifica_castelli_rovina(op, a, h, edifici, muro, tipo_strada, miniere,
-                                                 campi, note)
+                                                 campi, note, nomi)
     if castelli_rovina:
         protetto |= CS.maschera(castelli_rovina, a.cls.shape, margine=1)
 
     avanza(0.703, "fortezze")
-    fortezze = _pianifica_fortezze(op, a, h, edifici, muro, tipo_strada, miniere, campi, note)
+    fortezze = _pianifica_fortezze(op, a, h, edifici, muro, tipo_strada, miniere, campi, note, nomi)
     if fortezze:
         protetto |= FZ.maschera(fortezze, a.cls.shape, margine=1)
 
     avanza(0.705, "torri")
-    torri = _pianifica_torri(op, a, h, edifici, muro, tipo_strada, miniere, campi, note)
+    torri = _pianifica_torri(op, a, h, edifici, muro, tipo_strada, miniere, campi, note, nomi)
     if torri:
         protetto |= TR.maschera(torri, a.cls.shape, margine=1)
 
@@ -1677,7 +1724,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
         else:
             ferrovia = None
     if op.siti > 0 or ferrovia is not None:
-        siti_l = (SI.pianifica(cls_piano, h, LIVELLO_MARE, protetto, citta, densita=op.siti, seed=op.seed)
+        siti_l = (SI.pianifica(cls_piano, h, LIVELLO_MARE, protetto, citta, densita=op.siti, seed=op.seed, nomi=nomi)
                   if op.siti > 0 else [])
         if ferrovia is not None:
             siti_l = siti_l + ferrovia.stazioni
@@ -1696,45 +1743,50 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
                 conteggio[s_.tipo] = conteggio.get(s_.tipo, 0) + 1
             note.append("luoghi da scoprire: " + ", ".join(f"{k} {v}" for k, v in conteggio.items()))
 
-    # LUOGHI. Nomi, cartelli e la catena di indizi, a pianificazione finita
+    # LUOGHI. Nomi, pericolo e storie, a pianificazione finita
     meta_l = op.lato // 2
     luoghi = LU.raccogli(citta, miniere, dungeon, torri, avamposti, meta_l, seed=op.seed,
                          fortezze=fortezze, castelli=castelli_rovina, isole=isole,
-                         nomi_citta=nomi_citta)
+                         nomi_citta=nomi_citta, nomi=nomi)
     if ferrovia is not None:
         nomi_c = {(l_.x + meta_l, l_.z + meta_l): l_.nome for l_ in luoghi if l_.tipo == "citta"}
         for s_ in ferrovia.stazioni:
             s_.nome = "Stazione di " + nomi_c.get(s_.extra.get("citta"), "la Piana")
     luoghi = luoghi + SI.luoghi(siti_l, meta_l)
+    CI.misura(luoghi)
+    strutture, sedi, nomi_capi = _luoghi_d_avventura(dungeon, torri, fortezze, castelli_rovina, isole, avamposti,
+                                                     siti_l, meta_l)
+
+    # STORIE. Prendono i finali migliori; il resto va agli incarichi.
+    saga = RA.Saga()
+    if op.incarichi and citta:
+        saga = RA.pianifica(luoghi, strutture, nomi_capi, seed=op.seed, usati=nomi)
+    if op.sottosopra and op.siti > 0 and saga.partenza is not None:
+        da = saga.ancora()
+        varco = SI.pianifica_varco(h, protetto | np.isin(cls_piano, M.ACQUA), (da.x + meta_l, da.z + meta_l), op.seed)
+        if varco is not None:
+            siti_l = siti_l + [varco]
+            protetto = protetto | SI.maschera([varco], a.cls.shape, margine=2)
+            if alberi:
+                tieni = ~SI.maschera([varco], a.cls.shape, margine=4)[alberi["z"], alberi["x"]]
+                if not tieni.all():
+                    alberi = {k: v[tieni] for k, v in alberi.items()}
+                    indice = V.indice_per_chunk(alberi, op.lato) if alberi else {}
+            luoghi = luoghi + SI.luoghi([varco], meta_l)
+            RA.apri_varco(saga, luoghi[-1], [l_ for l_ in luoghi if l_.tipo == "portale"])
+    if saga.storie:
+        note.append(f"storie: {len(saga.storie)}, tappe {sum(len(s_.tappe) for s_ in saga.storie)}, "
+                    f"gemme della Corona {saga.gemme}, il re: {saga.re or 'nessuno'}, varco: "
+                    + (f"({saga.varco.x}, {saga.varco.z})" if saga.varco is not None else "nessuno"))
 
     # INCARICHI. Prima dei combattenti: il capo deve sapere che porta un trofeo.
     incarichi: list = []
     if op.incarichi and citta:
-        strutture: dict = {}
-        for d in dungeon:
-            x, y, z, _ = d.forzieri()[2]
-            strutture[("rovina", d.x - meta_l, d.z - meta_l)] = (None, (x - meta_l, y, z - meta_l))
-        for t in torri:
-            strutture[("torre", t.x - meta_l, t.z - meta_l)] = ((t.x, t.z), None)
-        for fz in fortezze:
-            m = fz.maschio()
-            strutture[("fortezza", fz.x - meta_l, fz.z - meta_l)] = ((m.x, m.z), None)
-        for cs in castelli_rovina:
-            x, y, z, _ = cs.forzieri()[5]
-            strutture[("castello", cs.x - meta_l, cs.z - meta_l)] = (
-                (cs.x, cs.z), (x - meta_l, y, z - meta_l))
-        for isl in isole:
-            x, y, z, _ = isl.forzieri()[0]
-            strutture[("isola", isl.x - meta_l, isl.z - meta_l)] = (None, (x - meta_l, y, z - meta_l))
-        for s_ in siti_l:
-            if s_.tipo in LU.TIPI_AVVENTURA:
-                strutture[(s_.tipo, s_.x - meta_l, s_.z - meta_l)] = (
-                    (s_.x, s_.z) if SI.ha_capo(s_) else None, SI.forziere_principale(s_, meta_l))
-        incarichi = IC.pianifica(citta, luoghi, strutture, meta_l, seed=op.seed)
+        incarichi = IC.pianifica(citta, luoghi, strutture, meta_l, seed=op.seed, esclusi=saga.luoghi_usati(), nomi=nomi)
         if incarichi:
             note.append(f"incarichi: {len(incarichi)} (" + ", ".join(
                 f"{i.committente} -> {i.meta}" for i in incarichi) + ")")
-    trofei = IC.trofei(incarichi)
+    trofei = {**IC.trofei(incarichi), **RA.trofei(saga, strutture)}
     if siti_l:
         abitanti = abitanti + SI.creature(siti_l, trofei) + SI.carrelli(siti_l, meta_l)
 
@@ -1764,78 +1816,45 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
     cartelli = LU.cartelli(dungeon, torri, miniere, luoghi, meta_l, fortezze, castelli_rovina)
     if tipo_strada is not None:
         cartelli = cartelli + LU.cartelli_bivi(tipo_strada > 0, luoghi, meta_l)
-    ind = LU.indizi(luoghi)
-    libri: dict = {}
-    sedi: dict = {}           # (tipo, x, z) del luogo -> forziere col libro, per le mappe
-    for d in dungeon:
-        libro = ind["tappe"].get(("rovina", d.x - meta_l, d.z - meta_l))
-        x, y, z, _ = d.forzieri()[2]
-        sedi[("rovina", d.x - meta_l, d.z - meta_l)] = (x - meta_l, y, z - meta_l)
-        if libro is not None:
-            libri[(x - meta_l, y, z - meta_l)] = libro
-    for t in torri:
-        libro = ind["tappe"].get(("torre", t.x - meta_l, t.z - meta_l))
-        x, y, z, _ = t.forzieri()[1]
-        sedi[("torre", t.x - meta_l, t.z - meta_l)] = (x - meta_l, y, z - meta_l)
-        if libro is not None:
-            libri[(x - meta_l, y, z - meta_l)] = libro
-    for fz in fortezze:
-        libro = ind["tappe"].get(("fortezza", fz.x - meta_l, fz.z - meta_l))
-        x, y, z, _ = fz.maschio().forzieri()[1]
-        sedi[("fortezza", fz.x - meta_l, fz.z - meta_l)] = (x - meta_l, y, z - meta_l)
-        if libro is not None:
-            libri[(x - meta_l, y, z - meta_l)] = libro
-    for cs in castelli_rovina:
-        libro = ind["tappe"].get(("castello", cs.x - meta_l, cs.z - meta_l))
-        x, y, z, _ = cs.forzieri()[6]
-        sedi[("castello", cs.x - meta_l, cs.z - meta_l)] = (x - meta_l, y, z - meta_l)
-        if libro is not None:
-            libri[(x - meta_l, y, z - meta_l)] = libro
-    for isl in isole:
-        libro = ind["tappe"].get(("isola", isl.x - meta_l, isl.z - meta_l))
-        x, y, z, _ = isl.forzieri()[0]
-        sedi[("isola", isl.x - meta_l, isl.z - meta_l)] = (x - meta_l, y, z - meta_l)
-        if libro is not None:
-            libri[(x - meta_l, y, z - meta_l)] = libro
-    for s_ in siti_l:
-        if s_.tipo in LU.TIPI_AVVENTURA:
-            pos = SI.forziere_principale(s_, meta_l)
-            sedi[(s_.tipo, s_.x - meta_l, s_.z - meta_l)] = pos
-            libro = ind["tappe"].get((s_.tipo, s_.x - meta_l, s_.z - meta_l))
-            if libro is not None:
-                libri[pos] = libro
+    libri: dict = RA.libri_nei_forzieri(saga, sedi)
     libri.update(SI.libri_pellegrini(siti_l, meta_l))
-    mappe_tesoro = MP.pianifica(luoghi, sedi, meta_l)
+    mappe_tesoro = MP.pianifica(saga.coppie(), sedi)
     oggetti_forzieri = IC.oggetti_forziere(incarichi)
+    for dove, premi in RA.premi_nei_forzieri(saga, sedi).items():
+        oggetti_forzieri.setdefault(dove, []).extend(premi)
     for m in mappe_tesoro:
         oggetti_forzieri.setdefault(m["chiave"], []).append(m["oggetto"])
     if mappe_tesoro:
         note.append(f"mappe del tesoro: {len(mappe_tesoro)}")
+    # in qualche casa della citta' di partenza c'e' gia' il libro da cui comincia tutto
     libro_citta = None
-    if ind["inizio"] is not None:
-        c0, libro0 = ind["inizio"]
+    libro0 = saga.prologo or (saga.storie[0].libri[0] if saga.storie else None)
+    if libro0 is not None:
+        c0 = saga.partenza
         raggio0 = next((c.raggio for c in citta if c.x - meta_l == c0.x and c.z - meta_l == c0.z), 30)
         libro_citta = (c0.x, c0.z, raggio0, libro0)
     abitanti = LU.offerte_bottega(abitanti, luoghi, meta_l)
     commissioni: list = []
     if op.incarichi and citta:
-        committenti = IC.abitanti(incarichi, tipo_strada, h, citta, meta_l, seed=op.seed) if incarichi else []
+        occupati: set = set()
+        narratori = RA.abitanti(saga, tipo_strada, h, citta, meta_l, occupati, seed=op.seed)
+        committenti = IC.abitanti(incarichi, tipo_strada, h, citta, meta_l, seed=op.seed, occupati=occupati)
         per_nome, consegne_l = IC.consegne(incarichi, luoghi, seed=op.seed)
         committenti = IC.aggiungi_consegne(committenti, per_nome)
         if consegne_l:
             note.append(f"consegne fra citta': {len(consegne_l)}")
-        occupati = {(int(a.x), int(a.z)) for a in committenti}
-        commissioni = CM.pianifica(citta, luoghi, tipo_strada, h, meta_l, occupati, seed=op.seed)
+        commissioni = CM.pianifica(citta, luoghi, tipo_strada, h, meta_l, occupati, seed=op.seed, nomi=nomi)
         pattuglie = CM.guardie(citta, tipo_strada, h, seed=op.seed)
         if pattuglie:
             note.append(f"golem di pattuglia: {len(pattuglie)}")
-        abitanti = abitanti + committenti + commissioni + pattuglie
+        abitanti = abitanti + narratori + committenti + commissioni + pattuglie
         if commissioni:
             note.append(f"commissioni dei popolani: {len(commissioni)} abitanti, "
                         f"{sum(len(a.offerte) for a in commissioni)} richieste")
+    abitanti = CI.arma_capi(abitanti, luoghi, meta_l, (saga.ultimo.x, saga.ultimo.z) if saga.ultimo is not None else None)
     if luoghi:
         note.append(f"luoghi con nome: {len(luoghi)}, cartelli: {len(cartelli)}, "
-                    f"libri di indizi: {len(libri) + (1 if libro_citta else 0)}")
+                    f"libri nei forzieri: {len(libri) + (1 if libro_citta else 0)}")
 
     avanza(1.0, "pianificazione completata")
     return Piano(h=h, edifici=edifici, indice_edifici=indice_ed,
@@ -1851,7 +1870,7 @@ def pianifica(op: Opzioni, a: Analisi, avanza: Avanzamento = _nulla) -> Piano:
                  indice_caverne=SS.indice_per_chunk(caverne) if caverne["x"].size else {},
                  miniere=miniere,
                  indice_miniere=MI.indice_per_chunk(miniere) if miniere else {},
-                 luoghi=luoghi, cartelli=cartelli, libri=libri, libro_citta=libro_citta,
+                 luoghi=luoghi, cartelli=cartelli, libri=libri, libro_citta=libro_citta, saga=saga,
                  incarichi=incarichi, consegne=consegne_l if (op.incarichi and citta) else [], oggetti_incarico=oggetti_forzieri, mappe=mappe_tesoro,
                  commissioni=commissioni,
                  castelli_rovina=castelli_rovina,
@@ -3420,6 +3439,7 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
         cat_staz = TM.Catalogo([modello_staz], m) if modello_staz is not None else None
         tav_fe = FE.blocchi_rotaia(m) if piano.ferrovia is not None else None
         sp_specchio = SP.Specchio(m, op.decadimento, op.seed) if op.sottosopra else None
+        varchi = [s_ for s_ in piano.siti if s_.tipo == "varco"]
         sp_bio = (sp_specchio.biomi(None, B.BIOMI) if sp_specchio is not None and a.biomi is not None
                   else None)
         tav_av = AP.Tavolozza(m) if piano.avamposti else None
@@ -3670,6 +3690,8 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
             if sp_specchio is not None:
                 # IL SOTTOSOPRA: gli stessi blocchi, con i materiali del Nether, nello stesso punto
                 blocchi_n = sp_specchio.specchia(blocchi, SP.variante_chunk(cx, cz), cx, cz)
+                for s_ in varchi:
+                    SI.apri_varco(blocchi_n, s_, m, ox, oz, -64, meta)
                 bio_n = sp_bio[fetta(a.biomi, sx, sz)] if a.biomi is not None else None
                 be_n = [SP.specchia_be(copy.deepcopy(b_)) for b_ in (bauli_c or [])]
                 m.scrivi_chunk(cx, cz, blocchi_n, biomi=bio_n, bauli=be_n, dimensione=NETHER)
@@ -3745,7 +3767,8 @@ def passaggi_finali(op: Opzioni, piano: Piano, fuori: dict) -> dict:
 
     if piano.luoghi:
         md, _ = LU.scrivi_elenco(piano.luoghi, op.uscita, op.nome if hasattr(op, "nome") else "",
-                                 extra_md=IC.sezione_elenco(piano.incarichi, piano.consegne) + CM.sezione_elenco(piano.commissioni)
+                                 extra_md=(RA.sezione_elenco(piano.saga) if piano.saga is not None else "")
+                                 + IC.sezione_elenco(piano.incarichi, piano.consegne) + CM.sezione_elenco(piano.commissioni)
                                  + fuori.get("dimensioni_md", ""))
         fuori["luoghi"] = md
 

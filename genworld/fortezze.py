@@ -15,6 +15,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from . import nomi as NM
+from . import pianori as PI
 from . import torri as TR
 
 F = 14                       # mezzo lato della cinta (29 x 29)
@@ -22,6 +24,7 @@ ALTEZZA_MURA = 7             # la cinta sale di sette blocchi: il cammino sta in
 ALTEZZA_TORRE_ANGOLO = 12    # le torri d'angolo, due piani e il tetto
 CENTRO_MASCHIO = -5          # il maschio sta qui, sull'asse (v = 0)
 RILIEVO_MASSIMO = 4
+RILIEVO_DA_SPIANARE = 10     # fin qui il terreno si spiana (vedi `pianori.py`)
 DISTANZA_FRA_FORTEZZE = 320
 CORTILE = 12                 # mezzo lato del cortile interno
 TORRI_CON_CASSA = ((1, 1), (-1, -1))   # le torri d'angolo con la cassa di guarnigione (Fase 7)
@@ -44,6 +47,7 @@ class Fortezza:
     specie: str = "vindicatore"
     nome: str = "Barone Rotger"
     seme: int = 0
+    da_spianare: bool = False   # il terreno sotto era mosso: va portato a `ys`
 
     def punto(self, u: int, v: int) -> tuple[int, int]:
         return (self.x + self.dx * u - self.dz * v, self.z + self.dz * u + self.dx * v)
@@ -76,37 +80,44 @@ class Fortezza:
 # --------------------------------------------------------------------------
 
 def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None = None,
-              densita: float = 1.0, seed: int = 0, celle_per: int = 385_000) -> list[Fortezza]:
-    """Siti su un pianoro asciutto (rilievo <= 4 su 35 x 35), lontani da tutto."""
+              densita: float = 1.0, seed: int = 0, celle_per: int = 300_000,
+              nomi: set | None = None) -> list[Fortezza]:
+    """Una ogni `celle_per` celle di TERRA: prima sui pianori (rilievo <= 4 su 35 x 35), poi sul terreno mosso che chi
+    chiama spiana con `pianori.spiana`. Lontane da tutto."""
     H, W = altezze.shape
     rng = np.random.default_rng(seed + 505)
-    quanti = int(max(0, round(H * W / celle_per * densita)))
-    fuori: list[Fortezza] = []
-    liberi = list(NOMI_FORTEZZA)
-    tentativi, limite = 0, quanti * 120 + 120
+    nomi = set() if nomi is None else nomi
+    quanti = int(max(0, round(int((~acqua).sum()) / celle_per * densita)))
     r = F + 3
-    while len(fuori) < quanti and tentativi < limite:
-        tentativi += 1
-        x = int(rng.integers(r + 6, W - r - 6))
-        z = int(rng.integers(r + 6, H - r - 6))
-        if any((f.x - x) ** 2 + (f.z - z) ** 2 < DISTANZA_FRA_FORTEZZE ** 2 for f in fuori):
-            continue
+    m = r + 6
+    if quanti == 0 or min(H, W) <= 2 * m:
+        return []
+    ril = PI.rilievo(altezze, r)
+    ok = PI.libere(acqua if evita is None else acqua | evita, r)
+    ok &= (altezze >= 64) & (altezze <= 222)
+    ok[:m] = ok[-m:] = False
+    ok[:, :m] = ok[:, -m:] = False
+
+    def prova(x: int, z: int):
         quadro = altezze[z - r:z + r + 1, x - r:x + r + 1]
-        if int(quadro.max() - quadro.min()) > RILIEVO_MASSIMO:
-            continue
-        ys = int(quadro.max())
+        mosso = int(ril[z, x]) > RILIEVO_MASSIMO
+        ys = int(np.median(quadro) if mosso else quadro.max())
         if ys < 64 or ys + 24 > 250:
-            continue
-        if acqua[z - r:z + r + 1, x - r:x + r + 1].any():
-            continue
-        if evita is not None and evita[z - r:z + r + 1, x - r:x + r + 1].any():
-            continue
+            return None
         dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[int(rng.integers(0, 4))]
-        nome = liberi.pop(int(rng.integers(0, len(liberi)))) if liberi else \
-            f"{NOMI_FORTEZZA[int(rng.integers(0, len(NOMI_FORTEZZA)))]} il {int(rng.integers(2, 9))}°"
-        fuori.append(Fortezza(x=x, z=z, ys=ys, dx=dx, dz=dz,
-                              specie=CAPO_PER_ZONA[int(rng.integers(0, len(CAPO_PER_ZONA)))],
-                              nome=nome, seme=int(rng.integers(0, 2 ** 31 - 1))))
+        return Fortezza(x=x, z=z, ys=ys, dx=dx, dz=dz, da_spianare=mosso)
+
+    fuori = PI.piazza(rng, ok & (ril <= RILIEVO_MASSIMO), quanti, DISTANZA_FRA_FORTEZZE, prova)
+    if len(fuori) < quanti:
+        asciutto = PI.libere(acqua, r + PI.FASCIA + 2)
+        if evita is not None:
+            asciutto &= PI.libere(evita, r + 6)
+        fuori += PI.piazza(rng, ok & asciutto & (ril > RILIEVO_MASSIMO) & (ril <= RILIEVO_DA_SPIANARE),
+                           quanti - len(fuori), DISTANZA_FRA_FORTEZZE, prova, gia=[(f.x, f.z) for f in fuori])
+    for f in fuori:
+        f.nome = NM.nobile(rng, nomi, NOMI_FORTEZZA)
+        f.specie = CAPO_PER_ZONA[int(rng.integers(0, len(CAPO_PER_ZONA)))]
+        f.seme = int(rng.integers(0, 2 ** 31 - 1))
     return fuori
 
 

@@ -1,19 +1,19 @@
 """Incarichi: un committente per citta', con una missione verso un luogo d'avventura.
 
-In ogni citta' vive un abitante con un nome (il committente). Per un smeraldo
-vende un libro che racconta l'incarico; chi gli porta l'oggetto della missione
-riceve la ricompensa. Tre tipi, scelti dal luogo:
+In ogni citta' vive un abitante con un nome (il committente). Per uno smeraldo vende un libro che racconta l'incarico;
+chi gli porta l'oggetto della missione riceve la ricompensa. Quattro tipi, scelti dal luogo:
 
-  uccidi   - il capo di una torre, una fortezza o un castello lascia cadere un
-             sigillo (nella mano libera, probabilita' 1);
-  recupera - una reliquia sta nel forziere del tesoro di una cripta;
-  salva    - la lettera di un prigioniero sta nel forziere di una cella del castello.
+  uccidi   - il capo del luogo lascia cadere un sigillo (nella mano libera, probabilita' 1);
+  recupera - una reliquia sta nel forziere del tesoro;
+  salva    - la lettera di un prigioniero sta in un forziere del campo o della cella del castello;
+  indaga   - gli appunti di chi c'e' stato prima stanno nel forziere.
 
-L'oggetto ha un nome, una descrizione e un'etichetta `custom_data`: e' questa che
-il villager riconosce nello scambio, quindi un lingotto d'oro qualunque non vale.
+Vicino alla citta' di partenza gli incarichi sono facili, lontano sono duri, e la paga segue il pericolo (`cimeli.py`).
+Un tipo di luogo gia' dato a tanti costa di piu' a chi sceglie dopo: cosi' si gira per tutti.
 
-Tutto e' deterministico sul seme: stessa mappa, stessi incarichi. Le coordinate
-dei luoghi sono quelle di GIOCO (mappa - meta), come in `luoghi.py`.
+L'oggetto ha un nome, una descrizione e un'etichetta `custom_data`: e' questa che il villager riconosce nello scambio,
+quindi un lingotto d'oro qualunque non vale. Tutto e' deterministico sul seme. Le coordinate dei luoghi sono quelle di
+GIOCO (mappa - meta), come in `luoghi.py`.
 """
 from __future__ import annotations
 
@@ -21,24 +21,31 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import cimeli as CI
 from . import luoghi as LU
+from . import nomi as NM
 
-NOMI = ("Mastro Ottone", "Dama Berenice", "Frate Anselmo", "Notaio Corvino", "Ser Lamberto",
-        "Madonna Isotta", "Mastro Gervasio", "Cancelliere Orsino", "Dama Fiammetta",
-        "Podesta' Tebaldo", "Scriba Almerico", "Madonna Clotilde")
+# cosa si chiede in ogni tipo di luogo (il castello, se non e' gia' il finale di una storia, puo' anche essere `salva`)
+COSA = {"rovina": "recupera", "isola": "recupera", "labirinto": "recupera", "grotta": "recupera", "relitto": "recupera",
+        "rovine_sommerse": "recupera", "piramide": "recupera", "tempio_giungla": "recupera", "accampamento": "salva",
+        "segnale": "indaga", "stonehenge": "indaga"}
+PESO_PERICOLO = 120              # quanti blocchi di strada vale un grado di pericolo fuori posto
+PESO_TIPO = 40                   # e quanti ogni incarico gia' dato nello stesso tipo di luogo
+CONSEGNE_IN_ARRIVO = 2           # lettere che un committente aspetta al massimo
 
 # id dell'oggetto, titolo del libro, come si chiama l'oggetto
 OGGETTO = {
-    "uccidi": ("gold_ingot", "Sigillo di {meta}"),
-    "recupera": ("amethyst_shard", "Reliquia di {meta}"),
-    "salva": ("paper", "Lettera del prigioniero di {meta}"),
+    "uccidi": ("gold_ingot", "Sigillo {di_meta}"),
+    "recupera": ("amethyst_shard", "Reliquia {di_meta}"),
+    "salva": ("paper", "Lettera del prigioniero {di_meta}"),
+    "indaga": ("paper", "Appunti trovati {a_meta}"),
 }
 
 
 @dataclass
 class Incarico:
     uid: str
-    tipo: str                       # uccidi | recupera | salva
+    tipo: str                       # uccidi | recupera | salva | indaga
     citta: str
     committente: str
     x: int                          # dove sta il committente (gioco)
@@ -55,76 +62,65 @@ class Incarico:
 
 def _spec(tipo: str, uid: str, meta: str, citta: str) -> dict:
     id_, titolo = OGGETTO[tipo]
-    lore = {"uccidi": [f"Strappato al signore di {meta}.", f"Portalo a chi lo attende a {citta}."],
-            "recupera": [f"Custodita nelle profondita' di {meta}.", f"La aspettano a {citta}."],
-            "salva": [f"Scritta in fretta, nelle celle di {meta}.", f"Va consegnata a {citta}."]}[tipo]
-    return {"id": id_, "nome": titolo.format(meta=meta)[:48], "lore": lore, "uid": uid}
-
-
-def _ricompensa(dist: int, lontano: bool) -> tuple:
-    if lontano or dist > 300:
-        return ("diamond", 3 + min(5, dist // 150))
-    return ("emerald", 12 + min(28, dist // 20))
+    lore = {"uccidi": [f"Strappato al signore {NM.con('di', meta)}.", f"Portalo a chi lo attende a {citta}."],
+            "recupera": [f"Custodita {NM.con('a', meta)}.", f"La aspettano a {citta}."],
+            "salva": [f"Scritta in fretta, {NM.con('a', meta)}.", f"Va consegnata a {citta}."],
+            "indaga": [f"Chi li ha scritti e' passato {NM.con('da', meta)}.", f"Li vogliono leggere a {citta}."]}[tipo]
+    return {"id": id_, "nome": titolo.format(di_meta=NM.con("di", meta), a_meta=NM.con("a", meta))[:60], "lore": lore, "uid": uid}
 
 
 def _pagine(tipo: str, nome: str, citta: str, l: LU.Luogo, qui: LU.Luogo, ogg: str) -> tuple:
-    dove = f"{l.nome}, {LU._passi(qui, l)} da {citta}."
+    dove = f"{NM.con('', l.nome)}, {LU._passi(qui, l)} da {citta}."
     corpo = {
-        "uccidi": (f"Il signore di {l.nome} tiene in ostaggio la nostra pace.",
+        "uccidi": (f"Il signore {NM.con('di', l.nome)} tiene in ostaggio la nostra pace.",
                    f"Portami '{ogg}': lo porta addosso. Ti paghero' bene."),
-        "recupera": (f"In fondo alle cripte di {l.nome} giace qualcosa che ci appartiene.",
-                     f"Riportami '{ogg}' dal forziere piu' profondo."),
-        "salva": (f"Un nostro uomo marcisce in una cella di {l.nome}.",
+        "recupera": (f"{NM.maiuscola(NM.con('a', l.nome))} giace qualcosa che ci appartiene.",
+                     f"Riportami '{ogg}' dal forziere del tesoro."),
+        "salva": (f"Un nostro uomo e' prigioniero {NM.con('a', l.nome)}.",
                   f"Cercalo e portami '{ogg}': la sua lettera dira' dove e' stato venduto."),
+        "indaga": (f"Chi passa {NM.con('da', l.nome)} racconta cose che non tornano.",
+                   f"Guarda nel forziere e portami '{ogg}': voglio leggere con i miei occhi."),
     }[tipo]
-    return (f"{nome}, {citta}.", f"Il luogo e' {dove}", *corpo, "La ricompensa e' tua alla consegna.")
+    return (f"{nome}, {citta}.", f"Il luogo e' {dove}", *corpo, CI.avviso(l), "La ricompensa e' tua alla consegna.")
 
 
-def pianifica(citta: list, luoghi: list, strutture: dict, meta: int,
-              seed: int = 0) -> list[Incarico]:
-    """`citta`: oggetti Citta (x, z di mappa); `luoghi`: la lista di `LU.raccogli`;
-    `strutture`: {(tipo, x, z): (chiave_capo | None, forziere | None)} dove tipo/x/z sono
-    quelli del Luogo (coordinate di gioco). Dà a ogni citta' il luogo d'avventura
-    libero piu' vicino; se i luoghi finiscono, ne riusa il piu' vicino senza trofeo."""
+def pianifica(citta: list, luoghi: list, strutture: dict, meta: int, seed: int = 0,
+              esclusi: set | frozenset = frozenset(), nomi: set | None = None) -> list[Incarico]:
+    """`citta`: oggetti Citta (x, z di mappa); `luoghi`: la lista di `LU.raccogli`, col pericolo gia' misurato;
+    `strutture`: {(tipo, x, z): (chiave_capo | None, forziere | None)} dove tipo/x/z sono quelli del Luogo (coordinate
+    di gioco); `esclusi`: le chiavi dei luoghi gia' presi dalle storie. Un luogo serve a un incarico solo; se i luoghi
+    finiscono, le citta' piu' lontane restano senza."""
     rng = np.random.default_rng(seed + 5454)
-    mete = [l for l in luoghi if l.tipo in LU.TIPI_AVVENTURA and (l.tipo, l.x, l.z) in strutture]
+    nomi = set() if nomi is None else nomi
+    liberi = [l for l in luoghi if l.tipo in LU.TIPI_AVVENTURA and (l.tipo, l.x, l.z) in strutture
+              and (l.tipo, l.x, l.z) not in esclusi]
     cl = {(l.x, l.z): l for l in luoghi if l.tipo == "citta"}
-    usate: set = set()
-    nomi_usati: set = set()
+    partenza = LU.citta_di_partenza(luoghi)
+    giro = [(c, cl[(c.x - meta, c.z - meta)]) for c in citta if (c.x - meta, c.z - meta) in cl]
+    giro.sort(key=lambda v: (LU.distanza(partenza, v[1]), v[1].x, v[1].z))       # chi e' vicino sceglie per primo
+    lontano = max([LU.distanza(partenza, q) for _, q in giro] or [1]) or 1
+    dati: dict = {}
     fuori: list[Incarico] = []
-    for c in citta:
-        qui = cl.get((c.x - meta, c.z - meta))
-        if qui is None or not mete:
-            continue
-        liberi = [l for l in mete if (l.tipo, l.x, l.z) not in usate]
+    for c, qui in giro:
         if not liberi:
             break
-        l = min(liberi, key=lambda m: LU.distanza(qui, m))
-        usate.add((l.tipo, l.x, l.z))
+        atteso = 1 + (CI.MASSIMO - 1) * LU.distanza(partenza, qui) / lontano
+        l = min(liberi, key=lambda m: (LU.distanza(qui, m) + PESO_PERICOLO * abs(max(1, m.pericolo) - atteso)
+                                       + PESO_TIPO * dati.get(m.tipo, 0), m.x, m.z))
+        liberi.remove(l)
+        dati[l.tipo] = dati.get(l.tipo, 0) + 1
         capo, forziere = strutture[(l.tipo, l.x, l.z)]
-        if l.tipo in ("rovina", "isola", "labirinto", "grotta"):
-            tipo = "recupera"
-        elif l.tipo == "castello" and forziere is not None and rng.random() < 0.5:
+        tipo = COSA.get(l.tipo, "uccidi")
+        if l.tipo == "castello" and forziere is not None and rng.random() < 0.5:
             tipo = "salva"
-        else:
-            tipo = "uccidi"
-        dist = LU.distanza(qui, l)
         uid = f"inc{len(fuori) + 1}_{abs(c.x * 31 + c.z) % 9973}"
         spec = _spec(tipo, uid, l.nome, qui.nome)
-        scelte = [n for n in NOMI if n not in nomi_usati] or list(NOMI)
-        nome = scelte[int(rng.integers(len(scelte)))]
-        nomi_usati.add(nome)
-        if tipo == "uccidi":
-            chiave = capo
-        else:
-            chiave = forziere
+        nome = NM.notabile(rng, nomi)
+        chiave = capo if tipo == "uccidi" else forziere
         fuori.append(Incarico(
-            uid=uid, tipo=tipo, citta=qui.nome, committente=nome,
-            x=0, z=0, meta=l.nome, meta_tipo=l.tipo, mx=l.x, mz=l.z, oggetto=spec,
-            ricompensa=_ricompensa(dist, l.tipo in ("castello", "fortezza")),
-            chiave=tuple(chiave) if chiave else (),
-            pagine=_pagine(tipo, nome, qui.nome, l, qui, spec["nome"])))
-        fuori[-1].x, fuori[-1].z = qui.x, qui.z
+            uid=uid, tipo=tipo, citta=qui.nome, committente=nome, x=qui.x, z=qui.z, meta=l.nome, meta_tipo=l.tipo,
+            mx=l.x, mz=l.z, oggetto=spec, ricompensa=CI.premio(max(1, l.pericolo), LU.distanza(qui, l)),
+            chiave=tuple(chiave) if chiave else (), pagine=_pagine(tipo, nome, qui.nome, l, qui, spec["nome"])))
     return fuori
 
 
@@ -157,20 +153,21 @@ def offerte(i: Incarico) -> tuple:
 
 def consegne(incarichi: list[Incarico], luoghi: list, seed: int = 0) -> dict:
     """Le CONSEGNE: una lettera sigillata da portare dal committente di una citta' a
-    quello di un'altra (la piu' vicina con un committente). Il primo la da' per uno
+    quello di un'altra (la piu' vicina che ne aspetta meno di due). Il primo la da' per uno
     smeraldo (un pegno), il secondo la prende e paga: piu' la strada e' lunga, piu'
     paga. Ritorna {nome del committente: (scambi da aggiungere,)} e la lista delle
     consegne (dict con da, a, uid, ricompensa)."""
-    from . import luoghi as LU
     per_nome: dict[str, list] = {}
     elenco: list[dict] = []
-    citta = {i.citta: i for i in incarichi}
+    in_arrivo: dict[str, int] = {}
     for n, a in enumerate(incarichi):
-        altri = [b for b in incarichi if b.citta != a.citta]
+        altri = [b for b in incarichi
+                 if b is not a and in_arrivo.get(b.committente, 0) < CONSEGNE_IN_ARRIVO]
         if not altri:
             continue
         la = LU.Luogo(a.citta, "citta", a.x, a.z)
         b = min(altri, key=lambda q: LU.distanza(la, LU.Luogo(q.citta, "citta", q.x, q.z)))
+        in_arrivo[b.committente] = in_arrivo.get(b.committente, 0) + 1
         dist = LU.distanza(la, LU.Luogo(b.citta, "citta", b.x, b.z))
         uid = f"cons{n + 1}_{abs(a.x * 17 + a.z) % 9973}"
         ricompensa = min(40, 8 + dist // 25)
@@ -196,27 +193,41 @@ def aggiungi_consegne(committenti: list, per_nome: dict) -> list:
             for c in committenti]
 
 
-def abitanti(incarichi: list[Incarico], strade, altezze, citta: list, meta: int, seed: int = 0) -> list:
-    """Un committente per incarico, su una strada fra 4 e 9 blocchi dalla piazza.
-    `strade`: array (tipo_strada) o None; `altezze`: h. Coordinate di mappa."""
+def posto_in_piazza(strade, piazza: tuple, occupati: set) -> tuple | None:
+    """Una cella di strada (x, z) a 4-9 blocchi dalla piazza (z, x), lontana almeno due da chi c'e' gia'; se li' e' pieno
+    si guarda piu' largo, fino a 18. La aggiunge a `occupati`."""
+    H, W = strade.shape
+    pz, px = piazza
+    r = 18
+    z0, z1, x0, x1 = max(0, pz - r), min(H, pz + r + 1), max(0, px - r), min(W, px + r + 1)
+    zz, xx = np.nonzero(strade[z0:z1, x0:x1] > 0)
+    zz, xx = zz + z0, xx + x0
+    d = (zz - pz) ** 2 + (xx - px) ** 2
+    # prima l'anello comodo (dal suo mezzo), poi il resto dal piu' vicino all'anello
+    for k in np.argsort(np.abs(np.sqrt(d) - 6.5), kind="stable"):
+        x, z = int(xx[k]), int(zz[k])
+        if all((x + dx, z + dz) not in occupati for dx in (-1, 0, 1) for dz in (-1, 0, 1)):
+            occupati.add((x, z))
+            return x, z
+    return None
+
+
+def abitanti(incarichi: list[Incarico], strade, altezze, citta: list, meta: int, seed: int = 0,
+             occupati: set | None = None) -> list:
+    """Un committente per incarico, in piazza. `strade`: array (tipo_strada) o None; `altezze`: h; `occupati`: le celle
+    gia' prese (si aggiorna). Coordinate di mappa."""
     from .entita import Abitante
     fuori = []
     if strade is None:
         return fuori
-    H, W = strade.shape
+    occupati = set() if occupati is None else occupati
+    per_posto = {(c.x - meta, c.z - meta): c for c in citta}
     for n, i in enumerate(incarichi):
-        c = next((c for c in citta if c.x - meta == i.x and c.z - meta == i.z), None)
-        if c is None:
+        c = per_posto.get((i.x, i.z))
+        p = posto_in_piazza(strade, c.piazza, occupati) if c is not None else None
+        if p is None:
             continue
-        pz, px = c.piazza
-        z0, z1, x0, x1 = max(0, pz - 9), min(H, pz + 10), max(0, px - 9), min(W, px + 10)
-        zz, xx = np.nonzero(strade[z0:z1, x0:x1] > 0)
-        if zz.size == 0:
-            continue
-        d = (zz + z0 - pz) ** 2 + (xx + x0 - px) ** 2
-        ok = np.nonzero((d >= 16) & (d <= 81))[0]
-        k = int(ok[len(ok) // 2]) if ok.size else int(np.argmin(d))
-        z, x = int(zz[k]) + z0, int(xx[k]) + x0
+        x, z = p
         fuori.append(Abitante(x=x + 0.5, y=float(altezze[z, x]), z=z + 0.5, mestiere="cartografo",
                               livello=5, seme=(seed * 7919 + n * 104729 + 17) & 0x7FFFFFFF, nome=i.committente,
                               offerte=offerte(i)))

@@ -148,13 +148,17 @@ class TestPianifica(unittest.TestCase):
                 LU.Luogo("Torre A", "torre", 100, 0), LU.Luogo("Cripta B", "rovina", 250, 50),
                 LU.Luogo("Rocca C", "castello", -300, 200)]
 
+    def coppie(self):
+        _, a, b, c = self.luoghi()
+        return [(a, b), (b, c)]
+
     def sedi(self):
         return {("torre", 100, 0): (101, 70, 2), ("rovina", 250, 50): (251, -20, 52),
                 ("castello", -300, 200): (-299, 60, 201)}
 
     def test_una_mappa_per_tappa_con_successiva(self):
-        m = MP.pianifica(self.luoghi(), self.sedi(), META)
-        # tappe in ordine: Torre A, Cripta B, Rocca C -> due mappe (l'ultima non ha successiva)
+        m = MP.pianifica(self.coppie(), self.sedi())
+        # una mappa per coppia (luogo, successivo): l'ultima tappa non ne ha
         self.assertEqual(len(m), 2)
         self.assertEqual([x["numero"] for x in m], [1, 2])
         self.assertEqual(m[0]["chiave"], (101, 70, 2))
@@ -167,13 +171,13 @@ class TestPianifica(unittest.TestCase):
     def test_senza_forziere_non_c_e_mappa(self):
         sedi = self.sedi()
         del sedi[("torre", 100, 0)]
-        m = MP.pianifica(self.luoghi(), sedi, META)
+        m = MP.pianifica(self.coppie(), sedi)
         self.assertEqual([x["luogo"] for x in m], ["Rocca C"])
 
     def test_scrivi_tutte(self):
         cls, h, liv = terreno(1000)
         with tempfile.TemporaryDirectory() as d:
-            m = MP.pianifica(self.luoghi(), self.sedi(), 500)
+            m = MP.pianifica(self.coppie(), self.sedi())
             n = MP.scrivi_tutte(d, m, cls, h, liv, 500, 4800)
             self.assertEqual(n, 2)
             for k in (1, 2):

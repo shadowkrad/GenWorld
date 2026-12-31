@@ -11,6 +11,11 @@ piangente: la Camera del Grande Pendolo, con l'orologio fermo alle 4:44, il pend
 appeso a una catena e sotto un forziere con le ali (elytra). Dalla cittadella partono i PONTI
 TENTACOLARI, serpenti di sculk che si arcuano nel vuoto fino alle altre isole; sulle isole di
 cori ci sono i BOZZOLI di sculk (con un forziere dentro) e gli OBELISCHI D'OMBRA.
+
+E' il MONDO FINALE della grande avventura (vedi `storie.py`). Chi passa dal Varco del Sottosopra arriva su un'isola di
+cori (`PianoEnd.arrivo`, ci pensa il datapack: vedi `sottosopra.scrivi_varco`), segue il ponte e trova VECNA davanti al
+Pendolo, con due Demogorgoni sulla piazza. Dietro il mastio, a ovest, la PORTA DELL'ALBA riporta a casa: e' il portale
+del gioco, quindi la prima volta scorrono i titoli di coda.
 """
 from __future__ import annotations
 
@@ -23,6 +28,9 @@ from .nether import ALT, _applica, _s
 RAGGIO_MIN = 170
 RAGGIO_MAX = 460
 VECNA_RAGGIO = 58
+VITA_VECNA = 300.0
+VITA_DEMOGORGONE = 120.0
+ALBA = (-18, 0)               # il centro della Porta dell'Alba (3 x 3), rispetto al centro della cittadella
 NOMI_CITTADELLA = ("Cittadella di Purpur", "Torre degli Sguardi", "Guglia del Silenzio",
                    "Faro del Vuoto")
 
@@ -41,6 +49,7 @@ BLOCCHI: dict[str, tuple[str, dict]] = {
     "catena": ("chain", {"axis": "y"}), "oro": ("gold_block", {}),
     "bianco": ("concrete", {"color": "white"}), "nero": ("concrete", {"color": "black"}),
     "lanterna_anime": ("soul_lantern", {"hanging": "true"}),
+    "porta_alba": ("end_portal", {}),
 }
 
 
@@ -70,6 +79,7 @@ class PianoEnd:
     creature: list
     ponti: list = field(default_factory=list)          # [array (n, 5): x, y, z, raggio, corpo]
     indice_ponti: dict = field(default_factory=dict)   # {(cx, cz): [(x, y, z, raggio, corpo)]}
+    arrivo: tuple = ()                                 # (x, y, z, sguardo): dove porta il Varco
 
 
 class Tavolozza:
@@ -120,6 +130,7 @@ def pianifica(lato: int, seed: int = 0) -> PianoEnd:
                        nome="Cittadella di Vecna"))
     p = PianoEnd(seed=seed, isole=fuori, creature=[])
     _ponti(p, rng)
+    p.arrivo = _arrivo(p)
     p.creature = _creature(p)
     return p
 
@@ -138,6 +149,21 @@ def _ponti(p: PianoEnd, rng: np.random.Generator) -> None:
             for cx in range((x - r_) >> 4, ((x + r_) >> 4) + 1):
                 for cz in range((z - r_) >> 4, ((z + r_) >> 4) + 1):
                     p.indice_ponti.setdefault((cx, cz), []).append((x, y, z, float(r), int(corpo)))
+
+
+def _arrivo(p: PianoEnd) -> tuple:
+    """Dove si arriva dal Varco: sull'isola di cori col ponte per Vecna, dalla parte del ponte, guardando la cittadella."""
+    vecna = next(i for i in p.isole if i.vecna)
+    i = min((i for i in p.isole if not i.vecna and not i.cittadella),
+            key=lambda i: (i.x - vecna.x) ** 2 + (i.z - vecna.z) ** 2)
+    verso = float(np.arctan2(vecna.z - i.z, vecna.x - i.x))
+    for k in range(24):                                    # si gira finche' non c'e' un bozzolo o un obelisco sul posto
+        a = verso + (k + 1) // 2 * 0.25 * (1 if k % 2 else -1)
+        dx, dz = int(round(0.7 * i.raggio * np.cos(a))), int(round(0.7 * i.raggio * np.sin(a)))
+        if all(np.hypot(dx - q[0], dz - q[1]) > 7 for q in (*i.bozzoli, *i.obelischi)):
+            break
+    x, z = i.x + dx, i.z + dz
+    return x, i.y + 1, z, round(float(np.degrees(np.arctan2(-(vecna.x - x), vecna.z - z))), 1)
 
 
 def _ponte(a: Isola, b: Isola, rng: np.random.Generator) -> list:
@@ -174,11 +200,20 @@ def _ponte(a: Isola, b: Isola, rng: np.random.Generator) -> list:
 
 
 def _creature(p: PianoEnd) -> list:
+    from .cimeli import cimelio
+    from .storie import CUORE
     from .torri import Combattente
     fuori = []
     n = 0
     for i in p.isole:
         if i.vecna:
+            fuori.append(Combattente(x=i.x + 0.5, y=float(i.y + 1), z=i.z - 4 + 0.5, specie="evocatore", capo=True,
+                                     nome="Vecna", livello=1, vita=VITA_VECNA, trofeo=CUORE,
+                                     cimelio=cimelio("evocatore", "Vecna", 5), seme=p.seed * 977 + 700900))
+            for k, dz in enumerate((-9, 9)):
+                fuori.append(Combattente(x=i.x + 18 + 0.5, y=float(i.y + 1), z=i.z + dz + 0.5, specie="devastatore",
+                                         capo=True, nome="Demogorgone", livello=1, vita=VITA_DEMOGORGONE,
+                                         seme=p.seed * 977 + 700901 + k))
             for dx, dz in ((-6, -4), (6, -4), (-6, 4), (6, 4), (0, 7), (0, -7)):
                 n += 1
                 fuori.append(Combattente(x=i.x + dx + 0.5, y=float(i.y + 2), z=i.z + dz + 0.5,
@@ -292,6 +327,10 @@ def _scatole_vecna(i: Isola) -> tuple[list, list]:
     sc.append(_s(cx, y + 8, cz + 3, cx, y + 15, cz + 3, "catena"))
     sc.append(_s(cx - 1, y + 6, cz + 2, cx + 1, y + 7, cz + 4, "oro"))
     sc.append(_s(cx - 2, y + 1, cz + 1, cx + 2, y + 1, cz + 5, "ds_liscia"))          # il palchetto sotto
+    # --- la Porta dell'Alba, dietro il mastio: un bordo rialzato, cosi' non ci si cade dentro combattendo
+    ax, az = cx + ALBA[0], cz + ALBA[1]
+    sc.append(_s(ax - 2, y + 1, az - 2, ax + 2, y + 1, az + 2, "piange"))
+    sc.append(_s(ax - 1, y + 1, az - 1, ax + 1, y + 1, az + 1, "porta_alba"))
     forzieri = [(cx, y + 2, cz + 3, "end_tesoro", "west"),
                 (cx + 3, y + 46, cz + 3, "end_citta", "west"),
                 (cx - 3, y + 46, cz - 3, "end_citta", "east")]
@@ -401,7 +440,8 @@ def blocchi_chunk(p: PianoEnd, tav: Tavolozza, cx: int, cz: int, id_bioma: int):
                 if not dentro[lx, lz] or d[lx, lz] > 0.75:
                     continue
                 y = int(top[lx, lz])
-                if out[lx, y, lz] != I["pietra"]:
+                if out[lx, y, lz] != I["pietra"] or (
+                        p.arrivo and max(abs(ox + lx - p.arrivo[0]), abs(oz + lz - p.arrivo[2])) <= 2):
                     continue
                 alto = int(rng.integers(2, 5))
                 for h in range(1, alto + 1):
@@ -412,6 +452,17 @@ def blocchi_chunk(p: PianoEnd, tav: Tavolozza, cx: int, cz: int, id_bioma: int):
     return out, biomi, forzieri
 
 
+def porte_alba(p: PianoEnd, ox: int, oz: int) -> list:
+    """I `BlockEntity` dei nove blocchi della Porta dell'Alba nel chunk: senza, il portale funziona ma non si vede."""
+    from amulet.api.block_entity import BlockEntity
+    from amulet_nbt import ByteTag, CompoundTag, NamedTag
+    v = next(i for i in p.isole if i.vecna)
+    return [BlockEntity("universal_minecraft", "end_portal", x, v.y + 1, z,
+                        NamedTag(CompoundTag({"utags": CompoundTag({"isMovable": ByteTag(1)})})))
+            for x in range(v.x + ALBA[0] - 1, v.x + ALBA[0] + 2) for z in range(v.z + ALBA[1] - 1, v.z + ALBA[1] + 2)
+            if ox <= x < ox + 16 and oz <= z < oz + 16]
+
+
 def sezione_elenco(p: PianoEnd) -> str:
     righe = ["", "## L'End", "",
              "Isole sospese intorno a quella del drago. Per andarci: "
@@ -419,7 +470,8 @@ def sezione_elenco(p: PianoEnd) -> str:
     for i in p.isole:
         if i.vecna:
             righe.append(f"- **{i.nome}** (Dimensione X) - `/execute in minecraft:the_end run tp @s {i.x + 16} {i.y + 3} {i.z}`"
-                         " - la Camera del Grande Pendolo, con le ali (elytra) nel forziere sotto il peso d'oro")
+                         " - la Camera del Grande Pendolo: Vecna, le ali (elytra) nel forziere sotto il peso d'oro e, "
+                         "dietro il mastio, la Porta dell'Alba per tornare a casa")
         elif i.cittadella:
             righe.append(f"- **{i.nome}** - `/execute in minecraft:the_end run tp @s {i.x} {i.y + 30} {i.z}`"
                          + (" - con le ali (elytra) nel forziere in cima" if i.tesoro else ""))

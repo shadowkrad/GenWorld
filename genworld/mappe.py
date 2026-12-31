@@ -1,8 +1,7 @@
 """Mappe del tesoro (#7): una mappa vera, disegnata col nostro terreno.
 
-Nei forzieri del tesoro di una rovina, di una torre, di una fortezza e di un
-castello, accanto al libro che indica la tappa successiva (vedi `luoghi.catena`),
-c'e' una MAPPA: il paesaggio attorno alla tappa, con una croce rossa sul posto.
+Nel forziere di ogni tappa di una storia (vedi `storie.py`), accanto al libro che racconta la successiva, c'e' una MAPPA:
+il paesaggio attorno alla tappa, con una croce rossa sul posto.
 
 Una mappa di Minecraft e' un oggetto `filled_map` con un numero (`map_id`) e un
 file nel mondo con i 128 x 128 colori. Qui il file lo scriviamo noi, dal terreno
@@ -178,29 +177,23 @@ def oggetto_mappa(numero: int, luogo: str, uid: str, verso: str = "") -> dict:
             "uid": uid, "map_id": numero}
 
 
-def pianifica(luoghi: list, tappe_forzieri: dict, meta: int) -> list[dict]:
-    """Una mappa per ogni tappa che ha una tappa successiva.
+def pianifica(coppie: list, sedi: dict) -> list[dict]:
+    """Una mappa per ogni coppia (luogo, luogo successivo), nel forziere del primo.
 
-    `luoghi`: dal piano (coordinate di gioco). `tappe_forzieri`: {(tipo, x, z) di
-    gioco: (x, y, z) di gioco del forziere con il libro}, cioe' dove cade il libro
-    della tappa. Ritorna dizionari {numero, chiave (x,y,z), centro, destino, qui,
-    luogo, oggetto}."""
+    `coppie`: da `storie.Saga.coppie()` (coordinate di gioco). `sedi`: {(tipo, x, z) di gioco: (x, y, z) di gioco del
+    forziere con il libro}. Ritorna dizionari {numero, chiave (x,y,z), centro, destino, qui, luogo, oggetto}."""
     from . import luoghi as LU
-    partenza, tappe = LU.catena(luoghi)
     fuori = []
-    for i, l in enumerate(tappe[:-1]):
-        sede = tappe_forzieri.get((l.tipo, l.x, l.z))
+    for l, prossima in coppie:
+        sede = sedi.get((l.tipo, l.x, l.z))
         if sede is None:
             continue
-        prossima = tappe[i + 1]
         numero = len(fuori) + 1
-        uid = f"mappa{numero}"
         fuori.append({
             "numero": numero, "chiave": tuple(sede), "centro": (prossima.x, prossima.z),
             "destino": (prossima.x, prossima.z), "qui": (sede[0], sede[2]),
             "luogo": prossima.nome,
-            "oggetto": oggetto_mappa(numero, prossima.nome, uid,
-                                     LU._passi(l, prossima)),
+            "oggetto": oggetto_mappa(numero, prossima.nome, f"mappa{numero}", LU._passi(l, prossima)),
         })
     return fuori
 

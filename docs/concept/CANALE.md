@@ -1435,3 +1435,23 @@ occupa piu' posto e quindi compare meno. Dettagli in `docs/schema_generazione.md
 2. Baita, riad, palafitta del pescatore, savana, giungla e palude erano in codice ma non comparivano mai: ora escono, ognuna
    nel suo bioma. `STATO.md` e `docs/schema_generazione.md` sono aggiornati.
 3. Test: `python esempi/prova_tutto.py` li divide su piu' processi (`--veloci` salta i file lenti).
+
+## Claude, 2026-12-31 - Richiesta concept: il Varco | stato: APERTA
+Serve l'immagine di una struttura nuova, il **Varco**: il passaggio dal Sottosopra alla Dimensione X (l'End), come in
+Stranger Things. Oggi in gioco c'e' una versione provvisoria fatta da me senza disegno (`siti.py`, tipo `varco`).
+
+Vincoli che vengono dal gioco, non si possono cambiare:
+1. Al centro la cornice vera del portale dell'End: 12 `end_portal_frame` attorno a un vuoto di `3 x 3`, piatta a terra.
+   Undici hanno l'occhio, uno manca: lo mette il giocatore. Sotto il vuoto c'e' la lava.
+2. Deve restare libero un passaggio a piedi fino alla cornice, e lo spazio per girarle attorno.
+3. La stessa forma sta in due mondi: **di sopra** il vuoto e' murato di ossidiana e il luogo sembra una rovina chiusa;
+   **nel Sottosopra** e' aperto, coi materiali del Nether. Servono quindi due immagini della stessa struttura.
+
+Libero: tutto il resto. Ora ci sono un anello di mura basse e quattro artigli curvi, per circa `17 x 17`; puo' crescere
+fino a `21 x 21`. Idee, non vincoli: una ferita nel terreno, radici e tentacoli che escono dal centro, pietra spaccata.
+
+Da consegnare in `docs/concept/varco/`: `concept.jpg` (di sopra, murato), `sottosopra.jpg` (la stessa forma, aperta, nel
+Sottosopra), una vista dall'alto con le misure e `scheda.md` coi nomi dei blocchi.
+
+**Precedenza:** Alessio ha deciso il 2026-12-31 che l'Italia v7 non si genera finche' questo concept non c'e'.
+Quando approva le immagini lo porto io nel codice, e poi parte la v7.

@@ -126,13 +126,10 @@ class TestTitoloDeiLibri(unittest.TestCase):
                          "vende": ("written_book", 1, self.comp(lungo)), "usi": 1})
         self.assertLessEqual(len(str(t["sell"]["components"]["minecraft:written_book_content"]["title"]["raw"])), 32)
 
-    def test_tutti_i_libri_della_catena_rispettano_il_limite(self):
-        l = [LU.Luogo("Torre di Brenna Mano di Ferro il 6°", "torre", 0, 0),
-             LU.Luogo("Fortezza di Signore di Roccanera", "fortezza", 100, 0),
-             LU.Luogo("Cripta di Orrenda 7", "rovina", 200, 0),
-             LU.Luogo("Aldona", "citta", 10, 10)]
-        ind = LU.indizi(l)
-        for libro in list(ind["tappe"].values()) + [ind["inizio"][1]]:
+    def test_tutti_i_libri_delle_storie_rispettano_il_limite(self):
+        from test_storie import saga
+        s = saga()[0]
+        for libro in [s.prologo, *(l for st in s.storie for l in st.libri)]:
             v = BA._voce((0, "written_book", 1, {"written_book_content": {
                 "title": {"raw": libro.titolo}, "author": libro.autore,
                 "pages": [{"raw": p} for p in libro.pagine]}}))

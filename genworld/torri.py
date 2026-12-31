@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import nomi as NM
+
 R = 4                      # mezza larghezza: 9 x 9
 PIANI = 4
 ALTEZZA_PIANO = 5          # solaio compreso
@@ -96,6 +98,9 @@ class Combattente:
     # il trofeo che il capo lascia cadere (vedi `incarichi.py`): un oggetto con
     # nome, descrizione ed etichetta, nella mano libera con probabilita' 1
     trofeo: dict | None = None
+    # l'arma o l'oggetto unico del capo (vedi `cimeli.py`): cade sempre, intero
+    cimelio: dict | None = None
+    vita: float = 0.0          # 0 = quella del livello
 
     def nbt_tag(self):
         from amulet_nbt import (ByteTag, CompoundTag, DoubleTag, FloatTag, IntTag,
@@ -106,7 +111,7 @@ class Combattente:
         vita = 20.0
         equip: dict = {}
         if self.capo:
-            vita = 60.0 if self.livello == 0 else 100.0
+            vita = self.vita or (60.0 if self.livello == 0 else 100.0)
             if self.specie in ARMA:             # un mago o un mostro senza mani non porta niente
                 mat = "iron" if self.livello == 0 else "diamond"
                 for slot, pezzo in (("head", "helmet"), ("chest", "chestplate"),
@@ -139,6 +144,11 @@ class Combattente:
         }
         if equip:
             base["equipment"] = CompoundTag(equip)
+        posto_cimelio = ""
+        if self.cimelio:
+            # chi ha le mani lo impugna; una strega le mani le svuota quando beve, e una bestia non le ha: sul petto
+            posto_cimelio = "mainhand" if self.specie in ARMA else "chest"
+            base["equipment"] = CompoundTag({**dict(base.get("equipment", {})), posto_cimelio: _pila_unica(self.cimelio)})
         if self.trofeo:
             from .bauli import _tag, componenti_oggetto
             equip_tag = CompoundTag({
@@ -157,6 +167,8 @@ class Combattente:
                 s: FloatTag(0.6) for s in ("head", "chest", "legs", "feet", "mainhand")})
             if self.trofeo:
                 base["drop_chances"]["offhand"] = FloatTag(1.0)
+            if posto_cimelio:
+                base["drop_chances"][posto_cimelio] = FloatTag(2.0)      # oltre 1: cade sempre e non e' consumato
         return CompoundTag(base)
 
 
@@ -212,6 +224,16 @@ ARMA = {
 }
 
 
+def _pila_unica(spec: dict):
+    """Un cimelio come pila: nome, descrizione e incantesimi, senza etichetta d'incarico."""
+    from amulet_nbt import CompoundTag, IntTag, StringTag
+
+    from .bauli import _tag
+    comp = {"custom_name": spec["nome"], "lore": spec["lore"], **spec["componenti"]}
+    return CompoundTag({"id": StringTag(f"minecraft:{spec['id']}"), "count": IntTag(1),
+                        "components": _tag({f"minecraft:{k}": v for k, v in comp.items()})})
+
+
 def _pila(nome: str, incantato: bool = False):
     from amulet_nbt import CompoundTag, IntTag, StringTag
     d = {"id": StringTag(f"minecraft:{nome}"), "count": IntTag(1)}
@@ -229,14 +251,14 @@ def _pila(nome: str, incantato: bool = False):
 # --------------------------------------------------------------------------
 
 def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None = None,
-              densita: float = 1.0, seed: int = 0, celle_per: int = 220_000) -> list[Torre]:
+              densita: float = 1.0, seed: int = 0, celle_per: int = 220_000,
+              nomi: set | None = None) -> list[Torre]:
     """Siti su un pianoro asciutto (rilievo <= 3 su 11 x 11), lontani da tutto."""
     H, W = altezze.shape
     rng = np.random.default_rng(seed + 404)
     quanti = int(max(0, round(H * W / celle_per * densita)))
     fuori: list[Torre] = []
-    nomi_liberi = list(NOMI_CAPO)
-    nomi_maghi = list(NOMI_MAGO)
+    nomi = set() if nomi is None else nomi
     tentativi, limite = 0, quanti * 80 + 80
     while len(fuori) < quanti and tentativi < limite:
         tentativi += 1
@@ -259,18 +281,10 @@ def pianifica(altezze: np.ndarray, acqua: np.ndarray, evita: np.ndarray | None =
         specie = CAPO_PER_ZONA[int(rng.integers(0, len(CAPO_PER_ZONA)))]
         if len(fuori) == 2:                 # almeno una torre del mago ogni tre, se ce ne sono
             specie = "evocatore"
-        nome = (_nome_unico(rng, nomi_maghi) if specie == "evocatore" and nomi_maghi
-                else _nome_unico(rng, nomi_liberi))
+        nome = NM.mago(rng, nomi, NOMI_MAGO) if specie == "evocatore" else NM.capo(rng, nomi, NOMI_CAPO)
         fuori.append(Torre(x=x, z=z, ys=ys, dx=dx, dz=dz, specie=specie, nome=nome,
                            seme=int(rng.integers(0, 2 ** 31 - 1))))
     return fuori
-
-
-def _nome_unico(rng, liberi: list) -> str:
-    """Un nome di capo mai usato; esauriti, ne compone uno con un numero."""
-    if liberi:
-        return liberi.pop(int(rng.integers(0, len(liberi))))
-    return f"{NOMI_CAPO[int(rng.integers(0, len(NOMI_CAPO)))]} il {int(rng.integers(2, 9))}°"
 
 
 def maschera(torri: list[Torre], forma: tuple[int, int], margine: int = 0) -> np.ndarray:

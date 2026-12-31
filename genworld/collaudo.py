@@ -72,6 +72,46 @@ def riempimento(c, case: list) -> float:
     return sum((r[2] - r[0]) * (r[3] - r[1]) for r in (e.ingombro_tetto() for e in case)) / max(1, area)
 
 
+def difetti_avventure(piano) -> dict[str, list[str]]:
+    """Cosa non va nelle avventure: nomi doppi, oggetti che nessuno porta, storie a cui manca un pezzo."""
+    from .entita import Abitante
+    from .torri import Combattente
+    guai: dict[str, list[str]] = collections.defaultdict(list)
+    persone = [a for a in piano.abitanti if isinstance(a, Abitante) and a.nome]
+    capi = [a for a in piano.abitanti if isinstance(a, Combattente) and a.capo]
+    for cosa, nomi in (("due luoghi con lo stesso nome", [l.nome for l in piano.luoghi if l.tipo != "museo"]),
+                       ("due persone con lo stesso nome", [a.nome for a in persone if a.nome != "Curatore del museo"])):
+        guai[cosa] += [n for n, v in collections.Counter(nomi).items() if v > 1]
+    addosso = collections.Counter(c.trofeo["uid"] for c in capi if c.trofeo)
+    nei_forzieri = {o["uid"] for v in piano.oggetti_incarico.values() for o in v}
+    for i in piano.incarichi:
+        if (addosso[i.uid] != 1) if i.tipo == "uccidi" else (i.uid not in nei_forzieri):
+            guai[f"incarico '{i.tipo}' col suo oggetto introvabile"].append(i.meta)
+    troppi = {i.committente for i in piano.incarichi}
+    guai["committente con troppi scambi"] += [a.nome for a in persone if a.nome in troppi and len(a.offerte) > 5]
+    s = piano.saga
+    if s is None or not s.storie:
+        return {k: v for k, v in guai.items() if v}
+    presenti = {a.nome for a in persone}
+    titoli_forzieri = {l.titolo + l.autore + l.pagine[0] for l in piano.libri.values()}
+    for st in s.storie:
+        mancano = sum(l.titolo + l.autore + l.pagine[0] not in titoli_forzieri for l in st.libri[1:])
+        if mancano:
+            guai["storia con libri che non stanno in nessun forziere"].append(f"{st.titolo} ({mancano})")
+        if st.cantastorie not in presenti:
+            guai["storia senza cantastorie in piazza"].append(st.titolo)
+        if st.premio["uid"] not in nei_forzieri:
+            guai["storia senza premio"].append(st.titolo)
+        if not st.gemma and addosso[st.trofeo["uid"]] != 1:
+            guai["nemico di una storia senza sigillo"].append(st.titolo)
+    guai["due storie con lo stesso titolo"] += [t for t, v in collections.Counter(x.titolo for x in s.storie).items() if v > 1]
+    if s.custode not in presenti:
+        guai["il Custode della Corona non e' in piazza"].append(s.custode)
+    if s.ultimo is not None and (addosso["gemma_corona"], addosso["corona_spenta"]) != (s.gemme, 1):
+        guai["la Corona non si puo' rifare"].append(f"{addosso['gemma_corona']} gemme su {s.gemme}")
+    return {k: v for k, v in guai.items() if v}
+
+
 def controlla(piano) -> list[str]:
     """Le righe del collaudo, da stampare con le note del piano."""
     righe, visti = [], {}
@@ -122,6 +162,10 @@ def controlla(piano) -> list[str]:
             vuoti.append(f"{_nome(c, k)} {100 * r:.0f}%")
     if vuoti:
         righe.append("collaudo, abitati poco pieni: " + ", ".join(vuoti))
+    for g, chi in difetti_avventure(piano).items():
+        guai[g] += chi
+    luoghi = collections.Counter(l.tipo for l in piano.luoghi if l.tipo != "citta")
+    righe.append("collaudo, luoghi per tipo: " + ", ".join(f"{k} {v}" for k, v in luoghi.most_common()))
     for g, dove in sorted(guai.items(), key=lambda t: -len(t[1])):
         righe.append(f"collaudo, DIFETTO {g} - {len(dove)} volte, la prima: {dove[0]}")
     righe.append("collaudo: nessun difetto" if not guai else f"collaudo: {len(guai)} tipi di difetto")

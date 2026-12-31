@@ -72,7 +72,7 @@ LUNGHEZZA_IMBOCCO = 22               # quanto la collina dell'imbocco si addentr
 LARGHEZZA_IMBOCCO = 5                # e quanto si allarga ai lati del portale
 ALTEZZA_IMBOCCO = 7                  # altezza della roccia sopra il pavimento, sulla facciata
 BINARIO_FUORI = 6                   # celle di binario all'aperto, davanti al portale
-DISTANZA_FRA_MINIERE = 90           # nessuna miniera a portata d'occhio di un'altra
+DISTANZA_FRA_MINIERE = 130           # nessuna miniera a portata d'occhio di un'altra
 PROFONDITA_PROTETTA = 12            # sotto una struttura in superficie si scava solo oltre questa profondita'
 PASSO_TELAIO = 4                    # ogni quanti blocchi un telaio di legno nelle gallerie
 LIVELLI_MAX = 3                     # piani di una miniera, il primo compreso
@@ -531,7 +531,7 @@ def _scendi_ancora(mn: Miniera, altezze: np.ndarray, acqua: np.ndarray,
 
 def pianifica(altezze: np.ndarray, mare: np.ndarray, acqua: np.ndarray | None = None,
               evita: np.ndarray | None = None, densita: float = 1.0,
-              seed: int = 0, celle_per: int = 45_000,
+              seed: int = 0, celle_per: int = 90_000,
               distanza_min: int = DISTANZA_FRA_MINIERE) -> list[Miniera]:
     """Sceglie dove mettere i portali e scava rampa e gallerie da ciascuno.
 

@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import mappa as M
+from . import nomi as NM
+from . import pianori as PI
 from .torri import Combattente
 
 FACCE = ("north", "south", "east", "west")
@@ -345,7 +347,7 @@ def disegna_strega(s: Sito) -> Disegno:
     d.forziere(x + 2, p + 1, z - 2, "mago_stanza", "west")
     d.p(x + 4, p + 1, z + 1, "lanterna")
     d.creature.append(_combattente(x, p + 1, z, "strega", s.seme + 1, capo=True,
-                                   nome=s.nome.replace("Capanna di ", ""), livello=1))
+                                   nome=s.extra.get("capo", "La Strega"), livello=1))
     d.creature.append(_combattente(x + 5, y, z + 3, "strega", s.seme + 2))
     return d
 
@@ -374,7 +376,7 @@ def disegna_sommersa(s: Sito) -> Disegno:
     d.forziere(x + 2, y + 1, z, "sommersa", "west")
     seme = s.seme
     d.creature.append(_combattente(x, y + 3, z + 3, "guardiano_anziano", seme + 1, capo=True,
-                                   nome="Il Guardiano Anziano"))
+                                   nome=s.extra.get("capo", "Il Guardiano Anziano")))
     for k, (dx, dz) in enumerate(((-4, -4), (4, 4), (-4, 4), (4, -4))):
         d.creature.append(_combattente(x + dx, y + 4, z + dz, "guardiano", seme + 10 + k))
     return d
@@ -472,7 +474,6 @@ def disegna_labirinto(s: Sito) -> Disegno:
 # --- 5. Arena del Devastatore -------------------------------------------------
 
 NOMI_DEVASTATORE = ("Brontolo il Devastatore", "Zanna Rossa", "Cornogrande", "il Rovinatore")
-ARENE = ("Brontolo", "Zanna Rossa", "Cornogrande", "Rovina")      # `Arena di ...`
 
 
 # le scale di muschio del concept (rifatte a mano in gioco): attorno a ogni colonna un anello 3 x 3 e attorno alla
@@ -551,7 +552,7 @@ def disegna_arena(s: Sito) -> Disegno:
         d.p(px, y, z - 11, f"forziere_doppio:south:{lato}")
         d.forzieri.append((px, y, z - 11, "boss_arena"))
     d.creature.append(_combattente(x, y + 2, z, "devastatore", s.seme + 1, capo=True,
-                                   nome=NOMI_DEVASTATORE[s.seme % len(NOMI_DEVASTATORE)], livello=1))
+                                   nome=s.extra.get("capo", "Il Devastatore"), livello=1))
     return d
 
 
@@ -1047,6 +1048,33 @@ def _disegna_stazione_a_blocchi(s: Sito) -> Disegno:
 
 # --- 10. Mulino a vento ---------------------------------------------------------
 
+def disegna_varco(s: Sito) -> Disegno:
+    """Di qua: un cerchio di pietre rotte, quattro artigli che si piegano verso il centro e, in mezzo, una bocca murata
+    d'ossidiana. Senza concept (chiesto in docs/concept/CANALE.md): per ora e' sobrio."""
+    d = Disegno()
+    x, z, y = s.x, s.z, s.y
+    _spazio(d, s, 8, 10)
+    rng = _rng(s)
+    for dx in range(-8, 9):
+        for dz in range(-8, 9):
+            r2 = dx * dx + dz * dz
+            if r2 <= 30 or (r2 <= 68 and rng.random() < 0.7):
+                d.p(x + dx, y - 1, z + dz, ("mattoni", "mattoni_m", "mattoni_c", "tegole")[int(rng.integers(0, 4))])
+    d.b(x - 1, y - 1, z - 1, x + 1, y, z + 1, "ossidiana")
+    for dx, dz, _ in CORNICE:
+        d.p(x + dx, y, z + dz, "mattoni_s")
+    for k, (sx, sz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        alto = (7, 5, 8, 4)[(k + s.seme) % 4]
+        for dy in range(alto):                              # l'artiglio: sale e si piega verso il centro
+            e = 6 - (dy >= 4) - (dy >= 6)
+            d.p(x + sx * e, y + dy, z + sz * e, "tegole" if (dy + k) % 3 else "mattoni_c")
+        if alto >= 7:
+            e = 6 - (alto >= 5) - (alto >= 7)
+            d.p(x + sx * e, y + alto, z + sz * e, "lanterna_anima")
+        d.p(x + sx * 7, y, z + sz * 6, "mattoni_c")
+    return d
+
+
 def disegna_mulino(s: Sito) -> Disegno:
     d = Disegno()
     x, z, y = s.x, s.z, s.y
@@ -1160,8 +1188,8 @@ def _bordo(m: np.ndarray, r: int) -> np.ndarray:
 def _m_strega(c: Contesto) -> np.ndarray:
     from scipy.ndimage import distance_transform_edt
     acqua = np.isin(c.cls, M.ACQUA)
-    vicino = distance_transform_edt(~acqua) <= 16
-    ok = (c.cls == M.FORESTA) & vicino & (_rilievo(c.h, 7) <= 3) & (c.h > c.mare + 1)
+    vicino = distance_transform_edt(~acqua) <= 20
+    ok = np.isin(c.cls, (M.FORESTA, M.PRATERIA)) & vicino & (_rilievo(c.h, 7) <= 4) & (c.h > c.mare + 1)
     return ok
 
 
@@ -1213,11 +1241,9 @@ def _m_pesca(c: Contesto) -> np.ndarray:
 
 
 NOMI = {
-    "strega": ("Capanna di {}", NOMI_STREGHE),
     "sommersa": ("Rovina sommersa {}", ("del Tridente", "dell'Anziano", "di Conchiglia", "dei Sospiri")),
     "segnale": ("Torre di segnalazione {}", ("del Gabbiano", "della Nebbia", "dello Scoglio", "del Vento", "di Punta Alta")),
     "labirinto": ("Labirinto {}", ("dei Rovi", "di Verdemuro", "del Giardiniere", "delle Mille Svolte")),
-    "arena": ("Arena di {}", None),
     "santuario": ("Santuario {}", ("della Quiete", "del Viandante", "delle Candele", "dei Pellegrini",
                                     "della Luce", "del Silenzio", "della Sorgente")),
     "grotta": ("Grotta {}", ("dei Cristalli", "dell'Ametista", "del Lago Nascosto", "delle Gemme")),
@@ -1259,7 +1285,7 @@ TIPI: dict[str, dict] = {
     "arena":     {"mezzo": 14, "celle_per": 500_000,
                   "maschera": _m_piatto((M.MONTAGNA, M.FORESTA, M.PRATERIA), 14, 6, 12),
                   "disegno": disegna_arena, "nota": "un devastatore a guardia di un tesoro"},
-    "santuario": {"mezzo": 9, "celle_per": 200_000,
+    "santuario": {"mezzo": 9, "celle_per": 300_000,
                   "maschera": _m_piatto((M.PIANURA, M.PRATERIA, M.FORESTA, M.DESERTO), 6, 2),
                   "disegno": disegna_santuario, "nota": "un altare con un forziere di pellegrini"},
     "grotta":    {"mezzo": 16, "celle_per": 480_000, "maschera": _m_grotta, "disegno": disegna_grotta,
@@ -1291,10 +1317,12 @@ TIPI: dict[str, dict] = {
                    "disegno": disegna_casa_fungo, "nota": "casa fungo abitabile nel bosco, su due piani"},
     "casa_albero": {"mezzo": 6, "celle_per": 380_000, "maschera": _m_piatto((M.FORESTA,), 6, 3),
                     "disegno": disegna_casa_albero, "nota": "casa sull'albero nel bosco"},
-    "fattoria":  {"mezzo": 8, "celle_per": 420_000, "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 8, 2),
+    "fattoria":  {"mezzo": 8, "celle_per": 420_000, "maschera": _m_piatto((M.PIANURA, M.PRATERIA), 8, 3),
                   "disegno": disegna_fattoria, "nota": "fattoria con fienile, paddock e orto"},
     "maniero":   {"mezzo": 7, "celle_per": 520_000, "maschera": _m_piatto((M.PRATERIA, M.MONTAGNA), 7, 3, 12),
                   "disegno": disegna_maniero, "nota": "maniero rurale fortificato sul colle"},
+    "varco":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_varco,
+                  "nota": "murato di qua; nel Sottosopra, nello stesso punto, gli manca un occhio solo"},
     "museo":     {"mezzo": 9, "celle_per": 0, "maschera": None, "disegno": disegna_museo,
                   "nota": "una sala con teche e uno scrigno; il curatore compra i reperti"},
 }
@@ -1307,17 +1335,19 @@ TIPI_SPENTI: frozenset = frozenset()
 
 def pianifica(cls: np.ndarray, h: np.ndarray, livello_mare: int = 62,
               evita: np.ndarray | None = None, citta: list | None = None,
-              densita: float = 1.0, seed: int = 0, tipi_spenti: frozenset | None = None) -> list[Sito]:
+              densita: float = 1.0, seed: int = 0, tipi_spenti: frozenset | None = None,
+              nomi: set | None = None) -> list[Sito]:
+    """I luoghi da scoprire. Scelgono per primi i tipi che hanno meno posti adatti: con l'ordine dell'elenco la
+    fattoria, che sta in fondo, trovava la pianura gia' presa dai santuari (due fattorie in tutta l'Italia v6)."""
     H, W = cls.shape
     if densita <= 0:
         return []
     spenti = TIPI_SPENTI if tipi_spenti is None else tipi_spenti
     c = Contesto(cls=cls, h=h, mare=livello_mare, evita=evita, citta=citta or [])
     rng = np.random.default_rng(seed + 7070)
+    nomi = set() if nomi is None else nomi
     fuori: list[Sito] = []
-    usati: dict[str, set] = {}
-    from scipy.ndimage import binary_dilation
-    occ = evita.copy() if evita is not None else np.zeros((H, W), bool)
+    adatte: dict[str, tuple] = {}                   # tipo -> (quanti posti per ognuno che se ne vuole, quanti, dove)
     for tipo, spec in TIPI.items():
         r = spec["mezzo"]
         if spec["maschera"] is None or tipo in spenti:
@@ -1325,44 +1355,69 @@ def pianifica(cls: np.ndarray, h: np.ndarray, livello_mare: int = 62,
         quanti = int(max(1 if H * W >= 250_000 else 0, round(H * W / spec["celle_per"] * densita)))
         if quanti <= 0:
             continue
-        ok = _bordo(spec["maschera"](c), r + 4) & ~binary_dilation(occ, iterations=r + 2)
-        zz, xx = np.nonzero(ok)
-        if zz.size == 0:
-            continue
-        presi = 0
-        for k in rng.permutation(zz.size)[:6000]:
-            x, z = int(xx[k]), int(zz[k])
-            if any((x - s.x) ** 2 + (z - s.z) ** 2 < (r + s.mezzo + 40) ** 2 for s in fuori):
-                continue
+        ok = _bordo(spec["maschera"](c), r + 4)
+        if evita is not None:
+            ok &= PI.libere(evita, r + 2)
+        adatte[tipo] = (int(ok.sum()) / quanti, quanti, ok)
+    for tipo in sorted(adatte, key=lambda t: adatte[t][0]):
+        _, quanti, ok = adatte.pop(tipo)
+        r = TIPI[tipo]["mezzo"]
+        for s in fuori:                             # lontano da quelli di altro tipo
+            _togli_cerchio(ok, s.x, s.z, r + s.mezzo + 40)
+
+        def prova(x: int, z: int) -> Sito:
             y = int(np.median(h[z - 2:z + 3, x - 2:x + 3]))
             s = Sito(tipo=tipo, x=x, z=z, y=y, seme=int(rng.integers(0, 2 ** 31 - 1)))
             if tipo == "grotta":
                 s.extra["fondo"] = max(int(livello_mare) - 18, y - 30)
-            s.nome = _nome(tipo, rng, usati)
-            fuori.append(s)
-            occ[max(0, z - r - 1):z + r + 2, max(0, x - r - 1):x + r + 2] = True
-            presi += 1
-            if presi >= quanti:
-                break
+            return s
+
+        # prima ben sparsi per tutto il mondo, poi, se ne mancano, basta che non si tocchino
+        larga = 0.5 * float(np.sqrt(H * W / quanti))
+        presi = PI.piazza(rng, ok, quanti, max(larga, 2 * r + 40), prova)
+        if len(presi) < quanti:
+            presi += PI.piazza(rng, ok, quanti - len(presi), 2 * r + 40, prova, gia=[(s.x, s.z) for s in presi])
+        for s in presi:
+            _battezza(s, rng, nomi)
+        fuori += presi
     # il museo sta vicino alla citta' piu' grande, a 40-70 blocchi dal centro
     if citta and densita > 0:
-        s = _museo(c, rng, occ, fuori, usati)
+        occ = evita.copy() if evita is not None else np.zeros((H, W), bool)
+        occ |= maschera(fuori, (H, W), margine=1)
+        s = _museo(c, rng, occ, fuori, nomi)
         if s is not None:
             fuori.append(s)
     return fuori
 
 
-def _nome(tipo: str, rng: np.random.Generator, usati: dict) -> str:
-    fmt, lista = NOMI[tipo]
-    if lista is None:
-        lista = ARENE
-    ok = [n for n in lista if n not in usati.setdefault(tipo, set())] or list(lista)
-    n = ok[int(rng.integers(0, len(ok)))]
-    usati[tipo].add(n)
-    return fmt.format(n)
+def _togli_cerchio(ok: np.ndarray, x: int, z: int, r: int) -> None:
+    H, W = ok.shape
+    z0, z1, x0, x1 = max(0, z - r), min(H, z + r + 1), max(0, x - r), min(W, x + r + 1)
+    zz, xx = np.ogrid[z0:z1, x0:x1]
+    ok[z0:z1, x0:x1] &= (zz - z) ** 2 + (xx - x) ** 2 >= r * r
 
 
-def _museo(c: Contesto, rng, occ, fuori, usati) -> Sito | None:
+def _battezza(s: Sito, rng: np.random.Generator, nomi: set) -> None:
+    """Il nome del sito e, se ha un capo, quello del capo (`extra["capo"]`): la capanna e' della sua strega, l'arena del
+    suo devastatore."""
+    if s.tipo == "strega":
+        s.extra["capo"] = NM.strega(rng, nomi, NOMI_STREGHE)
+        s.nome = f"Capanna {NM.di(s.extra['capo'])}"
+    elif s.tipo == "arena":
+        s.extra["capo"] = NM.bestia(rng, nomi, NOMI_DEVASTATORE)
+        s.nome = f"Arena {NM.di(s.extra['capo'])}"
+    else:
+        fmt, lista = NOMI[s.tipo]
+        s.nome = NM.luogo(s.tipo, rng, nomi, tuple(fmt.format(n) for n in lista))
+    if s.tipo == "sommersa":
+        for chi in ("Il Guardiano", "L'Antico", "Il Vecchio"):
+            s.extra["capo"] = f"{chi} {s.nome.split(' ', 2)[2]}"       # "Rovina sommersa del Tridente"
+            if s.extra["capo"] not in nomi:
+                break
+        nomi.add(s.extra["capo"])
+
+
+def _museo(c: Contesto, rng, occ, fuori, nomi) -> Sito | None:
     H, W = c.cls.shape
     grandi = sorted(c.citta, key=lambda q: -getattr(q, "raggio", 0))
     for q in grandi[:3]:
@@ -1382,7 +1437,7 @@ def _museo(c: Contesto, rng, occ, fuori, usati) -> Sito | None:
                 continue
             y = int(np.median(zona))
             s = Sito("museo", x, z, y, seme=int(rng.integers(0, 2 ** 31 - 1)))
-            s.nome = _nome("museo", rng, usati)
+            _battezza(s, rng, nomi)
             return s
     return None
 
@@ -1403,6 +1458,53 @@ def indice_per_chunk(siti: list[Sito], passo: int = 16) -> dict:
             for cx in range(x0 // passo, x1 // passo + 1):
                 fuori.setdefault((cx, cz), []).append(i)
     return fuori
+
+
+# --------------------------------------------------------------------------
+# Il Varco: murato di qua, un portale a cui manca un occhio nel Sottosopra
+# --------------------------------------------------------------------------
+
+# le dodici celle della cornice (dx, dz) e da che parte guardano: verso il centro
+CORNICE = tuple((dx, dz, verso) for t in (-1, 0, 1)
+                for dx, dz, verso in ((t, -2, "south"), (t, 2, "north"), (-2, t, "east"), (2, t, "west")))
+
+
+def pianifica_varco(h: np.ndarray, occupato: np.ndarray, vicino: tuple, seed: int = 0) -> Sito | None:
+    """Il posto del Varco: il pianoro libero piu' vicino a `vicino` (x, z di mappa), fra 50 e 300 blocchi."""
+    H, W = h.shape
+    r, (vx, vz) = TIPI["varco"]["mezzo"], vicino
+    z0, z1, x0, x1 = max(0, vz - 320), min(H, vz + 321), max(0, vx - 320), min(W, vx + 321)
+    qui = h[z0:z1, x0:x1]
+    ok = PI.libere(occupato[z0:z1, x0:x1], r + 3) & (_rilievo(qui, r) <= 5) & (qui >= 64) & (qui <= 230)
+    zz, xx = np.nonzero(ok)
+    d = np.hypot(zz + z0 - vz, xx + x0 - vx)
+    buoni = np.nonzero((d >= 50) & (d <= 300))[0]
+    if buoni.size == 0:
+        return None
+    k = buoni[int(np.argmin(d[buoni]))]
+    x, z = int(xx[k]) + x0, int(zz[k]) + z0
+    return Sito("varco", x, z, int(np.median(h[z - 2:z + 3, x - 2:x + 3])),
+                seme=(seed * 7919 + x * 31 + z) & 0x7FFFFFFF, nome="Il Varco")
+
+
+def apri_varco(blocchi: np.ndarray, s: Sito, m, ox: int, oz: int, y0: int, meta: int) -> None:
+    """Nel chunk del Sottosopra, dove di qua c'e' il muro, la cornice del portale con undici occhi su dodici e la lava
+    sotto. `m`: lo `ScrittoreMondo`."""
+    def metti(dx, dy, dz, blocco):
+        x, z = s.x + dx - meta - ox, s.z + dz - meta - oz
+        if 0 <= x < 16 and 0 <= z < 16:
+            blocchi[x, s.y + dy - y0, z] = blocco
+
+    ossidiana, lava = m.blocco("obsidian"), m.blocco("lava", level="0")
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            dentro = max(abs(dx), abs(dz)) <= 1
+            metti(dx, -2, dz, ossidiana)
+            metti(dx, -1, dz, lava if dentro else ossidiana)
+            for dy in range(0, 5):
+                metti(dx, dy, dz, m.id_aria)
+    for k, (dx, dz, verso) in enumerate(CORNICE):
+        metti(dx, 0, dz, m.blocco("end_portal_frame", facing=verso, eye="false" if k == s.seme % 12 else "true"))
 
 
 # --------------------------------------------------------------------------

@@ -495,6 +495,7 @@ def componenti_oggetto(spec: dict) -> dict:
     `spec` = {"id", "nome", "lore": [..], "uid"}."""
     comp = {"custom_name": spec["nome"], "lore": list(spec.get("lore", [])),
             "custom_data": {"incarico": spec["uid"]}}
+    comp.update(spec.get("componenti", {}))      # incantesimi e simili di un oggetto unico
     if "map_id" in spec:                  # una mappa: il numero del suo file (vedi `mappe.py`)
         comp["map_id"] = int(spec["map_id"])
     return comp
