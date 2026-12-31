@@ -1,23 +1,23 @@
-# Stato delle abitazioni (aggiornato 2026-11-13, dopo la prima passata sulla rurale)
+# Stato delle abitazioni (aggiornato 2026-12-31: case rifatte a mano e Fase 7)
 
 Legenda codice: **fedele** = confrontato con l'immagine nel visualizzatore e annotato; **parziale** = esiste ma si
 discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 
 | Tipologia | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| rurale | si | si (2026-11-13) | parziale: palette corretta e bloccata (test); camino rifatto (2x2 vicino al colmo, botole in piedi); restano gronda a gradoni e contrasto delle pareti (vedi `rurale/registro.md`) | **Claude**: gronda; **Alessio/Gemini**: guardare il visualizzatore e dire se il camino va spostato verso il centro |
-| bottega | si | si (2026-11-13) | parziale: materiali per piano, tetto d'ardesia con abbaino, inferriate, tendalino, fioriere e **sbalzo del 1° piano su mensole**, bloccati da test; mancano insegna e rifinitura di abbaino, fioriere e mensole (vedi `bottega/registro.md`) | **Claude**: insegna e rifiniture |
-| graticcio | si | si (2026-11-13) | parziale: piano terra di ciottoli con portale ad arco, 1° piano aggettante a graticcio con croci di scale (valori di Gemini), tamponamento di calcite, tetto d'abete con bordo di quercia scura, camino di mattoni rossi, pozzo (texture aggiunta nel viewer); manca il pozzo | **Claude**: costruire il pozzo 3x3 laterale (misure in CANALE.md) |
-| ranch | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-12-01**: tenuta 17 x 17 (`tenute.py`) con casa di abete, soppalco, recinto e stalletta, riportata blocco per blocco e bloccata da test; lotto del ranch ora 17 x 17 nel pianificatore (vedi `ranch/registro.md`) | **Claude**: abbaini e soppalco fienile |
+| rurale | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-11-28**: 9 x 9 su podio di ciottoli, soppalco, camino (`casette.py`); bloccata da test (vedi `rurale/registro.md`) | **Alessio**: provarla in gioco |
+| bottega | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-11-28**: 9 x 9 a tre livelli, banco con tendalino, fioriere (`botteghe.py`); bloccata da test (vedi `bottega/registro.md`) | **Alessio**: provarla in gioco |
+| graticcio | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-12-05**: 16 x 17 col suo pozzo (`graticci.py`); nei lotti piccoli resta la parametrica; bloccata da test (vedi `graticcio/registro.md`) | **Alessio**: provarla in gioco |
+| ranch | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-12-01**: tenuta 17 x 17 con recinto e stalletta (`tenute.py`); bloccata da test (vedi `ranch/registro.md`) | **Alessio**: provarla in gioco |
 | mulino | si | si (2026-11-13) | fatto: rifatto a mano da Alessio (2026-12-07, 20 x 17), in `genworld/mulini.py`; il parametrico resta nei lotti piccoli (vedi `mulino/registro.md`) | **Alessio**: provarlo in gioco |
-| fucina | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-11-29**: disegno 12 x 12 (`fucine.py`), tettoia con tetto a L d'ardesia, camino di mattoni, forgia e legnaia, riportata blocco per blocco e bloccata da test; lotti sotto 12 usano ancora la fucina parametrica (vedi `fucina/registro.md`) | **Alessio/Gemini**: guardare il visualizzatore; **Claude**: poi baita |
-| locanda | si | si (2026-11-13) | parziale: palette bloccata (piano terra di ciottoli, piano alto d'abete con travi scure, tetto di quercia scura con 2 abbaini), portone doppio, fioriere, insegna con lanterna, tavoli; mancano balcone laterale e abbeveratoio (vedi `locanda/registro.md`) | **Alessio/Gemini**: guardare nel visualizzatore; **Claude**: poi patrizio |
-| pescatore | si | si (2026-11-18) | **rifatta a mano da Alessio il 2026-12-01**: palafitta 17 x 12 sul lago (`pescatori.py`) con molo basso, piattaforma alta, capanna, pali che seguono il fondale; riportata e bloccata da test; nel pianificatore la palafitta sceglie la riva verso terra (vedi `pescatore/registro.md`) | **Alessio**: guardare il visualizzatore (ora su un laghetto); **Claude**: poi palude |
-| baita | si | si (2026-11-13) | parziale: tronchi orizzontali, cantonali, zoccolo di 2 corsi, finestre con persiane, neve a strisce sul tetto, camino di ciottoli, portico con legnaia, bloccati da test; manca la falda alpina molto ripida (vedi `baita/registro.md`) | **Alessio/Gemini**: guardare il visualizzatore; **Claude**: poi deserto |
-| palude | si | si (2026-11-13) | parziale: palafitta 9x10 con capanna 6x6, tetto di muschio e funghi, veranda su pali, scaletta, calderone, banco d alchimia, bloccata da test (vedi `palude/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi giungla |
-| giungla | si | si (2026-11-13) | parziale: capanna 9x9 su 4 tronchi 2x2 con chioma, piattaforma, ringhiera di bambu, scala, tetto di fogliame, bloccata da test (vedi `giungla/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi mulino |
-| savana | si | si (2026-11-18) | parziale: costruzione dedicata (cubo d'assi d'acacia 9x7, terrazza con orto di meloni e tenda arancione e gialla, scala a pioli, recinto davanti a sinistra), bloccata da test; differenze fra scheda e immagine in `savana/registro.md` | **Gemini**: confermare pareti d'acacia al posto di mud_bricks; **Alessio**: guardare il visualizzatore; **Claude**: poi pescatore |
-| deserto | si | si (2026-12-06, Riad/Casbah 14x12) | in codice (`genworld/deserti.py`): ala Ovest con terrazza, pergola e merli, torretta del vento a cupola d'abete, ala Est di mud_bricks, cortile con vasca e portale nel muro est, interni; ripiego compatto sotto 14x12; differenze note in `deserto/registro.md` | **Alessio/Gemini**: guardare il visualizzatore e in gioco; **Claude**: aspetta |
+| fucina | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-11-29**: 12 x 12 con tettoia a L, forgia e legnaia (`fucine.py`); bloccata da test (vedi `fucina/registro.md`) | **Alessio**: provarla in gioco |
+| locanda | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-12-05**: due piani, pietra sotto e legno sopra (`locande.py`); bloccata da test (vedi `locanda/registro.md`) | **Alessio**: provarla in gioco |
+| pescatore | si | si (2026-11-18) | **rifatta a mano da Alessio il 2026-12-01**: palafitta 17 x 12 (`pescatori.py`); **dal 2026-12-31 esce davvero** sulle rive di laghi e fiumi larghi (`capanni.py`); bloccata da test (vedi `pescatore/registro.md`) | **Alessio**: provarla in gioco |
+| baita | si | si (2026-11-13) | **rifatta a mano da Alessio il 2026-12-06**: 12 x 11, zoccolo di ciottoli, tronchi e assi (`baite.py`); **dal 2026-12-31 esce davvero** negli abitati di montagna; bloccata da test (vedi `baita/registro.md`) | **Alessio**: provarla in gioco |
+| palude | si | si (2026-11-13) | parziale: palafitta 9x10 con capanna 6x6, tetto di muschio e funghi, veranda su pali, scaletta, calderone, banco d alchimia, bloccata da test (vedi `palude/registro.md`); **dal 2026-12-31 esce davvero** negli abitati del suo bioma | **Alessio/Gemini**: guardarla nel visualizzatore o in gioco |
+| giungla | si | si (2026-11-13) | parziale: capanna 9x9 su 4 tronchi 2x2 con chioma, piattaforma, ringhiera di bambu, scala, tetto di fogliame, bloccata da test (vedi `giungla/registro.md`); **dal 2026-12-31 esce davvero** negli abitati del suo bioma | **Alessio/Gemini**: guardarla nel visualizzatore o in gioco |
+| savana | si | si (2026-11-18) | parziale: costruzione dedicata (cubo d'assi d'acacia 9x7, terrazza con orto di meloni e tenda arancione e gialla, scala a pioli, recinto davanti a sinistra), bloccata da test; differenze fra scheda e immagine in `savana/registro.md`; **dal 2026-12-31 esce davvero** negli abitati del suo bioma | **Alessio/Gemini**: guardarla nel visualizzatore o in gioco |
+| deserto | si | si (2026-12-06, Riad/Casbah 14x12) | in codice (`genworld/deserti.py`): ala Ovest con terrazza, pergola e merli, torretta del vento a cupola d'abete, ala Est di mud_bricks, cortile con vasca e portale nel muro est, interni; ripiego compatto sotto 14x12; differenze note in `deserto/registro.md`; **dal 2026-12-31 esce davvero** negli abitati del suo bioma | **Alessio/Gemini**: guardarla nel visualizzatore o in gioco |
 | patrizio | si | si (riscritta 2026-11-14) | fatto: rifatto a mano da Alessio (2026-12-07, 15 x 13, senza fontana), in `genworld/palazzi.py`; il parametrico resta nei lotti piccoli (vedi `patrizio/registro.md`) | **Alessio**: provarlo in gioco |
 
 ### Strutture Speciali e Monumentali
@@ -28,7 +28,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | avamposto | si | si (2026-11-13) | parziale: tenda a strisce, panche, torretta di vedetta con scala, palizzata, angolo di lavoro, bloccati da test (vedi `avamposto/registro.md`) | **Alessio**: guardare il visualizzatore; **Claude**: poi mulino_vento |
 | mulino_vento | si | si (2026-11-13) | parziale: balconate, tetto con punta, ingresso con tettoia, covoni, rotaia, pale raggio 6 con traliccio, bloccato da test (vedi `mulino_vento/registro.md`) | **Alessio**: guardare il visualizzatore |
 | fornaio | si (approvato 2026-12-12) | si | fatto in `genworld/fornai.py` dal concept (vedi `fornaio/registro.md`) | **Alessio**: ritoccare il mini mondo "Casa del Fornaio" |
-| santuario | si | si (2026-11-20) | parziale: cappella 7x7 con tetto d'ardesia, campanile e croce, sagrato con fontanella e lampioni, baule nella posizione dei libri, bloccata da test (vedi `santuario/registro.md`) | **Alessio**: guardare il visualizzatore |
+| santuario | si | si (2026-11-20) | **rifatta a mano da Alessio il 2026-11-29**: cappella 10 x 9 con tetto d'ardesia alto (`santuari.py`); bloccata da test (vedi `santuario/registro.md`) | **Alessio**: provarla in gioco |
 | arredi urbani | si | si (2026-11-20) | fatto: lampione, campana, fontana piccola, braciere, pozzo, panchina, piazzetta da scheda; fontana grande, lampione a braccio e giardino confermati come sono (vedi `arredi/registro.md`) | **Alessio**: guardare il viewer |
 | bordostrada | si | si (2026-11-21) | parziale: miliare, santella e carovana da concept, bloccate da test (vedi `bordostrada/registro.md`) | **Alessio**: guardare il visualizzatore |
 | casa_albero | si | si (2026-11-21) | **rifatta a mano da Alessio il 2026-12-01**: disegno a mano (`case_albero.py`) con quercia 3 x 3, piattaforma, capanna, chioma fitta e provviste, riportata blocco per blocco e bloccata da test (vedi `casa_albero/registro.md`) | **Alessio**: guardare il viewer |
@@ -59,7 +59,7 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 | grotta | si (`concept.jpg`) | si (v3) | in `siti.py`: geode calcite 15x9x15 ipogeo, basamento tufo 21x21, lago acqua 8x1.5x8, 70 incrostazioni ametista, pozzo discesa verticale | **Claude**: esportare nel viewer e confrontare |
 | pesca | si (`concept.jpg`) | si (v3) | nel viewer: capanno abete 7x5 con cornicione lastre 9x7, calpestio quota Y, molo 6x3 a Est con pali immersi, bitta, barili e forziere | **Claude**: confronto visivo col concept |
 | radura | si (`concept.jpg`) | si (v3) | nel viewer: radura boschiva 17x17 su manto di muschio, fungo sovrano rosso H=10, 5 funghi satelliti procedurali e forziere nascosto | **Claude**: confronto visivo col concept |
-| stazione | si (`concept.jpg`) | si (v3) | in `siti.py`: banchina 19x3 su palafitte con pensilina H=4, sala attesa 13x5 arredata, binario morto con respingente, locomotiva a vapore storica | **Claude**: sgancio template, export viewer e confronto |
+| stazione | si (`concept.jpg`) | si (v3) | **rifatta a mano da Alessio il 2026-12-05**: sala d'attesa, banchina, due binari (`stazioni.py`); il treno manca; bloccata da test (vedi `stazione/registro.md`) | **Alessio**: rifare il treno |
 | museo | si (`concept.jpg`) | si (v3) | nel viewer: edificio neoclassico arenaria 15x11 con cornicione aggettante 17x13, archivio 26 librerie a parete, 4 teche vetro, leggio e forziere | **Claude**: confronto visivo col concept |
 
 ### Fase 5: Mura e Fortificazioni Urbane (aggiornato 2026-11-25)
@@ -88,23 +88,24 @@ discosta (vedi scheda); **embrionale** = solo un allestimento, nessun concept.
 
 | Struttura | Concept | Scheda | Codice | Prossima azione |
 |---|---|---|---|---|
-| relitto | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: galeone spezzato 23x9 sul fondale su scoglio muschioso, 3 forzieri, barili e `drowned` | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| rovine_sommerse | si (`concept.jpg`) | si (v3) | da scrivere: borgo sommerso 19x19 (padiglione, edicola con magma, colonnato), `sea_lantern`, vasi e 3 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| piramide | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: piramide deserto 23x23 H=13 con 2 piloni, scheletri/`husk`, dardi, cripta a -10 con TNT e 5 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| tempio_giungla | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: fortezza giungla 19x23 in pietra muschiosa e liane, fili/dardi, 3 leve, `iron_door` e 4 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| casa_fungo | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: fungo rosso gigante abitabile su 2 piani nei boschi (radura 13x13, cappella 11x11), alchimia, letto e 2 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| porto | si (`concept.jpg`) | si (v3) | da estendere in `porti.py`: porto articolato 18x17 con pontili a T, gru a catena, reti, barili, 2 forzieri e barchette | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| stonehenge | si (`concept.jpg`, `interno.jpg`) | si (v3) | da scrivere: grande Stonehenge 25x25 ad anello continuo di triliti, 5 triliti giganti, altare e cripta 5x5 con 2 forzieri | **Claude**: codice procedurale, viewer, `bauli.py` e test |
-| arricchimento_bottini | specifica v3 | si (v3) | da applicare: +25..35% frequenza e più forzieri/`armor_stand`/vasi/barili nei 3 castelli (`fortezza`, `castello`, `reggia`) e nei siti | **Claude**: applicare arricchimenti e tabelle `bauli.py` |
+| relitto | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `relitti.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| rovine_sommerse | si (`concept.jpg`) | si (v3) | fatto (2026-11-27, `relitti.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| piramide | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `piramidi.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| tempio_giungla | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `templi.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| casa_fungo | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `siti.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| porto | si (`concept.jpg`) | si (v3) | fatto (2026-11-27, `porti.py`): pontile a T, gru e barchette, nel viewer | **Claude**: confronto visivo col concept |
+| stonehenge | si (`concept.jpg`, `interno.jpg`) | si (v3) | fatto (2026-11-27, `stonehenge.py`), nel viewer e con test | **Claude**: confronto visivo col concept |
+| arricchimento_bottini | specifica v3 | si (v3) | applicato (2026-11-27, commit `2ee9935`) | completata |
 
-## Limiti noti del motore (da `casa()` in `genworld/edifici.py`)
+## Limiti noti del motore
 
-- un solo materiale di muro per tutti i piani; un solo materiale di tetto; nessun abbaino, fioriera, tendalino;
-- le palette di bioma sostituiscono i materiali sopra la tipologia (`PALETTE`): da disattivare per le tipologie
-  con scheda, finche' ogni variante non ha la sua approvazione;
+- le case rifatte a mano hanno misura fissa: dove non entrano si usa la versione parametrica, o un altro tipo;
 - il bioma Sottosopra non ha palette dedicata: cade nel prato.
 
 ## Come si controlla
+
+Il piano di un mondo intero, prima di scriverlo: `python esempi/genera_mappa.py ... --collaudo` elenca i difetti, i tipi
+che non escono mai e disegna ogni abitato dall'alto.
 
 `python strumenti/esporta_struttura.py` poi `python strumenti/avvia_viewer.py`. Le texture del visualizzatore sono
 procedurali: il confronto con l'immagine e' affidabile sui **nomi dei blocchi** (legenda a destra), non sul colore.

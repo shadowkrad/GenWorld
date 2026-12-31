@@ -2275,27 +2275,6 @@ ALTEZZA_TORRE = 13
 PROFONDITA_FONDAMENTA = 24
 
 
-def _forma_scala_angolo(fuori_z: int, fuori_x: int) -> tuple[str, str]:
-    """Orientamento e sagoma della scala rovesciata d'angolo (verso l'esterno)."""
-    if fuori_z < 0 and fuori_x == 0:
-        return "north", "straight"
-    if fuori_z > 0 and fuori_x == 0:
-        return "south", "straight"
-    if fuori_x < 0 and fuori_z == 0:
-        return "west", "straight"
-    if fuori_x > 0 and fuori_z == 0:
-        return "east", "straight"
-    if fuori_z < 0 and fuori_x > 0:
-        return "north", "outer_right"
-    if fuori_z < 0 and fuori_x < 0:
-        return "north", "outer_left"
-    if fuori_z > 0 and fuori_x > 0:
-        return "south", "outer_left"
-    if fuori_z > 0 and fuori_x < 0:
-        return "south", "outer_right"
-    return "north", "straight"
-
-
 def _e_cinta_curva(orlo=None, piazze=None, ox: int = 0, oz: int = 0, muro=None) -> bool:
     """Verifica se la cinta muraria e' curva (tonda o ovale) e deve montare
     il parapetto a muretto con scale rovesciate invece dei merli a dente alterno."""
@@ -3299,10 +3278,6 @@ def _modelli_e_confini(op: Opzioni, piano: Piano) -> tuple[list, dict]:
         confini["fari"] = (len(modelli), len(modelli) + len(fari_m))
         modelli = modelli + fari_m + list(piano.modelli_extra)
     return modelli, confini
-
-
-def _modelli_di(op: Opzioni, piano: Piano) -> list:
-    return _modelli_e_confini(op, piano)[0]
 
 
 def zone_mestieri(edifici: list, meta: int) -> list:

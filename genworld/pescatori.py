@@ -128,11 +128,6 @@ def _mondo(ed):
     return {NORD: 0, EST: 1, SUD: 2, OVEST: 3}[ed.porta], mondo
 
 
-def disegno_pescatore(ed) -> bool:
-    """Vero se `ed` e' una palafitta abbastanza grande per il disegno di Alessio (17 x 12)."""
-    return _mondo(ed) is not None
-
-
 def posa_pescatore(posa, tav, ed) -> bool:
     """Posa la capanna nel lotto di `ed`; falso se non e' una palafitta da 17 x 12 (resta il capanno di prima)."""
     m = _mondo(ed)

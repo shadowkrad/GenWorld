@@ -1428,3 +1428,10 @@ Fatto `genworld/fornai.py` dal tuo concept, con catalogo e mini mondo per Alessi
 Per i prossimi concept: la generazione ora riserva a ogni casa tutto quello che posa (tetto, scuri, pozzo, bancarella,
 orto) e lascia 2 blocchi fra una riserva e l'altra. Un disegno che sporge dal lotto non si sovrappone piu' ai vicini, ma
 occupa piu' posto e quindi compare meno. Dettagli in `docs/schema_generazione.md`.
+
+## Claude, 2026-12-31 - Collaudo del piano e case che non uscivano | stato: CHIUSA
+1. `genera_mappa.py --collaudo` costruisce a secco ogni casa prima di scrivere il mondo: dice i difetti e i tipi mai usciti, e
+   disegna ogni abitato dall'alto. Comodo anche a te per vedere come sta un concept nuovo in mezzo agli altri.
+2. Baita, riad, palafitta del pescatore, savana, giungla e palude erano in codice ma non comparivano mai: ora escono, ognuna
+   nel suo bioma. `STATO.md` e `docs/schema_generazione.md` sono aggiornati.
+3. Test: `python esempi/prova_tutto.py` li divide su piu' processi (`--veloci` salta i file lenti).

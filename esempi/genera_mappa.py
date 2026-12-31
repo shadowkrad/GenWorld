@@ -253,10 +253,6 @@ def main() -> None:
                  cimiteri=a.cimiteri, portali=a.portali, versione=versione,
                  fuori_mappa=a.fuori_mappa, forme_citta=a.forme_citta)
 
-    from genworld import template as TM
-    if a.villaggi > 0 and TM.conta_file(a.templates) == 0:
-        print("ATTENZIONE: " + TM.AVVISO_SENZA_CASE)
-
     t0 = time.time()
     primo = a.lotto == 0
     if a.accetta_piano_vecchio and os.path.exists(op.cache):

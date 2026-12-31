@@ -169,6 +169,7 @@ python esempi/genera_mappa.py --lotto 1 --chunk-per-lotto 700
 python esempi/genera_mappa.py --lotto 2 --chunk-per-lotto 700
 python esempi/genera_mappa.py --lotto 3 --chunk-per-lotto 700
 python esempi/genera_mappa.py --anteprima
+python esempi/genera_mappa.py --collaudo      # controlla il piano e disegna gli abitati dall'alto, senza scrivere il mondo
 ```
 
 Produce `mondi/arda/` (832x832 blocchi, 2704 chunk, 11 MB) e
@@ -231,7 +232,8 @@ Per lavorare sul codice servono anche pytest, coverage e ruff, che
 
 ```bat
 C:\venvs\genworld\Scripts\pip install -r requirements-dev.txt
-C:\venvs\genworld\Scripts\python -m pytest tests -q          # circa 600 test, un minuto e mezzo
+C:\venvs\genworld\Scripts\python esempi/prova_tutto.py         # tutti i test, divisi su piu' processi
+C:\venvs\genworld\Scripts\python esempi/prova_tutto.py citta   # solo i file col nome che contiene "citta"
 C:\venvs\genworld\Scripts\ruff check genworld esempi tests   # configurazione in pyproject.toml
 C:\venvs\genworld\Scripts\python -m coverage run -m pytest tests -q
 C:\venvs\genworld\Scripts\python -m coverage report
@@ -239,9 +241,8 @@ C:\venvs\genworld\Scripts\python -m coverage report
 
 Col solo Python di sistema i test che richiedono amulet (scrittura dei mondi)
 o PySide6 (la finestra) vengono saltati. Su un clone pulito ne saltano di piu':
-i template delle case non stanno nel repository (sono file di altri), e senza
-`templates/strutture` i villaggi escono senza case - la finestra lo avvisa
-prima di generare. L'aspetto della finestra non si prova con un
+i template di altri non stanno nel repository. Le case non ne hanno bisogno: le
+disegna il programma. L'aspetto della finestra non si prova con un
 test: si guarda, e per guardarlo senza schermo c'e'
 `python esempi/scatto_gui.py --analizza`, che la disegna offscreen e la
 fotografa in `mondi/gui.png`.
