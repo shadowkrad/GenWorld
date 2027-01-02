@@ -231,6 +231,36 @@ def test_al_varco_si_arriva_a_piedi_e_ci_si_gira_attorno():
         assert {(dx, dz) for dx in range(-3, 4) for dz in range(-3, 4)} <= visti
 
 
+def test_accanto_al_varco_un_leggio_dice_che_cosa_manca():
+    s, _, _ = saga(5)
+    varco = LU.Luogo("Il Varco", "varco", s.ultimo.x + 60, s.ultimo.z)
+    assert s.leggio is None
+    RA.apri_varco(s, varco, [])
+    testo = " ".join(s.leggio.pagine)
+    assert "occhio" in testo and s.ultimo.nome in testo and s.re in testo and "ovest" in testo
+    assert all(len(p) <= 255 and not p.endswith("...") for p in s.leggio.pagine) and len(s.leggio.titolo) <= 32
+    # sta di qua e di la', col libro; chi lo legge ha il posto davanti e la cornice vuota dalla stessa parte
+    c = _varco_di_qua()
+    x, z = VA.LEGGIO
+    assert c[(x, 0, z)] == "var:leggio" and SI.BLOCCHI["var:leggio"][1]["has_book"] == "true"
+    assert c[(x, -1, z + 1)] != "aria" and c.get((x, 0, z + 1), "aria") == "aria" and VA.SENZA_OCCHIO[0] * x > 0
+    assert SP.traduci(*SI.BLOCCHI["var:leggio"]) == SI.BLOCCHI["var:leggio"]
+
+
+def test_il_libro_del_leggio_finisce_in_un_chunk_solo():
+    libro = LU.Libro("Titolo", "Autore", ("prima", "seconda"))
+    v = SI.Sito("varco", 300, 300, 70)
+    tutti = [(ox, oz, b) for ox in range(-32, 64, 16) for oz in range(-32, 64, 16)
+             for b in VA.entita_leggio([v], libro, ox, oz, 300)]
+    assert len(tutti) == 1
+    ox, oz, b = tutti[0]
+    assert (b.x, b.y, b.z) == (VA.LEGGIO[0], 70, VA.LEGGIO[1]) and ox <= b.x < ox + 16 and oz <= b.z < oz + 16
+    pila = SP.specchia_be(b).nbt.compound["utags"]["Book"]
+    assert str(pila["id"]) == "minecraft:written_book" and "Slot" not in pila
+    assert [str(p["raw"]) for p in pila["components"]["minecraft:written_book_content"]["pages"]] == ["prima", "seconda"]
+    assert VA.entita_leggio([v], None, 0, 0, 300) == []
+
+
 def test_il_varco_cerca_il_piano():
     h = np.full((600, 600), 70)
     h[:, 300:380:2] = 73                                # vicino e' ondulato, piu' in la' e' piano

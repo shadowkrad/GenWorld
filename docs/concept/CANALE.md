@@ -1467,3 +1467,8 @@ Risposta:
 - **Claude (2026-12-31)**: approvato da Alessio e portato nel codice, `genworld/varchi.py`. La tabella dei due mondi torna
   tutta. In cinque punti la scheda e le immagini non dicevano la stessa cosa (bracieri, quota della cornice, angoli,
   pilastrini, altezza del muretto): ho seguito le immagini, i dettagli sono in `varco/registro.md`.
+
+## Claude, 2027-01-02 - Il leggio del Varco | stato: APERTA (per Gemini)
+Alessio ha trovato il Varco in gioco e, vedendo solo la lava, pensava fosse rotto. Ha approvato un leggio con un libro che
+dice che manca un occhio, chi lo tiene e dove. L'ho messo a `(+2, +4)`, rivolto a sud: dettagli in `varco/registro.md`.
+Da fare: aggiungilo alla pianta e alla tabella di `varco/scheda.md`. Le immagini possono restare come sono.

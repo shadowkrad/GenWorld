@@ -26,6 +26,7 @@ GEMME = ((0, -8), (8, 0), (-7, 0), (-5, 0))             # ametista che cresce in
 VENE = ((1, -7), (1, -5), (8, -1), (6, -1), (6, 1), (-6, -1), (-9, -1), (-8, 1))     # ametista nelle loro pareti
 BRACIERI = ((-4, -4), (4, 4))
 PILASTRINI = ((-2, 10), (2, 10))
+LEGGIO = (2, 4)                     # a destra di chi arriva, dalla parte della cornice vuota; il viale resta libero
 
 # gli artigli: (segno x, segno z, altezza, catena). Ogni strato: (celle |dx|, |dz|), dal basso; salendo vanno al centro
 ARTIGLI = ((1, -1, 10, True), (-1, -1, 9, True), (1, 1, 8, False), (-1, 1, 6, False))
@@ -50,6 +51,7 @@ _BLOCCHI = {
     "var:radice": ("wood", {"axis": "y", "material": "dark_oak", "stripped": "false"}),
     "var:braciere": ("campfire", {"facing": "south", "lit": "true", "signal_fire": "false"}),
     "var:erba_alta": ("plant", {"plant_type": "grass"}),
+    "var:leggio": ("lectern", {"facing": "south", "has_book": "true", "powered": "false"}),
 }
 
 
@@ -124,6 +126,7 @@ def disegna(d, s) -> None:
         p(dx, 0, dz, "muretto")
         p(dx, 1, dz, "muretto")
         p(dx, 2, dz, "lanterna")
+    p(LEGGIO[0], 0, LEGGIO[1], "var:leggio")
 
     for sx, sz, alto, catena in ARTIGLI:
         for dy, strato in enumerate(PROFILI[alto]):
@@ -141,6 +144,27 @@ def disegna(d, s) -> None:
     liberi = [(dx, dz) for dx in range(-MEZZO, MEZZO + 1) for dz in range(-MEZZO, MEZZO + 1) if (dx, dz) not in prese]
     for i in rng.permutation(len(liberi))[:len(liberi) // 6]:
         p(*(liberi[i][0], 0, liberi[i][1]), ("var:erba_alta", "felce", "tappeto_muschio")[int(rng.choice(3, p=(0.55, 0.3, 0.15)))])
+
+
+def entita_leggio(varchi: list, libro, ox: int, oz: int, meta: int) -> list:
+    """I `BlockEntity` dei leggii dei Varchi nel chunk, col libro che dice che cosa manca (`storie.apri_varco`).
+    Vale per i due mondi: lo specchio lo copia com'e'."""
+    if libro is None:
+        return []
+    from amulet.api.block_entity import BlockEntity
+    from amulet_nbt import ByteTag, CompoundTag, IntTag, NamedTag
+
+    from .bauli import _voce
+    fuori = []
+    for s in varchi:
+        x, z = s.x + LEGGIO[0] - meta, s.z + LEGGIO[1] - meta
+        if ox <= x < ox + 16 and oz <= z < oz + 16:
+            pila = _voce((0, "written_book", 1, {"written_book_content": {
+                "title": {"raw": libro.titolo}, "author": libro.autore, "pages": [{"raw": p} for p in libro.pagine]}}))
+            del pila["Slot"]
+            fuori.append(BlockEntity("universal_minecraft", "lectern", x, s.y, z, NamedTag(CompoundTag({
+                "utags": CompoundTag({"isMovable": ByteTag(1), "Book": pila, "Page": IntTag(0)})}))))
+    return fuori
 
 
 def impronta(varchi: list, ox: int, oz: int, meta: int) -> np.ndarray | None:

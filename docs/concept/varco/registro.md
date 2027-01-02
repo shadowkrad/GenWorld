@@ -11,6 +11,11 @@
   `varco` e `varco_sottosopra`. Confronto con le immagini, stessa inquadratura: `confronto.png` (la resa a destra ha colori
   piatti: conta la forma).
 
+- **2027-01-02 (Alessio, in gioco)**: trovato il Varco nel Sottosopra dell'Italia v7. Vedendo solo la lava sembrava rotto: ha
+  approvato un **leggio** che spieghi che cosa manca. Non e' nelle immagini: e' un'aggiunta chiesta da lui.
+  Sta a `(+2, +4)`, a destra di chi arriva e dalla parte della cornice vuota, rivolto a sud; il viale e l'anello attorno
+  alla cornice restano liberi. Stesso libro nei due mondi (`storie.apri_varco`, `varchi.entita_leggio`).
+
 ## Dove immagini e scheda non dicevano la stessa cosa
 Ha deciso l'immagine:
 - **Bracieri** a `(-4, -4)` e `(+4, +4)`, come in tutte e tre le viste (la scheda: `(±5, 0)`, sopra le fenditure).
@@ -24,4 +29,5 @@ Ha deciso l'immagine:
 - Gli artigli vanno tutti verso il centro, come dice la scheda; nell'immagine quello a nord-est piega un po' a ovest.
 - L'acqua sta un blocco sotto l'orlo, la lava a filo: cosi' si vede come in `sottosopra.jpg`. In fondo a ogni fenditura c'e'
   un tappo di pietra oltre i 21 blocchi, perche' la lava non scoli sul terreno.
-- **Mai provato in gioco**: l'apertura del portale con l'Occhio del Re e l'arrivo nella Dimensione X.
+- **Mai provato in gioco**: l'apertura del portale con l'Occhio del Re e l'arrivo nella Dimensione X. Simulata la ricerca del
+  gioco (codice della 26.3) sui blocchi dell'Italia v7: con il dodicesimo occhio i nove blocchi di lava diventano portale.

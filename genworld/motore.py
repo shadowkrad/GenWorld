@@ -3684,6 +3684,8 @@ def scrivi(op: Opzioni, a: Analisi, piano: Piano,
                 spawner = DG.entita_blocco(piano.dungeon, ox, oz, meta)
                 if spawner:
                     bauli_c = (bauli_c or []) + spawner
+            if varchi:
+                bauli_c = (bauli_c or []) + VA.entita_leggio(varchi, getattr(piano.saga, "leggio", None), ox, oz, meta)
             if tav_fe is not None:                 # per ultimi: niente puo' piu' sovrascrivere la linea
                 FE.posa(blocchi, tav_fe, m.id_aria, ox, oz, -64, piano.ferrovia, ox >> 4, oz >> 4)
             m.scrivi_chunk(cx, cz, blocchi, biomi=bio_c, bauli=bauli_c)
@@ -3758,6 +3760,12 @@ def passaggi_finali(op: Opzioni, piano: Piano, fuori: dict) -> dict:
     if op.fuori_mappa == "naturale":
         # il terreno che il gioco genera oltre il bordo si raccorda al nostro
         fuori["sfumatura"] = SF.segna_bordo(op.uscita)
+
+    if piano.luoghi:
+        # l'elenco dei portali: senza, certi server ne costruiscono un secondo accanto (vedi `punti.py`)
+        from . import punti as PU
+        from .livello_dat import ImpostazioniMondo as _Imp3
+        fuori["portali"] = PU.scrivi(op.uscita, piano.luoghi, _Imp3(versione=op.versione).data_version)
 
     if piano.mappe:
         from .livello_dat import ImpostazioniMondo

@@ -80,6 +80,27 @@ class Mondo:
                 return list(be["Items"])
         return None
 
+    def portale_in_elenco(self, dim, luogo) -> bool:
+        """Vero se entro 16 blocchi l'elenco `poi` ha dei portali, e li' ci sono davvero (cosi' cerca chi attraversa)."""
+        voci = []
+        for cx in range((luogo.x - 16) >> 4, ((luogo.x + 16) >> 4) + 1):
+            for cz in range((luogo.z - 16) >> 4, ((luogo.z + 16) >> 4) + 1):
+                c = self.chunk(dim, cx * 16, cz * 16, "poi")
+                for s in (c["Sections"].values() if c is not None else ()):
+                    voci += [tuple(int(v) for v in r["pos"].np_array) for r in s["Records"]
+                             if str(r["type"]) == "minecraft:nether_portal"]
+        return bool(voci) and all(self.blocco(dim, *q)[0] == "nether_portal" for q in voci)
+
+    def libro_sul_leggio(self, dim, pos) -> tuple:
+        """Le pagine del libro sul leggio in `pos`; vuoto se manca il leggio, il libro o il segno che il libro c'e'."""
+        nome, pr = self.blocco(dim, *pos)
+        if nome != "lectern" or pr.get("has_book") != "true":
+            return ()
+        for be in self.chunk(dim, pos[0], pos[2])["block_entities"]:
+            if (int(be["x"]), int(be["y"]), int(be["z"])) == tuple(pos) and "Book" in be:
+                return tuple(str(p["raw"]) for p in be["Book"]["components"]["minecraft:written_book_content"]["pages"])
+        return ()
+
     def blocco(self, dim, x, y, z):
         c = self.chunk(dim, x, z)
         return ("", {}) if c is None else blocco(c, x, y, z)
@@ -101,6 +122,7 @@ def _nome(e) -> str:
 def verifica(cartella: str, piano, meta: int) -> list[str]:
     """I problemi trovati, e le righe di riepilogo (che cominciano con 'ok')."""
     from genworld import end as FINE
+    from genworld import varchi as VA
     from genworld.entita import Abitante
     from genworld.torri import Combattente
     m, righe = Mondo(cartella), []
@@ -159,6 +181,11 @@ def verifica(cartella: str, piano, meta: int) -> list[str]:
     persone = [a for a in piano.abitanti if isinstance(a, Abitante) and a.nome in narratori]
     esito("cantastorie e Custode in piazza", len(persone), [a.nome for a in persone if cerca("overworld", a) is None])
 
+    portali = [l for l in piano.luoghi if l.tipo == "portale"]
+    dimensioni = ("overworld", "the_nether") if con_specchio else ("overworld",)
+    esito("portali nell'elenco del gioco", len(portali) * len(dimensioni),
+          [(l.nome, d) for l in portali for d in dimensioni if not m.portale_in_elenco(d, l)])
+
     varco = next((v for v in piano.siti if v.tipo == "varco"), None)
     if varco is not None:
         x, z = varco.x - meta, varco.z - meta
@@ -169,6 +196,11 @@ def verifica(cartella: str, piano, meta: int) -> list[str]:
                      + f"Varco nel Sottosopra a ({x}, {varco.y}, {z}): {len(cornici)} cornici, {occhi} occhi")
         sopra = {m.blocco("overworld", x + dx, varco.y - 1, z + dz)[0] for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
         righe.append(("ok  " if sopra == {"obsidian", "crying_obsidian"} else "NO  ") + f"Varco murato di sopra: {sorted(sopra)}")
+        leggio = getattr(piano.saga, "leggio", None)
+        if leggio is not None:                          # i piani fatti prima del 2027 non ce l'hanno
+            q = (x + VA.LEGGIO[0], varco.y, z + VA.LEGGIO[1])
+            letti = [d for d in ("overworld", "the_nether") if m.libro_sul_leggio(d, q) == leggio.pagine]
+            righe.append(("ok  " if len(letti) == 2 else "NO  ") + f"libro sul leggio del Varco a {q}: {letti}")
         dp = os.path.join(cartella, "datapacks", "sottosopra", "data", "genworld")
         ci_sono = all(os.path.exists(os.path.join(dp, *p)) for p in (
             ("function", "dimensione_x.mcfunction"), ("advancement", "dimensione_x.json")))

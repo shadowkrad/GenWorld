@@ -118,6 +118,9 @@ eccezione, il passaggio alla Dimensione X, che usa una funzione del datapack `so
   l'ultima ricompensa del Custode. Dietro il mastio, la Porta dell'Alba riporta a casa. L'isola del drago non si tocca.
 * **Il Sottosopra** (`sottosopra.py`): la stessa mappa, chunk per chunk, coi materiali del Nether. Gli oggetti unici
   restano solo nel mondo di sopra.
+* **Il leggio del Varco**: accanto alla cornice, nei due mondi, un libro dice che manca un occhio, chi lo tiene e dove.
+* **I portali** (`punti.py`): a mondo scritto si compila l'elenco `poi` dei portali, di sopra e nel Sottosopra. Senza, i
+  server derivati da Paper non li riconoscono e ne costruiscono un secondo accanto.
 * **Luoghi rari** (`siti.py`): si piazzano per primi i tipi che trovano meno posto.
 
 Controlli: `--collaudo` sul piano (nomi doppi, oggetti senza un posto, storie incomplete) e, a mondo scritto,

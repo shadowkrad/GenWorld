@@ -234,6 +234,7 @@ class Saga:
     prologo: LU.Libro | None = None
     varco: LU.Luogo | None = None      # il passaggio per la Dimensione X (vedi `siti.disegna_varco`)
     epilogo: LU.Libro | None = None
+    leggio: LU.Libro | None = None     # il libro sul leggio accanto al Varco
 
     @property
     def gemme(self) -> int:
@@ -387,6 +388,22 @@ def apri_varco(saga: Saga, varco: LU.Luogo, portali: list) -> None:
     pagine.append("Oltre il Varco c'e' il mondo finale: isole nel vuoto e un ponte che respira. Seguilo fino alla "
                   "cittadella, dove l'orologio e' fermo. Portami il cuore di Vecna e l'alba tornera'.")
     saga.epilogo = LU.Libro("Il Sottosopra", saga.custode, tuple(_pagina(p) for p in pagine))
+
+    # chi arriva al Varco senza la storia vede solo lava: il leggio, uguale nei due mondi, dice che cosa manca
+    pagine = ["Questa porta ha due facce. Nel mondo di sopra e' murata di ossidiana e non passa nessuno. Nel Sottosopra, in "
+              "questo stesso punto, e' quasi aperta.",
+              "Dodici cornici, undici occhi. Quella vuota e' la prima a destra, per chi arriva dal viale. Finche' resta "
+              "vuota c'e' solo lava. Non e' rotta: aspetta."]
+    if saga.ultimo is not None:
+        pagine.append(f"Il dodicesimo occhio lo tiene {NM.con('', saga.re)} nel suo forziere. Cercalo {NM.con('a', saga.ultimo.nome)}, "
+                      f"{LU._passi(varco, saga.ultimo)}, ma nel mondo di sopra.")
+        pagine.append("Va bene anche un altro occhio di ender. Posalo nella cornice vuota e la lava diventera' un cielo nero "
+                      "pieno di stelle. Poi salta.")
+    else:
+        pagine.append("Serve un occhio di ender. Posalo nella cornice vuota e la lava diventera' un cielo nero pieno di "
+                      "stelle. Poi salta.")
+    pagine.append("Di la' c'e' Vecna. Io ho finito gli occhi e il coraggio. Tu no, se sei arrivato a leggere fin qui.")
+    saga.leggio = LU.Libro("Undici occhi su dodici", "Uno che e' tornato indietro", tuple(_pagina(p) for p in pagine))
 
 
 # --------------------------------------------------------------------------
